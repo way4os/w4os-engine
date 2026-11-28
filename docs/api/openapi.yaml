@@ -22,7 +22,7 @@ info:
 
     What the viewers, the simulators and the visitors of a site call needs none (the message of the day, the guide, the pictures, the status of the grid, the pages): the operations marked as open. The calls in a format of OpenSimulator and the viewers (search, registration, offline messages, currency, land tools) are protected by what the protocol has: the secure session of an avatar, the secret of a region, the key of the money server.
 
-    The admin of a site is said once, for every site (`x-admin`, at the root): `pages`, the pages of its menu in their order, each showing `parts`, or having `tabs` that do, or being a heading over `pages`; a part is by its `kind` the dashboard, a list (`type`), the form of a group of settings (`group`, and the `sections` of it to show there), a section of the settings of the site (`section`), the health report or the shortcodes. `site` is the form of the settings a site has of its own (its connection to the grid, the address of its helpers, who manages), as any `x-form`: the site only stores the values. The labels are keys of the catalog.
+    The admin of a site is said once, for every site (`x-admin`, at the root): `pages`, the pages of its menu in their order, each showing `parts`, having pages under it (`children`), or both (one without parts is a heading; how the children show is the client's own); a part is by its `kind` the dashboard, a list (`type`), the form of a group of settings (`group`, and the `sections` of it to show there), a section of the settings of the site (`section`), the health report or the shortcodes. `site` is the form of the settings a site has of its own (its connection to the grid, the address of its helpers, who manages), as any `x-form`: the site only stores the values. The labels are keys of the catalog.
 servers:
   -
     url: /
@@ -12615,54 +12615,57 @@ x-admin:
         -
           kind: dashboard
     -
-      name: settings
-      label: admin_settings
-      tabs:
+      name: grid
+      label: settings_menu_grid
+      parts:
         -
-          name: grid
-          label: settings_menu_grid
+          kind: settings
+          group: grid
+          sections:
+            - grid
+            - links
+    -
+      name: connection
+      label: admin_connection
+      parts:
+        -
+          kind: site
+          section: connection
+        -
+          kind: settings
+          group: grid
+          sections:
+            - robust
+    -
+      name: simulators
+      label: simulators_title
+      parts:
+        -
+          kind: list
+          type: simulators
+    -
+      name: regions
+      label: regions_title
+      parts:
+        -
+          kind: list
+          type: regions
+      children:
+        -
+          name: map
+          label: settings_menu_map
           parts:
             -
               kind: settings
-              group: grid
-              sections:
-                - grid
-                - links
-        -
-          name: connection
-          label: admin_connection
-          parts:
-            -
-              kind: site
-              section: connection
-            -
-              kind: settings
-              group: grid
-              sections:
-                - robust
-        -
-          name: services
-          label: group_services
-          parts:
-            -
-              kind: site
-              section: helpers
-            -
-              kind: settings
-              group: grid
-              sections:
-                - services
+              group: map
     -
       name: avatars
       label: manage_title
-      tabs:
+      parts:
         -
-          name: list
-          label: admin_tab_list
-          parts:
-            -
-              kind: list
-              type: avatars
+          kind: list
+          type: avatars
+      children:
         -
           name: models
           label: settings_models
@@ -12670,6 +12673,13 @@ x-admin:
             -
               kind: settings
               group: models
+        -
+          name: posts
+          label: flux_menu
+          parts:
+            -
+              kind: list
+              type: posts
         -
           name: settings
           label: settings_avatars
@@ -12685,42 +12695,22 @@ x-admin:
             -
               kind: site
               section: avatars
-        -
-          name: posts
-          label: flux_menu
-          parts:
-            -
-              kind: list
-              type: posts
-    -
-      name: regions
-      label: regions_title
-      tabs:
-        -
-          name: list
-          label: admin_tab_list
-          parts:
-            -
-              kind: list
-              type: regions
-        -
-          name: map
-          label: settings_menu_map
-          parts:
-            -
-              kind: settings
-              group: map
-    -
-      name: simulators
-      label: simulators_title
-      parts:
-        -
-          kind: list
-          type: simulators
     -
       name: services
       label: group_services
-      pages:
+      children:
+        -
+          name: helpers
+          label: site_helpers
+          parts:
+            -
+              kind: site
+              section: helpers
+            -
+              kind: settings
+              group: grid
+              sections:
+                - services
         -
           name: search
           label: settings_menu_search
@@ -12757,11 +12747,15 @@ x-admin:
               kind: settings
               group: assets
     -
-      name: shortcodes
-      label: admin_shortcodes
-      parts:
+      name: site
+      label: admin_site
+      children:
         -
-          kind: shortcodes
+          name: shortcodes
+          label: admin_shortcodes
+          parts:
+            -
+              kind: shortcodes
     -
       name: health
       label: admin_health

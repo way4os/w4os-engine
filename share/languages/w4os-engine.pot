@@ -1399,8 +1399,8 @@ msgctxt "admin_connection"
 msgid "Connection"
 msgstr ""
 
-msgctxt "admin_tab_list"
-msgid "List"
+msgctxt "admin_site"
+msgid "Site"
 msgstr ""
 
 msgctxt "admin_shortcodes"

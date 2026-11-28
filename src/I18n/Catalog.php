@@ -52,7 +52,7 @@ final class Catalog
         'notice_robust_restart_roles', 'notice_setting_file_unwritable', 'notice_setting_file_unwritable_unkept',
         'notice_setting_no_files', 'notice_start_simulator', 'notice_start_simulator_regions', 'registered_not_sent',
         // The admin of a site, new
-        'setting_reserved_names_help', 'admin_settings', 'admin_connection', 'admin_tab_list', 'admin_shortcodes', 'admin_health', 'site_helpers',
+        'setting_reserved_names_help', 'admin_settings', 'admin_connection', 'admin_site', 'admin_shortcodes', 'admin_health', 'site_helpers',
         'site_engine', 'site_engine_bundled', 'site_engine_bundled_help', 'site_engine_remote', 'site_engine_remote_help',
         'site_database', 'site_api_url', 'site_api_url_help', 'site_api_key', 'site_api_key_help', 'site_grid',
         'site_grid_help', 'site_helpers_url', 'site_helpers_url_help', 'site_admin_level', 'site_admin_level_help',
@@ -480,7 +480,7 @@ final class Catalog
         // The admin of a site (Api\Admin): its menu, the settings of the site, the titles of the groups of the health report
         'admin_settings' => 'Settings',
         'admin_connection' => 'Connection',
-        'admin_tab_list' => 'List',
+        'admin_site' => 'Site',
         'admin_shortcodes' => 'Shortcodes',
         'admin_health' => 'Health',
         'site_helpers' => 'Helpers',

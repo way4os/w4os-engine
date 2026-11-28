@@ -5,18 +5,22 @@ declare(strict_types=1);
 namespace W4OS\Engine\Api;
 
 /**
- * The admin of a site, said once for every bridge (`x-admin` of the contract): the pages of its menu in their order, what each
- * page or tab shows, and the form of the settings a site has of its own. A bridge draws it with its own pages and widgets; it
- * decides none of this, so that a setting moved here moves in every bridge.
+ * The admin of a site, said once for every client (`x-admin` of the contract): the pages of its menu in their order, what each
+ * shows, and the form of the settings a site has of its own. A client draws it its own way (a web bridge with its pages and
+ * widgets, a command with its prompts); it decides none of this, so that a setting moved here moves everywhere.
  *
- *     Admin::document()['pages'];   // [{name, label, parts}, {name, label, tabs: [{name, label, parts}]}, {name, label, pages}]
+ *     Admin::document()['pages'];   // [{name, label, parts?, children?}, ...]
  *     Admin::document()['site'];    // the form of the settings of a site: {title, submit, saved, groups, fields}
  *
- * A page shows parts, or has tabs that show parts, or is a heading over other pages. A part is one thing the contract has, by
- * its kind (KINDS): the dashboard; a list (`type`: the list of that type, its `x-list`); the form of a group of settings
- * (`group`: its `x-form` of /grids/{grid}/settings/<group>; `sections`: these sections of it only, in this order); a section of
- * the settings of the site (`section`: the fields of that group of `site`); the health report; the shortcodes. The labels are
- * keys of the catalog. Who may see a part is said by what it shows (`x-access` of its operation, `x-site` for the site's own).
+ * A page shows `parts`, has pages under it (`children`), or both; one without parts is a heading over its children. How the
+ * children show (a submenu, tabs, a list of choices) is the client's own. A part is one thing the contract has, by its kind
+ * (KINDS): the dashboard; a list (`type`: the list of that type, its `x-list`); the form of a group of settings (`group`: its
+ * `x-form` of /grids/{grid}/settings/<group>; `sections`: these sections of it only, in this order); a section of the settings
+ * of the site (`section`: the fields of that group of `site`); the health report; the shortcodes. The labels are keys of the
+ * catalog. Who may see a part is said by what it shows (`x-access` of its operation, `x-site` for the site's own).
+ *
+ * The layout is the one of the Grav plugin, with what was set right for every client: the Robust of the grid with the connection,
+ * the address of the helpers with the services, all that is set about the avatars with the avatars.
  */
 final class Admin
 {
@@ -26,33 +30,33 @@ final class Admin
     /** The pages, in the order of the menu. */
     private const PAGES = [
         ['name' => 'dashboard', 'label' => 'dashboard_title', 'parts' => [['kind' => 'dashboard']]],
-        // What the site is connected to, and the grid itself: its Robust with the connection, the address of its helpers with its services
-        ['name' => 'settings', 'label' => 'admin_settings', 'tabs' => [
-            ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'links']]]],
-            ['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
-            ['name' => 'services', 'label' => 'group_services', 'parts' => [['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]]],
-        ]],
-        // The avatars, and all that is set about them: of the grid, and of the site
-        ['name' => 'avatars', 'label' => 'manage_title', 'tabs' => [
-            ['name' => 'list', 'label' => 'admin_tab_list', 'parts' => [['kind' => 'list', 'type' => 'avatars']]],
-            ['name' => 'models', 'label' => 'settings_models', 'parts' => [['kind' => 'settings', 'group' => 'models']]],
-            ['name' => 'settings', 'label' => 'settings_avatars', 'parts' => [['kind' => 'settings', 'group' => 'avatars'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']], ['kind' => 'site', 'section' => 'avatars']]],
-            ['name' => 'posts', 'label' => 'flux_menu', 'parts' => [['kind' => 'list', 'type' => 'posts']]],
-        ]],
-        ['name' => 'regions', 'label' => 'regions_title', 'tabs' => [
-            ['name' => 'list', 'label' => 'admin_tab_list', 'parts' => [['kind' => 'list', 'type' => 'regions']]],
+        // The grid, the first page of settings: what it is called and how its links are written
+        ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'links']]]],
+        // The connection, and nothing else: the one of the site to the grid, and the Robust of the grid
+        ['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
+        ['name' => 'simulators', 'label' => 'simulators_title', 'parts' => [['kind' => 'list', 'type' => 'simulators']]],
+        ['name' => 'regions', 'label' => 'regions_title', 'parts' => [['kind' => 'list', 'type' => 'regions']], 'children' => [
             ['name' => 'map', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'map']]],
         ]],
-        ['name' => 'simulators', 'label' => 'simulators_title', 'parts' => [['kind' => 'list', 'type' => 'simulators']]],
-        // The services of the helpers, each a page of its own
-        ['name' => 'services', 'label' => 'group_services', 'pages' => [
+        // The avatars, and all that is set about them: of the grid, and of the site
+        ['name' => 'avatars', 'label' => 'manage_title', 'parts' => [['kind' => 'list', 'type' => 'avatars']], 'children' => [
+            ['name' => 'models', 'label' => 'settings_models', 'parts' => [['kind' => 'settings', 'group' => 'models']]],
+            ['name' => 'posts', 'label' => 'flux_menu', 'parts' => [['kind' => 'list', 'type' => 'posts']]],
+            ['name' => 'settings', 'label' => 'settings_avatars', 'parts' => [['kind' => 'settings', 'group' => 'avatars'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']], ['kind' => 'site', 'section' => 'avatars']]],
+        ]],
+        // The services: the address of the helpers and the services of the grid first, then each service of the helpers
+        ['name' => 'services', 'label' => 'group_services', 'children' => [
+            ['name' => 'helpers', 'label' => 'site_helpers', 'parts' => [['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]]],
             ['name' => 'search', 'label' => 'settings_menu_search', 'parts' => [['kind' => 'settings', 'group' => 'search']]],
             ['name' => 'guide', 'label' => 'settings_menu_guide', 'parts' => [['kind' => 'settings', 'group' => 'guide']]],
             ['name' => 'economy', 'label' => 'settings_menu_economy', 'parts' => [['kind' => 'settings', 'group' => 'economy']]],
             ['name' => 'offline', 'label' => 'settings_menu_offline', 'parts' => [['kind' => 'settings', 'group' => 'offline']]],
             ['name' => 'assets', 'label' => 'settings_menu_assets', 'parts' => [['kind' => 'settings', 'group' => 'assets']]],
         ]],
-        ['name' => 'shortcodes', 'label' => 'admin_shortcodes', 'parts' => [['kind' => 'shortcodes']]],
+        // What belongs to the site itself: a client adds its own pages here (its appearance, its pages)
+        ['name' => 'site', 'label' => 'admin_site', 'children' => [
+            ['name' => 'shortcodes', 'label' => 'admin_shortcodes', 'parts' => [['kind' => 'shortcodes']]],
+        ]],
         ['name' => 'health', 'label' => 'admin_health', 'parts' => [['kind' => 'health']]],
     ];
 

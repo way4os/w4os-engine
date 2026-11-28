@@ -12,12 +12,12 @@ use W4OS\Engine\Api\Contract;
 use W4OS\Engine\Health\Health;
 use W4OS\Engine\I18n\Catalog;
 
-/** Every part of the pages of a tree: of a page, of its tabs, of the pages under it. */
+/** Every part of the pages of a tree: of a page, and of the pages under it. */
 function admin_parts(array $pages): array
 {
     $parts = [];
     foreach ($pages as $page) {
-        array_push($parts, ...($page['parts'] ?? []), ...array_merge(...array_column($page['tabs'] ?? [], 'parts') ?: [[]]), ...admin_parts($page['pages'] ?? []));
+        array_push($parts, ...($page['parts'] ?? []), ...admin_parts($page['children'] ?? []));
     }
 
     return $parts;
@@ -28,38 +28,45 @@ function admin_labels(array $pages): array
 {
     $labels = [];
     foreach ($pages as $page) {
-        array_push($labels, $page['label'], ...array_column($page['tabs'] ?? [], 'label'), ...admin_labels($page['pages'] ?? []));
+        array_push($labels, $page['label'], ...admin_labels($page['children'] ?? []));
     }
 
     return $labels;
 }
 
+/** The names of a tree, the pages under one after it between brackets: "avatars[models posts settings]". */
+function admin_names(array $pages): string
+{
+    return implode(' ', array_map(static fn(array $page): string => $page['name'] . (isset($page['children']) ? '[' . admin_names($page['children']) . ']' : ''), $pages));
+}
+
 describe('The admin of a site', function () {
-    test('is in the contract: its pages in the order of the menu, Settings after the Dashboard, Health last', function () {
+    test('is in the contract: its pages in the order of the menu, the grid the first page of settings, the health last', function () {
         $admin = Contract::document()['x-admin'];
         $pages = $admin['pages'];
 
-        expect(array_column($pages, 'name'))->toBe(['dashboard', 'settings', 'avatars', 'regions', 'simulators', 'services', 'shortcodes', 'health'])
+        expect(admin_names($pages))->toBe('dashboard grid connection simulators regions[map] avatars[models posts settings] services[helpers search guide economy offline assets] site[shortcodes] health')
             ->and($admin)->toBe(Admin::document())
-            // A page shows parts, or has tabs that do, or is a heading over pages
-            ->and(array_filter($pages, static fn(array $page): bool => count(array_intersect_key($page, ['parts' => 1, 'tabs' => 1, 'pages' => 1])) !== 1))->toBe([])
-            ->and(array_column($pages[1]['tabs'], 'name'))->toBe(['grid', 'connection', 'services'])
-            ->and(array_column($pages[2]['tabs'], 'name'))->toBe(['list', 'models', 'settings', 'posts'])
-            ->and(array_column($pages[3]['tabs'], 'name'))->toBe(['list', 'map'])
-            ->and(array_column($pages[5]['pages'], 'name'))->toBe(['search', 'guide', 'economy', 'offline', 'assets']);
+            // A page shows parts, has pages under it, or both; a heading has pages only. Nothing says how a client draws them
+            ->and(array_filter($pages, static fn(array $page): bool => !isset($page['parts']) && !isset($page['children'])))->toBe([])
+            ->and(array_column(array_filter($pages, static fn(array $page): bool => !isset($page['parts'])), 'name'))->toBe(['services', 'site'])
+            ->and(json_encode($admin))->not->toContain('"tabs"')->not->toContain('"pages":[{"name":"search"');
     });
 
-    test('says what each tab shows: a section of the form of the grid goes where it belongs, with the settings of the site that go with it', function () {
-        $pages = Admin::document()['pages'];
-        $tabs = static fn(int $page): array => array_column($pages[$page]['tabs'], 'parts', 'name');
+    test('says what each page shows: a section of the form of the grid goes where it belongs, with the settings of the site that go with it', function () {
+        $pages = array_column(Admin::document()['pages'], null, 'name');
+        $under = static fn(string $page): array => array_column($pages[$page]['children'], 'parts', 'name');
 
-        expect($tabs(1))->toBe([
-            'grid' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'links']]],
-            'connection' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]],
-            'services' => [['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]],
-        ])
-            ->and($tabs(2)['settings'])->toBe([['kind' => 'settings', 'group' => 'avatars'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']], ['kind' => 'site', 'section' => 'avatars']])
-            ->and($tabs(3))->toBe(['list' => [['kind' => 'list', 'type' => 'regions']], 'map' => [['kind' => 'settings', 'group' => 'map']]]);
+        expect($pages['grid']['parts'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'links']]])
+            // The connection, and nothing else: the one of the site, the Robust of the grid
+            ->and($pages['connection']['parts'])->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
+            // The address of the helpers with the services, apart
+            ->and($under('services')['helpers'])->toBe([['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]])
+            // All that is set about the avatars with the avatars: none of it left in the grid
+            ->and($under('avatars')['settings'])->toBe([['kind' => 'settings', 'group' => 'avatars'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']], ['kind' => 'site', 'section' => 'avatars']])
+            ->and($pages['regions']['parts'])->toBe([['kind' => 'list', 'type' => 'regions']])
+            ->and($under('regions'))->toBe(['map' => [['kind' => 'settings', 'group' => 'map']]])
+            ->and($pages['avatars']['parts'])->toBe([['kind' => 'list', 'type' => 'avatars']]);
     });
 
     test('names only what the contract has, each once: every list, every group of settings, every section of the grid and of the site', function () {
@@ -86,7 +93,7 @@ describe('The admin of a site', function () {
             ->and($groups)->toBe($settings)
             ->and($gridSections)->toBe($grid)
             ->and($siteSections)->toBe($site)
-            ->and(array_column($of('list'), 'type'))->toBe(['avatars', 'posts', 'regions', 'simulators']);
+            ->and(array_column($of('list'), 'type'))->toBe(['simulators', 'regions', 'avatars', 'posts']);
         foreach (array_column($of('list'), 'type') as $type) {
             // Of a grid, or of the machine (its simulators)
             expect($document['paths']["/grids/{grid}/$type"]['get']['x-list'] ?? $document['paths']["/$type"]['get']['x-list'] ?? null)->not->toBeNull($type);
@@ -119,12 +126,12 @@ describe('The admin of a site', function () {
             ->and(array_diff($texts, array_keys(Catalog::MESSAGES)))->toBe([]);
     });
 
-    test('names its pages and tabs by texts of the catalog, in plain words', function () {
+    test('names its pages by texts of the catalog, in plain words', function () {
         $labels = admin_labels(Admin::document()['pages']);
 
         expect(array_diff($labels, array_keys(Catalog::MESSAGES)))->toBe([])
-            ->and(array_map(static fn(string $key): string => (string) Catalog::MESSAGES[$key], ['admin_settings', 'admin_connection', 'admin_tab_list', 'admin_shortcodes', 'admin_health']))
-            ->toBe(['Settings', 'Connection', 'List', 'Shortcodes', 'Health']);
+            ->and(array_map(static fn(string $key): string => (string) Catalog::MESSAGES[$key], ['admin_connection', 'admin_site', 'admin_shortcodes', 'admin_health', 'site_helpers']))
+            ->toBe(['Connection', 'Site', 'Shortcodes', 'Health', 'Helpers']);
     });
 
     test('gives each group of the health report a title: a text of the catalog, never a code nor brackets', function () {
