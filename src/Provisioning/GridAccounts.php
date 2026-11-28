@@ -243,7 +243,11 @@ final class GridAccounts
         if (!InstanceConsoleService::send($instance, $lines)) {
             $this->ui->note(sprintf(_("Starting the grid '%s' to create the account."), $grid->nick()));
             [$code] = InstanceControl::run($this->ui, 'start', $grid->nick());
-            if ($code !== 0 || !InstanceConsoleService::send($instance, $lines)) {
+            // A start that failed told why: nothing more to say of its console
+            if ($code !== 0) {
+                return false;
+            }
+            if (!InstanceConsoleService::send($instance, $lines)) {
                 $this->ui->error(
                     sprintf(_("Could not reach the console of the grid '%s' to create the account."), $grid->nick()),
                 );

@@ -1816,6 +1816,78 @@ describe('quick setup, the database users', function () {
     });
 });
 
+describe('quick setup, the .NET runtime of the core', function () {
+    afterEach(fn() => QuickSetup::through());
+
+    /** A machine with a core, whose dotnet has the runtimes $list names when it is read. */
+    $machine = static function (string &$list): Machine {
+        $machine = new Machine();
+        quick_core($machine);
+        $current = $machine->environment;
+        $machine->environment = new Environment(
+            $current->layout, $current->processes, $current->launcher, $current->consoles, $current->clock, $current->reporter, $current->portMapping,
+            new W4OS\Engine\Runtime\RuntimeProbe(static function (string $command) use (&$list): string {
+                return str_contains($command, '--list-runtimes') ? $list : '/usr/bin/dotnet';
+            }),
+            $current->http,
+        );
+
+        return $machine;
+    };
+    /** The grids written on a machine. */
+    $written = static fn(Machine $machine): array => array_values(array_diff(glob("{$machine->etc}/grids/*", GLOB_ONLYDIR) ?: [], ["{$machine->etc}/grids/demo"]));
+
+    test('missing, is a row of the review and the first step of the run, as root by the client, before anything is written', function () use ($machine, $written) {
+        $list = "Microsoft.NETCore.App 9.0.1 [/usr/share/dotnet]\n";
+        $box = $machine($list);
+        quick_doubles();
+        $review = quick_until($box, 'review');
+        $step = quick_step($box, $review);
+        $nothing = $written($box);
+        $failed = quick_step($box, $step, ['error_text' => 'the download stalled'], 'failed');
+        $again = quick_step($box, $failed, ['error' => 'retry']);
+        $abort = quick_step($box, $failed, ['error' => 'abort']);
+        // Said done by the client, and still not there: a failure of the step, with what is missing
+        $still = quick_step($box, $step);
+        $list .= "Microsoft.NETCore.App 8.0.4 [/usr/local/share/dotnet]\n";
+        $done = quick_step($box, $step);
+
+        expect(array_column($review['rows'], 'value', 'label'))->toMatchArray(['.NET runtime' => '8 (to install)'])
+            ->and($step['action'])->toBe('step')
+            ->and($step['step'])->toMatchArray(['name' => 'install-dotnet', 'root' => true, 'label' => '.NET 8 runtime', 'args' => ['major' => 8], 'skippable' => false, 'number' => 1])
+            ->and($step['step']['count'])->toBeGreaterThanOrEqual(4)
+            ->and($nothing)->toBe([])
+            ->and($failed)->toMatchArray(['kind' => 'menu', 'name' => 'error', 'title' => '.NET 8 runtime failed', 'text' => 'the download stalled'])
+            ->and(array_column($failed['items'], 'label', 'key'))->toBe(['retry' => 'Retry', 'abort' => 'Abort'])
+            ->and($again['step']['name'])->toBe('install-dotnet')
+            ->and($abort)->toBe(['action' => 'abort', 'code' => 4, 'stopped' => true, 'error' => 'Stopped at your request. The .NET 8 runtime is not installed: nothing was made.'])
+            ->and($still['name'])->toBe('error')
+            ->and($still['text'])->toContain('OpenSim needs Microsoft.NETCore.App 8, which is not installed (installed: 9')
+            ->and($written($box))->toHaveCount(1)
+            ->and($done['action'])->toBe('quit');
+    });
+
+    test('there already, is no row and no step: the run starts at its databases', function () use ($machine, $written) {
+        $list = "Microsoft.NETCore.App 8.0.4 [/usr/share/dotnet]\nMicrosoft.NETCore.App 9.0.1 [/usr/share/dotnet]\n";
+        $box = $machine($list);
+        quick_doubles();
+        $review = quick_until($box, 'review');
+        $done = quick_step($box, $review);
+
+        expect(array_column($review['rows'], 'label'))->not->toContain('.NET runtime')
+            ->and($done['action'])->toBe('quit')
+            ->and($written($box))->toHaveCount(1);
+    });
+
+    test('is not asked before the questions of a new grid, on any system', function () use ($machine) {
+        $list = '';
+        $box = $machine($list);
+        quick_doubles();
+
+        expect(quick_step($box, quick_step($box, null), ['type' => 'grid'])['action'])->toBe('screen');
+    });
+});
+
 describe('quick setup, the folders of the install', function () {
     afterEach(fn() => QuickSetup::through());
 

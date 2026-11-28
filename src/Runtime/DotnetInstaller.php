@@ -19,6 +19,9 @@ final class DotnetInstaller
 {
     private const SCRIPT = 'https://builds.dotnet.microsoft.com/dotnet/scripts/v1/dotnet-install.sh';
 
+    /** The config of curl the script of Microsoft downloads with: a download that brings nothing for a minute is stopped, not waited on. */
+    public const CURLRC = "speed-limit = 1024\nspeed-time = 60\nretry-max-time = 300\n";
+
     /** @var \Closure(string):string */
     private \Closure $capture;
 
@@ -165,14 +168,16 @@ final class DotnetInstaller
             return false;
         }
         $script = sys_get_temp_dir() . '/dotnet-install-' . bin2hex(random_bytes(4)) . '.sh';
+        $curl = "$script.curl";
         try {
-            if (($this->run)('curl -fsSL ' . self::SCRIPT . ' -o ' . escapeshellarg($script)) !== 0) {
+            if (($this->run)('curl -fsSL --connect-timeout 20 --max-time 120 ' . self::SCRIPT . ' -o ' . escapeshellarg($script)) !== 0) {
                 $this->ui->error(_('Could not download dotnet-install.sh'));
 
                 return false;
             }
+            @mkdir($curl) && file_put_contents("$curl/.curlrc", self::CURLRC);
             $status = ($this->run)(
-                'bash ' .
+                'CURL_HOME=' . escapeshellarg($curl) . ' bash ' .
                     escapeshellarg($script) .
                     ' --runtime dotnet --channel ' .
                     escapeshellarg("$major.0") .
@@ -181,9 +186,11 @@ final class DotnetInstaller
             );
         } finally {
             is_file($script) && unlink($script);
+            is_file("$curl/.curlrc") && unlink("$curl/.curlrc");
+            is_dir($curl) && rmdir($curl);
         }
         if ($status !== 0) {
-            $this->ui->error(sprintf(_('.NET %d runtime installation failed'), $major));
+            $this->ui->error(sprintf(_('The .NET %d runtime was not installed: its download from Microsoft failed, or stalled and was stopped after a minute without data.'), $major));
 
             return false;
         }

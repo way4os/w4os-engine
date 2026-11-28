@@ -490,7 +490,7 @@ final class QuickSetup
                 return self::stopped($answers);
             }
 
-            return self::install($environment, array_replace($answers, ['vhosts' => Result::isTrue($given['vhosts'] ?? 'yes') ? 'yes' : 'no']));
+            return self::run($environment, array_replace($answers, ['vhosts' => Result::isTrue($given['vhosts'] ?? 'yes') ? 'yes' : 'no']));
         }
         if ($state['step'] === 'website') {
             return self::websiteRun($answers, $button, $given, $request);
@@ -550,6 +550,9 @@ final class QuickSetup
 
                 // What this machine misses first (its folders, a core), then the questions of the type
                 return ($prepare ? null : self::machine($environment, $answers)) ?? self::typed($environment, $answers, $prepare);
+
+            case 'runtime':
+                return self::runtimeRun($environment, $answers, $button, $given);
 
             case 'machine':
                 // The folders made as root by the client
@@ -765,7 +768,7 @@ final class QuickSetup
                     return self::screenReview($environment, $answers);
                 }
 
-                return $prepare ? self::prepared($environment, $answers) : self::install($environment, $answers);
+                return $prepare ? self::prepared($environment, $answers) : self::run($environment, $answers);
 
             case 'review':
                 // Lines of the review changed: checked as if they had been asked, then the review again with what is wrong
@@ -827,7 +830,7 @@ final class QuickSetup
                     return $folders;
                 }
 
-                return self::websiteLine($environment, $answers) ?? self::install($environment, $answers);
+                return self::websiteLine($environment, $answers) ?? self::run($environment, $answers);
         }
 
         return self::screenType($environment, [], '');
@@ -941,6 +944,10 @@ final class QuickSetup
         }
         if ($planned['identity'] !== ($configuration['identity'] ?? null)) {
             return ['action' => 'abort', 'error' => _('The prepared instance identity does not match its settings.')];
+        }
+        // Nobody there to have it installed: said before anything is written
+        if (self::runtimeMissing($environment) !== null) {
+            return ['action' => 'abort', 'error' => self::runtimeProblem($environment) . ' ' . _('Nothing was made.')];
         }
         $result = self::install($environment, $answers);
         // Its website step, nobody there to choose when it fails
@@ -1104,9 +1111,9 @@ final class QuickSetup
         if (!$core->exists()) {
             return $layout->coreRoot() === '' ? null : self::screenCore($environment, $answers, '');
         }
-        // The runtime the core targets, installed by the client where it can be for the whole system (Linux, as root); elsewhere
-        // what is missing is said by the start
-        if (PHP_OS_FAMILY === 'Linux' && !isset($answers['runtime_asked']) && $environment->probe->problem($core, $core->executable('OpenSim')) !== null) {
+        // The runtime the core targets, for a migration (its scenario has its own run), installed by the client where it can be for
+        // the whole system (Linux, as root); a new grid has it installed as the first step of its run (run())
+        if (($answers['then'] ?? '') === 'migrate' && PHP_OS_FAMILY === 'Linux' && !isset($answers['runtime_asked']) && $environment->probe->problem($core, $core->executable('OpenSim')) !== null) {
             return [
                 'action' => 'step',
                 'step' => ['name' => 'install-dotnet', 'root' => true, 'label' => _('.NET runtime'), 'done' => _('.NET runtime'), 'args' => [], 'skippable' => false, 'number' => 1, 'count' => 1],
@@ -1117,6 +1124,88 @@ final class QuickSetup
         }
 
         return null;
+    }
+
+    /** The core a new grid runs on, null when this machine has none yet. */
+    private static function runCore(Environment $environment): ?Core
+    {
+        $core = Core::latest($environment->layout->coreRoot()) ?? Core::at($environment->layout->coreDirectory());
+
+        return $core->exists() ? $core : null;
+    }
+
+    /** The .NET major the core of a new grid targets when this machine does not have it, null when it has (or the core runs on Mono). */
+    private static function runtimeMissing(Environment $environment): ?int
+    {
+        $core = self::runCore($environment);
+        $major = $core?->dotnetMajor('OpenSim');
+
+        return $core !== null && $major !== null && $environment->probe->problem($core, $core->executable('OpenSim')) !== null ? $major : null;
+    }
+
+    /** What the machine says of the runtime it misses. */
+    private static function runtimeProblem(Environment $environment): string
+    {
+        $core = self::runCore($environment);
+
+        return $core === null ? '' : (string) $environment->probe->problem($core, $core->executable('OpenSim'));
+    }
+
+    /** The run of a setup: the runtime its core misses installed first, as root by the client, then the setup made (install()). */
+    private static function run(Environment $environment, array $answers): array
+    {
+        $major = self::runtimeMissing($environment);
+
+        return $major === null ? self::install($environment, $answers) : self::runtimeStep($environment, ['runtime_step' => $major] + $answers);
+    }
+
+    /** The step that installs the runtime, the first of the run: nothing is written before it is there. */
+    private static function runtimeStep(Environment $environment, array $answers): array
+    {
+        $label = sprintf(_('.NET %d runtime'), (int) $answers['runtime_step']);
+
+        return [
+            'action' => 'step',
+            'step' => ['name' => 'install-dotnet', 'root' => true, 'label' => $label, 'args' => ['major' => (int) $answers['runtime_step']], 'skippable' => false, 'number' => 1, 'count' => self::runSteps($environment, $answers)],
+            'labels' => [$label],
+            'notice' => '',
+            'state' => self::encode('runtime', $answers),
+        ];
+    }
+
+    /** The runtime step done (the setup is made), or failed: again, or the run stopped with nothing made. */
+    private static function runtimeRun(Environment $environment, array $answers, string $button, array $given): array
+    {
+        $major = (int) ($answers['runtime_step'] ?? 0);
+        $label = sprintf(_('.NET %d runtime'), $major);
+        $choice = (string) ($given['error'] ?? '');
+        if ($choice === 'retry') {
+            return self::runtimeStep($environment, $answers);
+        }
+        if ($choice === 'abort' || in_array($button, ['back', 'quit'], true)) {
+            return ['action' => 'abort', 'code' => 4, 'stopped' => true, 'error' => _('Stopped at your request.') . ' ' . sprintf(_('The %s is not installed: nothing was made.'), $label)];
+        }
+        $error = $button === 'failed' ? (trim((string) ($given['error_text'] ?? '')) ?: _('the step failed')) : '';
+        // Said done, and still not there: a failure of the step, with what the machine misses
+        $error !== '' || self::runtimeMissing($environment) === null || ($error = self::runtimeProblem($environment));
+        if ($error !== '') {
+            return [
+                'action' => 'screen', 'kind' => 'menu', 'name' => 'error', 'title' => sprintf(_('%s failed'), $label), 'text' => $error, 'notice' => '',
+                'items' => [['key' => 'retry', 'label' => _('Retry'), 'note' => ''], ['key' => 'abort', 'label' => _('Abort'), 'note' => '']],
+                'value' => 'retry', 'buttons' => ['next' => _('OK'), 'back' => _('Abort')], 'state' => self::encode('runtime', $answers),
+            ];
+        }
+
+        return self::install($environment, $answers);
+    }
+
+    /** How many steps the run of these answers has: the runtime when it is installed, the databases, the config, the start, the website. */
+    private static function runSteps(Environment $environment, array $answers, ?GridPlan $plan = null): int
+    {
+        $remote = in_array(self::kindOf($environment, (string) ($answers['type'] ?? '')), ['remote', 'preset'], true);
+        $plan ??= $remote ? null : self::build($environment, self::answersOf(self::pinned($environment, $answers)))['plan'];
+
+        return (isset($answers['runtime_step']) ? 1 : 0) + 3 + ($plan !== null && $plan->webSite === 'website' ? 1 : 0);
     }
 
     /** What follows once the machine is ready: the scenario of the install chosen (migrate, in place), else the questions of the type. */
@@ -1875,6 +1964,9 @@ final class QuickSetup
             $admin === '' || $row($database, _('DB admin user'), $admin);
         }
 
+        // What the run installs by itself before anything else
+        ($major = self::runtimeMissing($environment)) === null || ($rows[] = ['section' => _('System'), 'label' => _('.NET runtime'), 'value' => sprintf(_('%d (to install)'), $major)]);
+
         return [...$rows, ...self::asideRows($environment), ...self::folderRows($environment, $answers)];
     }
 
@@ -2093,8 +2185,10 @@ final class QuickSetup
             self::$database ??
             static fn(GridPlan $db, UiInterface $said): int => (new DatabaseService($said))->ensure($db);
         // The steps of the run, numbered on the live line; the website, its last one, is the client's (kickstart)
-        $steps = 3 + ($plan !== null && $plan->webSite === 'website' ? 1 : 0);
-        $ui->stage(1, $steps, _('Databases'));
+        // The runtime installed before counts as the first step of the run
+        $first = isset($answers['runtime_step']) ? 2 : 1;
+        $steps = self::runSteps($environment, $answers, $plan);
+        $ui->stage($first, $steps, _('Databases'));
         foreach ($databases as $i => $db) {
             $ui->note(sprintf('%s (%d/%d)', $db->dbName, $i + 1, count($databases)));
             $code = $check($db, $ui);
@@ -2135,7 +2229,7 @@ final class QuickSetup
             // Everything written first, then each instance started once: Robust (for the account of the avatar) reads the roles of
             // the region at its first start, never started again for them; a standalone makes the account itself when it starts
             $later = $plan !== null && !$plan->standalone && $simulator->existingRegionConfig === '';
-            $ui->stage(2, $steps, _('Config'));
+            $ui->stage($first + 1, $steps, _('Config'));
             if ($plan !== null) {
                 $plan->enable = true;
                 $plan->start = !$later;
@@ -2150,7 +2244,7 @@ final class QuickSetup
             $provisioner = new SimulatorProvisioner($ui);
             $provisioner->apply($simulator, $environment);
             // Robust started for the account of the avatar, then the simulator: the start of the grid
-            $ui->stage(3, $steps, _('Start'));
+            $ui->stage($first + 2, $steps, _('Start'));
             if ($plan !== null) {
                 // The account of the avatar: Robust starts for it (GridAccounts), and makes it
                 if (!$plan->standalone) {

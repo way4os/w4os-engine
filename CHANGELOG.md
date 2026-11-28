@@ -2,6 +2,10 @@
 
 ### Unreleased
 
+- new (setup): the .NET runtime a core misses is a row of the review and the first step of the run, on Linux and macOS
+- fix (setup): a runtime step that fails gives Retry or Abort before anything is written; a prepared setup stops there too
+- fix (runtime): a download of Microsoft that brings nothing for a minute is stopped, and said
+- fix (setup): a grid that did not start says why once, nothing of its console after
 - change (setup): the database user menu lists the grid's own first, (recommended), then OpenSimulator's default
 - fix (start): what a start run by root makes for an instance (native links, add-ins, log config) is given to its account
 - fix (setup): the database user the machine keeps, chosen for a grid, takes its kept password without a question

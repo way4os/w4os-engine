@@ -187,6 +187,31 @@ describe('statements of an account', function () {
     });
 });
 
+describe('the account of an owner, made through the console of the grid', function () {
+    test('says nothing of the console when the start of the grid failed: the start told why', function () {
+        $machine = new W4OS\Engine\Testing\Machine();
+        $ui = new W4OS\Engine\Provisioning\NullUi();
+        $starts = [1, 0];
+        W4OS\Engine\Provisioning\InstanceControl::runThrough(static function () use (&$starts): array {
+            return [array_shift($starts), ''];
+        });
+        try {
+            $accounts = new W4OS\Engine\Provisioning\GridAccounts(new W4OS\Engine\Provisioning\DatabaseService($ui), $ui);
+            $failed = $accounts->create(Grid::find($machine->environment, 'demo'), 'Jane Doe', 'secret', 'jane@example.org');
+            $after = implode("\n", array_column($ui->said, 1));
+            // Started, and its console does not answer: that is said
+            $silent = $accounts->create(Grid::find($machine->environment, 'demo'), 'Jane Doe', 'secret', 'jane@example.org');
+        } finally {
+            W4OS\Engine\Provisioning\InstanceControl::runThrough(null);
+        }
+
+        expect($failed)->toBeFalse()
+            ->and($after)->not->toContain('Could not reach the console')
+            ->and($silent)->toBeFalse()
+            ->and(implode("\n", array_column($ui->said, 1)))->toContain("Could not reach the console of the grid 'demo' to create the account.");
+    });
+});
+
 describe('import', function () {
     /**
      * An importer over a grid that is a list of names, and a log of what was made.

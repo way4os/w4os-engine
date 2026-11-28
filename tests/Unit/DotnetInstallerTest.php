@@ -181,6 +181,25 @@ describe('.NET runtime', function () {
             ->and((string) end($commands))->toContain("--runtime dotnet --channel '8.0' --install-dir '/usr/local/share/dotnet'");
     });
 
+    test('bounds the downloads of the script of Microsoft, and says so when it fails: a download that stalls is stopped', function () {
+        $links = sys_get_temp_dir() . '/dotnet-links-' . bin2hex(random_bytes(4));
+        mkdir($links);
+        [$capture, $run, $ran] = dotnet_machine(
+            dotnet_tools(['/apt-cache policy .dotnet-runtime-8.0./' => "dotnet-runtime-8.0:\n  Candidate: (none)\n"]),
+            ['/--runtime dotnet/' => 1],
+        );
+        $ui = new DotnetUiFake();
+        $ok = (new DotnetInstaller($ui, $capture, $run, true, 'Linux', '', $links))->install(8);
+        $commands = $ran->getArrayCopy();
+
+        expect($ok)->toBeFalse()
+            ->and($commands[0])->toStartWith('curl -fsSL --connect-timeout 20 --max-time 120 ')
+            // What the script downloads follows a config of curl of its own: stopped when nothing comes for a minute
+            ->and((string) end($commands))->toMatch("#^CURL_HOME='[^']+' bash #")
+            ->and(DotnetInstaller::CURLRC)->toContain('speed-limit = 1024', 'speed-time = 60', 'retry-max-time = 300')
+            ->and($ui->said)->toContain('error: The .NET 8 runtime was not installed: its download from Microsoft failed, or stalled and was stopped after a minute without data.');
+    });
+
     test('is installed by a person who is not root only as far as telling them how', function () {
         [$capture, $run, $ran] = dotnet_machine(
             dotnet_tools(['/apt-cache policy .dotnet-runtime-8.0./' => "dotnet-runtime-8.0:\n  Candidate: 8.0.4-1\n"]),
@@ -229,7 +248,7 @@ describe('.NET runtime', function () {
                 ->and($commands[0])
                 ->toBe("apt-get install -y 'libicu72'")
                 ->and($commands[1])
-                ->toStartWith('curl -fsSL https://builds.dotnet.microsoft.com/dotnet/scripts/v1/dotnet-install.sh -o ')
+                ->toStartWith('curl -fsSL --connect-timeout 20 --max-time 120 https://builds.dotnet.microsoft.com/dotnet/scripts/v1/dotnet-install.sh -o ')
                 ->and($commands[2])
                 ->toContain("--runtime dotnet --channel '8.0' --install-dir '/usr/local/share/dotnet'")
                 ->and(readlink("$links/dotnet"))
