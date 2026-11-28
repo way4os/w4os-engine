@@ -77,18 +77,20 @@ final class BootService
      * instances run in sessions of their own, the agent only starts them.
      *
      * @param string $log where what the start says is kept
+     * @param string $path the PATH the command needs (its shell, PHP, the runtime): launchd gives an agent the one of the system alone
      * @throws \InvalidArgumentException for a command or a log that is not a full path
      */
-    public static function agent(string $command, string $log): string
+    public static function agent(string $command, string $log, string $path = ''): string
     {
         // A text of a property list: a path may hold spaces there, never a line break
-        foreach ([$command, $log] as $path) {
-            if (preg_match('#^/[^\r\n]+$#', $path) !== 1) {
-                throw new \InvalidArgumentException("not a full path: $path");
+        foreach ([$command, $log] as $file) {
+            if (preg_match('#^/[^\r\n]+$#', $file) !== 1) {
+                throw new \InvalidArgumentException("not a full path: $file");
             }
         }
         $text = static fn(string $value): string => htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
         $label = self::AGENT;
+        $environment = $path === '' || str_contains($path, "\n") ? '' : "\n\t<key>EnvironmentVariables</key>\n\t<dict>\n\t\t<key>PATH</key>\n\t\t<string>{$text($path)}</string>\n\t</dict>";
 
         return <<<PLIST
             <?xml version="1.0" encoding="UTF-8"?>
@@ -103,7 +105,7 @@ final class BootService
             \t\t<string>start</string>
             \t</array>
             \t<key>RunAtLoad</key>
-            \t<true/>
+            \t<true/>$environment
             \t<key>StandardOutPath</key>
             \t<string>{$text($log)}</string>
             \t<key>StandardErrorPath</key>

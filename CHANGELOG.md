@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (setup): the start at boot of an install the package does not start is a step of the run (install-service), a row of the review
 - new (service): one definition of the start at boot (BootService): the unit of systemd of the package or of a clone, the agent of launchd on macOS
 - change (messages): the setup, a migration and the databases say what is wrong, then each command on its own line; DB user, never user alone
 - change (messages): what is wrong on a line, each command or choice alone on the next (the start, the runtime, its installer)

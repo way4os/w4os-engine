@@ -588,6 +588,9 @@ final class QuickSetup
             case 'map-package':
                 return self::mapRun($environment, $answers, $button, $given);
 
+            case 'boot-service':
+                return self::bootRun($environment, $answers, $button, $given);
+
             case 'machine':
                 // The folders made as root by the client
                 if ($button === 'failed') {
@@ -1263,7 +1266,7 @@ final class QuickSetup
             return ['action' => 'abort', 'code' => 4, 'stopped' => true, 'error' => _('Stopped at your request.') . ' ' . _('Nothing was made.')];
         }
         if ($choice === 'skip') {
-            return self::install($environment, ['map' => false] + $answers);
+            return self::before($environment, ['map' => false, 'map_done' => true] + $answers);
         }
         $error = $button === 'failed' ? (trim((string) ($given['error_text'] ?? '')) ?: _('the step failed')) : '';
         // Said done, and the core still cannot write its tiles: a failure of the step
@@ -1276,7 +1279,7 @@ final class QuickSetup
             ];
         }
 
-        return self::install($environment, $answers);
+        return self::before($environment, ['map_done' => true] + $answers);
     }
 
     /** The run of a setup: the runtime its core misses installed first, as root by the client, then the setup made (install()). */
@@ -1288,11 +1291,95 @@ final class QuickSetup
         }
         // What the run installs first is counted with its steps from its first one
         ($package = self::mapPackageOf($environment, $answers)) === null || ($answers += ['map_step' => $package]);
+        self::bootState() !== 'install' || ($answers += ['boot_step' => true]);
+
+        return self::before($environment, $answers);
+    }
+
+    /** What the run installs before the setup is made, each in its turn: the runtime, the package of the 3D map, the start at boot. */
+    private static function before(Environment $environment, array $answers): array
+    {
         if (($major = self::runtimeMissing($environment)) !== null) {
             return self::runtimeStep($environment, ['runtime_step' => $major] + $answers);
         }
+        if (isset($answers['map_step']) && !isset($answers['map_done'])) {
+            return self::mapStep($environment, $answers);
+        }
+        if (isset($answers['boot_step']) && !isset($answers['boot_done'])) {
+            return self::bootStep($environment, $answers);
+        }
 
-        return $package === null ? self::install($environment, $answers) : self::mapStep($environment, $answers);
+        return self::install($environment, $answers);
+    }
+
+    /** How the grids of this install start at boot (null: read on the machine; the tests say). @var ?\Closure(): string */
+    public static ?\Closure $boot = null;
+
+    /**
+     * The start at boot of the grids here: `installed` (the unit of the package, or one a run before installed; on macOS the
+     * agent of the person), `install` (none yet: the run installs it), `none` (nothing here runs one: no systemd).
+     */
+    private static function bootState(): string
+    {
+        if (self::$boot !== null) {
+            return (self::$boot)();
+        }
+        if (PHP_OS_FAMILY === 'Darwin') {
+            return is_file((string) getenv('HOME') . '/Library/LaunchAgents/' . \W4OS\Engine\Runtime\BootService::AGENT . '.plist') ? 'installed' : 'install';
+        }
+        if (!is_dir('/run/systemd/system')) {
+            return 'none';
+        }
+        foreach (['/etc/systemd/system', '/usr/lib/systemd/system', '/lib/systemd/system'] as $directory) {
+            if (is_file("$directory/" . \W4OS\Engine\Runtime\BootService::UNIT)) {
+                return 'installed';
+            }
+        }
+
+        return 'install';
+    }
+
+    /** The command that installs the start at boot by hand: as root where it is a unit of systemd. */
+    private static function bootCommand(): string
+    {
+        return (PHP_OS_FAMILY === 'Darwin' ? '' : 'sudo ') . 'opensim service --install';
+    }
+
+    /** The step that installs the start at boot, by the client: skipped, the grid is made, started by hand after a boot. */
+    private static function bootStep(Environment $environment, array $answers): array
+    {
+        return [
+            'action' => 'step',
+            'step' => ['name' => 'install-service', 'root' => true, 'label' => _('Start at boot'), 'args' => [], 'skippable' => true, 'number' => 1 + (isset($answers['runtime_step']) ? 1 : 0) + (isset($answers['map_step']) ? 1 : 0), 'count' => self::runSteps($environment, $answers)],
+            'labels' => [_('Start at boot')],
+            'notice' => '',
+            'state' => self::encode('boot-service', $answers),
+        ];
+    }
+
+    /** The step of the start at boot done, or failed: again, without it (said in the summary), or the run stopped with nothing made. */
+    private static function bootRun(Environment $environment, array $answers, string $button, array $given): array
+    {
+        $choice = (string) ($given['error'] ?? '');
+        if ($choice === 'retry') {
+            return self::bootStep($environment, $answers);
+        }
+        if ($choice === 'abort' || in_array($button, ['back', 'quit'], true)) {
+            return ['action' => 'abort', 'code' => 4, 'stopped' => true, 'error' => _('Stopped at your request.') . ' ' . _('Nothing was made.')];
+        }
+        if ($choice === 'skip') {
+            return self::before($environment, ['boot_done' => true, 'boot_skipped' => true] + $answers);
+        }
+        if ($button === 'failed') {
+            return [
+                'action' => 'screen', 'kind' => 'menu', 'name' => 'error', 'title' => sprintf(_('%s failed'), _('Start at boot')),
+                'text' => trim((string) ($given['error_text'] ?? '')) ?: _('the step failed'), 'notice' => '',
+                'items' => [['key' => 'retry', 'label' => _('Retry'), 'note' => ''], ['key' => 'skip', 'label' => _('Skip'), 'note' => ''], ['key' => 'abort', 'label' => _('Abort'), 'note' => '']],
+                'value' => 'retry', 'buttons' => ['next' => _('OK'), 'back' => _('Abort')], 'state' => self::encode('boot-service', $answers),
+            ];
+        }
+
+        return self::before($environment, ['boot_done' => true] + $answers);
     }
 
     /** The step that installs the runtime, the first of the run: nothing is written before it is there. */
@@ -1336,7 +1423,7 @@ final class QuickSetup
             return self::resume($environment, $answers);
         }
 
-        return self::mapPackageOf($environment, $answers) === null ? self::install($environment, $answers) : self::mapStep($environment, $answers);
+        return self::before($environment, $answers);
     }
 
     /** How many steps the run of these answers has: the runtime when it is installed, the databases, the config, the start, the website. */
@@ -1349,7 +1436,7 @@ final class QuickSetup
         $remote = in_array(self::kindOf($environment, (string) ($answers['type'] ?? '')), ['remote', 'preset'], true);
         $plan ??= $remote ? null : self::build($environment, self::answersOf(self::pinned($environment, $answers)))['plan'];
 
-        return (isset($answers['runtime_step']) ? 1 : 0) + (isset($answers['map_step']) ? 1 : 0) + 3 + ($plan !== null && $plan->webSite === 'website' ? 1 : 0);
+        return (isset($answers['runtime_step']) ? 1 : 0) + (isset($answers['map_step']) ? 1 : 0) + (isset($answers['boot_step']) ? 1 : 0) + 3 + ($plan !== null && $plan->webSite === 'website' ? 1 : 0);
     }
 
     /** What follows once the machine is ready: the scenario of the install chosen (migrate, in place), else the questions of the type. */
@@ -2144,10 +2231,14 @@ final class QuickSetup
 
         // What the run installs by itself before anything else
         ($major = self::runtimeMissing($environment)) === null || ($rows[] = ['section' => _('System'), 'label' => _('.NET runtime'), 'value' => sprintf(_('%d (to install)'), $major)]);
+        // The start at boot where the run installs it
+        self::bootState() !== 'install' || ($rows[] = ['section' => _('System'), 'label' => _('Start at boot'), 'value' => PHP_OS_FAMILY === 'Darwin' ? _('on (installs a launchd agent)') : sprintf(_('on (installs %s)'), \W4OS\Engine\Runtime\BootService::UNIT)]);
 
         // The 3D map where the simulators of a new grid cannot draw it: left aside, with why
         $aside = self::asideRows($environment);
         ($why = self::map($environment)[2]) === '' || ($aside[] = ['section' => _('Left aside'), 'label' => _('3D map'), 'value' => $why]);
+        // The start at boot where nothing runs one
+        self::bootState() !== 'none' || ($aside[] = ['section' => _('Left aside'), 'label' => _('Start at boot'), 'value' => _('no systemd here')]);
 
         return [...$rows, ...$aside, ...self::folderRows($environment, $answers)];
     }
@@ -2370,7 +2461,7 @@ final class QuickSetup
             static fn(GridPlan $db, UiInterface $said): int => (new DatabaseService($said))->ensure($db);
         // The steps of the run, numbered on the live line; the website, its last one, is the client's (kickstart)
         // What was installed before (the runtime, the package of the 3D map) counts as the first steps of the run
-        $first = 1 + (isset($answers['runtime_step']) ? 1 : 0) + (isset($answers['map_step']) ? 1 : 0);
+        $first = 1 + (isset($answers['runtime_step']) ? 1 : 0) + (isset($answers['map_step']) ? 1 : 0) + (isset($answers['boot_step']) ? 1 : 0);
         $steps = self::runSteps($environment, $answers, $plan);
         $ui->stage($first, $steps, _('Databases'));
         foreach ($databases as $i => $db) {
@@ -2489,6 +2580,8 @@ final class QuickSetup
             ...$notes === [] ? [] : [''],
             sprintf('Grid       %s (%s)', $plan?->gridName ?? $grid?->name(), $plan?->gridNick ?? $grid?->nick()),
             sprintf('Login      http://%s:%d', $plan?->baseHostname ?? $grid?->baseHostname(), $plan?->publicPort ?? $grid?->publicPort()),
+            // The start at boot left out of the run: what installs it
+            ...(isset($answers['boot_skipped']) ? ['Boot       off', self::bootCommand()] : []),
         ];
         if ($site === '') {
             return ['action' => 'quit', 'message' => implode("\n", [...$head, sprintf('Owner      %s', $simulator->estateOwner)])];

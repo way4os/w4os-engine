@@ -52,7 +52,11 @@ describe('The start at boot', function () {
             ->toContain("<key>RunAtLoad</key>\n\t<true/>")
             ->toContain('<string>/Users/ada/Library/Logs/opensim-start.log</string>')
             // No master on macOS: nothing to keep alive, the instances run in their own sessions
-            ->not->toContain('KeepAlive');
+            ->not->toContain('KeepAlive')
+            // launchd gives an agent the PATH of the system alone: the one the command needs (its bash, PHP, the runtime) is said
+            ->not->toContain('EnvironmentVariables')
+            ->and(BootService::agent('/Users/ada/w/opensim-cli/bin/opensim', '/Users/ada/Library/Logs/opensim-start.log', '/usr/local/bin:/usr/bin:/bin'))
+            ->toContain("<key>EnvironmentVariables</key>\n\t<dict>\n\t\t<key>PATH</key>\n\t\t<string>/usr/local/bin:/usr/bin:/bin</string>\n\t</dict>");
     });
 
     test('refuses a command or an account that would break out of its line', function () {

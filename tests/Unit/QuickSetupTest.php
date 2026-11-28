@@ -1944,6 +1944,74 @@ describe('quick setup, the .NET runtime of the core', function () {
     });
 });
 
+describe('quick setup, the start at boot of an install the package does not start', function () {
+    afterEach(function () {
+        QuickSetup::through();
+        QuickSetup::$boot = static fn(): string => 'installed';
+    });
+
+    /** The grids written on a machine. */
+    $written = static fn(Machine $machine): array => array_values(array_diff(glob("{$machine->etc}/grids/*", GLOB_ONLYDIR) ?: [], ["{$machine->etc}/grids/demo"]));
+
+    test('is a row of the review and a step of the run, before anything is written; skipped, the summary gives its command', function () use ($written) {
+        $machine = new Machine();
+        quick_core($machine);
+        quick_doubles();
+        QuickSetup::$boot = static fn(): string => 'install';
+        $review = quick_until($machine, 'review');
+        $step = quick_step($machine, $review);
+        $nothing = $written($machine);
+        $failed = quick_step($machine, $step, ['error_text' => 'sudo: a password is required'], 'failed');
+        $again = quick_step($machine, $failed, ['error' => 'retry']);
+        $skipped = quick_step($machine, $failed, ['error' => 'skip']);
+
+        expect(array_column($review['rows'], 'value', 'label'))->toMatchArray(['Start at boot' => PHP_OS_FAMILY === 'Darwin' ? 'on (installs a launchd agent)' : 'on (installs opensim.service)'])
+            ->and($step['step'])->toMatchArray(['name' => 'install-service', 'root' => true, 'label' => 'Start at boot', 'args' => [], 'skippable' => true, 'number' => 1])
+            ->and(MigrationScenario::ROOT_STEPS)->toContain('install-service')
+            ->and($nothing)->toBe([])
+            ->and($failed)->toMatchArray(['kind' => 'menu', 'name' => 'error', 'title' => 'Start at boot failed', 'text' => 'sudo: a password is required'])
+            ->and(array_column($failed['items'], 'key'))->toBe(['retry', 'skip', 'abort'])
+            ->and($again['step']['name'])->toBe('install-service')
+            // Skipped: the grid is made, and the summary says what installs its start at boot
+            ->and($skipped['action'])->toBeIn(['quit', 'step'])
+            ->and($written($machine))->toHaveCount(1);
+    });
+
+    test('installed by the run, says nothing more; skipped, its line and its command end the summary of the grid', function () {
+        $summary = static function (bool $skip): string {
+            $machine = new Machine();
+            quick_core($machine);
+            quick_doubles();
+            QuickSetup::$boot = static fn(): string => 'install';
+            // Without a website, the summary is the end of the run
+            $review = quick_until($machine, 'review', form: quick_form(), options: ['helpers' => false]);
+            $step = quick_step($machine, $review);
+            $failed = quick_step($machine, $step, ['error_text' => 'no sudo'], 'failed');
+            $done = $skip ? quick_step($machine, $failed, ['error' => 'skip']) : quick_step($machine, $step);
+
+            return (string) ($done['message'] ?? '');
+        };
+
+        expect($summary(false))->toContain('Grid       ')->not->toContain('Boot')
+            ->and($summary(true))->toContain("Boot       off\n" . (PHP_OS_FAMILY === 'Darwin' ? '' : 'sudo ') . 'opensim service --install');
+    });
+
+    test('is not a step where the package, or a run before, has it; where nothing can run it, it is left aside and said', function () {
+        $machine = new Machine();
+        quick_core($machine);
+        quick_doubles();
+        QuickSetup::$boot = static fn(): string => 'installed';
+        $has = quick_until($machine, 'review');
+        QuickSetup::$boot = static fn(): string => 'none';
+        $none = quick_until($machine, 'review');
+        $done = quick_step($machine, $none);
+
+        expect(array_column($has['rows'], 'label'))->not->toContain('Start at boot')
+            ->and(array_column(array_filter($none['rows'], static fn(array $row): bool => $row['section'] === 'Left aside'), 'value', 'label'))->toMatchArray(['Start at boot' => 'no systemd here'])
+            ->and($done['action'])->not->toBe('step');
+    });
+});
+
 describe('quick setup, a grid written by a run that did not start it', function () {
     afterEach(function () {
         QuickSetup::through();
