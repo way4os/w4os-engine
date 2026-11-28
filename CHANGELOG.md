@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (layout): an upgrade goes through no folder its account owns; a migration asks for it (opensim-layout --follow)
 - change (setup): the DB admin user kept is not asked again while it manages the server
 - change (setup): the DB admin user of the machine (database-admin.rc) is for the account of the instances, not root alone
 - fix (setup): a release that cannot be downloaded gives its menu again with the reason, not the raw answer

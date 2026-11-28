@@ -54,25 +54,50 @@ describe('The units of the suite', function () {
             ->and($commands)->toBe(['systemctl daemon-reload', 'systemctl daemon-reload']);
     });
 
-    test('walk nothing of a folder its account owns already: an upgrade does not go through the data again', function () {
+    /** The layout made on folders this account owns already: [the folders it looked into for another account's files, its commands]. */
+    $owned = static function (bool $follow, array $foreign = []): array {
         $base = accounts_dir('owned');
         $me = (string) (posix_getpwuid(posix_geteuid())['name'] ?? '');
         mkdir("$base/etc/w4os", 0o755, true);
-        foreach (['etc/opensim', 'var/data', 'log', 'cache', 'core'] as $dir) {
+        foreach (['etc/opensim/grids', 'etc/opensim/presets', 'etc/opensim/opensim.d', 'etc/opensim/robust.d', 'var/data', 'var/cron', 'log', 'cache', 'core', 'backups'] as $dir) {
             is_dir("$base/$dir") || mkdir("$base/$dir", 0o755, true);
         }
         file_put_contents("$base/etc/w4os/w4os.conf", "[Defaults]\nSystemUser = $me\n");
-        $commands = [];
-        (new SystemLayout(new NullUi(), function (string $c) use (&$commands): int {
-            $commands[] = $c;
+        $commands = $walked = [];
+        SystemLayout::$holds = static function (string $dir, string $user) use (&$walked, $base, $foreign): bool {
+            $walked[] = substr($dir, strlen($base) + 1);
 
-            return 0;
-        }, fn() => true, true, fn() => false, "$base/etc/w4os/w4os.conf", new ServiceUnits("$base/systemd", static fn(): int => 0, false)))->prepare(new Layout([
-            'EtcRoot' => "$base/etc/opensim", 'VarRoot' => "$base/var", 'DataRoot' => "$base/var/data", 'LogsRoot' => "$base/log",
-            'CacheRoot' => "$base/cache", 'CoreRoot' => "$base/core", 'SystemUser' => $me,
-        ]));
+            return in_array(substr($dir, strlen($base) + 1), $foreign, true);
+        };
+        try {
+            (new SystemLayout(new NullUi(), function (string $c) use (&$commands): int {
+                $commands[] = $c;
 
-        expect(array_values(array_filter($commands, static fn(string $c): bool => str_starts_with($c, "find '$base/var/data'"))))->toBe([]);
+                return 0;
+            }, fn() => true, true, fn() => false, "$base/etc/w4os/w4os.conf", new ServiceUnits("$base/systemd", static fn(): int => 0, false)))->prepare(new Layout([
+                'EtcRoot' => "$base/etc/opensim", 'VarRoot' => "$base/var", 'DataRoot' => "$base/var/data", 'LogsRoot' => "$base/log",
+                'CacheRoot' => "$base/cache", 'CoreRoot' => "$base/core", 'BackupRoot' => "$base/backups", 'SiteRoot' => "$base/site", 'SystemUser' => $me,
+            ]), $follow);
+        } finally {
+            SystemLayout::$holds = null;
+        }
+
+        return [$walked, array_values(array_filter($commands, static fn(string $c): bool => str_starts_with($c, 'find '))), $base, $me];
+    };
+
+    test('walk nothing of a folder its account owns already: an upgrade does not go through the data again', function () use ($owned) {
+        [$walked, $finds] = $owned(false);
+
+        expect($walked)->toBe([])->and($finds)->toBe([]);
+    })->skip(fn() => !function_exists('posix_getpwuid'), 'posix is missing');
+
+    test('asked to follow, look once into each folder for what another account moved in, and give it', function () use ($owned) {
+        [$walked, $finds, $base, $me] = $owned(true, ['var']);
+
+        // A folder inside one looked into already (the data in the state, the grids in the config) is not gone through again
+        expect($walked)->toBe(['etc/w4os', 'etc/opensim', 'var', 'log', 'cache', 'core'])
+            ->and($finds)->toHaveCount(1)
+            ->and($finds[0])->toStartWith("find '$base/var' -mindepth 1 ! -user '$me'");
     })->skip(fn() => !function_exists('posix_getpwuid'), 'posix is missing');
 
     test('a folder its account owns is walked still when it holds what another account owns (moved in by a migration)', function () {

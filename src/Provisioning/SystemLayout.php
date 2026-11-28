@@ -21,6 +21,9 @@ final class SystemLayout
     /** Where the packaged cores are, before the default root of the layout. */
     public const PACKAGED_CORES = '/usr/share/opensim';
 
+    /** Whether a folder holds what another account owns (null: a walk of it). @var ?\Closure(string, string): bool */
+    public static ?\Closure $holds = null;
+
     /**
      * @param ?\Closure(string):int $run runs a command, returns its status (default: the shell)
      * @param ?\Closure(string):bool $userExists whether an account exists (default: the system's)
@@ -55,11 +58,12 @@ final class SystemLayout
     /**
      * Make the account, the folders and `w4os.conf` (left as it is when it exists; the `opensim.conf` of before w4os, in the
      * folder of the grids, moved to its place as it is), the folders given to the account it names, and the units of the suite run
-     * as that account. Run again when the account changes.
+     * as that account. Run again when the account changes. A folder its account owns already is not gone through (an upgrade),
+     * unless asked to ($follow): who moved files of another account in (a migration) has them given to the account.
      *
      * @return bool whether the layout is there at the end
      */
-    public function prepare(Layout $layout): bool
+    public function prepare(Layout $layout, bool $follow = false): bool
     {
         $root = $this->root ?? (function_exists('posix_geteuid') && posix_geteuid() === 0);
         if (!$root) {
@@ -110,6 +114,7 @@ final class SystemLayout
         $web = $layout->webUser();
         $webGroup = $layout->webGroup();
         $accounts = [self::SYSTEM => [$user, $group], self::WEB => [$web, $webGroup]];
+        $seen = [];
         foreach (self::folders($layout, $conf) as $dir => [$owner, $made]) {
             [$account, $accountGroup] = $accounts[$owner];
             // Its owner before; a folder its account owns may still hold what another one owns (moved in by a migration)
@@ -137,10 +142,16 @@ final class SystemLayout
             }
             // What it holds follows its account when that changes: what another account owns is given to it, the group with it when it
             // was that account's own (the group of the web server on the files of a grid stays); an install that exists is never here
-            if (($made || is_dir($dir)) && ($before !== $account || self::foreign($dir, $account))) {
+            if (!$made && !is_dir($dir)) {
+                continue;
+            }
+            // Asked to follow: looked into once, a folder inside one gone through for the same account is not again
+            $look = $follow && array_filter($seen[$account] ?? [], static fn(string $parent): bool => str_starts_with($dir, "$parent/")) === [];
+            if ($before !== $account || ($look && self::foreign($dir, $account))) {
                 $this->ui->note(sprintf(_('Giving %s to %s…'), $dir, $account));
                 $this->execute(self::follow($dir, $account, $accountGroup));
             }
+            ($before !== $account || $look) && ($seen[$account][] = rtrim($dir, '/'));
         }
         // The files of the grids the web server reads (the helpers): its group, whichever it is now
         foreach (glob("$etc/grids/*", GLOB_ONLYDIR) ?: [] as $grid) {
@@ -246,6 +257,9 @@ final class SystemLayout
     {
         if (!is_dir($dir)) {
             return false;
+        }
+        if (self::$holds !== null) {
+            return (self::$holds)($dir, $user);
         }
         $found = [];
         exec(sprintf('find %s -mindepth 1 ! -user %s -print -quit 2>/dev/null', ShellService::arg($dir), ShellService::arg($user)), $found);

@@ -1,9 +1,10 @@
 <?php
 
 /**
- * opensim-layout [SETTING=FOLDER...]: makes the system layout of the machine (the account the instances run as, the folders,
- * w4os.conf) when it is not there, as root. Run by the package after its installation; nothing is done twice. With folders given
- * (EtcRoot=/srv/opensim/etc), they are written in w4os.conf first and made.
+ * opensim-layout [--follow] [SETTING=FOLDER...]: makes the system layout of the machine (the account the instances run as, the
+ * folders, w4os.conf) when it is not there, as root. Run by the package after its installation; nothing is done twice. With
+ * folders given (EtcRoot=/srv/opensim/etc), they are written in w4os.conf first and made. With --follow, what the folders hold
+ * is given to their account too: asked by who moved files of another account in (a migration), never by an upgrade.
  */
 
 declare(strict_types=1);
@@ -31,7 +32,8 @@ if (!class_exists(SystemLayout::class)) {
 $ui = new NullUi(live: true);
 // The folders a person placed (EtcRoot=/srv/opensim/etc ...): written in w4os.conf first, or given to a file not made yet
 $roots = [];
-foreach (array_slice($argv, 1) as $argument) {
+$follow = in_array('--follow', $argv, true);
+foreach (array_diff(array_slice($argv, 1), ['--follow']) as $argument) {
     [$key, $path] = explode('=', $argument, 2) + ['', ''];
     $roots[$key] = $path;
 }
@@ -46,7 +48,7 @@ if (!is_file(Layout::systemFile())) {
         putenv(Layout::environmentName($key) . '=' . $path);
     }
 }
-$made = (new SystemLayout($ui))->prepare(Layout::resolve());
+$made = (new SystemLayout($ui))->prepare(Layout::resolve(), $follow);
 foreach ($ui->said as [$level, $message]) {
     $level === 'error' && fwrite(STDERR, "opensim-layout: $message\n");
 }
