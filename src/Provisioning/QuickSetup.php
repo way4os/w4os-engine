@@ -44,7 +44,8 @@ final class QuickSetup
             'groups' => ['label' => _('groups'), 'default' => true, 'implemented' => true, 'plan' => null, 'shown' => true, 'presets' => ['groups-hypergrid', 'groups-local', 'groups-local-hypergrid', 'groups-remote']],
             'search_module' => ['label' => _('search'), 'default' => true, 'implemented' => true, 'plan' => null, 'shown' => true, 'presets' => ['search']],
             'offline' => ['label' => _('offline messages'), 'default' => true, 'implemented' => true, 'plan' => null, 'shown' => true, 'presets' => ['offline-robust', 'offline-helpers']],
-            'map' => ['label' => _('3D map'), 'default' => false, 'implemented' => true, 'plan' => null, 'shown' => true, 'presets' => ['map-warp3d']],
+            // On wherever the simulators can draw it (map()): elsewhere off, and said
+            'map' => ['label' => _('3D map'), 'default' => self::map($environment)[0], 'implemented' => true, 'plan' => null, 'shown' => true, 'presets' => ['map-warp3d']],
             'ssl' => ['label' => 'SSL', 'default' => false, 'implemented' => false, 'plan' => null],
             'hypergrid' => [
                 'label' => 'Hypergrid',
@@ -229,6 +230,8 @@ final class QuickSetup
             $given = $answers[$name] ?? null;
             $chosen[$name] = Result::isTrue($given) || (Result::isFalse($given) ? false : $option['default']);
         }
+        // The 3D map only where the simulators can draw it, whatever is asked
+        $chosen['map'] = ($chosen['map'] ?? false) && self::map($environment)[0];
         $fromOptions = [];
         foreach ($options as $name => $option) {
             if ($option['plan'] === null && isset($option['presets'])) {
@@ -554,6 +557,9 @@ final class QuickSetup
             case 'runtime':
                 return self::runtimeRun($environment, $answers, $button, $given);
 
+            case 'map-package':
+                return self::mapRun($environment, $answers, $button, $given);
+
             case 'machine':
                 // The folders made as root by the client
                 if ($button === 'failed') {
@@ -732,6 +738,13 @@ final class QuickSetup
                 $answers = self::keep($answers, $given, array_keys($options), true);
                 if ($button === 'back') {
                     return ($answers['database_driver'] ?? 'mysql') === 'sqlite' ? self::screenForm($environment, $answers, '') : self::screenDbUser($environment, $answers, '');
+                }
+                // The 3D map asked where the simulators cannot draw it: off again, and why
+                [$drawn, , $why] = self::map($environment);
+                if (!$drawn && Result::isTrue($answers['map'] ?? false)) {
+                    unset($answers['map']);
+
+                    return self::screenOptions($environment, $answers, sprintf('%s: %s', $options['map']['label'], $why));
                 }
                 // What is served by the helpers puts them on, and the person is told
                 foreach ($options as $name => $option) {
@@ -1155,12 +1168,98 @@ final class QuickSetup
         return $core === null ? '' : (string) $environment->probe->problem($core, $core->executable('OpenSim'));
     }
 
+    /** The package that gives a core its 3D map (null: MapRenderer::package() of a core of the packages; the tests say). @var ?\Closure(string): ?string */
+    public static ?\Closure $mapPackage = null;
+
+    /**
+     * Whether the simulators of a new grid can draw the 3D map: where their core lets them write its tiles (its own folder of the
+     * tiles, a core in a folder their account writes), or once the package of a packaged core is installed; else why not.
+     *
+     * @return array{0:bool,1:?string,2:string} whether it is drawn, the package to install first, why it is not
+     */
+    private static function map(Environment $environment): array
+    {
+        $core = self::runCore($environment);
+        if ($core === null) {
+            return [false, null, ''];
+        }
+        $folder = dirname($core->bin());
+        $account = $environment->layout->systemUser();
+        $tiles = MapRenderer::hasFolderSetting($folder) ? MapRenderer::FOLDER : '';
+        if (MapRenderer::whyNotWarp3D($folder, $tiles, $account) === null) {
+            return [true, null, ''];
+        }
+        $package = self::$mapPackage !== null
+            ? (self::$mapPackage)($folder)
+            : (str_starts_with($folder, SystemLayout::PACKAGED_CORES . '/') && ShellService::commandExists('apt-get') ? MapRenderer::package($folder) : null);
+
+        return $package !== null ? [true, $package, ''] : [false, null, _('needs a newer OpenSimulator')];
+    }
+
+    /** Whether the 3D map is on for these answers: asked, or by default where it is drawn; never where it is not. */
+    private static function mapOn(Environment $environment, array $answers): bool
+    {
+        [$drawn] = self::map($environment);
+        $given = $answers['map'] ?? null;
+
+        return $drawn && (Result::isTrue($given) || !Result::isFalse($given));
+    }
+
+    /** The package the run installs for the 3D map of these answers, null when it is off or needs none. */
+    private static function mapPackageOf(Environment $environment, array $answers): ?string
+    {
+        return self::mapOn($environment, $answers) ? self::map($environment)[1] : null;
+    }
+
+    /** The step that installs the package of the 3D map, before anything is written: skipped, the grid takes the simple map. */
+    private static function mapStep(Environment $environment, array $answers): array
+    {
+        return [
+            'action' => 'step',
+            'step' => ['name' => 'install-packages', 'root' => true, 'label' => _('3D map'), 'args' => ['packages' => [(string) $answers['map_step']]], 'skippable' => true, 'number' => isset($answers['runtime_step']) ? 2 : 1, 'count' => self::runSteps($environment, $answers)],
+            'labels' => [_('3D map')],
+            'notice' => '',
+            'state' => self::encode('map-package', $answers),
+        ];
+    }
+
+    /** The step of the 3D map done (the setup is made), or failed: again, without it, or the run stopped with nothing made. */
+    private static function mapRun(Environment $environment, array $answers, string $button, array $given): array
+    {
+        $choice = (string) ($given['error'] ?? '');
+        if ($choice === 'retry') {
+            return self::mapStep($environment, $answers);
+        }
+        if ($choice === 'abort' || in_array($button, ['back', 'quit'], true)) {
+            return ['action' => 'abort', 'code' => 4, 'stopped' => true, 'error' => _('Stopped at your request.') . ' ' . _('Nothing was made.')];
+        }
+        if ($choice === 'skip') {
+            return self::install($environment, ['map' => false] + $answers);
+        }
+        $error = $button === 'failed' ? (trim((string) ($given['error_text'] ?? '')) ?: _('the step failed')) : '';
+        // Said done, and the core still cannot write its tiles: a failure of the step
+        $error !== '' || self::map($environment)[1] === null || ($error = sprintf(_('%s is not installed.'), (string) $answers['map_step']));
+        if ($error !== '') {
+            return [
+                'action' => 'screen', 'kind' => 'menu', 'name' => 'error', 'title' => sprintf(_('%s failed'), _('3D map')), 'text' => $error, 'notice' => '',
+                'items' => [['key' => 'retry', 'label' => _('Retry'), 'note' => ''], ['key' => 'skip', 'label' => _('Skip'), 'note' => ''], ['key' => 'abort', 'label' => _('Abort'), 'note' => '']],
+                'value' => 'retry', 'buttons' => ['next' => _('OK'), 'back' => _('Abort')], 'state' => self::encode('map-package', $answers),
+            ];
+        }
+
+        return self::install($environment, $answers);
+    }
+
     /** The run of a setup: the runtime its core misses installed first, as root by the client, then the setup made (install()). */
     private static function run(Environment $environment, array $answers): array
     {
-        $major = self::runtimeMissing($environment);
+        // What the run installs first is counted with its steps from its first one
+        ($package = self::mapPackageOf($environment, $answers)) === null || ($answers += ['map_step' => $package]);
+        if (($major = self::runtimeMissing($environment)) !== null) {
+            return self::runtimeStep($environment, ['runtime_step' => $major] + $answers);
+        }
 
-        return $major === null ? self::install($environment, $answers) : self::runtimeStep($environment, ['runtime_step' => $major] + $answers);
+        return $package === null ? self::install($environment, $answers) : self::mapStep($environment, $answers);
     }
 
     /** The step that installs the runtime, the first of the run: nothing is written before it is there. */
@@ -1200,7 +1299,7 @@ final class QuickSetup
             ];
         }
 
-        return self::install($environment, $answers);
+        return self::mapPackageOf($environment, $answers) === null ? self::install($environment, $answers) : self::mapStep($environment, $answers);
     }
 
     /** How many steps the run of these answers has: the runtime when it is installed, the databases, the config, the start, the website. */
@@ -1209,7 +1308,7 @@ final class QuickSetup
         $remote = in_array(self::kindOf($environment, (string) ($answers['type'] ?? '')), ['remote', 'preset'], true);
         $plan ??= $remote ? null : self::build($environment, self::answersOf(self::pinned($environment, $answers)))['plan'];
 
-        return (isset($answers['runtime_step']) ? 1 : 0) + 3 + ($plan !== null && $plan->webSite === 'website' ? 1 : 0);
+        return (isset($answers['runtime_step']) ? 1 : 0) + (isset($answers['map_step']) ? 1 : 0) + 3 + ($plan !== null && $plan->webSite === 'website' ? 1 : 0);
     }
 
     /** What follows once the machine is ready: the scenario of the install chosen (migrate, in place), else the questions of the type. */
@@ -1711,7 +1810,11 @@ final class QuickSetup
                 'name' => $name,
                 'label' => $option['label'],
                 'checked' => Result::isTrue($given) || (Result::isFalse($given) ? false : $option['default']),
-                'note' => $option['implemented'] ? '' : _('not implemented'),
+                'note' => match (true) {
+                    !$option['implemented'] => _('not implemented'),
+                    $name === 'map' => self::map($environment)[2],
+                    default => '',
+                },
             ];
         }
 
@@ -1980,6 +2083,11 @@ final class QuickSetup
             $on = Result::isTrue($given) || (Result::isFalse($given) ? false : $option['default']);
             $row(_('Options'), $option['label'], $on ? $onOff['yes'] : $onOff['no'], $name, $on ? 'yes' : 'no', ['options' => $onOff]);
         }
+        // The 3D map, asked with the options, is said again when it is on: the run may install its package
+        if (self::mapOn($environment, $answers)) {
+            $package = self::mapPackageOf($environment, $answers);
+            $row(_('Options'), _('3D map'), $package === null ? $onOff['yes'] : sprintf(_('on (installs %s)'), $package));
+        }
         $database = _('Database');
         $sqlite = $simulator->databasePlan()->dbDriver === 'sqlite';
         $row($database, _('Server'), $sqlite ? 'SQLite' : "{$plan->dbHost} (MariaDB)", $sqlite ? null : 'database_host', $plan->dbHost);
@@ -1996,7 +2104,11 @@ final class QuickSetup
         // What the run installs by itself before anything else
         ($major = self::runtimeMissing($environment)) === null || ($rows[] = ['section' => _('System'), 'label' => _('.NET runtime'), 'value' => sprintf(_('%d (to install)'), $major)]);
 
-        return [...$rows, ...self::asideRows($environment), ...self::folderRows($environment, $answers)];
+        // The 3D map where the simulators of a new grid cannot draw it: left aside, with why
+        $aside = self::asideRows($environment);
+        ($why = self::map($environment)[2]) === '' || ($aside[] = ['section' => _('Left aside'), 'label' => _('3D map'), 'value' => $why]);
+
+        return [...$rows, ...$aside, ...self::folderRows($environment, $answers)];
     }
 
     /** The rows of the review a person reads: what is made (the grid, its login, its website, its simulator and region, its owner). */
@@ -2214,8 +2326,8 @@ final class QuickSetup
             self::$database ??
             static fn(GridPlan $db, UiInterface $said): int => (new DatabaseService($said))->ensure($db);
         // The steps of the run, numbered on the live line; the website, its last one, is the client's (kickstart)
-        // The runtime installed before counts as the first step of the run
-        $first = isset($answers['runtime_step']) ? 2 : 1;
+        // What was installed before (the runtime, the package of the 3D map) counts as the first steps of the run
+        $first = 1 + (isset($answers['runtime_step']) ? 1 : 0) + (isset($answers['map_step']) ? 1 : 0);
         $steps = self::runSteps($environment, $answers, $plan);
         $ui->stage($first, $steps, _('Databases'));
         foreach ($databases as $i => $db) {

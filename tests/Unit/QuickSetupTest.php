@@ -1033,7 +1033,8 @@ describe('quick setup, the scenario', function () {
         $wrong = quick_step($machine, $changed, ['private_port' => 'abc'], 'edit');
         $rows = array_column($changed['rows'], 'value', 'name');
 
-        expect(array_values(array_unique(array_column($review['rows'], 'section'))))->toBe(['Grid', 'Simulator', 'Web', 'Options', 'Database', 'Folders'])
+        // The machine of the tests has no core that draws the 3D map: left aside, said
+        expect(array_values(array_unique(array_column($review['rows'], 'section'))))->toBe(['Grid', 'Simulator', 'Web', 'Options', 'Database', 'Left aside', 'Folders'])
             ->and($review['buttons'])->toBe(['next' => 'Start', 'back' => 'Back'])
             ->and($changed['kind'])->toBe('review')
             ->and([$rows['private_port'], $rows['simulator_ports']])->toBe(['8199', '9100 http, 9101 udp, 9104 console'])
@@ -1215,7 +1216,7 @@ describe('quick setup, the scenario', function () {
             ->and(array_column($options['items'], 'checked', 'name'))
             ->toBe(['profiles' => true, 'groups' => true, 'search_module' => true, 'offline' => true, 'map' => false])
             ->and(array_filter(array_column($options['items'], 'note', 'name')))
-            ->toBe([])
+            ->toBe(['map' => 'needs a newer OpenSimulator'])
             ->and($review)
             ->toMatchArray(['kind' => 'review', 'title' => 'Review'])
             ->and($review['buttons']['next'])
@@ -1941,6 +1942,90 @@ describe('quick setup, the .NET runtime of the core', function () {
 
         expect(quick_step($box, quick_step($box, null), ['type' => 'grid'])['action'])->toBe('screen');
     });
+});
+
+describe('quick setup, the 3D map of a new grid', function () {
+    afterEach(function () {
+        QuickSetup::through();
+        QuickSetup::$mapPackage = null;
+    });
+
+    /** The assembly of a core that reads where its tiles go (MapRenderer::hasFolderSetting()), or one that does not. */
+    $modules = static function (Machine $machine, bool $folder): void {
+        quick_core($machine);
+        file_put_contents($machine->core . '/bin/OpenSim.Region.CoreModules.dll', $folder ? implode('', array_map(static fn(string $c): string => "$c\0", str_split('MapTilesDirectory'))) : 'none');
+    };
+    /** The grids written on a machine. */
+    $written = static fn(Machine $machine): array => array_values(array_diff(glob("{$machine->etc}/grids/*", GLOB_ONLYDIR) ?: [], ["{$machine->etc}/grids/demo"]));
+
+    test('is on by default where the core can draw it, a row of the review, its preset laid', function () use ($modules, $written) {
+        $machine = new Machine();
+        $modules($machine, true);
+        quick_doubles();
+        $options = quick_until($machine, 'checks');
+        $review = quick_until($machine, 'review');
+        $done = quick_step($machine, $review);
+        $grid = $written($machine)[0] ?? '';
+
+        expect(array_column($options['items'], 'checked', 'name')['map'])->toBeTrue()
+            ->and(array_column($options['items'], 'note', 'name')['map'])->toBe('')
+            ->and(array_column($review['rows'], 'value', 'label'))->toMatchArray(['3D map' => 'on'])
+            ->and($done['action'])->toBe('quit')
+            ->and((string) file_get_contents("$grid/OpenSim.ini"))->toContain('MapImageModule = "Warp3DImageModule"');
+    });
+
+    test('has the package of a packaged core installed as a step of the run, before anything is written; skipped, the grid is made without it', function () use ($modules, $written) {
+        $machine = new Machine();
+        $modules($machine, false);
+        // A core of the packages that cannot write its tiles yet: its add-on package gives it
+        QuickSetup::$mapPackage = static fn(string $core): ?string => 'opensim-0.9.3.0-maptiles';
+        chmod($machine->core . '/bin', 0o555);
+        try {
+            quick_doubles();
+            $options = quick_until($machine, 'checks');
+            $review = quick_until($machine, 'review');
+            $step = quick_step($machine, $review);
+            $nothing = $written($machine);
+            $failed = quick_step($machine, $step, ['error_text' => 'E: Unable to locate package'], 'failed');
+            $again = quick_step($machine, $failed, ['error' => 'retry']);
+            $skipped = quick_step($machine, $failed, ['error' => 'skip']);
+        } finally {
+            chmod($machine->core . '/bin', 0o755);
+        }
+        $grid = $written($machine)[0] ?? '';
+
+        expect(array_column($options['items'], 'checked', 'name')['map'])->toBeTrue()
+            ->and(array_column($review['rows'], 'value', 'label'))->toMatchArray(['3D map' => 'on (installs opensim-0.9.3.0-maptiles)'])
+            ->and($step['step'])->toMatchArray(['name' => 'install-packages', 'root' => true, 'label' => '3D map', 'args' => ['packages' => ['opensim-0.9.3.0-maptiles']], 'skippable' => true, 'number' => 1])
+            ->and($nothing)->toBe([])
+            ->and($failed)->toMatchArray(['kind' => 'menu', 'name' => 'error', 'title' => '3D map failed', 'text' => 'E: Unable to locate package'])
+            ->and(array_column($failed['items'], 'key'))->toBe(['retry', 'skip', 'abort'])
+            ->and($again['step']['name'])->toBe('install-packages')
+            // Skipped: the grid is made, with the simple map
+            ->and($skipped['action'])->toBe('quit')
+            ->and((string) file_get_contents("$grid/OpenSim.ini"))->not->toContain('Warp3DImageModule');
+    })->skip(fn() => function_exists('posix_geteuid') && posix_geteuid() === 0, 'root writes everywhere');
+
+    test('is off where the core cannot draw it, said in the options and in the review, refused when asked', function () use ($modules) {
+        $machine = new Machine();
+        $modules($machine, false);
+        chmod($machine->core . '/bin', 0o555);
+        try {
+            quick_doubles();
+            $options = quick_until($machine, 'checks');
+            $asked = quick_step($machine, $options, ['map' => true]);
+            $review = quick_until($machine, 'review');
+        } finally {
+            chmod($machine->core . '/bin', 0o755);
+        }
+        $aside = array_column(array_filter($review['rows'], static fn(array $row): bool => $row['section'] === 'Left aside'), 'value', 'label');
+
+        expect(array_column($options['items'], 'checked', 'name')['map'])->toBeFalse()
+            ->and(array_column($options['items'], 'note', 'name')['map'])->toBe('needs a newer OpenSimulator')
+            ->and($asked)->toMatchArray(['kind' => 'checks'])
+            ->and($asked['notice'])->toContain('3D map', 'needs a newer OpenSimulator')
+            ->and($aside)->toBe(['3D map' => 'needs a newer OpenSimulator']);
+    })->skip(fn() => function_exists('posix_geteuid') && posix_geteuid() === 0, 'root writes everywhere');
 });
 
 describe('quick setup, the folders of the install', function () {

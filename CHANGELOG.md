@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- change (setup): the 3D map is on by default for a new grid wherever its simulators can draw it; elsewhere off, and said
+- new (setup): the package of the 3D map of a packaged core is a step of the run of a new grid (Retry, Skip, Abort)
 - change (setup): the database user proposed for a new grid is the recommended one, or one defined before; never by what the server has
 - fix (setup): no DB admin user asked where the account running the setup manages the server by itself (root, a socket login)
 - new (setup): the .NET runtime a core misses is a row of the review and the first step of the run, on Linux and macOS
