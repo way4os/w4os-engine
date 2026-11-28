@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- new (contract): x-admin, the admin of a site said once: its menu, what each page and tab shows, the form of the site's own settings
+- new (health): each group of the report has its title, a text of the catalog (label, params)
 - fix (instances): the link that enables an instance, made by root (a migration), is given to the account of the instances
 - fix (config): the ._ files of macOS and .DS_Store are never taken for a config, a template of an option or a file to copy
 - new (grids): a command or a request names a grid by its nick or by its name, whatever its capitals and spaces (Grid::called())

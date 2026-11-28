@@ -40,7 +40,8 @@ describe('The texts of the health', function () {
     })->depends('are sentences of the catalog, their key and their values given with each line');
 
     test('are all in every language', function () {
-        $keys = array_filter(array_keys(Catalog::MESSAGES), static fn(string $key): bool => str_starts_with($key, 'health_'));
+        // The ones waiting for their translation apart (Catalog::PENDING: English until then, its own test holds the list)
+        $keys = array_filter(array_keys(Catalog::MESSAGES), static fn(string $key): bool => str_starts_with($key, 'health_') && !in_array($key, Catalog::PENDING, true));
         $missing = [];
         foreach (['fr_FR', 'de_DE', 'it_IT', 'nl_NL', 'pt_BR', 'cy_GB'] as $locale) {
             foreach ($keys as $key) {

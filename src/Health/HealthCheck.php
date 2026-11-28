@@ -192,7 +192,8 @@ final class HealthCheck
             }
         }
 
-        return $groups;
+        // Each group its title, a text of the catalog
+        return array_map(Health::titled(...), $groups);
     }
 
     /**

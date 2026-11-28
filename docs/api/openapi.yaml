@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: b23872c
+  version: 4c4a0f2
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -21,6 +21,8 @@ info:
     The API is closed: what manages the machine and the grids (the resources, the tasks, the health) needs an API key, sent as `Authorization: Bearer <key>`. A key is made on the machine and shown once: `opensim api-key create <label>`; `opensim api-key list` lists them without what opens them, `opensim api-key revoke <label>` (or its id) closes one. A key opens everything for now. To try the API from this documentation, open the [test page](try.html), enter the address of the API and click Authorize.
 
     What the viewers, the simulators and the visitors of a site call needs none (the message of the day, the guide, the pictures, the status of the grid, the pages): the operations marked as open. The calls in a format of OpenSimulator and the viewers (search, registration, offline messages, currency, land tools) are protected by what the protocol has: the secure session of an avatar, the secret of a region, the key of the money server.
+
+    The admin of a site is said once, for every site (`x-admin`, at the root): `pages`, the pages of its menu in their order, each showing `parts`, or having `tabs` that do, or being a heading over `pages`; a part is by its `kind` the dashboard, a list (`type`), the form of a group of settings (`group`, and the `sections` of it to show there), a section of the settings of the site (`section`), the health report or the shortcodes. `site` is the form of the settings a site has of its own (its connection to the grid, the address of its helpers, who manages), as any `x-form`: the site only stores the values. The labels are keys of the catalog.
 servers:
   -
     url: /
@@ -10055,7 +10057,7 @@ paths:
                     properties:
                       type: { const: health }
                       id: { type: string }
-                      attributes: { type: object, properties: { checkedAt: { type: integer, description: 'When it was checked, all of it (Unix time); each line has its own (`checkedAt` of a line), a line checked alone later' }, cached: { type: boolean, description: 'The last check kept, not one made for this request' }, level: { type: string, enum: [ok, slow, error, none], description: 'error when a row is, else slow when one is, else ok when one is, else none (nothing to ask)' }, groups: { type: array, items: { type: object, properties: { file: { type: string, description: 'The file the section is in' }, title: { type: string, description: 'The section' }, rows: { type: array, items: { type: object, properties: { id: { type: string, description: 'The id of the line, to check it again alone (`getHealthCheck`)' }, label: { type: string, description: 'The setting as the ini file writes it (its key), the page, or what an install needs' }, kind: { type: string, description: 'What the line is, which says its fields: `address` (asked: `url`, `expectedStatus`, `status`, `ms`...), `value` (a setting that is not an address, shown: `text`), `secret` (never shown, only whether it is `set`), `requirement` (an extension of PHP: `installed`, `version`), `folder` (`path`, `exists`, `writable`), `file` (`path`, `readable`), `option` (the options of the grid a simulator has: `missing`, `fix`), `module` (a module enabled for the install that a simulator does not set up, kept off at its start: `module`, `missing`, `fix`), `runtime` (an instance running on a .NET major other than the one its core targets, its asset cache broken: `running`, `target`, `fix`)', enum: [address, value, secret, requirement, folder, file, option, module, runtime] }, reason: { type: string, description: 'Why a line is not asked, a key of the catalog: `health_unset`, not set, so neither served nor tested' }, url: { type: string, description: 'The address asked (an address)' }, text: { type: string, description: 'A value that is not an address, shown as it is' }, set: { type: boolean, description: 'Whether a secret is set (a secret)' }, installed: { type: boolean, description: 'Whether an extension is installed (a requirement)' }, version: { type: [string, 'null'], description: 'Its version, null for a polyfill (a requirement)' }, path: { type: string, description: 'Where it is (a folder, a file)' }, exists: { type: boolean, description: 'Whether the folder is there (a folder)' }, writable: { type: boolean, description: 'Whether this user writes in it, or can make it (a folder)' }, readable: { type: boolean, description: 'Whether this user reads it (a file)' }, missing: { type: array, description: 'The options of the grid the simulator misses (an option), the settings it misses ("[Gloebit] GLBKey", a module)' }, module: { type: string, description: 'The module (a module): gloebit' }, running: { type: integer, description: 'The .NET major the instance runs on (a runtime)' }, target: { type: integer, description: 'The .NET major its core targets (a runtime)' }, fix: { type: string, description: 'The operation that repairs it: `POST /grids/{grid}/options/repair` (an option), `PATCH /grids/{grid}/settings/economy` (Gloebit), `sudo opensim install-dotnet 8` then a restart of the instance (a runtime: a command of the machine)' }, display: { type: string, description: 'The address as the config writes it, when the one asked differs (a profile with [AGENT_NAME], asked with the name of an avatar)' }, tag: { type: string, description: 'How it was asked or what it is, in English (without data, with valid post data, Web search): its key in `texts`' }, texts: { type: object, description: 'The texts of the line that are sentences of the catalog, by field (`status`, `tag`, `detail`, `text`): their `key` (`health_*`) and their `params`, the values of its placeholders, for a site to say them in its language (`W4OS\Engine\Health\Health::translate()`); a field it has not is shown as it is' }, level: { type: string, description: 'ok: it is as it should (an address answers as it should, a folder is writable...); slow: an address took longer than the timeout (3 s) and answered as it should when asked again, longer (10 s), a page made after a deploy; error: it is not; unset: not set, so neither served nor tested (`reason`); none: nothing to check (a value shown)', enum: [ok, slow, error, unset, none] }, status: { type: string, description: 'What was found, in English (its key in `texts`): the HTTP code or the error of curl (an address), installed 8.3 (a requirement), writable, readable, set, as the grid says, missing...' }, ms: { type: [integer, 'null'], description: 'How long it took to answer, in milliseconds (an address)' }, detail: { type: string, description: 'More on it: the error of curl, what get_grid_info says when it differs, the file or folder a row is about' }, expectedStatus: { type: string, description: 'What the address must answer: `2xx` for a page, the codes expected of it (`400, 405` for a service asked without data, `418` for an address that is not a page), `3xx` for one that must send elsewhere' }, expectedLocation: { type: string, description: 'Where an address that must send elsewhere must send to: the registration page, for the profile of a site asked signed out, as the check is' }, location: { type: string, description: 'Where the address led (its redirections followed), or where it sends to (one that must send elsewhere), when it is not the address asked' }, context: { type: object, description: 'The full context of a setting, which says what it is (the same key is several things: SearchURL of [LoginService] is the web search of the viewers, of [Search] the search the simulators ask): `instance` (robust, opensim, moneyserver; grid_info for what the grid says), `file` (the file of the grid it was read in), `section`, `key`' }, expected: { type: string, description: 'What a wrong or missing address should be, as the options of the grid write it (its constants read): a site says should be this, is that' }, snippet: { type: string, description: 'The line to write in the file of the group (`file`) for it, its section first, as the options of the grid write it (its constants as references)' }, name: { type: string, description: 'What the setting or the page is, a key of the catalog (`setting_<name>`): a site shows it, with the key of the row in small' }, description: { type: string, description: 'What it is for, a key of the catalog (`setting_<name>_help`)' }, thirdParty: { type: boolean, description: 'A service that does not answer and that an application of its own serves (the helpers of the engine, or another one), not the helpers of the grid: `health_third_party` says it' }, checkedAt: { type: integer, description: 'When this line was checked (Unix time): with all of them (`checkedAt` of the health), or alone later (`getHealthCheck`, which always checks it now)' }, cert: { type: boolean, description: 'The certificate of the address is one this server does not trust (expired, self-signed, another name): told apart, it does not change the level, what counts is what the address answers' } } } } } } } } }
+                      attributes: { type: object, properties: { checkedAt: { type: integer, description: 'When it was checked, all of it (Unix time); each line has its own (`checkedAt` of a line), a line checked alone later' }, cached: { type: boolean, description: 'The last check kept, not one made for this request' }, level: { type: string, enum: [ok, slow, error, none], description: 'error when a row is, else slow when one is, else ok when one is, else none (nothing to ask)' }, groups: { type: array, items: { type: object, properties: { label: { type: string, description: 'The title of the group: a key of the catalog (`health_group_...`), its values in `params`' }, params: { type: object, description: 'The values the title takes: `file` and `section` of a group of settings, `name` of a group without a title of its own' }, file: { type: string, description: 'The file the section is in' }, title: { type: string, description: 'The section' }, rows: { type: array, items: { type: object, properties: { id: { type: string, description: 'The id of the line, to check it again alone (`getHealthCheck`)' }, label: { type: string, description: 'The setting as the ini file writes it (its key), the page, or what an install needs' }, kind: { type: string, description: 'What the line is, which says its fields: `address` (asked: `url`, `expectedStatus`, `status`, `ms`...), `value` (a setting that is not an address, shown: `text`), `secret` (never shown, only whether it is `set`), `requirement` (an extension of PHP: `installed`, `version`), `folder` (`path`, `exists`, `writable`), `file` (`path`, `readable`), `option` (the options of the grid a simulator has: `missing`, `fix`), `module` (a module enabled for the install that a simulator does not set up, kept off at its start: `module`, `missing`, `fix`), `runtime` (an instance running on a .NET major other than the one its core targets, its asset cache broken: `running`, `target`, `fix`)', enum: [address, value, secret, requirement, folder, file, option, module, runtime] }, reason: { type: string, description: 'Why a line is not asked, a key of the catalog: `health_unset`, not set, so neither served nor tested' }, url: { type: string, description: 'The address asked (an address)' }, text: { type: string, description: 'A value that is not an address, shown as it is' }, set: { type: boolean, description: 'Whether a secret is set (a secret)' }, installed: { type: boolean, description: 'Whether an extension is installed (a requirement)' }, version: { type: [string, 'null'], description: 'Its version, null for a polyfill (a requirement)' }, path: { type: string, description: 'Where it is (a folder, a file)' }, exists: { type: boolean, description: 'Whether the folder is there (a folder)' }, writable: { type: boolean, description: 'Whether this user writes in it, or can make it (a folder)' }, readable: { type: boolean, description: 'Whether this user reads it (a file)' }, missing: { type: array, description: 'The options of the grid the simulator misses (an option), the settings it misses ("[Gloebit] GLBKey", a module)' }, module: { type: string, description: 'The module (a module): gloebit' }, running: { type: integer, description: 'The .NET major the instance runs on (a runtime)' }, target: { type: integer, description: 'The .NET major its core targets (a runtime)' }, fix: { type: string, description: 'The operation that repairs it: `POST /grids/{grid}/options/repair` (an option), `PATCH /grids/{grid}/settings/economy` (Gloebit), `sudo opensim install-dotnet 8` then a restart of the instance (a runtime: a command of the machine)' }, display: { type: string, description: 'The address as the config writes it, when the one asked differs (a profile with [AGENT_NAME], asked with the name of an avatar)' }, tag: { type: string, description: 'How it was asked or what it is, in English (without data, with valid post data, Web search): its key in `texts`' }, texts: { type: object, description: 'The texts of the line that are sentences of the catalog, by field (`status`, `tag`, `detail`, `text`): their `key` (`health_*`) and their `params`, the values of its placeholders, for a site to say them in its language (`W4OS\Engine\Health\Health::translate()`); a field it has not is shown as it is' }, level: { type: string, description: 'ok: it is as it should (an address answers as it should, a folder is writable...); slow: an address took longer than the timeout (3 s) and answered as it should when asked again, longer (10 s), a page made after a deploy; error: it is not; unset: not set, so neither served nor tested (`reason`); none: nothing to check (a value shown)', enum: [ok, slow, error, unset, none] }, status: { type: string, description: 'What was found, in English (its key in `texts`): the HTTP code or the error of curl (an address), installed 8.3 (a requirement), writable, readable, set, as the grid says, missing...' }, ms: { type: [integer, 'null'], description: 'How long it took to answer, in milliseconds (an address)' }, detail: { type: string, description: 'More on it: the error of curl, what get_grid_info says when it differs, the file or folder a row is about' }, expectedStatus: { type: string, description: 'What the address must answer: `2xx` for a page, the codes expected of it (`400, 405` for a service asked without data, `418` for an address that is not a page), `3xx` for one that must send elsewhere' }, expectedLocation: { type: string, description: 'Where an address that must send elsewhere must send to: the registration page, for the profile of a site asked signed out, as the check is' }, location: { type: string, description: 'Where the address led (its redirections followed), or where it sends to (one that must send elsewhere), when it is not the address asked' }, context: { type: object, description: 'The full context of a setting, which says what it is (the same key is several things: SearchURL of [LoginService] is the web search of the viewers, of [Search] the search the simulators ask): `instance` (robust, opensim, moneyserver; grid_info for what the grid says), `file` (the file of the grid it was read in), `section`, `key`' }, expected: { type: string, description: 'What a wrong or missing address should be, as the options of the grid write it (its constants read): a site says should be this, is that' }, snippet: { type: string, description: 'The line to write in the file of the group (`file`) for it, its section first, as the options of the grid write it (its constants as references)' }, name: { type: string, description: 'What the setting or the page is, a key of the catalog (`setting_<name>`): a site shows it, with the key of the row in small' }, description: { type: string, description: 'What it is for, a key of the catalog (`setting_<name>_help`)' }, thirdParty: { type: boolean, description: 'A service that does not answer and that an application of its own serves (the helpers of the engine, or another one), not the helpers of the grid: `health_third_party` says it' }, checkedAt: { type: integer, description: 'When this line was checked (Unix time): with all of them (`checkedAt` of the health), or alone later (`getHealthCheck`, which always checks it now)' }, cert: { type: boolean, description: 'The certificate of the address is one this server does not trust (expired, self-signed, another name): told apart, it does not change the level, what counts is what the address answers' } } } } } } } } }
         404:
           description: 'The grid is not known here'
           content:
@@ -12604,6 +12606,285 @@ x-site:
   settings:
     level: 200
     self: false
+x-admin:
+  pages:
+    -
+      name: dashboard
+      label: dashboard_title
+      parts:
+        -
+          kind: dashboard
+    -
+      name: settings
+      label: admin_settings
+      tabs:
+        -
+          name: grid
+          label: settings_menu_grid
+          parts:
+            -
+              kind: settings
+              group: grid
+              sections:
+                - grid
+                - links
+        -
+          name: connection
+          label: admin_connection
+          parts:
+            -
+              kind: site
+              section: connection
+            -
+              kind: settings
+              group: grid
+              sections:
+                - robust
+        -
+          name: services
+          label: group_services
+          parts:
+            -
+              kind: site
+              section: helpers
+            -
+              kind: settings
+              group: grid
+              sections:
+                - services
+    -
+      name: avatars
+      label: manage_title
+      tabs:
+        -
+          name: list
+          label: admin_tab_list
+          parts:
+            -
+              kind: list
+              type: avatars
+        -
+          name: models
+          label: settings_models
+          parts:
+            -
+              kind: settings
+              group: models
+        -
+          name: settings
+          label: settings_avatars
+          parts:
+            -
+              kind: settings
+              group: avatars
+            -
+              kind: settings
+              group: grid
+              sections:
+                - avatars
+            -
+              kind: site
+              section: avatars
+        -
+          name: posts
+          label: flux_menu
+          parts:
+            -
+              kind: list
+              type: posts
+    -
+      name: regions
+      label: regions_title
+      tabs:
+        -
+          name: list
+          label: admin_tab_list
+          parts:
+            -
+              kind: list
+              type: regions
+        -
+          name: map
+          label: settings_menu_map
+          parts:
+            -
+              kind: settings
+              group: map
+    -
+      name: simulators
+      label: simulators_title
+      parts:
+        -
+          kind: list
+          type: simulators
+    -
+      name: services
+      label: group_services
+      pages:
+        -
+          name: search
+          label: settings_menu_search
+          parts:
+            -
+              kind: settings
+              group: search
+        -
+          name: guide
+          label: settings_menu_guide
+          parts:
+            -
+              kind: settings
+              group: guide
+        -
+          name: economy
+          label: settings_menu_economy
+          parts:
+            -
+              kind: settings
+              group: economy
+        -
+          name: offline
+          label: settings_menu_offline
+          parts:
+            -
+              kind: settings
+              group: offline
+        -
+          name: assets
+          label: settings_menu_assets
+          parts:
+            -
+              kind: settings
+              group: assets
+    -
+      name: shortcodes
+      label: admin_shortcodes
+      parts:
+        -
+          kind: shortcodes
+    -
+      name: health
+      label: admin_health
+      parts:
+        -
+          kind: health
+  site:
+    title: admin_settings
+    submit: action_save_changes
+    saved: settings_saved
+    groups:
+      -
+        name: connection
+        label: admin_connection
+      -
+        name: helpers
+        label: site_helpers
+      -
+        name: avatars
+        label: group_avatars
+    fields:
+      -
+        group: connection
+        name: engine
+        type: select
+        widget: radio
+        label: site_engine
+        required: true
+        options:
+          bundled: site_engine_bundled
+          remote: site_engine_remote
+        optionDescriptions:
+          bundled: site_engine_bundled_help
+          remote: site_engine_remote_help
+      -
+        group: connection
+        name: loginUri
+        type: string
+        label: setting_login
+        example: 'yourgrid.org:8002'
+        condition:
+          engine:
+            - bundled
+      -
+        group: connection
+        name: database
+        type: connection-string
+        label: site_database
+        condition:
+          engine:
+            - bundled
+        fields:
+          -
+            name: host
+            label: db_host
+            type: string
+            default: localhost
+          -
+            name: port
+            label: db_port
+            type: integer
+            default: 3306
+          -
+            name: database
+            label: db_name
+            type: string
+          -
+            name: user
+            label: db_user
+            type: string
+          -
+            name: password
+            label: db_password
+            type: secret
+      -
+        group: connection
+        name: apiUrl
+        type: url
+        label: site_api_url
+        description: site_api_url_help
+        example: 'https://yourgrid.org/api'
+        condition:
+          engine:
+            - remote
+      -
+        group: connection
+        name: apiKey
+        type: secret
+        label: site_api_key
+        description: site_api_key_help
+        condition:
+          engine:
+            - remote
+      -
+        group: connection
+        name: grid
+        type: string
+        label: site_grid
+        description: site_grid_help
+      -
+        group: helpers
+        name: helpersUrl
+        type: url
+        label: site_helpers_url
+        description: site_helpers_url_help
+        example: 'https://yourgrid.org/helpers'
+      -
+        group: avatars
+        name: adminLevel
+        type: integer
+        label: site_admin_level
+        description: site_admin_level_help
+        default: 100
+        minimum: 1
+        maximum: 250
+      -
+        group: avatars
+        name: sendMail
+        type: boolean
+        widget: switch
+        label: site_send_mail
+        description: site_send_mail_help
+        default: true
 components:
   securitySchemes:
     ApiKey:

@@ -792,6 +792,14 @@ final class Endpoints
                                                         'items' => [
                                                             'type' => 'object',
                                                             'properties' => [
+                                                                'label' => [
+                                                                    'type' => 'string',
+                                                                    'description' => 'The title of the group: a key of the catalog (`health_group_...`), its values in `params`',
+                                                                ],
+                                                                'params' => [
+                                                                    'type' => 'object',
+                                                                    'description' => 'The values the title takes: `file` and `section` of a group of settings, `name` of a group without a title of its own',
+                                                                ],
                                                                 'file' => [
                                                                     'type' => 'string',
                                                                     'description' => 'The file the section is in',

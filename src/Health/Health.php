@@ -29,6 +29,39 @@ use W4OS\Engine\Config\GridConfig;
 
 class Health
 {
+    /** The title of a group of the report, by what it is about (its `file` when it is no file): keys of the catalog. */
+    public const GROUPS = [
+        'get_grid_info' => 'health_group_grid_info',
+        'pages' => 'health_group_pages',
+        'PHP' => 'health_group_php',
+        'guide' => 'health_group_guide',
+        'PHP-FPM' => 'health_group_php_fpm',
+        'cache' => 'health_group_cache',
+        'options' => 'health_group_options',
+        'modules' => 'health_group_modules',
+        'runtime' => 'health_group_runtime',
+        'files' => 'health_group_files',
+    ];
+
+    /**
+     * A group of the report with its title: a key of the catalog (`label`), and the values it takes (`params`: the file and the
+     * section of a group of settings, the name of a group this list does not know yet). What the group had stays.
+     *
+     * @param array{file?:string,title?:string,rows?:list<array<string,mixed>>} $group
+     * @return array<string,mixed>
+     */
+    public static function titled(array $group): array
+    {
+        $file = (string) ($group['file'] ?? '');
+        $section = trim((string) ($group['title'] ?? ''), '[]');
+
+        return $group + match (true) {
+            $section !== '' => ['label' => 'health_group_settings', 'params' => ['file' => $file, 'section' => $section]],
+            isset(self::GROUPS[$file]) => ['label' => self::GROUPS[$file], 'params' => []],
+            default => ['label' => 'health_group_other', 'params' => ['name' => $file]],
+        };
+    }
+
     /** How long an address has to answer, in seconds. */
     const TIMEOUT = 5;
 
