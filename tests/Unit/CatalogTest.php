@@ -123,10 +123,16 @@ describe('the catalog of the texts of the sites', function () {
             ->and(Catalog::messages('es'))->toBe([]);
     });
 
-    test('translates every text in every language, none fuzzy', function () {
+    test('translates every text in every language, none fuzzy; the ones whose English waits to be agreed are listed, and only they', function () {
+        // A text of the list is shown in English in every language until it is translated: then it leaves the list, or this fails
+        $pending = Catalog::PENDING;
+        sort($pending);
         foreach (Catalog::LOCALES as $locale) {
-            expect(array_keys(array_diff_key(Catalog::MESSAGES, Catalog::messages($locale, fuzzy: false))))->toBe([], $locale);
+            $missing = array_keys(array_diff_key(Catalog::MESSAGES, Catalog::messages($locale, fuzzy: false)));
+            sort($missing);
+            expect($missing)->toBe($pending, $locale);
         }
+        expect(array_diff($pending, array_keys(Catalog::MESSAGES)))->toBe([]);
     });
 
     test('translates the words that do translate: a text left as the English one is a name, a format or the same word there', function () {
@@ -177,6 +183,8 @@ describe('the catalog of the texts of the sites', function () {
             'web_search_day', 'web_search_description', 'web_search_land_type',
         ],
         'it_IT' => [
+            // The modules of the offline messages by the name their config has, with "core" and "helper" as Italian says them
+            'offline_module_v1', 'offline_module_v2',
             // The word for a visitor of the welcome of a page
             'motd_avatar_visitor',
             // The units of a duration, the same symbols

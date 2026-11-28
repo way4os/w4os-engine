@@ -17,11 +17,15 @@ describe('The offline messages', function () {
 
         expect(array_keys($fields))->toBe(['provide', 'offlineModule', 'path', 'offlineDatabase', 'mailSender'])
             ->and($fields['provide'])->toMatchArray(['type' => 'boolean', 'widget' => 'switch', 'default' => true, 'label' => 'provide_offline'])
-            ->and($fields['offlineModule'])->toMatchArray(['type' => 'select', 'condition' => ['provide' => [true]], 'description' => ['offline_module_help_v2', 'offline_module_help_v1']])
+            ->and($fields['offlineModule'])->toMatchArray(['type' => 'select', 'condition' => ['provide' => [true]], 'description' => ['offline_module_help_v1', 'offline_module_help_v2']])
             // No default: the page reads V2 when the grid says none, a default would be an empty choice of a select (its placeholder)
             ->and($fields['offlineModule'])->not->toHaveKey('default')
-            ->and($fields['offlineModule']['options'])->toBe(['Offline Message Module V2' => 'offline_module_v2', 'OfflineMessageModule' => 'offline_module_v1'])
-            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['offline_module_v1'])->toContain('(deprecated)')
+            ->and($fields['offlineModule']['options'])->toBe(['OfflineMessageModule' => 'offline_module_v1', 'Offline Message Module V2' => 'offline_module_v2'])
+            // Each by the name its config has, with what it does; the first is the only one that relays by mail: never said deprecated
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['offline_module_v1'])->toBe('OfflineMessageModule (core v1) + helper')
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['offline_module_v2'])->toBe('Offline Message Module V2 (core)')
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['offline_module_help_v1'])->toBe('v1: allows mail relay when enabled by avatar, active at sim level (in OpenSim config)')
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['offline_module_help_v2'])->toBe('v2 core: offline messages saved only, no mail relay, active grid-wide (in Robust config)')
             ->and($fields['path']['condition'])->toBe($v1)
             ->and($fields['offlineDatabase'])->toMatchArray(['type' => 'connection-string', 'fallback' => 'db_use_default', 'condition' => $v1])
             ->and($fields['mailSender']['condition'])->toBe($v1);

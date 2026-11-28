@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: a36d59f
+  version: 6da5313
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -8684,11 +8684,11 @@ paths:
           -
             tip: tip_offline_module
             options:
-              'Offline Message Module V2': offline_module_v2
               OfflineMessageModule: offline_module_v1
+              'Offline Message Module V2': offline_module_v2
             description:
-              - offline_module_help_v2
               - offline_module_help_v1
+              - offline_module_help_v2
             condition:
               provide:
                 - true
@@ -8801,7 +8801,7 @@ paths:
                       const: offline
                     attributes:
                       type: object
-                      properties: { provide: { type: boolean }, offlineModule: { type: string, enum: ['Offline Message Module V2', OfflineMessageModule] }, path: { type: string }, offlineDatabase: { type: object, properties: { host: { type: string }, port: { type: integer }, database: { type: string }, user: { type: string }, password: { type: string }, useDefault: { type: boolean, description: 'true: the database the grid uses by default, the setting removed' } }, nullable: true }, mailSender: { type: string } }
+                      properties: { provide: { type: boolean }, offlineModule: { type: string, enum: [OfflineMessageModule, 'Offline Message Module V2'] }, path: { type: string }, offlineDatabase: { type: object, properties: { host: { type: string }, port: { type: integer }, database: { type: string }, user: { type: string }, password: { type: string }, useDefault: { type: boolean, description: 'true: the database the grid uses by default, the setting removed' } }, nullable: true }, mailSender: { type: string } }
       responses:
         200:
           description: 'The settings now'

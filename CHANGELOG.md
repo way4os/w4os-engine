@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- change (settings): the offline messages modules by the names their config has, what each does as a list; V1 is not said deprecated
+- new (i18n): a text whose English waits to be agreed is listed (Catalog::PENDING), in English everywhere until it is translated
 - new (setup): the start at boot of an install the package does not start is a step of the run (install-service), a row of the review
 - new (service): one definition of the start at boot (BootService): the unit of systemd of the package or of a clone, the agent of launchd on macOS
 - change (messages): the setup, a migration and the databases say what is wrong, then each command on its own line; DB user, never user alone

@@ -36,6 +36,14 @@ final class Catalog
     public const LOCALES = ['cy_GB', 'de_DE', 'fr_FR', 'it_IT', 'nl_NL', 'pt_BR'];
 
     /**
+     * The texts whose English waits to be agreed before it is translated: shown in English in every language meanwhile. A text
+     * leaves the list when its translations are written (the tests hold the two together).
+     *
+     * @var list<string>
+     */
+    public const PENDING = [];
+
+    /**
      * How each language picks the form of a number, as gettext says it (`Plural-Forms`). Catalog::pluralIndex() is the same rule.
      */
     public const PLURAL_FORMS = [
@@ -816,10 +824,10 @@ final class Catalog
         'setting_podex_url' => 'Exchange Teleport URL',
         'setting_assets_url' => 'Web Assets Server URL',
         'setting_assets_url_help' => 'The web assets server of the grid when it is not the one of the helpers: it converts the pictures of the world (JPEG 2000) for the web.',
-        'offline_module_v1' => 'V1, kept by the helpers (deprecated)',
-        'offline_module_help_v1' => 'V1 (deprecated): the helpers keep the messages, and forward them by mail when the avatar asks it in the viewer.',
-        'offline_module_v2' => 'V2, kept by Robust',
-        'offline_module_help_v2' => 'V2: the module of the core, Robust keeps the messages.',
+        'offline_module_v1' => 'OfflineMessageModule (core v1) + helper',
+        'offline_module_help_v1' => 'v1: allows mail relay when enabled by avatar, active at sim level (in OpenSim config)',
+        'offline_module_v2' => 'Offline Message Module V2 (core)',
+        'offline_module_help_v2' => 'v2 core: offline messages saved only, no mail relay, active grid-wide (in Robust config)',
         'offline_database' => 'Offline Messages Database',
         'db_host' => 'Hostname',
         'db_port' => 'Port',

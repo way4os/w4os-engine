@@ -819,7 +819,7 @@ final class GridSettings
 
     /**
      * The page of the offline messages: Provide, whether the grid keeps them (on by default, a service of the core), then the
-     * module, V2 kept by Robust, or V1 (deprecated) kept by the helpers, which forward them by mail; for V1, the address of the helper
+     * module, V2 kept by Robust, or V1 kept by the helpers, which forward them by mail; for V1, the address of the helper
      * under the helpers, its database and the sender of its mails. The module tells its variants in points of its description, one
      * for each choice (a third one to come: W4OS V2).
      *
@@ -837,10 +837,10 @@ final class GridSettings
         return [
             ['default' => true] + $byName['provide'],
             [
-                // V2 first, V1 deprecated; None is Provide off, never a choice; no default: read() gives V2 when the grid says none
-                // (a default would be the empty choice of a select)
-                'options' => array_intersect_key($options, [self::OFFLINE_V2 => 1]) + array_diff_key($options, [self::OFFLINE_V2 => 1, 'None' => 1]),
-                'description' => ['offline_module_help_v2', 'offline_module_help_v1'],
+                // Each by the name its config has; None is Provide off, never a choice; no default: read() gives V2 when the grid
+                // says none (a default would be the empty choice of a select)
+                'options' => array_diff_key($options, ['None' => 1]),
+                'description' => ['offline_module_help_v1', 'offline_module_help_v2'],
             ] + $condition($byName['offlineModule'], $on),
             $condition($byName['path'], $v1),
             $condition($byName['offlineDatabase'], $v1),
