@@ -90,11 +90,11 @@ final class SimulatorImport
         // A grid of this machine, or the one an import of a grid plans and writes first (GridImport)
         $found = $planned ?? Grid::find($environment, $grid) ?? throw NotFound::for("grid called '$grid'", 'grids');
         if ($found->isRemote()) {
-            throw InvalidValue::because('invalid-request', "the grid '$grid' is described here, its Robust runs elsewhere: import into a grid of this machine");
+            throw InvalidValue::because('invalid-request', "the grid '$grid' is described here, its Robust runs elsewhere.\nImport into a grid of this machine");
         }
         $core = rtrim($core ?? '', '/') ?: $found->coreDirectory() ?: $environment->layout->coreDirectory();
         if ($core === '' || !is_dir("$core/bin")) {
-            throw InvalidValue::because('invalid-request', "no core to run the simulator with (a folder that has bin/): $core");
+            throw InvalidValue::because('invalid-request', ($core === '' ? 'no core to run the simulator with.' : "no core to run the simulator with: $core has no bin/ folder.") . "\nGive one with --core");
         }
 
         $raw = ConfigReader::load($file, [], false);
@@ -103,7 +103,7 @@ final class SimulatorImport
             throw InvalidValue::because('invalid-request', $plan);
         }
         if (is_file($plan->iniPath()) || in_array($plan->slug, array_map(static fn($s): string => $s->name(), $found->simulators()), true)) {
-            throw InvalidValue::because('invalid-request', "the grid already has the simulator {$plan->slug} ({$plan->iniPath()}): give another name");
+            throw InvalidValue::because('invalid-request', "the grid already has the simulator {$plan->slug}: {$plan->iniPath()}.\nGive another name with --name");
         }
 
         $files = SimulatorImporter::regionFiles($raw, $file);
@@ -290,12 +290,12 @@ final class SimulatorImport
         // Refused before anything is written when a file of the source cannot be read: an import half done is worse than none
         $this->unreadable === [] || throw InvalidValue::because(
             'source-not-readable',
-            'this process cannot read what the import copies: ' . implode(', ', $this->unreadable) . ' (give the user of the grid read access to them)',
+            'this process cannot read what the import copies: ' . implode(', ', $this->unreadable) . ".\nGive the user of the grid read access to them",
         );
         if ($this->backup !== null) {
             $ui->note(sprintf(_('Wrote %s'), $this->backup->write($dump)));
             foreach ($this->backup->document()['remote'] as $database) {
-                $ui->warn(sprintf(_('Not in the backup: %s, a database of another server (its own backups keep it)'), $database));
+                $ui->warn(sprintf(_('Not in the backup: %s, a database of another server. Its own backups keep it.'), $database));
             }
         }
         (new SimulatorProvisioner($ui))->apply($plan, $environment);
@@ -556,7 +556,7 @@ final class SimulatorImport
                     if ($key !== '' && isset($taken[$key])) {
                         throw InvalidValue::because(
                             'invalid-request',
-                            "the region $name ($uuid, $file) is already a region of the grid on this machine ({$taken[$key]}): a grid has one region of a name",
+                            "the region $name, $uuid, of $file is already a region of the grid on this machine: {$taken[$key]}.",
                         );
                     }
                 }

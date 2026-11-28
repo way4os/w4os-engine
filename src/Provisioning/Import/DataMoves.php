@@ -34,16 +34,20 @@ final class DataMoves
             'mode' => $copy ? 'copy' : 'move',
             'acrossFilesystems' => self::device($move['from']) !== self::device($move['to']),
         ], $moves);
-        $refused = [...$unknown, ...array_map(static fn(string $place): string => "cannot see whether $place holds data (a folder above it is not readable here): run the import as root", $unseen)];
+        $refused = [...$unknown, ...array_map(static fn(string $place): string => "cannot see whether $place holds data: a folder above it is not readable here.", $unseen)];
+        // What puts them right, said once after them
+        $ways = $unseen === [] ? [] : ['Run the import as root' => true];
         foreach ($moves as $move) {
             $from = $move['from'];
-            if ($copy) {
-                is_readable($from) && is_executable($from) || $refused[] = "cannot read $from to copy it: run the import as root";
-            } elseif (!is_writable(dirname($from)) || !is_writable($from)) {
-                $refused[] = "cannot move $from (its folder is not writable here): run the import as root, or copy it (copyData)";
+            if ($copy && !(is_readable($from) && is_executable($from))) {
+                $refused[] = "cannot read $from to copy it.";
+                $ways += ['Run the import as root' => true];
+            } elseif (!$copy && (!is_writable(dirname($from)) || !is_writable($from))) {
+                $refused[] = "cannot move $from: its folder is not writable here.";
+                $ways += ['Run the import as root' => true, 'Or copy it: copyData' => true];
             }
         }
-        $this->refused = $refused;
+        $this->refused = [...$refused, ...array_keys($ways)];
     }
 
     /**
@@ -78,7 +82,7 @@ final class DataMoves
                 // A name of its launcher none of the names known makes a folder: never taken for nothing when folders could be it
                 $could = str_contains($from, '${') ? array_values(array_filter(glob((string) preg_replace('/\$\{[^}]+\}/', '*', $from), GLOB_ONLYDIR) ?: [], static fn(string $dir): bool => (new \FilesystemIterator($dir))->valid())) : [];
                 if ($could !== []) {
-                    $unknown[] = "cannot tell which folder [{$setting['section']}] {$setting['key']} is ($from): " . implode(', ', $could) . ' could be its data, which the import does not move without knowing';
+                    $unknown[] = "cannot tell which folder [{$setting['section']}] {$setting['key']} is: $from. Not moved: " . implode(', ', $could) . ' could be its data.';
                 } elseif (self::hidden(str_contains($from, '${') ? substr($from, 0, (int) strpos($from, '${')) . '_' : $from)) {
                     $unseen[] = $from;
                 }

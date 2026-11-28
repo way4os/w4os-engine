@@ -57,7 +57,7 @@ final class GridAddress
         $robust = $this->grid->robustIni() ?? throw InvalidValue::because('invalid-request', "the grid {$this->grid->nick()} has no Robust config on this machine");
         $from = ['host' => $this->grid->baseHostname(), 'port' => $this->grid->publicPort(), 'site' => rtrim((string) $this->grid->site(), '/')];
         $new = $this->checked($to, $from);
-        $new === $from && throw InvalidValue::because('invalid-request', 'the grid has this address already: give another host, port or site');
+        $new === $from && throw InvalidValue::because('invalid-request', "the grid has this address already.\nGive another host, port or site");
 
         $texts = [];
         $read = static function (string $file) use (&$texts): ?string {
@@ -144,7 +144,7 @@ final class GridAddress
             || throw InvalidValue::because('invalid-request', "'$port' is not a port");
         $site = rtrim(trim((string) ($to['site'] ?? '')), '/');
         $site === '' || (preg_match('#^https?://[^/\s]+#i', $site) === 1 && filter_var($site, FILTER_VALIDATE_URL) !== false)
-            || throw InvalidValue::because('invalid-request', "'$site' is not the address of a web site (http:// or https://)");
+            || throw InvalidValue::because('invalid-request', "'$site' is not the address of a web site: one starts with http:// or https://.");
 
         return [
             'host' => $host !== '' ? strtolower($host) : $from['host'],

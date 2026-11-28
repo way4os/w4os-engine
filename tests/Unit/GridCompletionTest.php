@@ -24,7 +24,7 @@ describe('The completion of the grids at an upgrade', function () {
         expect($before)
             ->toHaveKey('alpha')
             ->and(implode("\n", $first))
-            ->toContain('demo: options laid again', 'profiles', 'restart')
+            ->toContain('demo: options laid again', 'profiles', "at their next start\nopensim restart demo")
             ->and($second)
             ->toBe([])
             ->and((string) file_get_contents(GridConfig::simulatorsDirectory($machine->grid) . '/alpha.ini'))
@@ -95,8 +95,9 @@ describe('The completion of the grids at an upgrade', function () {
         $second = implode("\n", GridCompletion::run($machine->environment, $machine->etc));
         $info = W4OS\Engine\Config\ConfigReader::load($robust)['GridInfoService'] ?? [];
 
-        expect($first)->toContain('[GridInfoService] web_profile_url was', 'address of Robust', '[GridInfoService] search was https://demo.example.org/helper/query.php', '[Search] SearchURL of ')
-            ->and($second)->not->toContain('web_profile_url was')->not->toContain('SearchURL of')
+        expect($first)->toContain('[GridInfoService] web_profile_url is now ', 'address of Robust', '[GridInfoService] search is now ', 'It was https://demo.example.org/helper/query.php: ', '[Search] SearchURL of ')
+            ->not->toContain('(restart')
+            ->and($second)->not->toContain('web_profile_url is now')->not->toContain('SearchURL of')
             ->and([$info['web_profile_url'] ?? null, $info['search'] ?? null])->toBe(['https://demo.example.org/helpers/profile/[AGENT_NAME]', 'https://demo.example.org/helpers/search'])
             // Not a page it checks: as it is
             ->and($info['welcome'] ?? null)->toBe('https://demo.example.org/helper/query.php')

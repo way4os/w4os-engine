@@ -678,7 +678,7 @@ final class GridOptions
                         $applied[] = $name;
                     }
                     foreach ($unknown as $setting) {
-                        $notes[] = "$slug: $name needs $setting, which the grid does not say (it is not invented): bring the settings of the grid from its other install, opensim import --grid-settings <its OpenSim.ini> {$this->grid->nick()}";
+                        $notes[] = "$slug: $name needs $setting, which the grid does not say: its other install has its settings.\nopensim import --grid-settings <its OpenSim.ini> {$this->grid->nick()} --apply";
                     }
                 }
             }
@@ -691,7 +691,7 @@ final class GridOptions
                 foreach ($applied as $name) {
                     array_push($notes, ...$this->notes($this->template($name)));
                 }
-                $notes[] = 'the simulators take them at their next start (opensim restart)';
+                $notes[] = "the simulators take them at their next start.\nopensim restart";
             }
         }
 
@@ -894,12 +894,12 @@ final class GridOptions
         $option = $this->template($name) ?? $this->resolve($name);
         $prefix = rtrim(trim($params['prefix'] ?? ''), '/');
         if ($option === null) {
-            $result['error'] = "unknown option '$name' (" . implode(', ', array_keys($this->templates())) . ')';
+            $result['error'] = "unknown option '$name'. Options: " . implode(', ', array_keys($this->templates()));
 
             return $result;
         }
         if ($prefix !== '' && Grid::validateWebUrl($prefix) !== null) {
-            $result['error'] = "'$prefix' is not an address, give the start of the address of the services (https://www.example.org/helpers)";
+            $result['error'] = "'$prefix' is not an address.\nGive the start of the address of the services, like https://www.example.org/helpers";
 
             return $result;
         }
@@ -943,7 +943,7 @@ final class GridOptions
         $result = self::RESULT;
         $option = $this->template($name) ?? $this->resolve($name);
         if ($option === null) {
-            $result['error'] = "unknown option '$name' (" . implode(', ', array_keys($this->templates())) . ')';
+            $result['error'] = "unknown option '$name'. Options: " . implode(', ', array_keys($this->templates()));
 
             return $result;
         }
@@ -1343,7 +1343,7 @@ final class GridOptions
                 $conf = (string) $layout->file();
                 $notes[] = $conf !== '' && is_writable($conf) && (new \W4OS\Engine\Config\PackagedProfiles($conf))->enableModule($module)
                     ? "the module $module is enabled for the install (EnabledModules of w4os.conf): the simulators load it at their next start"
-                    : "the module $module is not in EnabledModules of w4os.conf, the simulators do not load it (sudo opensim module enable $module)";
+                    : "the module $module is not in EnabledModules of w4os.conf: the simulators do not load it.\nsudo opensim module enable $module";
             }
             if ($core !== '' && !is_dir($layout->modulesRoot() . "/$core/$module")) {
                 $notes[] = "the module $module is not installed for $core (apt install opensim-$core-$module)";
@@ -1358,7 +1358,7 @@ final class GridOptions
             $notes[] = str_replace(
                 '{keys}',
                 implode(', ', $missing),
-                $option->note() !== '' ? $option->note() : "{$option->label()}: give {keys} in the OpenSim.ini of the grid or of the simulators",
+                $option->note() !== '' ? $option->note() : "{$option->label()}: {keys} missing.\nSet them in the OpenSim.ini of the grid or of the simulators",
             );
         }
 

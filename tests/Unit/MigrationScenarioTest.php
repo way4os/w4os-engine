@@ -103,7 +103,7 @@ describe('The scenario of an install of before the kit', function () {
             // None found: the field empty, said; one found: proposed, to confirm
             ->and($none)->toMatchArray(['name' => 'location-robust', 'notice' => "No Robust.HG.ini nor Robust.ini in $base/opensim/bin."])
             ->and(array_column($none['fields'], 'value', 'label'))->toBe(['Robust.ini file' => ''])
-            ->and($refused['notice'])->toBe("No Robust.HG.ini nor Robust.ini in $base/opensim/bin: give its Robust file.")
+            ->and($refused['notice'])->toBe("No Robust.HG.ini nor Robust.ini in $base/opensim/bin.\nGive its Robust file")
             ->and(array_column($found['fields'], 'value', 'label'))->toBe(['Robust.ini file' => "$base/opensim/bin/Robust.HG.ini"])
             ->and($found['notice'])->toBe('')
             ->and($choice)->toMatchArray(['kind' => 'menu', 'title' => "$base/opensim"])

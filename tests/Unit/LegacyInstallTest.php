@@ -91,7 +91,7 @@ describe('An install of before the kit', function () {
         symlink($bin, "$base/proc/201/cwd");
 
         expect($noCore)->toBe("No OpenSim.dll in $bin: not an OpenSim bin folder.")
-            ->and($noRobust)->toBe("No Robust.HG.ini nor Robust.ini in $bin: give its Robust file.")
+            ->and($noRobust)->toBe("No Robust.HG.ini nor Robust.ini in $bin.\nGive its Robust file")
             ->and($notAFile)->toBe("Not a Robust config file: $base/etc/none.ini")
             ->and($elsewhere->found())->toBeTrue()
             ->and($elsewhere->root)->toBe("$base/home/ada/opensim")

@@ -192,7 +192,7 @@ describe('A setup file applied', function () {
             ->and($failed)->toContain("cannot be made from $dump: statement 3 failed")
             ->and(is_file($loaded->steps[0]['plan']->iniPath()))->toBeFalse()
             ->and(SetupApply::prepare($machine->environment, $file([], ['dump' => $dump]))->problems)
-            ->toBe(['simulators.1.regions.0.dump' => 'the dump of a database makes the database of a new simulator: give the region a simulator of its own, or load its archive (oar)'])
+            ->toBe(['simulators.1.regions.0.dump' => "the dump of a database makes the database of a new simulator.\nGive the region a simulator of its own\nOr load its archive: oar"])
             ->and(SetupApply::prepare($machine->environment, $file(['oar' => $oar, 'dump' => $dump]))->problems)
             ->toBe(['simulators.0.regions.0.oar' => 'an archive (oar) or the dump of a database (dump), not both'])
             ->and(SetupApply::prepare($machine->environment, $file(['oar' => '/nonexistent/garden.oar']))->problems)

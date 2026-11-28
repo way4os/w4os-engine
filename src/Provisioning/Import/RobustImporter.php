@@ -54,16 +54,16 @@ final class RobustImporter
         // The nick given, else the one of the grid made a nick here; refused when it is not one (Grid::validateNick())
         $nick = trim((string) ($nick ?: self::defaultNick($ini)));
         if ($nick === '') {
-            return 'the grid has no nick (gridnick of [GridInfoService]): give one with --nick';
+            return "the grid has no nick in [GridInfoService].\nGive one with --nick";
         }
         if (($wrong = Grid::validateNick($nick)) !== null) {
-            return "the nick '$nick' is $wrong: give one with --nick";
+            return "the nick '$nick' is $wrong.\nGive one with --nick";
         }
         if (($db = ConnectionString::parse($ini['DatabaseService']['ConnectionString'] ?? '')) === null) {
             return 'no database in [DatabaseService] ConnectionString';
         }
         if (($why = \W4OS\Engine\Config\ConnectionString::unreadable($db->password)) !== null) {
-            return "$why ([DatabaseService] ConnectionString): give the account another password";
+            return "$why: [DatabaseService] ConnectionString.\nGive the DB user another password";
         }
 
         $plan = new GridPlan();

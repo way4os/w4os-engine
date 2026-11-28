@@ -224,7 +224,7 @@ describe('A region', function () {
             expect($planner->problems())
                 ->toBe([])
                 ->and($planner->problems(['name' => 'Garden']))
-                ->toBe(['name' => 'The grid has a region of this name already: to run it on this machine, take it over (its UUID, place and owner kept).'])
+                ->toBe(['name' => "The grid has a region of this name already.\nTake it over to run it on this machine: its UUID, place and owner are kept"])
                 ->and($planner->problems(['name' => 'Not valid!']))
                 ->toHaveKey('name')
                 ->and($planner->problems(['location' => 'middle', 'port' => 'abc']))
@@ -396,9 +396,9 @@ describe('A region the grid has, taken over', function () {
 
     test('is refused while the simulator that registered it answers, when the grid has none of the name, or when it does not answer', function () use ($record, $planner) {
         expect($planner($record(['flags' => 4]), serving: true)->problems(['name' => 'Old Garden', 'existing' => true]))
-            ->toBe(['name' => 'The region Old Garden is still run by the simulator at http://old.example.org:9000/, which answers: stop it there (or take the region out of it) before taking it over here.'])
+            ->toBe(['name' => "The region Old Garden is still run by the simulator at http://old.example.org:9000/, which answers.\nStop it there, or take the region out of it"])
             ->and($planner(false)->problems(['name' => 'Old Garden', 'existing' => true]))
-            ->toBe(['name' => 'The grid has no region of this name to take over (a simulator stopped cleanly takes its regions out of the grid, but the ones with a role): add it as a new region, with its archive or its dump.'])
+            ->toBe(['name' => "The grid has no region of this name to take over: a simulator stopped cleanly takes its regions out of the grid, but the ones with a role.\nAdd it as a new region, with its archive or its dump"])
             ->and($planner(null)->problems(['name' => 'Old Garden', 'existing' => true]))
             ->toBe(['name' => 'The grid does not answer: the region it has of this name cannot be taken over.']);
     });
@@ -407,7 +407,7 @@ describe('A region the grid has, taken over', function () {
         expect($planner($record(), more: ['files' => ['old garden' => true]])->problems(['name' => 'Old Garden', 'existing' => true]))
             ->toHaveKey('name')
             ->and($planner($record(), more: ['files' => ['old garden' => true]])->problems(['name' => 'Old Garden', 'existing' => true])['name'])
-            ->toStartWith('A simulator of this machine has this region already: take it out of that one first, stopped (opensim region remove ')
-            ->toEndWith(" 'Old Garden').");
+            ->toStartWith("A simulator of this machine has this region already.\nStop it, then take the region out\nopensim region remove ")
+            ->toEndWith(" 'Old Garden' --apply");
     });
 });

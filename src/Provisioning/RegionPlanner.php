@@ -302,7 +302,7 @@ final class RegionPlanner
         $key = strtolower(trim($name));
         if (isset($this->context['files'][$key])) {
             return $existing
-                ? sprintf('A simulator of this machine has this region already: take it out of that one first, stopped (opensim region remove %s %s).', $this->context['grid']?->nick() ?? 'GRID', escapeshellarg(trim($name)))
+                ? sprintf("A simulator of this machine has this region already.\nStop it, then take the region out\nopensim region remove %s %s --apply", $this->context['grid']?->nick() ?? 'GRID', escapeshellarg(trim($name)))
                 : 'The grid has a region of this name already.';
         }
         if ($existing) {
@@ -311,11 +311,11 @@ final class RegionPlanner
                 return 'The grid does not answer: the region it has of this name cannot be taken over.';
             }
             if ($region === false) {
-                return 'The grid has no region of this name to take over (a simulator stopped cleanly takes its regions out of the grid, but the ones with a role): add it as a new region, with its archive or its dump.';
+                return "The grid has no region of this name to take over: a simulator stopped cleanly takes its regions out of the grid, but the ones with a role.\nAdd it as a new region, with its archive or its dump";
             }
             if (($region['flags'] & RobustGrid::ONLINE) !== 0 && $region['server'] !== '' && $this->serving($region['server'])) {
                 return sprintf(
-                    'The region %s is still run by the simulator at %s, which answers: stop it there (or take the region out of it) before taking it over here.',
+                    "The region %s is still run by the simulator at %s, which answers.\nStop it there, or take the region out of it",
                     $region['name'],
                     $region['server'],
                 );
@@ -333,7 +333,7 @@ final class RegionPlanner
         }
 
         return $taken
-            ? 'The grid has a region of this name already: to run it on this machine, take it over (its UUID, place and owner kept).'
+            ? "The grid has a region of this name already.\nTake it over to run it on this machine: its UUID, place and owner are kept"
             : null;
     }
 

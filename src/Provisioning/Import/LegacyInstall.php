@@ -41,7 +41,7 @@ final class LegacyInstall
         }
         if ($robust === '') {
             $robust = self::robustIn($bin);
-            $robust !== '' || throw new \InvalidArgumentException(sprintf(_('No Robust.HG.ini nor Robust.ini in %s: give its Robust file.'), $bin));
+            $robust !== '' || throw new \InvalidArgumentException(sprintf(_("No Robust.HG.ini nor Robust.ini in %s.\nGive its Robust file"), $bin));
         } elseif (!is_file($robust) || !is_readable($robust) || !str_ends_with($robust, '.ini')) {
             throw new \InvalidArgumentException(sprintf(_('Not a Robust config file: %s'), $robust));
         }

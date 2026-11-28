@@ -106,8 +106,8 @@ final class GridSettingsImport
         $unanswered = $gloebit ? (new GridOptions($grid))->unanswered('economy-gloebit', [$file]) : [];
         if (isset($values['gloebit']) && (!$gloebit || $unanswered !== [])) {
             $notes[] = $gloebit
-                ? 'Gloebit: the old simulators load it without ' . implode(', ', $unanswered) . ', not turned on (its settings left out)'
-                : 'Gloebit: the old simulators do not load it ([Economy] economymodule), its settings left out';
+                ? 'Gloebit: not turned on, its settings left out. The old simulators load it without ' . implode(', ', $unanswered) . '.'
+                : 'Gloebit: its settings left out. [Economy] economymodule of the old simulators does not load it.';
         }
         if ($unanswered !== []) {
             unset($values['economy']['economymodule']);
@@ -142,7 +142,7 @@ final class GridSettingsImport
                         !$ours && preg_match('/(Directory|Path|Dir|Location)$/i', $name) === 1 => null, // a folder of the old simulators
                         $retired !== null => "$section/$name: $retired, left out",
                         in_array("$lower/$key", self::RETIRED, true),
-                        $key === 'economymodule' && in_array(strtolower(trim($value)), self::RETIRED_MODULES, true) => "$section/$name: the money of DTL/NSL is not handled (old code, to install by hand), left out",
+                        $key === 'economymodule' && in_array(strtolower(trim($value)), self::RETIRED_MODULES, true) => "$section/$name: left out. The money of DTL/NSL is not handled: old code, to install by hand.",
                         default => false,
                     };
                     if ($reason !== false) {

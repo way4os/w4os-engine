@@ -30,5 +30,6 @@ if (!class_exists(GridCompletion::class)) {
 
 $layout = Layout::resolve();
 foreach (GridCompletion::run(Environment::system($layout), $layout->etcRoot()) as $line) {
+    // A command stands alone on its line, after what it follows
     echo "opensim: $line\n";
 }

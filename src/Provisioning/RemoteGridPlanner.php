@@ -143,7 +143,7 @@ final class RemoteGridPlanner
         if ($said === [] && $preset === '') {
             $result['warnings'][] = sprintf(
                 _(
-                    'The grid did not answer at http://%s:%s/get_grid_info: check its address and its public port, or go on with what you know of it.',
+                    "The grid did not answer at http://%s:%s/get_grid_info.\nCheck its address and its public port\nOr go on with what you know of it",
                 ),
                 $host,
                 $public,
@@ -162,7 +162,7 @@ final class RemoteGridPlanner
             $given = $nick;
             $nick = Slug::isNick(strtolower($given)) ? strtolower($given) : Slug::nick($given);
             if (($wrong = Grid::validateNick($nick)) !== null) {
-                $result['error'] = sprintf(_("The nick '%s' is %s: give the nick of the grid."), $given, $wrong);
+                $result['error'] = sprintf(_("The nick '%s' is %s.\nGive the nick of the grid"), $given, $wrong);
 
                 return $result;
             }

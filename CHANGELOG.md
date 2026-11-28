@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- change (messages): the imports, the prepared setups, the planners and the options say what is wrong, then each command on its own line
+- change (packaging): the completion of the grids says the restart once, after what it changed
 - new (setup): a migration and an install in place install the start at boot too, where nothing has it yet
 - change (messages): the notices and errors of the catalog say what is wrong, then each command or choice on its own line (34 texts, pending translation)
 - new (i18n): detail_up, the link of a detail back to its row in the list (pending translation)

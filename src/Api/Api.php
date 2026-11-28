@@ -1404,7 +1404,7 @@ final class Api
         $raw = \W4OS\Engine\Config\ConfigReader::load($file);
         // The nick of its config made a nick here, as for a migration
         $nick ??= \W4OS\Engine\Provisioning\Import\RobustImporter::defaultNick($raw);
-        ($wrong = Grid::validateNick((string) $nick)) === null || throw InvalidValue::because('invalid-request', "the nick '$nick' is $wrong: give one with --nick (nick)");
+        ($wrong = Grid::validateNick((string) $nick)) === null || throw InvalidValue::because('invalid-request', "the nick '$nick' is $wrong.\nGive one with --nick");
         $section = \W4OS\Engine\Config\InPlaceGrids::sectionFor($file, $simulators, $core, (string) $nick);
         $known = \W4OS\Engine\Config\InPlaceGrids::section($conf, (string) $nick);
         // Its grid info sends ASCII only: the values that are not are transliterated where they are written, nothing else changed
@@ -1416,7 +1416,7 @@ final class Api
             $mode === 'apply' && \W4OS\Engine\Config\InPlaceGrids::forget($conf, (string) $nick);
         } else {
             $known === [] && is_dir(rtrim($this->environment->layout->etcRoot(), '/') . "/grids/$nick") &&
-                throw InvalidValue::because('invalid-request', "this install has the grid $nick already: give another nick with --nick (nick)");
+                throw InvalidValue::because('invalid-request', "this install has the grid $nick already.\nGive another nick with --nick");
             $known === [] || ($known['RobustIni'] ?? '') === $section['RobustIni'] ||
                 throw InvalidValue::because('invalid-request', "the grid $nick is registered in place from another Robust config already ({$known['RobustIni']})");
             $mode === 'apply' && \W4OS\Engine\Config\InPlaceGrids::set($conf, (string) $nick, $section);

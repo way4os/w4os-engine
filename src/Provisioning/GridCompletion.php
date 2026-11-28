@@ -21,11 +21,13 @@ use W4OS\Engine\Runtime\Environment;
 final class GridCompletion
 {
     /**
-     * @return list<string> what was done, one line each; nothing when there was nothing to do
+     * @return list<string> what was done, one line each, then what takes it (a line, then its command on the next); nothing when there was nothing to do
      */
     public static function run(Environment $environment, string $etcRoot): array
     {
         $done = [];
+        // The grids whose instances take what was done at their next start
+        $restart = [];
         foreach (glob(rtrim($etcRoot, '/') . '/grids/*', GLOB_ONLYDIR) ?: [] as $dir) {
             // A grid with helpers has a Helpers.ini, and its helpers need the key
             if (is_file("$dir/Helpers.ini") && ($made = MoneyServerConfig::ensure($dir)) !== null) {
@@ -33,20 +35,24 @@ final class GridCompletion
             }
             // A database of this machine takes no TLS: without SslMode=None, a Robust on Mono starts without it
             foreach (self::localTls($dir) as $file => $count) {
-                $done[] = basename($dir) . ": SslMode=None added to $count connection string" . ($count > 1 ? 's' : '') . ' of a local database in ' . substr($file, strlen($dir) + 1) . ' (restart what reads it: opensim restart)';
+                $done[] = basename($dir) . ": SslMode=None added to $count connection string" . ($count > 1 ? 's' : '') . ' of a local database in ' . substr($file, strlen($dir) + 1);
+                $restart[basename($dir)] = true;
             }
             // OpenSimulator reads double quotes only: a value in single quotes keeps them (a broken address)
             foreach (self::quotes($dir) as $file => $count) {
-                $done[] = basename($dir) . ": $count value" . ($count > 1 ? 's' : '') . ' in single quotes put in double quotes in ' . substr($file, strlen($dir) + 1) . ' (restart what reads it: opensim restart)';
+                $done[] = basename($dir) . ": $count value" . ($count > 1 ? 's' : '') . ' in single quotes put in double quotes in ' . substr($file, strlen($dir) + 1);
+                $restart[basename($dir)] = true;
             }
             // A page at a wrong address (a web search at query.php or at Robust, a profile at Robust or a script, a search in the world
             // at a page), or the profiles without their page: the right one of the grid in its place
             foreach (self::pages($environment, $dir) as $line) {
                 $done[] = basename($dir) . ": $line";
+                $restart[basename($dir)] = true;
             }
             // What stops a simulator of its core (an older config: Warp3DImageModule on 0.9.3), commented with why
             foreach (self::retired($environment, $dir) as $file => $count) {
-                $done[] = basename($dir) . ": $count setting" . ($count > 1 ? 's' : '') . ' that stop a simulator of its core commented in ' . substr($file, strlen($dir) + 1) . ' (restart what reads it: opensim restart)';
+                $done[] = basename($dir) . ": $count setting" . ($count > 1 ? 's' : '') . ' that stop a simulator of its core commented in ' . substr($file, strlen($dir) + 1);
+                $restart[basename($dir)] = true;
             }
             // The tables of the search, with the columns the helpers read now (a grid made or moved from an older version)
             foreach (self::searchColumns($environment, $dir) as $line) {
@@ -67,10 +73,13 @@ final class GridCompletion
                 continue;
             }
             $simulators = implode(', ', array_keys($repair['simulators']));
-            $done[] = basename($dir) . ': options laid again in its simulators ' . $simulators . ': ' . implode(', ', $repair['applied'])
-                . ' (a simulator takes them at its next start: opensim restart)';
-            array_push($done, ...array_map(static fn(string $note): string => basename($dir) . ": $note", $repair['notes']));
+            $done[] = basename($dir) . ': options laid again in its simulators ' . $simulators . ': ' . implode(', ', $repair['applied']);
+            $restart[basename($dir)] = true;
+            // The restart is said once, after all of them
+            array_push($done, ...array_map(static fn(string $note): string => basename($dir) . ": $note", array_filter($repair['notes'], static fn(string $note): bool => !str_ends_with($note, "\nopensim restart"))));
         }
+        // Said once, with its command: of the grid when there is one only
+        $restart === [] || ($done[] = "what was changed is taken at their next start\nopensim restart" . (count($restart) === 1 ? ' ' . array_key_first($restart) : ''));
 
         return $done;
     }
@@ -159,7 +168,7 @@ final class GridCompletion
                     continue;
                 }
                 $ini->set($section, $key, $written($right));
-                $done[] = "[$section] $key " . ($now === '' ? 'given' : "was $now") . " ($why): $right (restart Robust: opensim restart {$grid->nick()})";
+                $done[] = "[$section] $key is now $right. It was " . ($now === '' ? 'empty' : $now) . ": $why.";
             }
             $done === [] || $ini->save($file);
         });
@@ -174,7 +183,7 @@ final class GridCompletion
             }
             $ini->set('Search', 'SearchURL', $written($query));
             $ini->save($path);
-            $done[] = '[Search] SearchURL of ' . substr($path, strlen($dir) + 1) . " was $now ($why): $query (restart the simulators: opensim restart {$grid->nick()})";
+            $done[] = '[Search] SearchURL of ' . substr($path, strlen($dir) + 1) . " is now $query. It was $now: $why.";
         }
 
         return $done;

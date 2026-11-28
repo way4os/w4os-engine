@@ -33,10 +33,10 @@ final class SimulatorImporter
             return 'a standalone simulator has its own services: only the simulators of a grid are ported';
         }
         if (($db = ConnectionString::parse($ini['DatabaseService']['ConnectionString'] ?? '')) === null) {
-            return 'no database in [DatabaseService] ConnectionString (the simulator has its own)';
+            return 'no database in [DatabaseService] ConnectionString: a simulator has its own.';
         }
         if (($why = ConnectionString::unreadable($db->password)) !== null) {
-            return "$why ([DatabaseService] ConnectionString): give the account another password";
+            return "$why: [DatabaseService] ConnectionString.\nGive the DB user another password";
         }
         $port = (int) ($ini['Network']['http_listener_port'] ?? 0);
         if ($port <= 0) {
@@ -45,10 +45,10 @@ final class SimulatorImporter
 
         $name = $name !== null && $name !== '' ? $name : self::name($ini, $path);
         if ($name === '') {
-            return 'the simulator has no name: give one with --name';
+            return "the simulator has no name.\nGive one with --name";
         }
         if (($wrong = Simulator::validateName($name)) !== null) {
-            return "the simulator name '$name' is $wrong: give one with --name";
+            return "the simulator name '$name' is $wrong.\nGive one with --name";
         }
 
         $plan = new SimulatorPlan();

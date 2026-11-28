@@ -188,7 +188,7 @@ describe('A grid of an existing install registered in place', function () {
         expect($named['id'])->toBe('oldgrid')
             ->and($named['attributes']['section']['CoreDirectory'])->toBe("$old/core/opensim-0.9.2.2")
             ->and($asked['CoreDirectory'])->toBe($old)
-            ->and($ask(['nick' => 'Not A Nick'])->document['detail'] ?? '')->toContain('give one with --nick');
+            ->and($ask(['nick' => 'Not A Nick'])->document['detail'] ?? '')->toContain("\nGive one with --nick");
     });
 
     test('runs as the owner of the install, its account taken by the suite once applied, the service told how', function () use ($way) {

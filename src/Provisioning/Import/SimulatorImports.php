@@ -34,7 +34,7 @@ final class SimulatorImports
      */
     public static function prepare(Environment $environment, array $simulators, string $grid, ?\W4OS\Engine\Models\Grid $planned = null): self
     {
-        $simulators !== [] || throw InvalidValue::because('invalid-request', 'no simulator to import (simulators)');
+        $simulators !== [] || throw InvalidValue::because('invalid-request', 'no simulator to import: simulators is empty.');
         $imports = [];
         $problems = [];
         foreach (array_values($simulators) as $i => $simulator) {

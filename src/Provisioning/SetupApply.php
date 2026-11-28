@@ -54,10 +54,10 @@ final class SetupApply
         $nick = trim((string) ($data['grid']['nick'] ?? ''));
         $known = array_map(static fn(Grid $grid): string => $grid->nick(), Grid::all($environment)->items());
         if (trim((string) ($data['grid']['name'] ?? '')) !== '' && !in_array($nick, $known, true)) {
-            throw InvalidValue::because('invalid-request', 'this file makes a grid: that is the setup of a grid (opensim setup --apply)');
+            throw InvalidValue::because('invalid-request', "this file makes a grid: that is the setup of a grid.\nopensim setup --apply FILE");
         }
         if ($nick === '') {
-            count($known) === 1 || throw InvalidValue::because('invalid-request', 'the file names no grid (grid.nick), and this machine has not exactly one');
+            count($known) === 1 || throw InvalidValue::because('invalid-request', "the file names no grid, and this machine has not exactly one.\nSet grid.nick in the file");
             $nick = $known[0];
         }
         $grid = Grid::find($environment, $nick) ?? throw NotFound::for("grid called '$nick'", 'grids');
@@ -280,7 +280,10 @@ final class SetupApply
                 throw InvalidValue::because('invalid-request', implode("\n", [
                     "the database of the simulator {$plan->slug} cannot be had: {$plan->dbName} @ {$plan->dbHost}",
                     ...$said,
-                    'An administrator of the database server makes it: database.admin_user and database.admin_password of the file (OPENSIM_DB_ADMIN_USER and OPENSIM_DB_ADMIN_PASS for opensim), or the commands above run by hand.',
+                    'A DB admin user makes it.',
+                    'Set database.admin_user and database.admin_password in the file',
+                    'Or set OPENSIM_DB_ADMIN_USER and OPENSIM_DB_ADMIN_PASS for opensim',
+                    'Or run the commands above by hand',
                 ]));
             }
             if ($kind === 'simulator' && $plan->regionDump !== '') {
@@ -315,7 +318,7 @@ final class SetupApply
             }
             $content[$key] = match (true) {
                 !is_file($file) || !is_readable($file) => "!cannot read $file",
-                $key === 'dump' && !$newDatabase => '!the dump of a database makes the database of a new simulator: give the region a simulator of its own, or load its archive (oar)',
+                $key === 'dump' && !$newDatabase => "!the dump of a database makes the database of a new simulator.\nGive the region a simulator of its own\nOr load its archive: oar",
                 default => $file,
             };
         }
@@ -340,17 +343,17 @@ final class SetupApply
         if ($plan->regionTakenOver) {
             return $uuids === [] || in_array(strtolower($plan->regionUuid), $uuids, true)
                 ? null
-                : sprintf('the dump has no region %s (it has %s): the dump of the simulator of this region, or its archive (oar)', $plan->regionUuid, implode(', ', $uuids));
+                : sprintf("the dump has no region %s. It has: %s.\nGive the dump of the simulator of this region\nOr its archive: oar", $plan->regionUuid, implode(', ', $uuids));
         }
         if (count($uuids) > 1) {
-            return sprintf('the dump has %d regions: take over the one the grid has (existing), or load the archive (oar) of the region', count($uuids));
+            return sprintf("the dump has %d regions.\nTake over the one the grid has: existing\nOr load the archive of the region: oar", count($uuids));
         }
         if ($uuids !== []) {
             $named = isset(self::$robust['registeredName'])
                 ? (self::$robust['registeredName'])($uuids[0])
                 : RobustGrid::regionName($grid->isRemote() ? $grid->baseHostname() : '127.0.0.1', $grid->privatePort(), $uuids[0]);
             if (is_string($named) && strcasecmp($named, $plan->regionName) !== 0) {
-                return sprintf('the region of the dump (%s) is the region %s of the grid: take that one over (existing)', $uuids[0], $named);
+                return sprintf("the region of the dump, %s, is the region %s of the grid.\nTake that one over: existing", $uuids[0], $named);
             }
             $plan->regionUuid = $uuids[0];
         }

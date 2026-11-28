@@ -850,7 +850,7 @@ final class MigrationScenario
             return [];
         }
         $document = $import->document();
-        $document['problems'] === [] || throw new \RuntimeException(implode('; ', $document['problems']));
+        $document['problems'] === [] || throw new \RuntimeException(implode("\n", $document['problems']));
         $sizes = [];
         foreach ($document['data'] ?? [] as $data) {
             // Its place under the folder of the grid in the old install (fsassets/data), its name when it is not under one

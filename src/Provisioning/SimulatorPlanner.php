@@ -300,7 +300,7 @@ final class SimulatorPlanner
                 ? ($this->context['hasAccount'])($owner)
                 : RobustGrid::hasAccount($grid->baseHostname(), $grid->privatePort(), $owner);
             $has === false && ($problems['estate_owner'] = sprintf(
-                _('The grid %s has no avatar called %s: give the name of an avatar of the grid (made there first), the owner of the estate.'),
+                _("The grid %s has no avatar called %s.\nGive an avatar the grid has as the owner of the estate"),
                 $grid->name(),
                 $owner,
             ));

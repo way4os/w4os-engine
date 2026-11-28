@@ -82,7 +82,7 @@ final class GridImport
         // The core given, the one of the install, else its latest release
         $core = rtrim($core ?? '', '/') ?: $environment->layout->coreDirectory() ?: (string) \W4OS\Engine\Runtime\Core::latest($environment->layout->coreRoot())?->directory();
         if ($core === '' || !is_dir("$core/bin")) {
-            throw InvalidValue::because('invalid-request', "no core to run the grid with (a folder that has bin/): $core");
+            throw InvalidValue::because('invalid-request', ($core === '' ? 'no core to run the grid with.' : "no core to run the grid with: $core has no bin/ folder.") . "\nGive one with --core");
         }
         $raw = ConfigReader::load($file, [], false);
         $plan = RobustImporter::plan($raw, $file, $environment, $nick, $core);
@@ -144,7 +144,7 @@ final class GridImport
             }
         }
         $written || Grid::find($environment, $plan->gridNick) === null ||
-            throw InvalidValue::because('invalid-request', "this install has the grid {$plan->gridNick} already: give another nick (nick)");
+            throw InvalidValue::because('invalid-request', "this install has the grid {$plan->gridNick} already.\nGive another nick with --nick");
 
         // The settings of the original that differ from what this install writes and from the defaults of the core
         $example = "{$plan->binDir}/" . ($plan->enableHypergrid ? 'Robust.HG.ini.example' : 'Robust.ini.example');
@@ -318,7 +318,7 @@ final class GridImport
             'simulators' => $simulators,
             // The folders of its data brought into this install, never measured first
             'data' => $this->data->document(),
-            'problems' => ($simulators['problems'] ?? []) + ($this->data->problems() === [] ? [] : ['data' => implode('; ', $this->data->problems())]),
+            'problems' => ($simulators['problems'] ?? []) + ($this->data->problems() === [] ? [] : ['data' => implode("\n", $this->data->problems())]),
             'writes' => array_values(array_unique([
                 ...($this->backup === null ? [] : [$this->backup->file]),
                 $plan->robustIni(),
@@ -348,11 +348,11 @@ final class GridImport
     {
         $this->unreadable === [] || throw InvalidValue::because(
             'source-not-readable',
-            'this process cannot read what the import copies: ' . implode(', ', $this->unreadable) . ' (give the user of the grid read access to them)',
+            'this process cannot read what the import copies: ' . implode(', ', $this->unreadable) . ".\nGive the user of the grid read access to them",
         );
         ($this->simulators?->document()['problems'] ?? []) === [] ||
-            throw InvalidValue::because('invalid-request', 'the simulators cannot be imported: ' . implode('; ', $this->simulators->document()['problems']));
-        $this->data->problems() === [] || throw InvalidValue::because('invalid-request', 'its data cannot be brought: ' . implode('; ', $this->data->problems()));
+            throw InvalidValue::because('invalid-request', "the simulators cannot be imported:\n" . implode("\n", $this->simulators->document()['problems']));
+        $this->data->problems() === [] || throw InvalidValue::because('invalid-request', "its data cannot be brought:\n" . implode("\n", $this->data->problems()));
         $plan = $this->plan;
         // What this import makes, taken back when it fails
         $made = array_values(array_filter(
@@ -372,7 +372,7 @@ final class GridImport
                 $step(_('Backup'));
                 $ui->note(sprintf(_('Wrote %s'), $this->backup->write($dump)));
                 foreach ($this->backup->document()['remote'] as $database) {
-                    $ui->warn(sprintf(_('Not in the backup: %s, a database of another server (its own backups keep it)'), $database));
+                    $ui->warn(sprintf(_('Not in the backup: %s, a database of another server. Its own backups keep it.'), $database));
                 }
             }
             $plan->enable = false;
@@ -423,7 +423,7 @@ final class GridImport
             foreach ($made as $dir) {
                 self::remove($dir);
             }
-            $made === [] || $ui->warn(sprintf(_('The import stopped: what it made is taken back (%s); apply it again once the cause is fixed.'), implode(', ', $made)));
+            $made === [] || $ui->warn(sprintf(_("The import stopped. What it made is taken back: %s.\nFix the cause, then apply it again"), implode(', ', $made)));
 
             throw $error;
         }
@@ -576,13 +576,13 @@ final class GridImport
     public function switch(Environment $environment, UiInterface $ui): array
     {
         $plan = $this->plan;
-        $grid = Grid::find($environment, $plan->gridNick) ?? throw InvalidValue::because('invalid-request', "the grid {$plan->gridNick} is not written yet: apply the import first");
+        $grid = Grid::find($environment, $plan->gridNick) ?? throw InvalidValue::because('invalid-request', "the grid {$plan->gridNick} is not written yet.\nApply the import first");
         // The ports bound on this machine (the configs name them too, the one of the grid here first)
         $bound = $environment->processes->listening();
         foreach ([$plan->publicPort, $plan->privatePort] as $port) {
             !in_array($port, $bound, true) || throw InvalidValue::because(
                 'source-running',
-                "port $port of the grid is taken: the old Robust still runs, stop it (and keep it from starting again), then switch",
+                "port $port of the grid is taken: the old Robust still runs.\nStop it and keep it from starting again, then switch",
             );
         }
         ($unresolved = self::unresolved($environment, $plan->gridNick)) === [] ||

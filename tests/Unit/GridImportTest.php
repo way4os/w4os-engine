@@ -247,7 +247,7 @@ describe('The import of a grid', function () {
         chmod("$old/var/data", 0o755);
 
         expect(array_column($import->document()['data'], 'from'))->toBe(["$old/var/cache/OldGrid/maptiles"])
-            ->and($import->document()['problems']['data'] ?? '')->toContain("cannot see whether $old/var/data/", 'run the import as root');
+            ->and($import->document()['problems']['data'] ?? '')->toContain("cannot see whether $old/var/data/", "not readable here.\nRun the import as root");
     })->skip(fn() => posix_geteuid() === 0, 'root sees everything');
 
     test('copies them instead when asked, the old install left whole', function () use ($withData) {
