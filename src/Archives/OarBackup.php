@@ -57,7 +57,7 @@ final class OarBackup
 
         $result = ['saved' => [], 'skipped' => 0, 'failed' => 0];
         foreach ($targets as [$nick, $only]) {
-            $grid = Grid::find($this->environment, $nick) ?? throw new \RuntimeException("grid '$nick' is not known here");
+            $grid = Grid::called($this->environment, $nick) ?? throw new \RuntimeException("grid '$nick' is not known here");
             $model = Grid::at($this->environment, $grid->directory());
             foreach ($model->enabledSimulators() as $simulator) {
                 $slug = $simulator->name();

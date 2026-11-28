@@ -151,7 +151,7 @@ final class Api
     ) {
         // The grids it serves: the ones of this machine (their folder in EtcRoot), or the ones an application gives (a site that has
         // the engine in its own folder: the settings of a grid and its databases over the network, nothing read from the machine)
-        $this->grids = $grids ?? fn(string $nick): ?Grid => Grid::find($this->environment, $nick);
+        $this->grids = $grids ?? fn(string $nick): ?Grid => Grid::called($this->environment, $nick);
         $this->instanceAccess = $instanceAccess ?? static fn(Environment $environment): ?string => InstanceAccess::refusal($environment->layout);
         // The config of a grid as the grid reads it: the one an application gives, else its folder, with the access to the
         // databases the environment gives

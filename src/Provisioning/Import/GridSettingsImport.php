@@ -64,7 +64,7 @@ final class GridSettingsImport
      */
     public static function prepare(Environment $environment, string $file, string $nick, bool $overKit = false): self
     {
-        $grid = Grid::find($environment, $nick) ?? throw NotFound::for("grid called '$nick'", 'grids');
+        $grid = Grid::called($environment, $nick) ?? throw NotFound::for("grid called '$nick'", 'grids');
         is_file($file) && is_readable($file) || throw InvalidValue::because('invalid-request', "$file cannot be read");
         $target = rtrim($grid->directory(), '/') . '/OpenSim.ini';
         // The host of the site of the grid: an address there is the grid's own (onSite())

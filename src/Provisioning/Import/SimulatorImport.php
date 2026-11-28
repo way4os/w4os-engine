@@ -88,7 +88,7 @@ final class SimulatorImport
         }
         $file = (string) realpath($file);
         // A grid of this machine, or the one an import of a grid plans and writes first (GridImport)
-        $found = $planned ?? Grid::find($environment, $grid) ?? throw NotFound::for("grid called '$grid'", 'grids');
+        $found = $planned ?? Grid::called($environment, $grid) ?? throw NotFound::for("grid called '$grid'", 'grids');
         if ($found->isRemote()) {
             throw InvalidValue::because('invalid-request', "the grid '$grid' is described here, its Robust runs elsewhere.\nImport into a grid of this machine");
         }

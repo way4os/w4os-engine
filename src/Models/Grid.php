@@ -648,6 +648,35 @@ final class Grid extends InstalledModel implements \W4OS\Engine\Hypergrid\Reacha
         return new self($environment, rtrim($directory, '/'));
     }
 
+    /**
+     * The grid a command or a request names: by its nick (find()), else the only one whose nick or name has the same letters and
+     * digits, whatever its capitals and its spaces ("Kimbe Test", kimbetest for kimbe_test). Null when none is.
+     *
+     * @throws \W4OS\Engine\Exceptions\InvalidValue when several grids have that name: they are said by their nicks
+     */
+    public static function called(Environment $environment, string $given): ?static
+    {
+        $given = trim($given);
+        if (($grid = self::find($environment, $given)) !== null) {
+            return $grid;
+        }
+        $letters = static fn(string $text): string => (string) preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($text));
+        if ($letters($given) === '') {
+            return null;
+        }
+        $same = array_values(array_filter(
+            self::all($environment)->items(),
+            static fn(Grid $grid): bool => in_array($letters($given), [$letters($grid->nick()), $letters($grid->name())], true),
+        ));
+        if (count($same) > 1) {
+            $nicks = array_map(static fn(Grid $grid): string => $grid->nick(), $same);
+            sort($nicks);
+            throw \W4OS\Engine\Exceptions\InvalidValue::because('invalid-request', sprintf("several grids are called '%s': %s.\nGive the nick of one", $given, implode(', ', $nicks)));
+        }
+
+        return $same[0] ?? null;
+    }
+
     /** The grid of this nick on this machine, null when there is none: a Robust config or the description of a remote grid. */
     public static function find(Environment $environment, string $nick): ?static
     {

@@ -110,7 +110,7 @@ final class ArchiveRunner
         }
 
         [$nick, $slug, $named] = Instances::locate($this->environment, $refs);
-        $grid = Grid::find($this->environment, $nick) ?? throw new \RuntimeException("grid '$nick' is not known here");
+        $grid = Grid::called($this->environment, $nick) ?? throw new \RuntimeException("grid '$nick' is not known here");
         if ($named !== null && !isset($options['region'])) {
             $options['region'] = $named;
         }

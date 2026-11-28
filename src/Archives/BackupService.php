@@ -82,7 +82,7 @@ final class BackupService
     private function backup(string $nick, ?string $slug, array $options): string
     {
         $etc = rtrim($this->environment->layout->etcRoot(), '/');
-        $grid = Grid::find($this->environment, $nick) ?? throw new \RuntimeException("grid '$nick' is not known here");
+        $grid = Grid::called($this->environment, $nick) ?? throw new \RuntimeException("grid '$nick' is not known here");
         $model = Grid::at($this->environment, $grid->directory());
         // The backup root has a folder per grid, and one per simulator in it; an output asked for is used as it is
         $output = isset($options['output'])
