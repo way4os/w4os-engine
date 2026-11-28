@@ -1687,11 +1687,13 @@ final class Avatar extends Model
         [$where, $params, $applied] = self::conditions($options, $joined, $model);
 
         $from = self::from($joined, $profiled);
-        $total = (int) $accounts->get_var("SELECT COUNT(*) FROM $from$where", $params);
+        // The condition of the models has its parameters, given to a query that has it only: the filter of a type, the order by type
+        $params += $model[1];
+        $count = "SELECT COUNT(*) FROM $from$where";
+        $total = (int) $accounts->get_var($count, self::bound($count, $params));
         $order = self::order($sortName, $direction, $model);
-        $sortParams = $sortName === 'type' ? $model[1] : [];
         $sql = 'SELECT ' . self::select($joined, $profiled) . " FROM $from$where ORDER BY " . $order;
-        $params += $sortParams;
+        $params = self::bound($sql, $params);
         $perPage = max(0, (int) ($options['perPage'] ?? 0));
         $page = max(1, (int) ($options['page'] ?? 1));
         if ($perPage > 0) {
@@ -2102,6 +2104,17 @@ final class Avatar extends Model
         return [$name, strtolower((string) $direction) === 'desc' ? 'desc' : 'asc'];
     }
 
+    /**
+     * The parameters a query has, of the ones it may have: a database refuses a parameter the query does not name.
+     *
+     * @param array<string,mixed> $params
+     * @return array<string,mixed>
+     */
+    private static function bound(string $sql, array $params): array
+    {
+        return array_filter($params, static fn(string $name): bool => preg_match('/:' . preg_quote($name, '/') . '\b/', $sql) === 1, ARRAY_FILTER_USE_KEY);
+    }
+
     private static function order(string $name, string $direction, ?array $model = null): string
     {
         // By what it is, the names of each kind in their order
@@ -2140,7 +2153,6 @@ final class Avatar extends Model
             if (is_string($value) && isset($filters[$name][$value])) {
                 $where[] = $filters[$name][$value];
                 $applied[$name] = $value;
-                in_array($name, ['model', 'type'], true) && ($params += $model[1] ?? []);
             }
         }
 
@@ -2233,9 +2245,7 @@ final class Avatar extends Model
             return [];
         }
         $sql = 'SELECT ' . implode(', ', $sums) . " FROM $from$search";
-        // The condition of the models has its parameters, wherever it is
-        str_contains($sql, ':model') && ($params += $model[1]);
-        $row = $accounts->get_results($sql, $params, \PDO::FETCH_NUM)[0] ?? [];
+        $row = $accounts->get_results($sql, self::bound($sql, $params + $model[1]), \PDO::FETCH_NUM)[0] ?? [];
         $counts = [];
         foreach ($keys as $i => [$name, $value]) {
             $counts[$name][$value] = (int) ($row[$i] ?? 0);

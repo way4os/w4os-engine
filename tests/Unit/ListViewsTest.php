@@ -54,4 +54,22 @@ describe('The views of a list', function () {
             ->and(array_sum($counts['type']))
             ->toBe(Avatar::all(avatar_grid())->total());
     });
+
+    test('list what each type counts: the filter of a type gives as many rows as its count says, the service accounts among them', function () {
+        $pdo = avatar_database();
+        $pdo->exec("INSERT INTO UserAccounts (PrincipalID, FirstName, LastName, Email, Created, UserLevel, UserFlags, active) VALUES ('99999999-0000-0000-0000-000000000001', 'GRID', 'SERVICES', '', 1, 0, 0, 1)");
+        avatars_in($pdo);
+        $counts = Avatar::all(avatar_grid())->counts()['type'];
+        $listed = [];
+        foreach (array_keys($counts) as $type) {
+            $list = Avatar::all(avatar_grid(), ['filters' => ['type' => $type], 'perPage' => 1]);
+            $listed[$type] = $list->total();
+            // Sorted by type too: the parameters of the models are given once, wherever they are used
+            Avatar::all(avatar_grid(), ['filters' => ['type' => $type], 'sort' => 'type']);
+        }
+
+        expect($counts['service'])->toBe(1)
+            ->and($listed)->toBe($counts)
+            ->and(array_column(Avatar::all(avatar_grid(), ['filters' => ['type' => 'service']])->array(), 'name'))->toBe(['GRID SERVICES']);
+    });
 });
