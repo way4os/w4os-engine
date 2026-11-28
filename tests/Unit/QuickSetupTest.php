@@ -1944,6 +1944,89 @@ describe('quick setup, the .NET runtime of the core', function () {
     });
 });
 
+describe('quick setup, a grid written by a run that did not start it', function () {
+    afterEach(function () {
+        QuickSetup::through();
+        InstanceControl::runThrough(null);
+    });
+
+    test('is finished by a rerun: its owner asked, its Robust started for the account, then its simulators', function () {
+        $machine = new Machine();
+        $made = $started = [];
+        quick_doubles([
+            'accounts' => static fn(Grid $grid): ?array => [],
+            'owner' => static function (Grid $grid, string $name, string $password, string $email) use (&$made): bool {
+                $made = [$grid->nick(), $name, $password, $email];
+
+                return true;
+            },
+        ]);
+        InstanceControl::runThrough(static function (UiInterface $ui, string $action, string $target) use (&$started): array {
+            $started[] = "$action $target";
+
+            return [0, ''];
+        });
+        $left = quick_step($machine, quick_step($machine, null), ['type' => 'here:demo']);
+        $other = quick_step($machine, $left, ['resume' => 'other']);
+        $owner = quick_step($machine, $left, ['resume' => 'finish']);
+        $wrong = quick_step($machine, $owner, ['avatar' => 'Single', 'password' => 'secret123']);
+        $done = quick_step($machine, $owner, ['avatar' => 'Ada Love', 'password' => 'secret123', 'email' => 'ada@example.org']);
+
+        expect($left)->toMatchArray(['kind' => 'menu', 'name' => 'resume', 'text' => 'demo is here, not started: its owner has no account yet.'])
+            ->and(array_column($left['items'], 'label', 'key'))->toBe(['finish' => 'Finish its setup', 'other' => 'Set up another grid'])
+            ->and($other['name'] ?? '')->not->toBe('resume')
+            ->and($owner)->toMatchArray(['kind' => 'form', 'title' => 'Owner'])
+            ->and(array_column($owner['fields'], 'secret', 'name'))->toBe(['avatar' => false, 'password' => true, 'email' => false])
+            ->and($wrong['notice'])->not->toBe('')
+            ->and($made)->toBe(['demo', 'Ada Love', 'secret123', 'ada@example.org'])
+            // The account starts the Robust it needs (GridAccounts::create()); the simulators that start with the grid after it
+            ->and($started)->toBe(array_map(static fn($simulator): string => 'start ' . $simulator->controller()->name(), Grid::find($machine->environment, 'demo')->enabledSimulators()))
+            ->and($done['action'])->toBe('quit')
+            ->and($done['message'])->toContain('Grid       ', '(demo)', 'Owner      Ada Love');
+    });
+
+    test('is said here already, as before, when it has an account, or when its accounts cannot be read', function () {
+        $machine = new Machine();
+        quick_doubles(['accounts' => static fn(Grid $grid): ?array => ['Jane Doe']]);
+        $has = quick_step($machine, quick_step($machine, null), ['type' => 'here:demo']);
+        quick_doubles(['accounts' => static fn(Grid $grid): ?array => null]);
+        $unknown = quick_step($machine, quick_step($machine, null), ['type' => 'here:demo']);
+
+        expect($has)->toMatchArray(['action' => 'quit'])
+            ->and($has['message'])->toStartWith('demo is here already.')
+            ->and($unknown['message'])->toStartWith('demo is here already.');
+    });
+
+    test('gets the runtime its core misses first, then is finished', function () {
+        $machine = new Machine();
+        quick_core($machine);
+        $list = "Microsoft.NETCore.App 9.0.1 [/usr/share/dotnet]\n";
+        $current = $machine->environment;
+        $machine->environment = new Environment(
+            $current->layout, $current->processes, $current->launcher, $current->consoles, $current->clock, $current->reporter, $current->portMapping,
+            new W4OS\Engine\Runtime\RuntimeProbe(static function (string $command) use (&$list): string {
+                return str_contains($command, '--list-runtimes') ? $list : '/usr/bin/dotnet';
+            }),
+            $current->http,
+        );
+        $made = false;
+        quick_doubles(['accounts' => static fn(Grid $grid): ?array => [], 'owner' => static function () use (&$made): bool {
+            return $made = true;
+        }]);
+        InstanceControl::runThrough(static fn(): array => [0, '']);
+        $owner = quick_step($machine, quick_step($machine, quick_step($machine, null), ['type' => 'here:demo']), ['resume' => 'finish']);
+        $step = quick_step($machine, $owner, ['avatar' => 'Ada Love', 'password' => 'secret123', 'email' => 'ada@example.org']);
+        $before = $made;
+        $list .= "Microsoft.NETCore.App 8.0.4 [/usr/local/share/dotnet]\n";
+        $done = quick_step($machine, $step);
+
+        expect($step['step'] ?? [])->toMatchArray(['name' => 'install-dotnet', 'root' => true])
+            ->and($before)->toBeFalse()
+            ->and($done['action'])->toBe('quit')
+            ->and($made)->toBeTrue();
+    });
+});
+
 describe('quick setup, the 3D map of a new grid', function () {
     afterEach(function () {
         QuickSetup::through();

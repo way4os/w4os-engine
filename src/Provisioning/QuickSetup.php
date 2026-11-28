@@ -452,6 +452,32 @@ final class QuickSetup
         if ($state['step'] === '') {
             return self::screenType($environment, $answers, '');
         }
+        // A grid a run wrote and did not start: finished, its owner asked
+        if ($state['step'] === 'resume') {
+            return match ((string) ($given['resume'] ?? 'quit')) {
+                'finish' => self::screenOwner($environment, $answers, ''),
+                'other' => self::screenType($environment, [], ''),
+                default => self::stopped($answers),
+            };
+        }
+        if ($state['step'] === 'resume-owner') {
+            if ($button === 'back') {
+                return self::here($environment, (string) $answers['resume'], $legacy);
+            }
+            if (in_array($button, ['quit'], true)) {
+                return self::stopped($answers);
+            }
+            $answers = self::keep($answers, $given, ['avatar', 'password', 'email']);
+            $answers['avatar'] = trim((string) ($answers['avatar'] ?? ''));
+            if (preg_match('/^\S+ \S+$/', $answers['avatar']) !== 1) {
+                return self::screenOwner($environment, $answers, _('Owner: a first name and a last name.'));
+            }
+            if ((string) ($answers['password'] ?? '') === '') {
+                return self::screenOwner($environment, $answers, _('Password: needed.'));
+            }
+
+            return self::run($environment, $answers);
+        }
         // The website of a grid: its line in the sites of Apache answered, its step run, the summary
         if ($state['step'] === 'website-left') {
             return match ((string) ($given['website'] ?? 'quit')) {
@@ -1253,6 +1279,10 @@ final class QuickSetup
     /** The run of a setup: the runtime its core misses installed first, as root by the client, then the setup made (install()). */
     private static function run(Environment $environment, array $answers): array
     {
+        // A grid left by a run before: its runtime first, then it is finished
+        if (isset($answers['resume'])) {
+            return ($major = self::runtimeMissing($environment)) === null ? self::resume($environment, $answers) : self::runtimeStep($environment, ['runtime_step' => $major] + $answers);
+        }
         // What the run installs first is counted with its steps from its first one
         ($package = self::mapPackageOf($environment, $answers)) === null || ($answers += ['map_step' => $package]);
         if (($major = self::runtimeMissing($environment)) !== null) {
@@ -1299,12 +1329,20 @@ final class QuickSetup
             ];
         }
 
+        if (isset($answers['resume'])) {
+            return self::resume($environment, $answers);
+        }
+
         return self::mapPackageOf($environment, $answers) === null ? self::install($environment, $answers) : self::mapStep($environment, $answers);
     }
 
     /** How many steps the run of these answers has: the runtime when it is installed, the databases, the config, the start, the website. */
     private static function runSteps(Environment $environment, array $answers, ?GridPlan $plan = null): int
     {
+        // A grid to finish: its runtime when it is installed, then its start
+        if (isset($answers['resume'])) {
+            return isset($answers['runtime_step']) ? 2 : 1;
+        }
         $remote = in_array(self::kindOf($environment, (string) ($answers['type'] ?? '')), ['remote', 'preset'], true);
         $plan ??= $remote ? null : self::build($environment, self::answersOf(self::pinned($environment, $answers)))['plan'];
 
@@ -2187,6 +2225,8 @@ final class QuickSetup
         self::$loader = $doubles['loader'] ?? null;
         self::$resolve = $doubles['resolve'] ?? null;
         self::$legacy = $doubles['legacy'] ?? null;
+        self::$accounts = $doubles['accounts'] ?? null;
+        self::$owner = $doubles['owner'] ?? null;
         MigrationScenario::$importer = $doubles['importer'] ?? null;
         MigrationScenario::$vhosts = $doubles['vhosts'] ?? null;
         MigrationScenario::$modules = $doubles['modules'] ?? static fn(string $site): array => [];
@@ -2567,6 +2607,79 @@ final class QuickSetup
         return ['action' => 'quit', 'message' => implode("\n", [...(array) ($website['head'] ?? []), ...(array) ($website['done'] ?? [])])];
     }
 
+    /** The accounts of a grid (null: GridAccounts::names()), and its owner's made (null: GridAccounts::create()): the tests say. */
+    private static ?\Closure $accounts = null;
+    private static ?\Closure $owner = null;
+
+    /** Whether a grid was written by a run that did not start it: it has a Robust that does not run, and no account at all. */
+    private static function unfinished(Environment $environment, Grid $grid): bool
+    {
+        if ($grid->isStandalone() || $grid->robust() === null || $grid->robust()->isRunning()) {
+            return false;
+        }
+        $names = self::$accounts !== null ? (self::$accounts)($grid) : (new GridAccounts(new DatabaseService(new NullUi()), new NullUi()))->names($grid);
+
+        return $names === [];
+    }
+
+    /** The owner of a grid to finish: its name, its password, its email. */
+    private static function screenOwner(Environment $environment, array $answers, string $notice): array
+    {
+        return [
+            'action' => 'screen', 'kind' => 'form', 'name' => 'resume-owner', 'title' => _('Owner'), 'text' => '', 'notice' => $notice,
+            'fields' => [
+                ['name' => 'avatar', 'label' => _('Name'), 'value' => (string) ($answers['avatar'] ?? ''), 'secret' => false],
+                ['name' => 'password', 'label' => _('Password'), 'value' => (string) ($answers['password'] ?? ''), 'secret' => true],
+                ['name' => 'email', 'label' => _('Email'), 'value' => (string) ($answers['email'] ?? ''), 'secret' => false],
+            ],
+            'buttons' => ['next' => _('OK'), 'back' => _('Back')],
+            'state' => self::encode('resume-owner', $answers),
+        ];
+    }
+
+    /** A grid left by a run finished: its Robust started for the account of its owner, made, then its simulators. */
+    private static function resume(Environment $environment, array $answers): array
+    {
+        $grid = Grid::find($environment, (string) $answers['resume']);
+        if ($grid === null) {
+            return self::screenType($environment, [], '');
+        }
+        $ui = new NullUi(live: true);
+        $first = isset($answers['runtime_step']) ? 2 : 1;
+        $ui->stage($first, $first, _('Start'));
+        ShellService::showOutputWith(static function (string $chunk) use ($ui): void {
+            trim($chunk) !== '' && $ui->note(trim($chunk));
+        });
+        try {
+            $made = self::$owner ?? static function (Grid $grid, string $name, string $password, string $email) use ($ui): bool {
+                $accounts = new GridAccounts(new DatabaseService($ui), $ui);
+
+                return $accounts->create($grid, $name, $password, $email, GridAccounts::levelFor($accounts->names($grid)));
+            };
+            // The account starts the Robust it needs; then each simulator that starts with the grid
+            $ok = $made($grid, (string) $answers['avatar'], (string) $answers['password'], trim((string) ($answers['email'] ?? '')));
+            foreach ($ok ? $grid->enabledSimulators() : [] as $simulator) {
+                $ok = InstanceControl::run($ui, 'start', $simulator->controller()->name())[0] === 0 && $ok;
+            }
+        } finally {
+            ShellService::showOutputWith(null);
+        }
+        if (!$ok) {
+            $errors = array_values(array_unique(array_column(array_filter($ui->said, static fn(array $said): bool => $said[0] === 'error'), 1)));
+
+            return ['action' => 'abort', 'error' => implode("\n", $errors ?: [sprintf(_('%s did not start.'), $grid->nick())])];
+        }
+        $site = $grid->siteAddress();
+        $head = [
+            sprintf('Grid       %s (%s)', $grid->name(), $grid->nick()),
+            sprintf('Login      http://%s:%d', $grid->baseHostname(), $grid->publicPort()),
+            sprintf('Owner      %s', (string) $answers['avatar']),
+        ];
+
+        // Its website, when a run left it too, is offered by the next run
+        return ['action' => 'quit', 'message' => implode("\n", [...$head, ...($site === '' ? [] : [sprintf('Website    %s', $site)])])];
+    }
+
     /**
      * A grid of this machine, chosen in the first menu: what is left of it (its website left by a run before, its address kept), or
      * that it is here already.
@@ -2583,6 +2696,16 @@ final class QuickSetup
         $robust = $legacy->found() ? ($legacy->robusts()[0] ?? null) : null;
         if ($robust !== null && $legacy->nick($robust) === $nick) {
             return MigrationScenario::first($legacy, $environment);
+        }
+        // Written by a run that did not start it (its runtime was missing): not started, no account of its owner
+        if (self::unfinished($environment, $grid)) {
+            return [
+                'action' => 'screen', 'kind' => 'menu', 'name' => 'resume', 'title' => $grid->name(),
+                'text' => sprintf(_('%s is here, not started: its owner has no account yet.'), $nick), 'notice' => '',
+                'items' => [['key' => 'finish', 'label' => _('Finish its setup'), 'note' => ''], ['key' => 'other', 'label' => _('Set up another grid'), 'note' => '']],
+                'value' => 'finish', 'buttons' => ['next' => _('OK'), 'back' => _('Quit')],
+                'state' => self::encode('resume', ['resume' => $nick]),
+            ];
         }
         $site = $grid->siteAddress();
         $head = [sprintf('Grid       %s (%s)', $grid->name(), $grid->nick()), sprintf('Login      http://%s:%d', $grid->baseHostname(), $grid->publicPort())];

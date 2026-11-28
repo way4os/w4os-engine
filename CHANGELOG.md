@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (setup): a grid a run wrote and did not start is finished by a rerun: its owner asked, its Robust and simulators started
 - change (setup): the 3D map is on by default for a new grid wherever its simulators can draw it; elsewhere off, and said
 - new (setup): the package of the 3D map of a packaged core is a step of the run of a new grid (Retry, Skip, Abort)
 - change (setup): the database user proposed for a new grid is the recommended one, or one defined before; never by what the server has

@@ -26,7 +26,7 @@ final class GridAccounts
     public function __construct(private DatabaseService $database, private UiInterface $ui) {}
 
     /**
-     * The accounts of people ("First Last"), oldest first, or null when the
+     * The accounts of people ("First Last"), oldest first (none while its Robust never ran: no table yet), or null when the
      * database of the grid cannot be read.
      *
      * @return list<string>|null
@@ -37,10 +37,25 @@ final class GridAccounts
             return []; // not made yet: no account
         }
 
-        return $this->database->select(
-            $grid->databasePlan('UserAccountService'),
+        $plan = $grid->databasePlan('UserAccountService');
+        $names = $this->database->select(
+            $plan,
             "SELECT CONCAT(FirstName, ' ', LastName) FROM UserAccounts WHERE NOT (FirstName = 'GRID' AND LastName = 'SERVICES') ORDER BY Created",
         );
+
+        return $names ?? self::withoutTable($this->database->select($plan, "SHOW TABLES LIKE 'UserAccounts'"));
+    }
+
+    /**
+     * The accounts of a grid whose table of the accounts could not be read, by what its database says of that table: none when it
+     * has no such table yet (its Robust never ran), unknown when the database cannot be read, or has the table and refuses it.
+     *
+     * @param list<string>|null $tables
+     * @return list<string>|null
+     */
+    public static function withoutTable(?array $tables): ?array
+    {
+        return $tables === [] ? [] : null;
     }
 
     /** Whether an account exists, or null when it cannot be told. */

@@ -188,6 +188,13 @@ describe('statements of an account', function () {
 });
 
 describe('the account of an owner, made through the console of the grid', function () {
+    test('are none in a grid whose Robust never ran (no table of the accounts yet); unknown when its database cannot be read', function () {
+        // What the database answers when asked for that table, after the accounts could not be read
+        expect(W4OS\Engine\Provisioning\GridAccounts::withoutTable([]))->toBe([])
+            ->and(W4OS\Engine\Provisioning\GridAccounts::withoutTable(null))->toBeNull()
+            ->and(W4OS\Engine\Provisioning\GridAccounts::withoutTable(['UserAccounts']))->toBeNull();
+    });
+
     test('says nothing of the console when the start of the grid failed: the start told why', function () {
         $machine = new W4OS\Engine\Testing\Machine();
         $ui = new W4OS\Engine\Provisioning\NullUi();
