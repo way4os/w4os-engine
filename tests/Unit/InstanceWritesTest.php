@@ -51,4 +51,21 @@ describe('Where an instance writes', function () {
             ->and(InstanceWrites::handOver($paths, '', 0))->toBe([])
             ->and(InstanceWrites::handOver(["$dir/absent"], 'opensim', 0))->toBe([]);
     });
+
+    test('the link that enables an instance, made by root, is given itself to the account: never the config it leads to', function () {
+        $machine = new W4OS\Engine\Testing\Machine();
+        $grid = W4OS\Engine\Models\Grid::find($machine->environment, 'demo');
+        $grid->simulator('beta')->disable();
+        // As its config now, its link gone
+        $simulator = W4OS\Engine\Models\Grid::find($machine->environment, 'demo')->simulator('beta');
+        $link = $simulator->link();
+        $enabled = $simulator->enable();
+
+        expect($enabled)->toBeTrue()
+            ->and(is_link($link))->toBeTrue()
+            // -h: the link, not what it leads to; the command of a run by root, none by another account
+            ->and(InstanceWrites::handOver([$link], 'opensim', 0))->toBe(["chown -Rh 'opensim': '$link'"])
+            ->and(W4OS\Engine\Controllers\AbstractController::given($link, 'opensim', 0))->toBe(["chown -Rh 'opensim': '$link'"])
+            ->and(W4OS\Engine\Controllers\AbstractController::given($link, 'opensim', 1000))->toBe([]);
+    });
 });

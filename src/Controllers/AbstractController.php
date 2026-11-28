@@ -366,8 +366,24 @@ abstract class AbstractController implements Enablable
         if (is_link($link) || is_file($link)) {
             unlink($link);
         }
+        $made = symlink($target, $link);
+        // Made by root (a setup or a migration run as root): given to the account of the instances, as it would have made it
+        foreach ($made ? self::given($link, $this->environment->layout->systemUser()) : [] as $give) {
+            \W4OS\Engine\Runtime\ShellService::capture($give);
+        }
 
-        return symlink($target, $link);
+        return $made;
+    }
+
+    /**
+     * The commands that give the link of an instance root made to the account the instances run as (InstanceWrites::handOver()):
+     * the link itself, never the config it leads to.
+     *
+     * @return list<string>
+     */
+    public static function given(string $link, string $account, ?int $euid = null): array
+    {
+        return \W4OS\Engine\Runtime\InstanceWrites::handOver([$link], $account, $euid);
     }
 
     /** Stop it from starting with the others. A running instance is not stopped. */

@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (instances): the link that enables an instance, made by root (a migration), is given to the account of the instances
 - fix (config): the ._ files of macOS and .DS_Store are never taken for a config, a template of an option or a file to copy
 - new (grids): a command or a request names a grid by its nick or by its name, whatever its capitals and spaces (Grid::called())
 - fix (environment): what the run was given wins over the rc files; a later reader of the run reads the files again for the rest
