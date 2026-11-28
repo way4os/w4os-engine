@@ -75,10 +75,10 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null
 apt-get install -y -qq unzip /deps/*.deb /dist/*.deb >/dev/null 2>&1
 
-check "the package ships its libraries as links, whatever the machine that built it has" "dpkg-deb -c /dist/w4os-engine_*.deb | grep \"^l.*vendor/magicoli/opensim-rest-php -> /usr/share/opensim-rest-php\" >/dev/null && dpkg-deb -c /dist/w4os-engine_*.deb | grep \"^l.*vendor/magicoli/container-tools -> /usr/share/container-tools\" >/dev/null"
+check "the package ships its libraries as links, whatever the machine that built it has" "dpkg-deb -c /dist/w4os-engine_*.deb | grep \"^l.*vendor/way4os/opensim-rest-php -> /usr/share/opensim-rest-php\" >/dev/null && dpkg-deb -c /dist/w4os-engine_*.deb | grep \"^l.*vendor/magicoli/container-tools -> /usr/share/container-tools\" >/dev/null"
 check "the package is installed, it depends on opensim-rest-php" "dpkg -s w4os-engine | grep -q \"^Depends:.*opensim-rest-php\""
 check "its files are in /usr/share/w4os-engine" "[ -f /usr/share/w4os-engine/src/Config/Layout.php ] && [ -f /usr/share/w4os-engine/vendor/autoload.php ]"
-check "rest-php comes from its own package, by a link" "[ -L /usr/share/w4os-engine/vendor/magicoli/opensim-rest-php ] && [ -f /usr/share/w4os-engine/vendor/magicoli/opensim-rest-php/class-rest.php ]"
+check "rest-php comes from its own package, by a link" "[ -L /usr/share/w4os-engine/vendor/way4os/opensim-rest-php ] && [ -f /usr/share/w4os-engine/vendor/way4os/opensim-rest-php/class-rest.php ]"
 check "the engine loads, with its dependencies" "loads /usr/share/w4os-engine"
 check "it loads as an unprivileged user, it writes nothing" "runuser -u nobody -- php -r \"require \\\"/usr/share/w4os-engine/vendor/autoload.php\\\"; echo 1;\" | grep -q 1"
 check "the API command is in /usr/bin and answers" "[ -L /usr/bin/w4os-api ] && w4os-api --version | grep -q \"^w4os-engine \""
@@ -93,7 +93,7 @@ printf "[opensim-api]\nuser = opensim\nlisten = /run/php/opensim-api.sock\n" >/e
 dpkg -i /dist/opensim-engine_*.deb /dist/w4os-engine_*.deb >/dev/null 2>&1
 check "the web configs of the API name the paths, the socket and the pool of w4os-engine" "! grep -qE \"opensim-engine|opensim-api\" /etc/apache2/conf-available/opensim-api-demo.conf /etc/php/8.4/fpm/pool.d/opensim-api.conf && grep -q \"DocumentRoot /usr/share/w4os-engine/public\" /etc/apache2/conf-available/opensim-api-demo.conf && grep -q \"^\\[w4os-api\\]\" /etc/php/8.4/fpm/pool.d/opensim-api.conf && [ -f /usr/share/w4os-engine/public/index.php ]"
 check "an upgrade from opensim-engine brings w4os-engine, the old name an empty package" "dpkg-query -W -f=\"\\\${db:Status-Abbrev}\\n\" w4os-engine opensim-engine | grep -c ^ii | grep -qx 2 && dpkg -s opensim-engine | grep -q \"^Depends:.*w4os-engine\" && [ ! -e /usr/share/opensim-engine ]"
-check "the engine loads after the upgrade, rest-php by a link" "[ -L /usr/share/w4os-engine/vendor/magicoli/opensim-rest-php ] && loads /usr/share/w4os-engine"
+check "the engine loads after the upgrade, rest-php by a link" "[ -L /usr/share/w4os-engine/vendor/way4os/opensim-rest-php ] && loads /usr/share/w4os-engine"
 
 # The engine API served as opensim web <grid> api made it before w4os, by Apache and its pool: it answers after the upgrade
 apt-get install -y -qq apache2 php-fpm curl >/dev/null 2>&1
@@ -112,7 +112,7 @@ cli() { # version, then "new" for the one of now
     local root=/tmp/cli-$1 link=/usr/share/opensim-cli/vendor/magicoli/opensim-engine target=/usr/share/opensim-engine
     rm -rf $root /tmp/w4os-cli
     if [ "${2:-}" = new ]; then
-        link=/usr/share/w4os-cli/vendor/w4os/w4os-engine target=/usr/share/w4os-engine
+        link=/usr/share/w4os-cli/vendor/way4os/w4os-engine target=/usr/share/w4os-engine
         mkdir -p /tmp/w4os-cli/DEBIAN $root/DEBIAN
         printf "Package: w4os-cli\nVersion: $1\nArchitecture: all\nMaintainer: test <test@example.org>\nDescription: cli of now\nDepends: w4os-engine\nReplaces: opensim-cli (<< $1)\nBreaks: opensim-cli (<< $1)\n" >/tmp/w4os-cli/DEBIAN/control
         printf "Package: opensim-cli\nVersion: $1\nArchitecture: all\nMaintainer: test <test@example.org>\nDescription: transitional\nDepends: w4os-cli (= $1)\n" >$root/DEBIAN/control
@@ -151,7 +151,7 @@ check "the engine with the command line of now: both upgraded, the command works
 
 mkdir /tmp/zip && cd /tmp/zip && unzip -q /dist/*.zip
 check "the zip has the engine and its vendor folder" "[ -f w4os-engine/src/Config/Layout.php ] && [ -f w4os-engine/vendor/autoload.php ]"
-check "the zip has rest-php in its vendor folder, as files" "[ ! -L w4os-engine/vendor/magicoli/opensim-rest-php ] && [ -f w4os-engine/vendor/magicoli/opensim-rest-php/class-rest.php ]"
+check "the zip has rest-php in its vendor folder, as files" "[ ! -L w4os-engine/vendor/way4os/opensim-rest-php ] && [ -f w4os-engine/vendor/way4os/opensim-rest-php/class-rest.php ]"
 check "the zip has no composer.lock, no tests of the engine" "[ ! -e w4os-engine/composer.lock ] && [ ! -e w4os-engine/tests ]"
 check "the engine loads from the zip" "loads /tmp/zip/w4os-engine"
 exit $status'

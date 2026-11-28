@@ -26,7 +26,7 @@ use Throwable;
  *
  * A connection that fails does not throw: $connected is false and $error says why.
  *
- * @package w4os/w4os-engine
+ * @package way4os/w4os-engine
  * @since 3.0.0
  */
 class OSPDO extends PDO

@@ -44,7 +44,7 @@ contents:
     dst: /usr/share/w4os-engine
     type: tree
   - src: /usr/share/opensim-rest-php
-    dst: /usr/share/w4os-engine/vendor/magicoli/opensim-rest-php
+    dst: /usr/share/w4os-engine/vendor/way4os/opensim-rest-php
     type: symlink
     # A mode of its own: without it nfpm takes the mode of the target on the machine that builds, and ships a folder or a file
     file_info:

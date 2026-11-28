@@ -107,7 +107,7 @@ A grid has one or several Robust instances, each serving some of its services; a
 ### As Composer Package
 
 ```bash
-composer require w4os/w4os-engine
+composer require way4os/w4os-engine
 ```
 
 ### As Git Submodule

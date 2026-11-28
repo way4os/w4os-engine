@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b1757091fa13c173a41d0ab4cddbab85",
+    "content-hash": "7b42b784e90585a007f4a6718e3c4d42",
     "packages": [
         {
             "name": "doctrine/lexer",
@@ -657,55 +657,6 @@
                 }
             ],
             "time": "2026-10-10T21:55:35+00:00"
-        },
-        {
-            "name": "magicoli/opensim-rest-php",
-            "version": "dev-charm-dev",
-            "dist": {
-                "type": "path",
-                "url": "../opensim-rest-php",
-                "reference": "f803765924c183d71b9622c1769c4684d9f655ff"
-            },
-            "require": {
-                "ext-curl": "*",
-                "ext-libxml": "*",
-                "ext-simplexml": "*",
-                "php": ">=7.3"
-            },
-            "require-dev": {
-                "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
-                "magicoli/bash-tools": "^1.0.7",
-                "magicoli/build-tools": "^0.2.0",
-                "magicoli/pest-failure-summary": "^1.0",
-                "pestphp/pest": "^3.0",
-                "phpcompatibility/php-compatibility": "dev-develop",
-                "squizlabs/php_codesniffer": "^4.0"
-            },
-            "type": "library",
-            "autoload": {
-                "files": [
-                    "class-rest.php"
-                ]
-            },
-            "scripts": {
-                "test": [
-                    "pest"
-                ]
-            },
-            "license": [
-                "AGPL-3.0-or-later"
-            ],
-            "authors": [
-                {
-                    "name": "Gudule Lapointe",
-                    "email": "gudule@speculoos.world"
-                }
-            ],
-            "description": "OpenSimulator REST PHP library and command-line client",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
         },
         {
             "name": "phpxmlrpc/phpxmlrpc",
@@ -1753,6 +1704,58 @@
                 }
             ],
             "time": "2026-10-18T14:39:27+00:00"
+        },
+        {
+            "name": "way4os/opensim-rest-php",
+            "version": "dev-charm-dev",
+            "dist": {
+                "type": "path",
+                "url": "../opensim-rest-php",
+                "reference": "9b06d40f076bcabd606622140c124de6cf80e83c"
+            },
+            "require": {
+                "ext-curl": "*",
+                "ext-libxml": "*",
+                "ext-simplexml": "*",
+                "php": ">=7.3"
+            },
+            "replace": {
+                "magicoli/opensim-rest-php": "self.version"
+            },
+            "require-dev": {
+                "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+                "magicoli/bash-tools": "^1.0.7",
+                "magicoli/build-tools": "^0.2.0",
+                "magicoli/pest-failure-summary": "^1.0",
+                "pestphp/pest": "^3.0",
+                "phpcompatibility/php-compatibility": "dev-develop",
+                "squizlabs/php_codesniffer": "^4.0"
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "class-rest.php"
+                ]
+            },
+            "scripts": {
+                "test": [
+                    "pest"
+                ]
+            },
+            "license": [
+                "AGPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Gudule Lapointe",
+                    "email": "gudule@speculoos.world"
+                }
+            ],
+            "description": "OpenSimulator REST PHP library and command-line client",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         }
     ],
     "packages-dev": [
@@ -5990,8 +5993,8 @@
     "stability-flags": {
         "laminas/laminas-escaper": 0,
         "magicoli/container-tools": 20,
-        "magicoli/opensim-rest-php": 20,
-        "phpcompatibility/php-compatibility": 20
+        "phpcompatibility/php-compatibility": 20,
+        "way4os/opensim-rest-php": 20
     },
     "prefer-stable": false,
     "prefer-lowest": false,

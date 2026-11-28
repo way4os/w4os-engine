@@ -23,7 +23,7 @@ use W4OS\Engine\Config\GridConfig;
  * `cert`), and what is right for an address is what is expected of it: a page answers 2xx, an address that is not a page answers
  * 418 (a teapot), a service is called twice, with nothing (it must refuse) and with what it expects (it must answer 200).
  *
- * @package w4os/w4os-engine
+ * @package way4os/w4os-engine
  * @license AGPLv3
  */
 

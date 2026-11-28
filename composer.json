@@ -1,5 +1,5 @@
 {
-    "name": "w4os/w4os-engine",
+    "name": "way4os/w4os-engine",
     "description": "OpenSimulator Engine - Framework-agnostic core functionality for OpenSim grids",
     "type": "library",
     "license": "AGPL-3.0-or-later",
@@ -22,7 +22,7 @@
         "ext-posix": "*",
         "ext-session": "*",
         "ext-simplexml": "*",
-        "magicoli/opensim-rest-php": "@dev",
+        "way4os/opensim-rest-php": "@dev",
         "phpxmlrpc/phpxmlrpc": "^4.11",
         "magicoli/kick-inside": "^0.1.0",
         "symfony/yaml": "^7.4",
@@ -47,7 +47,7 @@
     },
     "repositories": [
         {
-            "name": "magicoli/opensim-rest-php",
+            "name": "way4os/opensim-rest-php",
             "url": "../opensim-rest-php/",
             "type": "path",
             "options": {
@@ -77,6 +77,9 @@
             "includes/constants.php",
             "includes/polyfills.php"
         ]
+    },
+    "replace": {
+        "magicoli/opensim-engine": "self.version"
     },
     "suggest": {
         "nyholm/psr7": "A PSR-7 and PSR-17 implementation to serve the API with Api\\Handler (any other works)",
