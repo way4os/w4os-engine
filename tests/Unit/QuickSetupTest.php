@@ -1813,6 +1813,40 @@ describe('quick setup, the database users', function () {
             ->and(array_column($existing['fields'], 'value', 'name'))->toBe(['database_user' => 'opensim', 'database_password' => '']);
     });
 
+    test('proposes the recommended user of a new grid, whatever the server has; one defined before only, never the own user of another grid', function () use ($doubles) {
+        $machine = new Machine();
+        // OpenSimulator's default is free on this server: not a reason to propose it
+        quick_doubles($doubles(['accountHosts' => static fn($plan): ?array => []]));
+        $proposed = static function (string $kept) use ($machine): array {
+            $kept === '' ? putenv('OPENSIM_DB_USER') : putenv("OPENSIM_DB_USER=$kept");
+            putenv($kept === '' ? 'OPENSIM_DB_PASS' : 'OPENSIM_DB_PASS=kept-pass');
+            try {
+                return quick_step($machine, quick_until($machine, 'form'), quick_form());
+            } finally {
+                putenv('OPENSIM_DB_USER');
+                putenv('OPENSIM_DB_PASS');
+            }
+        };
+        $own = Grid::all($machine->environment)->items()[0]->nick();
+        putenv('OPENSIM_DB_USER=elder');
+        putenv('OPENSIM_DB_PASS=kept-pass');
+        try {
+            $other = quick_step($machine, quick_step($machine, quick_until($machine, 'form'), quick_form()), ['database_user' => 'other']);
+        } finally {
+            putenv('OPENSIM_DB_USER');
+            putenv('OPENSIM_DB_PASS');
+        }
+
+        expect($proposed('')['value'])->toBe('magic_grid')
+            // The one the rc file of the person keeps: defined before, proposed
+            ->and($proposed('opensim')['value'])->toBe('opensim')
+            // The own user of a grid of this machine is not another grid's
+            ->and($proposed($own)['value'])->toBe('magic_grid')
+            // One of another name: Other, with what is kept of it
+            ->and($proposed('elder')['value'])->toBe('other')
+            ->and(array_column($other['fields'], 'value', 'name'))->toBe(['database_user' => 'elder', 'database_password' => 'kept-pass']);
+    });
+
     test('takes the password the machine keeps for the database user chosen, never asks it', function () use ($doubles) {
         $machine = new Machine();
         quick_doubles($doubles(['accountHosts' => static fn($plan): ?array => $plan->dbUser === 'opensim' ? ['%'] : []]));

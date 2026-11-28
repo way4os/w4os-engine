@@ -644,7 +644,11 @@ final class QuickSetup
                 }
                 $chosen = (string) ($given['database_user'] ?? 'opensim');
                 if ($chosen === 'other') {
-                    return self::screenDbUserForm($environment, $answers, '');
+                    // The one defined before, when it is neither of the two named: proposed there, its password the kept one
+                    $kept = self::keptUser($environment);
+                    $named = isset($answers['database_user']) || $kept === '' || $kept === 'opensim';
+
+                    return self::screenDbUserForm($environment, $named ? $answers : ['database_user' => $kept, 'database_password' => (string) getenv('OPENSIM_DB_PASS')] + $answers, '');
                 }
                 // Another user: its password made again, or the one the grids of this machine use for it
                 ($answers['database_user'] ?? '') === $chosen || ($answers = array_diff_key($answers, ['database_password' => true, 'database_password_source' => true]));
@@ -1505,6 +1509,15 @@ final class QuickSetup
         return $hosts === null ? null : $hosts !== [];
     }
 
+    /** The database user defined before for the grids to come (the environment of the rc files), never the own user of a grid of this machine. */
+    private static function keptUser(Environment $environment): string
+    {
+        $kept = (string) getenv('OPENSIM_DB_USER');
+        $own = array_map(static fn(Grid $grid): string => $grid->nick(), Grid::all($environment)->items());
+
+        return in_array($kept, $own, true) ? '' : $kept;
+    }
+
     /** The database user of the grid, its name known: one of its own (its nick, recommended), OpenSimulator's or another. */
     private static function screenDbUser(Environment $environment, array $answers, string $notice): array
     {
@@ -1516,11 +1529,14 @@ final class QuickSetup
         $items[] = ['key' => 'other', 'label' => _('Other'), 'note' => ''];
         $current = (string) ($answers['database_user'] ?? '');
         $keys = array_column($items, 'key');
+        $kept = self::keptUser($environment);
+        // A user that is none of the entries named is the one of Other
+        $entry = static fn(string $user): string => in_array($user, $keys, true) ? $user : 'other';
         $value = match (true) {
-            $current !== '' => in_array($current, $keys, true) ? $current : 'other',
-            // OpenSimulator's, unless another install has it already
-            self::userExists($environment, ['database_user' => 'opensim'] + $answers) === true => $nick,
-            default => 'opensim',
+            $current !== '' => $entry($current),
+            // One defined before (the rc file of the person or of the machine), else the recommended one, whatever the server has
+            $kept !== '' => $entry($kept),
+            default => $nick,
         };
 
         return [
