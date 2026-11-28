@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (setup): a core unpacked from a release on a machine that has .NET gets libgdiplus by the runtime step (the grid stopped at its start)
 - fix (setup): a region is given to the simulator the grid has when its name is written another way (sandbox093 for sandbox_093)
 - fix (setup): a new simulator of a grid that names no DB user takes the one of a simulator of the grid here, else the environment's
 - change (messages): the problem details of the models say what is wrong, then what to give on its own line

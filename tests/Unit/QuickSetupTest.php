@@ -1875,16 +1875,21 @@ describe('quick setup, the database users', function () {
 describe('quick setup, the .NET runtime of the core', function () {
     afterEach(fn() => QuickSetup::through());
 
-    /** A machine with a core, whose dotnet has the runtimes $list names when it is read. */
-    $machine = static function (string &$list): Machine {
+    /** A machine with a core, whose dotnet has the runtimes $list names when it is read, and the libraries $libraries names (libgdiplus, unless told). */
+    $machine = static function (string &$list, ?string &$libraries = null): Machine {
         $machine = new Machine();
         quick_core($machine);
         $current = $machine->environment;
+        $libraries ??= "libgdiplus.so (libc6,x86-64) => /usr/lib/libgdiplus.so\n";
         $machine->environment = new Environment(
             $current->layout, $current->processes, $current->launcher, $current->consoles, $current->clock, $current->reporter, $current->portMapping,
-            new W4OS\Engine\Runtime\RuntimeProbe(static function (string $command) use (&$list): string {
-                return str_contains($command, '--list-runtimes') ? $list : '/usr/bin/dotnet';
-            }),
+            new W4OS\Engine\Runtime\RuntimeProbe(static function (string $command) use (&$list, &$libraries): string {
+                return match (true) {
+                    str_contains($command, '--list-runtimes') => $list,
+                    str_contains($command, 'ldconfig') => $libraries,
+                    default => '/usr/bin/dotnet',
+                };
+            }, []),
             $current->http,
         );
 
@@ -1892,6 +1897,27 @@ describe('quick setup, the .NET runtime of the core', function () {
     };
     /** The grids written on a machine. */
     $written = static fn(Machine $machine): array => array_values(array_diff(glob("{$machine->etc}/grids/*", GLOB_ONLYDIR) ?: [], ["{$machine->etc}/grids/demo"]));
+
+    test('there, with the library the map and the regions draw with missing: the same step installs it, said by its name', function () use ($machine, $written) {
+        $list = "Microsoft.NETCore.App 8.0.4 [/usr/share/dotnet]\n";
+        $libraries = "libc.so.6 (libc6,x86-64) => /lib/x86_64-linux-gnu/libc.so.6\n";
+        $box = $machine($list, $libraries);
+        quick_doubles();
+        $review = quick_until($box, 'review');
+        $step = quick_step($box, $review);
+        $nothing = $written($box);
+        // Said done by the client, and still not there: a failure of the step, with what is missing and its command
+        $still = quick_step($box, $step);
+        $libraries .= "libgdiplus.so (libc6,x86-64) => /usr/lib/libgdiplus.so\n";
+        $done = quick_step($box, $step);
+
+        expect(array_column($review['rows'], 'value', 'label'))->toMatchArray(['Libraries' => 'libgdiplus (to install)'])->not->toHaveKey('.NET runtime')
+            ->and($step['step'])->toMatchArray(['name' => 'install-dotnet', 'root' => true, 'label' => 'libgdiplus', 'args' => ['major' => 8], 'skippable' => false, 'number' => 1])
+            ->and($nothing)->toBe([])
+            ->and($still)->toMatchArray(['name' => 'error', 'title' => 'libgdiplus failed', 'text' => "libgdiplus is missing: the map and the regions need it.\nsudo apt install libgdiplus"])
+            ->and($written($box))->toHaveCount(1)
+            ->and($done['action'])->toBe('quit');
+    })->skip(PHP_OS_FAMILY !== 'Linux', 'a library of Linux');
 
     test('missing, is a row of the review and the first step of the run, as root by the client, before anything is written', function () use ($machine, $written) {
         $list = "Microsoft.NETCore.App 9.0.1 [/usr/share/dotnet]\n";

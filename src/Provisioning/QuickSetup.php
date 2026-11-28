@@ -1189,15 +1189,34 @@ final class QuickSetup
         $core = self::runCore($environment);
         $major = $core?->dotnetMajor('OpenSim');
 
-        return $core !== null && $major !== null && $environment->probe->problem($core, $core->executable('OpenSim')) !== null ? $major : null;
+        return $core !== null && $major !== null && ($environment->probe->problem($core, $core->executable('OpenSim')) !== null || self::gdiplusMissing($environment)) ? $major : null;
     }
 
-    /** What the machine says of the runtime it misses. */
+    /**
+     * Whether the library the map of Robust and the regions draw with misses (Linux): the package of a core brings it, a core
+     * unpacked from a release does not. The step that installs the runtime installs it too.
+     */
+    private static function gdiplusMissing(Environment $environment): bool
+    {
+        return PHP_OS_FAMILY === 'Linux' && !$environment->probe->hasLibrary('gdiplus');
+    }
+
+    /** What the machine says of the runtime it misses, else of the library. */
     private static function runtimeProblem(Environment $environment): string
     {
         $core = self::runCore($environment);
+        $problem = $core === null ? '' : (string) $environment->probe->problem($core, $core->executable('OpenSim'));
 
-        return $core === null ? '' : (string) $environment->probe->problem($core, $core->executable('OpenSim'));
+        return $problem !== '' || !self::gdiplusMissing($environment) ? $problem : _("libgdiplus is missing: the map and the regions need it.\nsudo apt install libgdiplus");
+    }
+
+    /** What the runtime step installs, as its label: the runtime of the core, else the library alone. */
+    private static function runtimeLabel(Environment $environment, int $major): string
+    {
+        $core = self::runCore($environment);
+        $runtime = $core !== null && $environment->probe->problem($core, $core->executable('OpenSim')) !== null;
+
+        return $runtime || !self::gdiplusMissing($environment) ? sprintf(_('.NET %d runtime'), $major) : 'libgdiplus';
     }
 
     /** The package that gives a core its 3D map (null: MapRenderer::package() of a core of the packages; the tests say). @var ?\Closure(string): ?string */
@@ -1411,7 +1430,9 @@ final class QuickSetup
     /** The step that installs the runtime, the first of the run: nothing is written before it is there. */
     private static function runtimeStep(Environment $environment, array $answers): array
     {
-        $label = sprintf(_('.NET %d runtime'), (int) $answers['runtime_step']);
+        // Kept with the answers: once installed, the machine no longer says which it was
+        $answers += ['runtime_label' => self::runtimeLabel($environment, (int) $answers['runtime_step'])];
+        $label = (string) $answers['runtime_label'];
 
         return [
             'action' => 'step',
@@ -1426,7 +1447,7 @@ final class QuickSetup
     private static function runtimeRun(Environment $environment, array $answers, string $button, array $given): array
     {
         $major = (int) ($answers['runtime_step'] ?? 0);
-        $label = sprintf(_('.NET %d runtime'), $major);
+        $label = (string) ($answers['runtime_label'] ?? sprintf(_('.NET %d runtime'), $major));
         $choice = (string) ($given['error'] ?? '');
         if ($choice === 'retry') {
             return self::runtimeStep($environment, $answers);
@@ -2256,7 +2277,11 @@ final class QuickSetup
         }
 
         // What the run installs by itself before anything else
-        ($major = self::runtimeMissing($environment)) === null || ($rows[] = ['section' => _('System'), 'label' => _('.NET runtime'), 'value' => sprintf(_('%d (to install)'), $major)]);
+        if (($major = self::runtimeMissing($environment)) !== null) {
+            $rows[] = self::runtimeLabel($environment, $major) === 'libgdiplus'
+                ? ['section' => _('System'), 'label' => _('Libraries'), 'value' => _('libgdiplus (to install)')]
+                : ['section' => _('System'), 'label' => _('.NET runtime'), 'value' => sprintf(_('%d (to install)'), $major)];
+        }
         // The start at boot where the run installs it
         self::bootState() !== 'install' || array_push($rows, ...self::bootRows());
 
