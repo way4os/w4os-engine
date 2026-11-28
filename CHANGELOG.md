@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (setup): the database user the machine keeps, chosen for a grid, takes its kept password without a question
 - fix (layout): an upgrade goes through no folder its account owns; a migration asks for it (opensim-layout --follow)
 - change (setup): the DB admin user kept is not asked again while it manages the server
 - change (setup): the DB admin user of the machine (database-admin.rc) is for the account of the instances, not root alone

@@ -646,6 +646,10 @@ final class QuickSetup
                 // Another user: its password made again, or the one the grids of this machine use for it
                 ($answers['database_user'] ?? '') === $chosen || ($answers = array_diff_key($answers, ['database_password' => true, 'database_password_source' => true]));
                 $answers['database_user'] = $chosen;
+                // The user the machine keeps with its password (pinned()): nothing to ask
+                if ($chosen === getenv('OPENSIM_DB_USER') && (string) getenv('OPENSIM_DB_PASS') !== '') {
+                    return self::screenOptions($environment, $answers, '');
+                }
 
                 return self::userExists($environment, $answers) === true
                     ? self::screenDbUserForm($environment, array_diff_key($answers, ['database_password' => true]), '')

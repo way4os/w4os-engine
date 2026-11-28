@@ -1791,6 +1791,29 @@ describe('quick setup, the database users', function () {
             ->and($existing['name'])->toBe('db-user-form')
             ->and(array_column($existing['fields'], 'value', 'name'))->toBe(['database_user' => 'opensim', 'database_password' => '']);
     });
+
+    test('takes the password the machine keeps for the database user chosen, never asks it', function () use ($doubles) {
+        $machine = new Machine();
+        quick_doubles($doubles(['accountHosts' => static fn($plan): ?array => $plan->dbUser === 'opensim' ? ['%'] : []]));
+        putenv('OPENSIM_DB_USER=opensim');
+        putenv('OPENSIM_DB_PASS=kept-pass');
+        try {
+            $menu = quick_step($machine, quick_until($machine, 'form'), quick_form());
+            $kept = quick_step($machine, $menu, ['database_user' => 'opensim']);
+            $review = quick_step($machine, quick_step($machine, quick_step($machine, $kept, []), []), [], 'show');
+            $own = quick_step($machine, quick_step($machine, quick_step($machine, quick_step($machine, $menu, ['database_user' => 'magic_grid']), []), []), [], 'show');
+        } finally {
+            putenv('OPENSIM_DB_USER');
+            putenv('OPENSIM_DB_PASS');
+        }
+
+        // The user of the machine, chosen: the options at once, its password the one kept
+        expect($kept['kind'])->toBe('checks')
+            ->and(array_column($review['rows'], 'value', 'label'))->toMatchArray(['User' => 'opensim', 'Password' => 'kept-pass'])
+            // Another one chosen takes nothing of it
+            ->and(array_column($own['rows'], 'value', 'label')['User'])->toBe('magic_grid')
+            ->and(array_column($own['rows'], 'value', 'label')['Password'])->not->toBe('kept-pass');
+    });
 });
 
 describe('quick setup, the folders of the install', function () {
