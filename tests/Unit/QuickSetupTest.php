@@ -1758,6 +1758,27 @@ describe('quick setup, the database users', function () {
             ->and($step['step'])->toMatchArray(['name' => 'db-admin', 'root' => true, 'args' => ['user' => 'kept_admin', 'password' => 'kept-secret']]);
     });
 
+    test('does not ask the DB admin user when the account running the setup manages the server by itself', function () use ($doubles) {
+        $machine = new Machine();
+        // Root, or a person the server lets in by their own system account: no user and no password are theirs to give
+        quick_doubles($doubles(['manages' => static fn(string $user, string $password): bool => false]));
+        QuickSetup::$managesOwn = static fn(): bool => true;
+        putenv('OPENSIM_DB_ADMIN_USER=kept_admin');
+        putenv('OPENSIM_DB_ADMIN_PASS=refused-here');
+        try {
+            $form = quick_step($machine, quick_step($machine, null), ['type' => 'grid']);
+            $review = quick_until($machine, 'review');
+        } finally {
+            putenv('OPENSIM_DB_ADMIN_USER');
+            putenv('OPENSIM_DB_ADMIN_PASS');
+            QuickSetup::$managesOwn = static fn(): bool => false;
+        }
+
+        expect($form)->toMatchArray(['kind' => 'form', 'title' => 'Grid'])
+            // No DB admin user is named in the review: none is used
+            ->and(array_column($review['rows'], 'label'))->not->toContain('DB admin user');
+    });
+
     test('asks the DB admin user when the environment keeps a name without its password', function () use ($doubles) {
         $machine = new Machine();
         quick_doubles($doubles(['manages' => static fn(string $user, string $password): bool => true]));

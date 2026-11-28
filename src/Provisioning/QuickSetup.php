@@ -1273,6 +1273,8 @@ final class QuickSetup
 
         // The administrator of the database server first: it makes the databases and their users later
         $prepare || isset($answers['admin_checked']) || ($answers = self::keptAdmin($environment, $answers));
+        // None to ask where the account running the setup manages the server by itself
+        $prepare || isset($answers['admin_checked']) || !self::managesOwn($environment, $answers) || ($answers += ['admin_checked' => true, 'admin_own' => true]);
 
         return $prepare || isset($answers['admin_checked']) ? self::screenForm($environment, $answers, '') : self::screenAdmin($answers, '');
     }
@@ -1477,6 +1479,17 @@ final class QuickSetup
         return isset(self::$region['manages'])
             ? (bool) (self::$region['manages'])((string) $answers['admin_user'], (string) $answers['admin_password'])
             : DatabaseService::manages($host, (string) $answers['admin_user'], (string) $answers['admin_password']);
+    }
+
+    /** Whether the account running the setup manages the server by itself (null: asked to the server; the tests say). @var ?\Closure(): bool */
+    public static ?\Closure $managesOwn = null;
+
+    /** Whether the account running the setup manages the server by itself (DatabaseService::managesByItself()). */
+    private static function managesOwn(Environment $environment, array $answers): bool
+    {
+        $host = (string) ($answers['database_host'] ?? ($environment->layout->dataSource() ?: 'localhost'));
+
+        return self::$managesOwn !== null ? (bool) (self::$managesOwn)() : DatabaseService::managesByItself($host);
     }
 
     /** Whether the database user answered exists on the server, null when it cannot be told (no DB admin user checked). */
@@ -1960,7 +1973,7 @@ final class QuickSetup
         if (!$sqlite) {
             $row($database, _('User'), $plan->dbUser, 'database_user', $plan->dbUser);
             $row($database, _('Password'), Result::isTrue($answers['show_passwords'] ?? false) ? $plan->dbPass : '********');
-            $admin = (string) ($answers['admin_user'] ?? (getenv('OPENSIM_DB_ADMIN_USER') ?: ''));
+            $admin = isset($answers['admin_own']) ? '' : (string) ($answers['admin_user'] ?? (getenv('OPENSIM_DB_ADMIN_USER') ?: ''));
             $admin === '' || $row($database, _('DB admin user'), $admin);
         }
 
@@ -2645,7 +2658,7 @@ final class QuickSetup
             $rows[] = ['section' => 'database', 'label' => _('Database user'), 'value' => $plan->dbUser . $state];
             $rows[] = ['section' => 'database', 'label' => _('Database password'), 'value' => $mask($plan->dbPass)];
         }
-        $admin = (string) ($answers['admin_user'] ?? (getenv('OPENSIM_DB_ADMIN_USER') ?: ''));
+        $admin = isset($answers['admin_own']) ? '' : (string) ($answers['admin_user'] ?? (getenv('OPENSIM_DB_ADMIN_USER') ?: ''));
         if ($admin !== '') {
             $rows[] = ['section' => 'database', 'label' => _('DB admin user'), 'value' => $admin];
         }

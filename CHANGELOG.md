@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (setup): no DB admin user asked where the account running the setup manages the server by itself (root, a socket login)
 - new (setup): the .NET runtime a core misses is a row of the review and the first step of the run, on Linux and macOS
 - fix (setup): a runtime step that fails gives Retry or Abort before anything is written; a prepared setup stops there too
 - fix (runtime): a download of Microsoft that brings nothing for a minute is stopped, and said

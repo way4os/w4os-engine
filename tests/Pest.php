@@ -22,6 +22,9 @@ function test_components(): void
 }
 test_components();
 
+// The account running the tests manages no database server by itself, whatever the machine: a test that needs one says so
+W4OS\Engine\Provisioning\QuickSetup::$managesOwn = static fn(): bool => false;
+
 /** The temporary folder by its real path (macOS: /var is a link to /private/var, the paths the code finds are not the same). */
 function test_tmp(): string
 {

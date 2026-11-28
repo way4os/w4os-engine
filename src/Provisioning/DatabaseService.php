@@ -72,6 +72,18 @@ final class DatabaseService
         return $service->works($service->explicitAccess($host, $user, $password), 'SELECT Host FROM mysql.user LIMIT 1');
     }
 
+    /**
+     * Whether the account running this code manages the databases and the users of a local server by itself: root, or a person
+     * the server lets in by their own system account, through its socket. No user and no password are theirs to give then.
+     */
+    public static function managesByItself(string $host): bool
+    {
+        $service = new self(new NullUi());
+        [$name] = explode(':', $host);
+
+        return $service->isLocal($name) && $service->works(['own' => true], 'SELECT Host FROM mysql.user LIMIT 1');
+    }
+
     /** Keep the password of an account for the rest of the session. */
     public static function remember(string $host, string $user, string $password): void
     {
