@@ -1403,13 +1403,14 @@ final class QuickSetup
         return $hosts === null ? null : $hosts !== [];
     }
 
-    /** The database user of the grid, its name known: OpenSimulator's, w4os's (its nick) or another. */
+    /** The database user of the grid, its name known: one of its own (its nick, recommended), OpenSimulator's or another. */
     private static function screenDbUser(Environment $environment, array $answers, string $notice): array
     {
         $plan = self::build($environment, self::answersOf($answers))['plan'];
         $nick = $plan->gridNick !== '' ? $plan->gridNick : 'opensim';
-        $items = [['key' => 'opensim', 'label' => _("opensim (OpenSimulator's default)"), 'note' => '']];
-        $nick === 'opensim' || ($items[] = ['key' => $nick, 'label' => sprintf(_('%s (w4os default)'), $nick), 'note' => '']);
+        // The user of its own first, then OpenSimulator's
+        $items = $nick === 'opensim' ? [] : [['key' => $nick, 'label' => sprintf(_('%s (recommended)'), $nick), 'note' => '']];
+        $items[] = ['key' => 'opensim', 'label' => _("opensim (OpenSimulator's default)"), 'note' => ''];
         $items[] = ['key' => 'other', 'label' => _('Other'), 'note' => ''];
         $current = (string) ($answers['database_user'] ?? '');
         $keys = array_column($items, 'key');

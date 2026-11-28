@@ -1783,7 +1783,7 @@ describe('quick setup, the database users', function () {
 
         // OpenSimulator's is another install's here: the nick proposed
         expect($menu)->toMatchArray(['kind' => 'menu', 'name' => 'database_user', 'title' => 'Magic Grid database user', 'value' => 'magic_grid'])
-            ->and(array_column($menu['items'], 'label', 'key'))->toBe(['opensim' => "opensim (OpenSimulator's default)", 'magic_grid' => 'magic_grid (w4os default)', 'other' => 'Other'])
+            ->and(array_column($menu['items'], 'label', 'key'))->toBe(['magic_grid' => 'magic_grid (recommended)', 'opensim' => "opensim (OpenSimulator's default)", 'other' => 'Other'])
             ->and($nick['kind'])->toBe('checks')
             ->and(array_column($other['fields'], 'name'))->toBe(['database_user', 'database_password'])
             ->and($given['kind'])->toBe('checks')
