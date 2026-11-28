@@ -44,6 +44,24 @@ final class InstanceWrites
     }
 
     /**
+     * The commands that give what a start run by root made for an instance (its native links, its add-ins, its log config) to
+     * the account it runs as, which would have made them: none when this is not root, or when the instances are root's.
+     *
+     * @param list<string> $paths files and folders, the missing ones left out
+     * @return list<string>
+     */
+    public static function handOver(array $paths, string $account, ?int $euid = null): array
+    {
+        $euid ??= function_exists('posix_geteuid') ? posix_geteuid() : -1;
+        $paths = array_values(array_filter($paths, static fn(string $path): bool => $path !== '' && file_exists($path)));
+        if ($euid !== 0 || $account === '' || $account === 'root' || $paths === []) {
+            return [];
+        }
+
+        return [sprintf('chown -Rh %s: %s', ShellService::arg($account), implode(' ', array_map([ShellService::class, 'arg'], $paths)))];
+    }
+
+    /**
      * The paths of these an account cannot write (the one running this code when none is named), each the path itself or, when it
      * is not there yet, the first of its parents that is (where it would be made): path => its owner.
      *

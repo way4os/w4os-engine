@@ -259,6 +259,12 @@ final class StartService
 
         $remote = $instance->remoteConsole();
         $native = $runtime === 'dotnet' ? $core->nativeLibraries($this->nativeRoot()) : '';
+        // Made by root (a setup run as root): given to the account of the instances, as it would have made them
+        $data = rtrim($env->layout->dataRoot(), '/') . '/';
+        $made = [$this->nativeRoot(), $registry !== '' ? "$registry/addins" : '', str_starts_with((string) $logConfig, $data) ? (string) $logConfig : ''];
+        foreach (InstanceWrites::handOver($made, $env->layout->systemUser()) as $give) {
+            ShellService::capture($give);
+        }
         $command = [
             $runtime,
             ...array_values(array_filter(explode(' ', $core->runtimeOptions($base)))),

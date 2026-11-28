@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (start): what a start run by root makes for an instance (native links, add-ins, log config) is given to its account
 - fix (setup): the database user the machine keeps, chosen for a grid, takes its kept password without a question
 - fix (layout): an upgrade goes through no folder its account owns; a migration asks for it (opensim-layout --follow)
 - change (setup): the DB admin user kept is not asked again while it manages the server

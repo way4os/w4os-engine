@@ -38,4 +38,17 @@ describe('Where an instance writes', function () {
         expect(InstanceWrites::unwritable([$dir], 'root'))->toBe([])
             ->and(array_keys(InstanceWrites::unwritable([$dir], $other)))->toBe([$dir]);
     })->skip(fn() => posix_geteuid() === 0 || posix_getpwnam('nobody') === false, 'needs an account of its own and nobody');
+
+    test('what root made for an instance is given to its account; nothing by another account, nor to root', function () {
+        $dir = test_tmp() . '/handover-' . bin2hex(random_bytes(4));
+        mkdir("$dir/native", 0o755, true);
+        touch("$dir/sim.LogConfig");
+        $paths = ["$dir/native", "$dir/sim.LogConfig", "$dir/absent"];
+
+        expect(InstanceWrites::handOver($paths, 'opensim', 0))->toBe(["chown -Rh 'opensim': '$dir/native' '$dir/sim.LogConfig'"])
+            ->and(InstanceWrites::handOver($paths, 'opensim', 1000))->toBe([])
+            ->and(InstanceWrites::handOver($paths, 'root', 0))->toBe([])
+            ->and(InstanceWrites::handOver($paths, '', 0))->toBe([])
+            ->and(InstanceWrites::handOver(["$dir/absent"], 'opensim', 0))->toBe([]);
+    });
 });
