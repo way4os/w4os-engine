@@ -6,3 +6,8 @@ set -e
 cd "$(dirname "$0")/.."
 
 vendor/bin/build-tools stage build/w4os-engine deb
+
+# The version of this build, the one dpkg has for the package, where the engine reads its own (Versions::engine()): its API says
+# it with every answer, without asking the system
+version=${DEB_VERSION:-$(vendor/bin/build-tools version | sed -n 's/^DEB_VERSION=//p' | tr -d '\\')}
+if [ -n "$version" ]; then echo "$version" >build/w4os-engine/.version; fi

@@ -51,6 +51,15 @@ final class Response
         return $response;
     }
 
+    /** The same answer with one more header. */
+    public function withHeader(string $name, string $value): self
+    {
+        $response = new self($this->status, [$name => $value] + $this->headers, $this->document);
+        $response->raw = $this->raw;
+
+        return $response;
+    }
+
     public function body(): string
     {
         return $this->raw ??

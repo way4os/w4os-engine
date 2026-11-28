@@ -8,6 +8,7 @@ use W4OS\Engine\Assets\ConverterInterface;
 use W4OS\Engine\Models\Image;
 use W4OS\Engine\Security\ApiKeys;
 use W4OS\Engine\Security\Authenticator;
+use W4OS\Engine\Support\Versions;
 
 /**
  * The addresses of the API, without a transport: a method, a path, a query and a body in, an `Api\Response` out. The adapters are
@@ -28,6 +29,9 @@ final class Router
 {
     /** The content type of the contract. */
     public const OPENAPI = 'application/vnd.oai.openapi+json';
+
+    /** The header of every answer that says the version of the engine, the one of its contract (`info.version`). */
+    public const VERSION_HEADER = 'X-Engine-Version';
 
     /**
      * What needs no key: what the viewers, the simulators and the visitors of a site call (the message of the day, the guide, the
@@ -107,10 +111,13 @@ final class Router
         string $authorization = '',
     ): Response {
         try {
-            return $this->dispatch(strtoupper($method), $path, $query, $body, $ip, $accept, $parsed, $authorization);
+            $answer = $this->dispatch(strtoupper($method), $path, $query, $body, $ip, $accept, $parsed, $authorization);
         } catch (\Throwable $error) {
-            return Response::problem(Problem::from($error, $path));
+            $answer = Response::problem(Problem::from($error, $path));
         }
+
+        // The version of the engine, with every answer: who keeps its contract reads it again when it changes
+        return $answer->withHeader(self::VERSION_HEADER, Versions::engine());
     }
 
     /**
@@ -221,7 +228,7 @@ final class Router
         $template = '';
         if ($segments === ['openapi.json']) {
             $template = '/openapi.json';
-            $routes = ['GET' => fn() => new Response(200, ['Content-Type' => self::OPENAPI], Contract::document())];
+            $routes = ['GET' => fn() => new Response(200, ['Content-Type' => self::OPENAPI], Contract::document(Versions::engine()))];
         } elseif ($segments === ['layout']) {
             $template = '/layout';
             $routes = ['GET' => fn() => $this->api->layout()];
