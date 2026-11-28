@@ -80,7 +80,7 @@ describe('A simulator imported', function () {
             ->and(array_column($plan['reminders'], 'code'))
             ->toBe(['import-stop-source', 'import-enable-start'])
             ->and($plan['reminders'][1]['detail'])
-            ->toBe('Then: opensim enable demo.redoutable, opensim start demo.redoutable.')
+            ->toBe("Then:\nopensim enable demo.redoutable\nopensim start demo.redoutable")
             ->and(is_file($plan['config']))
             ->toBeFalse()
             ->and(is_file($plan['regions'][0]['to']))
@@ -337,7 +337,7 @@ describe('The modules a simulator imported names', function () {
                 'name' => 'dtlnslmoneymodule',
             ])
             ->and($missing[0]['detail'])
-            ->toContain('/modules/0.9.3.0/dtlnslmoneymodule and add dtlnslmoneymodule to EnabledModules');
+            ->toContain("/modules/0.9.3.0/dtlnslmoneymodule\nsudo opensim module enable dtlnslmoneymodule\nOr leave the setting out");
 
         return [$machine, $source];
     });
@@ -389,7 +389,7 @@ describe('The modules a simulator imported names', function () {
         expect(array_column(array_column($packages, 'params'), 'package'))
             ->toBe(['opensim-0.9.3.0-opensimsearch', 'opensim-0.9.3.0-gloebit'])
             ->and($packages[0]['detail'])
-            ->toContain('apt install opensim-0.9.3.0-opensimsearch', 'add opensimsearch to EnabledModules')
+            ->toContain("\nsudo apt install opensim-0.9.3.0-opensimsearch\nsudo opensim module enable opensimsearch\n")
             ->and(array_column($plan['reminders'], 'code'))
             ->not->toContain('import-module-missing');
     });

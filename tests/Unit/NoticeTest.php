@@ -18,7 +18,8 @@ describe('A notice', function () {
             ->toBe([
                 'code' => 'robust-restart-roles',
                 'params' => ['key' => 'Region_Welcome', 'restart' => 'opensim restart demo'],
-                'detail' => 'Robust reads Region_Welcome when it starts: restart Robust (opensim restart demo) so it gives the region these roles when it registers again.',
+                // What it is on a line, the command alone on the next
+                'detail' => "Robust reads Region_Welcome when it starts: the region gets these roles when it registers again.\nopensim restart demo",
             ])
             ->and(fn() => Notice::of('no-such-notice'))
             ->toThrow(InvalidArgumentException::class);
@@ -35,7 +36,8 @@ describe('A notice', function () {
         }
 
         expect($missing)->toBe([])
-            ->and(Catalog::notice('fr', 'plan-reserves-nothing', []))
-            ->not->toBe(Catalog::MESSAGES['notice_plan_reserves_nothing']);
+            // In the language asked (a text whose English waits to be agreed, Catalog::PENDING, is English until then)
+            ->and(Catalog::notice('fr', 'map-core', []))
+            ->not->toBe(Catalog::MESSAGES['notice_map_core']);
     });
 });

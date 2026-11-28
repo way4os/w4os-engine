@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: 6da5313
+  version: b23872c
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later

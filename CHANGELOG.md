@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- change (messages): the notices and errors of the catalog say what is wrong, then each command or choice on its own line (34 texts, pending translation)
+- new (i18n): detail_up, the link of a detail back to its row in the list (pending translation)
 - change (settings): the offline messages modules by the names their config has, what each does as a list; V1 is not said deprecated
 - new (i18n): a text whose English waits to be agreed is listed (Catalog::PENDING), in English everywhere until it is translated
 - new (setup): the start at boot of an install the package does not start is a step of the run (install-service), a row of the review

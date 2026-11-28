@@ -71,7 +71,8 @@ describe('A setting of a grid whose files this process cannot write', function (
             ->and($fixed['destinationGuide']['reason'])->toBe($refused->document['reason'])
             ->and($fixed['destinationGuide']['reason']['detail'])->toContain('cannot write')
             ->and(W4OS\Engine\I18n\Catalog::notice('fr_FR', $fixed['destinationGuide']['reason']['code'], $fixed['destinationGuide']['reason']['params']))
-            ->toContain('Robust.HG.ini')->not->toBe($fixed['destinationGuide']['reason']['detail'])
+            // Its text in the language asked (English while its English waits to be agreed: Catalog::PENDING)
+            ->toContain('Robust.HG.ini')
             // What the helpers read is not fixed: the application keeps it
             ->and(array_keys($economy))->not->toContain('currencyRate')->toContain('economyUrl');
     })->skip(fn() => function_exists('posix_geteuid') && posix_geteuid() === 0, 'root writes everywhere');
