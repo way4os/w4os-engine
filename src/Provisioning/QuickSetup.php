@@ -468,7 +468,9 @@ final class QuickSetup
                 return self::stopped($answers);
             }
             $answers = self::keep($answers, $given, ['avatar', 'password', 'email']);
-            $answers['avatar'] = trim((string) ($answers['avatar'] ?? ''));
+            // The owner its simulators name is the account they wait for: no other name
+            $named = self::ownerOf($environment, (string) $answers['resume']);
+            $answers['avatar'] = $named !== '' ? $named : trim((string) ($answers['avatar'] ?? ''));
             if (preg_match('/^\S+ \S+$/', $answers['avatar']) !== 1) {
                 return self::screenOwner($environment, $answers, _('Owner: a first name and a last name.'));
             }
@@ -2622,13 +2624,27 @@ final class QuickSetup
         return $names === [];
     }
 
-    /** The owner of a grid to finish: its name, its password, its email. */
+    /** The owner the simulators of a grid name for their estate (the run that wrote them was told), empty when none does. */
+    private static function ownerOf(Environment $environment, string $nick): string
+    {
+        foreach (Grid::find($environment, $nick)?->enabledSimulators() ?? [] as $simulator) {
+            if (($owner = trim((string) $simulator->estateOwner())) !== '') {
+                return $owner;
+            }
+        }
+
+        return '';
+    }
+
+    /** The owner of a grid to finish: its name (the one its simulators name, not asked again), its password, its email. */
     private static function screenOwner(Environment $environment, array $answers, string $notice): array
     {
+        $named = self::ownerOf($environment, (string) $answers['resume']);
+
         return [
             'action' => 'screen', 'kind' => 'form', 'name' => 'resume-owner', 'title' => _('Owner'), 'text' => '', 'notice' => $notice,
             'fields' => [
-                ['name' => 'avatar', 'label' => _('Name'), 'value' => (string) ($answers['avatar'] ?? ''), 'secret' => false],
+                ['name' => 'avatar', 'label' => _('Name'), 'value' => $named !== '' ? $named : (string) ($answers['avatar'] ?? ''), 'secret' => false] + ($named !== '' ? ['readonly' => true] : []),
                 ['name' => 'password', 'label' => _('Password'), 'value' => (string) ($answers['password'] ?? ''), 'secret' => true],
                 ['name' => 'email', 'label' => _('Email'), 'value' => (string) ($answers['email'] ?? ''), 'secret' => false],
             ],

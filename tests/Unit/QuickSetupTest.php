@@ -1985,6 +1985,28 @@ describe('quick setup, a grid written by a run that did not start it', function 
             ->and($done['message'])->toContain('Grid       ', '(demo)', 'Owner      Ada Love');
     });
 
+    test('takes for its owner the one its simulators name for their estate: the name is not asked, the account is that one', function () {
+        $machine = new Machine();
+        $ini = Grid::find($machine->environment, 'demo')->enabledSimulators()[0]->controller()->ini();
+        file_put_contents($ini, "\n[Estates]\nDefaultEstateOwnerName = \"Pam Molly\"\n", FILE_APPEND);
+        $made = [];
+        quick_doubles([
+            'accounts' => static fn(Grid $grid): ?array => [],
+            'owner' => static function (Grid $grid, string $name, string $password, string $email) use (&$made): bool {
+                $made = [$name, $email];
+
+                return true;
+            },
+        ]);
+        InstanceControl::runThrough(static fn(): array => [0, '']);
+        $owner = quick_step($machine, quick_step($machine, quick_step($machine, null), ['type' => 'here:demo']), ['resume' => 'finish']);
+        $done = quick_step($machine, $owner, ['avatar' => 'Somebody Else', 'password' => 'secret123', 'email' => 'pam@example.org']);
+
+        expect(array_column($owner['fields'], null, 'name')['avatar'])->toMatchArray(['value' => 'Pam Molly', 'readonly' => true])
+            ->and($made)->toBe(['Pam Molly', 'pam@example.org'])
+            ->and($done['message'])->toContain('Owner      Pam Molly');
+    });
+
     test('is said here already, as before, when it has an account, or when its accounts cannot be read', function () {
         $machine = new Machine();
         quick_doubles(['accounts' => static fn(Grid $grid): ?array => ['Jane Doe']]);
