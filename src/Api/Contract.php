@@ -312,7 +312,7 @@ final class Contract
                 ],
                 'reservedName' => [
                     'boolean',
-                    'The name may have a part w4os keeps (Default, Test, Admin, the name of the grid): an avatar model, made on purpose. Without it such a name is refused (`name-reserved`)',
+                    'The name may have a part the grid forbids (`reservedNames` of its avatars settings): an avatar model, made on purpose. Without it such a name is refused (`name-reserved`)',
                 ],
             ],
             'writable' => [

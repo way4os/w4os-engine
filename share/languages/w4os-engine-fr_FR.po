@@ -532,11 +532,9 @@ msgstr "Noms interdits"
 
 msgctxt "setting_reserved_names_help"
 msgid ""
-"No new avatar may have one of them as its first or last name, nor the name "
-"of the grid."
+"No new avatar may have one of them as its first or last name. Not set: "
+"Default, Test, Admin and each word of the name of the grid."
 msgstr ""
-"Aucun nouvel avatar ne peut avoir l'un d'eux comme prénom ou nom, ni le nom "
-"de la grille."
 
 msgctxt "settings_economy"
 msgid "Economy Settings"
@@ -4931,6 +4929,14 @@ msgstr "La configuration de la grille ne dit pas où est cette base de données.
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "La base de données est injoignable."
+
+#~ msgctxt "setting_reserved_names_help"
+#~ msgid ""
+#~ "No new avatar may have one of them as its first or last name, nor the "
+#~ "name of the grid."
+#~ msgstr ""
+#~ "Aucun nouvel avatar ne peut avoir l'un d'eux comme prénom ou nom, ni le "
+#~ "nom de la grille."
 
 #, php-format
 #~ msgctxt "registered_not_sent"

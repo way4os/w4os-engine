@@ -850,15 +850,28 @@ describe('An avatar that is changed', function () {
 })->skip(fn() => !extension_loaded('pdo_sqlite'), 'pdo_sqlite is missing');
 
 describe('An avatar that is made', function () {
-    test('has no part of its name w4os keeps: Default, Test, Admin, the name of the grid, in any case', function () {
+    test('has no part of its name the grid forbids: by default Default, Test, Admin and each word of the name of the grid, in any case', function () {
         expect(Avatar::validateName('Admin Person'))
             ->toBeNull()
             ->and(Avatar::validateNewName('Admin Person'))
             ->toContain('reserved')
             ->and(Avatar::validateNewName('jane TEST'))
             ->toContain('reserved')
-            ->and(Avatar::validateNewName('Jane Mygrid', 'My Grid'))
-            ->toContain('reserved')
+            // Each word of the name of the grid, as a first name or a last name
+            ->and(Avatar::defaultReservedNames('Speculoos World'))->toBe(['Default', 'Test', 'Admin', 'Speculoos', 'World'])
+            ->and(Avatar::defaultReservedNames('Kimbe'))->toBe(['Default', 'Test', 'Admin', 'Kimbe'])
+            ->and(Avatar::defaultReservedNames(''))->toBe(['Default', 'Test', 'Admin'])
+            ->and(Avatar::defaultReservedNames('  My test  Grid '))->toBe(['Default', 'Test', 'Admin', 'My', 'Grid'])
+            ->and(Avatar::validateNewName('Jane Speculoos', 'Speculoos World'))->toBe('reserved: Default, Test, Admin, Speculoos, World')
+            ->and(Avatar::validateNewName('world Peace', 'Speculoos World'))->toContain('reserved')
+            ->and(Avatar::validateNewName('Jane Grid', 'My Grid'))->toContain('reserved')
+            // No rule outside the list: the name of the grid written in one word is a name as another
+            ->and(Avatar::validateNewName('Jane Speculoosworld', 'Speculoos World'))->toBeNull()
+            ->and(Avatar::validateNewName('Jane Mygrid', 'My Grid'))->toBeNull()
+            // A list the grid saved is the only one: nothing is added to it
+            ->and(Avatar::validateNewName('Jane World', 'Speculoos World', ['Speculoos']))->toBeNull()
+            ->and(Avatar::validateNewName('Admin Person', 'Speculoos World', ['Speculoos']))->toBeNull()
+            ->and(Avatar::validateNewName('Jane Speculoos', 'Speculoos World', ['Speculoos']))->toBe('reserved: Speculoos')
             ->and(Avatar::validateNewName('Jane Doe', 'My Grid'))
             ->toBeNull()
             ->and(Avatar::validateNewName('Defaulter Doe'))
@@ -882,7 +895,7 @@ describe('An avatar that is made', function () {
 
         expect($refusal(['name' => 'Default Jane'])?->reason)
             ->toBe('name-reserved')
-            ->and($refusal(['name' => 'Jane MYGRID'])?->reason)
+            ->and($refusal(['name' => 'Jane GRID'])?->reason)
             ->toBe('name-reserved')
             ->and($refusal(['name' => 'Jane'])?->reason)
             ->toBe('name-invalid')

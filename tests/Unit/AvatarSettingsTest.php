@@ -49,7 +49,7 @@ describe('The settings of the avatars', function () {
             ->and(Catalog::MESSAGES['setting_allow_multiple_avatars_help'])->toBe('Allow more than one avatar for a single email address.')
             ->and(Catalog::MESSAGES['setting_reserved_names'])->toBe('Forbidden names');
         foreach (Catalog::LOCALES as $locale) {
-            expect(Catalog::messages($locale, false))->toHaveKeys(['settings_avatars', 'setting_allow_multiple_avatars', 'setting_allow_multiple_avatars_help', 'setting_reserved_names', 'setting_reserved_names_help', 'error_email_taken']);
+            expect(Catalog::messages($locale, false))->toHaveKeys(['settings_avatars', 'setting_allow_multiple_avatars', 'setting_allow_multiple_avatars_help', 'setting_reserved_names', 'error_email_taken']);
         }
     });
 
@@ -61,14 +61,42 @@ describe('The settings of the avatars', function () {
             ->and(avatar_refusal(avatar_settings_grid("[Avatars]\nAllowMultipleAvatars = false\n"), ['name' => 'John Doe', 'email' => 'john@example.org']))->toBeNull();
     });
 
-    test('forbid the names of the list, the name of the grid always; Default, Test, Admin when the list is not set', function () {
+    test('forbid the names of the list and no other; not set: Default, Test, Admin and each word of the name of the grid, shown as its value', function () {
         avatars_in(avatar_creation_database());
         $staff = avatar_settings_grid("[Avatars]\nReservedNames = \"Staff, Support\"\n");
+        $unset = avatar_settings_grid();
 
         expect(avatar_refusal($staff, ['name' => 'Jane Staff']))->toBe('name-reserved')
-            ->and(avatar_refusal($staff, ['name' => 'Jane Mygrid']))->toBe('name-reserved')
+            // The list saved is the only one: neither the names of before, nor a word of the name of the grid
+            ->and(avatar_refusal($staff, ['name' => 'Jane Grid']))->toBeNull()
             ->and(avatar_refusal($staff, ['name' => 'Test Person']))->toBeNull()
-            ->and(avatar_refusal(avatar_settings_grid(), ['name' => 'Test Someone']))->toBe('name-reserved');
+            ->and(Avatar::reservedNames($staff))->toBe(['Staff', 'Support'])
+            ->and(avatar_refusal($unset, ['name' => 'Test Someone']))->toBe('name-reserved')
+            ->and(avatar_refusal($unset, ['name' => 'Jane Grid']))->toBe('name-reserved')
+            ->and(avatar_refusal($unset, ['name' => 'Jane Mygrid']))->toBeNull()
+            ->and(Avatar::reservedNames($unset))->toBe(['Default', 'Test', 'Admin', 'My', 'Grid'])
+            // An empty list is no list
+            ->and(Avatar::reservedNames(avatar_settings_grid("[Avatars]\nReservedNames = \"\"\n")))->toBe(['Default', 'Test', 'Admin', 'My', 'Grid'])
+            ->and(Catalog::MESSAGES['setting_reserved_names_help'])->toBe('No new avatar may have one of them as its first or last name. Not set: Default, Test, Admin and each word of the name of the grid.');
+    });
+});
+
+describe('The field of the forbidden names', function () {
+    test('shows the names that apply: the default with the words of the name of the grid, then the list saved alone', function () {
+        $machine = new W4OS\Engine\Testing\Machine();
+        $machine->write($machine->grid . '/Robust.HG.ini', (string) file_get_contents($machine->grid . '/Robust.HG.ini') . "\n[GridInfoService]\n    gridname = \"Speculoos World\"\n");
+        $grid = static fn(): W4OS\Engine\Models\Grid => W4OS\Engine\Models\Grid::find($machine->environment, 'demo');
+        $settings = static fn(): GridSettings => new GridSettings($grid());
+
+        $default = $settings()->read('avatars')['reservedNames'];
+        // Another setting saved: the default is not written with it
+        $settings()->write('avatars', ['allowMultipleAvatars' => false]);
+        $kept = Avatar::reservedNames($grid()->config());
+        $settings()->write('avatars', ['reservedNames' => ['Speculoos']]);
+
+        expect($default)->toBe(['Default', 'Test', 'Admin', 'Speculoos', 'World'])
+            ->and($kept)->toBe(['Default', 'Test', 'Admin', 'Speculoos', 'World'])
+            ->and($settings()->read('avatars')['reservedNames'])->toBe(['Speculoos']);
     });
 });
 

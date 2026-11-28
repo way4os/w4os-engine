@@ -533,11 +533,9 @@ msgstr "Verboden namen"
 
 msgctxt "setting_reserved_names_help"
 msgid ""
-"No new avatar may have one of them as its first or last name, nor the name "
-"of the grid."
+"No new avatar may have one of them as its first or last name. Not set: "
+"Default, Test, Admin and each word of the name of the grid."
 msgstr ""
-"Geen nieuwe avatar mag een van deze als voor- of achternaam hebben, noch de "
-"naam van het grid."
 
 msgctxt "settings_economy"
 msgid "Economy Settings"
@@ -4915,6 +4913,14 @@ msgstr "De configuratie van het grid zegt niet waar deze database is."
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "De database is niet bereikbaar."
+
+#~ msgctxt "setting_reserved_names_help"
+#~ msgid ""
+#~ "No new avatar may have one of them as its first or last name, nor the "
+#~ "name of the grid."
+#~ msgstr ""
+#~ "Geen nieuwe avatar mag een van deze als voor- of achternaam hebben, noch "
+#~ "de naam van het grid."
 
 #, php-format
 #~ msgctxt "registered_not_sent"

@@ -533,11 +533,9 @@ msgstr "Nomi vietati"
 
 msgctxt "setting_reserved_names_help"
 msgid ""
-"No new avatar may have one of them as its first or last name, nor the name "
-"of the grid."
+"No new avatar may have one of them as its first or last name. Not set: "
+"Default, Test, Admin and each word of the name of the grid."
 msgstr ""
-"Nessun nuovo avatar può avere uno di questi come nome o cognome, né il nome "
-"della griglia."
 
 msgctxt "settings_economy"
 msgid "Economy Settings"
@@ -4922,6 +4920,14 @@ msgstr ""
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "Il database non è raggiungibile."
+
+#~ msgctxt "setting_reserved_names_help"
+#~ msgid ""
+#~ "No new avatar may have one of them as its first or last name, nor the "
+#~ "name of the grid."
+#~ msgstr ""
+#~ "Nessun nuovo avatar può avere uno di questi come nome o cognome, né il "
+#~ "nome della griglia."
 
 #, php-format
 #~ msgctxt "registered_not_sent"

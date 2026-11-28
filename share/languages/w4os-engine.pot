@@ -490,7 +490,7 @@ msgid "Forbidden names"
 msgstr ""
 
 msgctxt "setting_reserved_names_help"
-msgid "No new avatar may have one of them as its first or last name, nor the name of the grid."
+msgid "No new avatar may have one of them as its first or last name. Not set: Default, Test, Admin and each word of the name of the grid."
 msgstr ""
 
 msgctxt "settings_economy"

@@ -191,7 +191,7 @@ final class Avatar extends Model
         'profileFirstText' => '',
     ];
 
-    /** The parts of a name a new avatar cannot have, as w4os keeps them (beside the name of the grid). */
+    /** The parts of a name a new avatar cannot have on a grid that set none, beside each word of its name (defaultReservedNames()). */
     public const RESERVED_NAMES = ['Default', 'Test', 'Admin'];
 
     /** What of a profile can be changed, by name: the column of userprofile. */
@@ -897,10 +897,11 @@ final class Avatar extends Model
     }
 
     /**
-     * The name of a new avatar of a grid, as w4os takes it: a name (validateName) that has no part w4os keeps, in any case: Default
-     * (the avatar models), Test, Admin, and the name of the grid without its spaces.
+     * The name of a new avatar of a grid, as w4os takes it: a name (validateName) whose first and last names are none of the
+     * forbidden ones, in any case.
      *
      * @param string $grid the name of the grid, '' when it has none
+     * @param list<string>|null $reserved the names the grid forbids (reservedNames()), null for the ones of a grid that set none
      */
     public static function validateNewName(mixed $value, string $grid = '', ?array $reserved = null): ?string
     {
@@ -908,25 +909,39 @@ final class Avatar extends Model
         if ($wrong !== null) {
             return $wrong;
         }
-        $names = $reserved ?? self::RESERVED_NAMES;
-        $forbidden = array_filter(array_map('strtolower', [...$names, str_replace(' ', '', $grid)]));
+        $names = $reserved ?? self::defaultReservedNames($grid);
 
-        return array_intersect(explode(' ', strtolower(trim((string) $value))), $forbidden) !== []
-            ? sprintf(_('reserved (%s and the name of the grid)'), implode(', ', $names))
+        return array_intersect(explode(' ', strtolower(trim((string) $value))), array_map('strtolower', $names)) !== []
+            ? sprintf(_('reserved: %s'), implode(', ', $names))
             : null;
     }
 
     /**
-     * The names no new avatar may have, as the grid sets them (`ReservedNames` of `[Avatars]`), else RESERVED_NAMES; the name of the
-     * grid is always one of them (validateNewName()).
+     * The names no new avatar may have on a grid that set none: RESERVED_NAMES and each word of the name of the grid.
+     *
+     * @return list<string>
+     */
+    public static function defaultReservedNames(string $grid): array
+    {
+        $names = [];
+        foreach ([...self::RESERVED_NAMES, ...(preg_split('/\s+/', trim($grid), -1, PREG_SPLIT_NO_EMPTY) ?: [])] as $name) {
+            $names[strtolower($name)] ??= $name;
+        }
+
+        return array_values($names);
+    }
+
+    /**
+     * The names no new avatar may have: the list the grid set (`ReservedNames` of `[Avatars]`), the only one then, else
+     * defaultReservedNames().
      *
      * @return list<string>
      */
     public static function reservedNames(GridConfig $config): array
     {
-        $said = $config->find('Avatars', 'ReservedNames');
+        $said = array_values(preg_split('/[\s,;]+/', trim((string) $config->find('Avatars', 'ReservedNames'), " \t\""), -1, PREG_SPLIT_NO_EMPTY) ?: []);
 
-        return $said === null ? self::RESERVED_NAMES : array_values(preg_split('/[\s,;]+/', trim($said, " \t\""), -1, PREG_SPLIT_NO_EMPTY) ?: []);
+        return $said !== [] ? $said : self::defaultReservedNames(trim((string) $config->find('GridInfoService', 'gridname'), " \t\""));
     }
 
     /**

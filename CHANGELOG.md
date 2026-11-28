@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- update (avatars): the forbidden names not set are Default, Test, Admin and each word of the grid's name; a saved list is the only one
 - new (contract): x-admin, the admin of a site said once: its menu, what each page and tab shows, the form of the site's own settings
 - new (health): each group of the report has its title, a text of the catalog (label, params)
 - fix (instances): the link that enables an instance, made by root (a migration), is given to the account of the instances

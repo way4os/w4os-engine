@@ -52,7 +52,7 @@ final class Catalog
         'notice_robust_restart_roles', 'notice_setting_file_unwritable', 'notice_setting_file_unwritable_unkept',
         'notice_setting_no_files', 'notice_start_simulator', 'notice_start_simulator_regions', 'registered_not_sent',
         // The admin of a site, new
-        'admin_settings', 'admin_connection', 'admin_tab_list', 'admin_shortcodes', 'admin_health', 'site_helpers',
+        'setting_reserved_names_help', 'admin_settings', 'admin_connection', 'admin_tab_list', 'admin_shortcodes', 'admin_health', 'site_helpers',
         'site_engine', 'site_engine_bundled', 'site_engine_bundled_help', 'site_engine_remote', 'site_engine_remote_help',
         'site_database', 'site_api_url', 'site_api_url_help', 'site_api_key', 'site_api_key_help', 'site_grid',
         'site_grid_help', 'site_helpers_url', 'site_helpers_url_help', 'site_admin_level', 'site_admin_level_help',
@@ -225,7 +225,7 @@ final class Catalog
         'setting_allow_multiple_avatars' => 'Allow multiple avatars',
         'setting_allow_multiple_avatars_help' => 'Allow more than one avatar for a single email address.',
         'setting_reserved_names' => 'Forbidden names',
-        'setting_reserved_names_help' => 'No new avatar may have one of them as its first or last name, nor the name of the grid.',
+        'setting_reserved_names_help' => 'No new avatar may have one of them as its first or last name. Not set: Default, Test, Admin and each word of the name of the grid.',
         'settings_economy' => 'Economy Settings',
         'settings_search' => 'Search Engine Settings',
         'settings_guide' => 'Destinations Guide Settings',

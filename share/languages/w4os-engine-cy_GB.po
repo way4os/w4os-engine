@@ -532,11 +532,9 @@ msgstr "Enwau gwaharddedig"
 
 msgctxt "setting_reserved_names_help"
 msgid ""
-"No new avatar may have one of them as its first or last name, nor the name "
-"of the grid."
+"No new avatar may have one of them as its first or last name. Not set: "
+"Default, Test, Admin and each word of the name of the grid."
 msgstr ""
-"Ni chaiff unrhyw afatar newydd gael un ohonynt fel ei enw cyntaf neu olaf, "
-"nac enw'r grid."
 
 msgctxt "settings_economy"
 msgid "Economy Settings"
@@ -4924,6 +4922,14 @@ msgstr "Nid yw ffurfweddiad y grid yn dweud ble mae'r gronfa ddata hon."
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "Ni ellir cyrraedd y gronfa ddata."
+
+#~ msgctxt "setting_reserved_names_help"
+#~ msgid ""
+#~ "No new avatar may have one of them as its first or last name, nor the "
+#~ "name of the grid."
+#~ msgstr ""
+#~ "Ni chaiff unrhyw afatar newydd gael un ohonynt fel ei enw cyntaf neu "
+#~ "olaf, nac enw'r grid."
 
 #, php-format
 #~ msgctxt "registered_not_sent"
