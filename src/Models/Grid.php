@@ -563,7 +563,7 @@ final class Grid extends InstalledModel implements \W4OS\Engine\Hypergrid\Reacha
     {
         return Slug::isNick(trim((string) $value))
             ? null
-            : _('invalid: small letters and digits, the words joined by _ or - (friendly_fowl, mary-jane_world)');
+            : _('invalid: small letters and digits, the words joined by _ or -, like friendly_fowl or mary-jane_world');
     }
 
     /** A host name or an IPv6 address in brackets: labels of ASCII letters, digits and hyphens (the viewers refuse any other character). */

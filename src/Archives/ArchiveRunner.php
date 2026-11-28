@@ -269,9 +269,7 @@ final class ArchiveRunner
         throw new \InvalidArgumentException(
             $names === []
                 ? "$slug has no region"
-                : "$slug has several regions, give one with --region (" .
-                    implode(', ', $names) .
-                    ') or all of them with --all',
+                : "$slug has several regions: " . implode(', ', $names) . ".\nGive one with --region, or all of them with --all",
         );
     }
 
@@ -318,7 +316,7 @@ final class ArchiveRunner
         } else {
             $given =
                 Archives::newest($directory, $prefix, $kind) ??
-                throw new \RuntimeException("no $kind archive starting with $prefix in $directory, give the file");
+                throw new \RuntimeException("no $kind archive starting with $prefix in $directory.\nGive the file");
             ($this->say)("the newest archive is $given");
         }
         if ($verb === 'save') {

@@ -778,7 +778,7 @@ final class GridSettings
         if ($on) {
             $base = $this->baseOf($page) ?? throw InvalidValue::because(
                 'invalid-request',
-                "the grid has no web site (WebURL of [Const]) to provide $page on: give the whole address of the service, Provide off",
+                "the grid has no web site, WebURL of [Const], to provide $page on.\nGive the whole address of the service, Provide off",
             );
             $values = [$setting => $this->urlOf($page, $base, (string) ($path ?? $now['path']))] + $values;
         } else {
@@ -787,7 +787,7 @@ final class GridSettings
             $external !== null && trim((string) $address) === '' && ($address = Settings::named($external)['default'] ?? $address);
             trim((string) $address) !== '' || throw InvalidValue::because(
                 'invalid-request',
-                'Provide off needs the whole address of the service (' . ($external ?? $setting) . ')',
+                'Provide off needs the whole address of the service: ' . ($external ?? $setting),
             );
             $values = [$setting => $address] + $values;
         }
@@ -1193,7 +1193,7 @@ final class GridSettings
             $list = array_values(array_unique(array_filter(array_map(static fn($v): string => $entry['type'] === 'avatar' ? strtolower(trim((string) $v)) : trim((string) $v), $list), 'strlen')));
             foreach ($list as $item) {
                 $entry['type'] === 'avatar' && !Uuid::isValid($item) && $refuse("'$item' is not the UUID of an avatar");
-                isset($entry['options']) && !isset($entry['options'][$item]) && $refuse("'$item' is not a choice (" . implode(', ', array_keys($entry['options'])) . ')');
+                isset($entry['options']) && !isset($entry['options'][$item]) && $refuse("'$item' is not a choice. Choices: " . implode(', ', array_keys($entry['options'])));
             }
 
             return '"' . implode(', ', $list) . '"';
@@ -1208,7 +1208,7 @@ final class GridSettings
         if ($value !== '') {
             match ($entry['type']) {
                 'url' => preg_match('#^https?://[^\s"<>/]+(/[^\s"<>]*)?$#i', $value) === 1 || $refuse("'$value' is not an address (https://...)"),
-                'login-uri' => preg_match('/^[a-z0-9.-]+(:\d+)?$/i', (string) Destination::loginUri($value)) === 1 || $refuse("'$value' is not the login URI of a grid (host:port)"),
+                'login-uri' => preg_match('/^[a-z0-9.-]+(:\d+)?$/i', (string) Destination::loginUri($value)) === 1 || $refuse("'$value' is not the login URI of a grid: host:port"),
                 'email' => filter_var($value, FILTER_VALIDATE_EMAIL) !== false || $refuse("'$value' is not an email address"),
                 'integer' => preg_match('/^-?\d+$/', $value) === 1 || $refuse("'$value' is not a whole number"),
                 'float' => is_numeric($value) || $refuse("'$value' is not a number"),
@@ -1216,7 +1216,7 @@ final class GridSettings
             };
         }
         isset($entry['options']) && !isset($entry['options'][$value]) && $refuse(
-            "'$value' is not a choice (" . implode(', ', array_keys($entry['options'])) . ')',
+            "'$value' is not a choice. Choices: " . implode(', ', array_keys($entry['options'])),
         );
 
         return self::quoted(self::kept($entry, $value));

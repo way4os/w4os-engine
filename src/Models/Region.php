@@ -1027,7 +1027,7 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
         is_writable(dirname($file)) ||
             throw InvalidValue::because(
                 'config-not-writable',
-                sprintf('cannot %s: the folder %s cannot be written by this process (the file %s is renamed there)', $action, dirname($file), basename($file)),
+                sprintf('cannot %s: this process cannot write in the folder %s, where the file %s is renamed', $action, dirname($file), basename($file)),
             );
     }
 
@@ -1291,7 +1291,7 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
     private static function sizeCondition(string $size): string
     {
         preg_match('/^(\d{1,6})x(\d{1,6})$/', $size, $m) === 1 ||
-            throw InvalidValue::because('filter-value-unknown', "'$size' is not a size of a region: width x height in meters (256x256)");
+            throw InvalidValue::because('filter-value-unknown', "'$size' is not a size of a region: width x height in meters, like 256x256");
 
         return '(' . self::SIZE_X . ' = ' . (int) $m[1] . ' AND ' . self::SIZE_Y . ' = ' . (int) $m[2] . ')';
     }

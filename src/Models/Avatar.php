@@ -1228,7 +1228,7 @@ final class Avatar extends Model
         // A ban is lifted by an unban only: an enable, a change of state, does not
         $was === 'banned' && $status !== 'banned' && !$unban && throw InvalidValue::because(
             'account-banned',
-            'this avatar is banned: only an unban (banned false) lets it in again',
+            "this avatar is banned.\nUnban it first: banned false",
         );
         $id = $this->id();
         $writes = [];

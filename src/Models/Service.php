@@ -802,7 +802,7 @@ final class Service extends InstalledModel
     {
         throw ChannelUnavailable::for(
             'enable the ' . $this->key . ' service',
-            "it is served by the Robust of the grid: enable the grid, or the feature that brings it ($this->key)",
+            "it is served by the Robust of the grid.\nEnable the grid, or the feature that brings it: {$this->key}",
         );
     }
 
@@ -810,7 +810,7 @@ final class Service extends InstalledModel
     {
         throw ChannelUnavailable::for(
             'disable the ' . $this->key . ' service',
-            "it is served by the Robust of the grid: disable the grid, or the feature that brings it ($this->key)",
+            "it is served by the Robust of the grid.\nDisable the grid, or the feature that brings it: {$this->key}",
         );
     }
 

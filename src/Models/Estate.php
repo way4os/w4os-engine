@@ -78,7 +78,7 @@ final class Estate extends Model
         Uuid::isValid($owner) && Avatar::find($config, $owner) !== null || throw InvalidValue::because('owner-unknown', "the grid has no avatar '$owner'");
         $simulator = trim((string) ($values['simulator'] ?? ''));
         $central = Database::Estate->scopeIn($config) === Database::GRID;
-        $central || $simulator !== '' || throw InvalidValue::because('invalid-request', 'the simulators keep their estates: say the one that holds it (simulator)');
+        $central || $simulator !== '' || throw InvalidValue::because('invalid-request', "the simulators keep their estates.\nGive the one that holds it: simulator");
         $action = "make the estate $name";
         $pdo = self::connect($config, Database::Estate, $central ? null : $simulator, $action);
         if ($simulator === '' || !\W4OS\Engine\Console\InstanceConsoleService::send($simulator, "estate create $owner $name")) {

@@ -49,12 +49,14 @@ final class GridProvisioner
         $this->giveToSystemUser($systemUser, [$plan->etcDirectory, $plan->dataDirectory, $plan->cacheDirectory], true);
         // Every ini file may hold a password, and the web server reads them: 640, the group of the web server
         if (!GridFileService::protect($plan->gridDir) && $plan->helpers) {
+            // The command that gives them, as protect() does it: every ini file of the folder, the mode being theirs already
+            $group = posix_getgrgid((int) GridFileService::webGroup())['name'] ?? '';
             $this->ui->warn(
                 sprintf(
-                    _(
-                        'The ini files of %s may hold passwords and the web server must read them: give them to its group (chgrp, then chmod 640).',
-                    ),
+                    _("The ini files of %s may hold passwords and the web server must read them.\nsudo find %s -type f -iname '*.ini' -exec chgrp %s {} +"),
                     $plan->gridDir,
+                    escapeshellarg($plan->gridDir),
+                    $group,
                 ),
             );
         }

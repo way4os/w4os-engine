@@ -288,7 +288,7 @@ final class GridAccounts
                 InstanceConsoleService::send($instance, $lines);
             }
         }
-        $this->ui->error(sprintf(_('The account %s was not created: see the console of the grid.'), $name));
+        $this->ui->error(sprintf(_("The account %s was not created.\nopensim console %s"), $name, $instance));
 
         return false;
     }

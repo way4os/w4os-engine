@@ -186,7 +186,7 @@ final class AvatarModel extends Model
     public static function rule(GridConfig $config, array $asked = []): array
     {
         if (isset($asked['match']) && !in_array(strtolower(trim($asked['match'])), self::MATCHES, true)) {
-            throw \W4OS\Engine\Exceptions\InvalidValue::because('filter-value-unknown', "'{$asked['match']}' is not a match of the models (" . implode(', ', self::MATCHES) . ')');
+            throw \W4OS\Engine\Exceptions\InvalidValue::because('filter-value-unknown', "'{$asked['match']}' is not a match of the models. Choices: " . implode(', ', self::MATCHES));
         }
         $match = strtolower(trim((string) ($asked['match'] ?? ($config->find('Models', 'Match') ?? 'any'))));
         in_array($match, self::MATCHES, true) || ($match = 'any');

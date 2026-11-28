@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- change (messages): the problem details of the models say what is wrong, then what to give on its own line
 - change (messages): the imports, the prepared setups, the planners and the options say what is wrong, then each command on its own line
 - change (packaging): the completion of the grids says the restart once, after what it changed
 - new (setup): a migration and an install in place install the start at boot too, where nothing has it yet

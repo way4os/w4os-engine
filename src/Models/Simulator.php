@@ -719,7 +719,7 @@ final class Simulator extends InstalledModel
     /** Its own database written in its file, or the default one when `useDefault` is sent. */
     private function writeDatabase(IniEditor $ini, mixed $value): void
     {
-        is_array($value) || throw InvalidValue::because('invalid-request', 'a database is given by its parts (host, port, database, user, password), or useDefault');
+        is_array($value) || throw InvalidValue::because('invalid-request', 'a database is given by its parts or by useDefault. Its parts: host, port, database, user, password');
         $codec = Settings::type('connection-string');
         if (filter_var($value['useDefault'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
             // The database of the OpenSim.ini of the grid is read with it; without one, the main database is written in its file
