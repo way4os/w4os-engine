@@ -118,7 +118,7 @@ final class GridFileService
             defined('STDERR') && fwrite(
                 STDERR,
                 sprintf(
-                    _('opensim: cannot read %s, it is for the system user only (mode 640): run the setup with sudo.'),
+                    _("opensim: cannot read %s: it is for the system user only.\nsudo opensim setup"),
                     $path,
                 ) . "\n",
             );

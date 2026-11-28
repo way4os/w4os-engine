@@ -61,13 +61,13 @@ final class DotnetInstaller
 
             return true;
         }
-        $this->ui->note(sprintf(_('OpenSim needs the .NET %d runtime, not found on the PATH.'), $major));
+        $this->ui->note(sprintf(_('.NET %d runtime is missing.'), $major));
 
         // The system packages: Ubuntu, or Debian with the repository of Microsoft
         $package = $this->systemRuntimePackage($major);
         if ($package !== null) {
             if (!$this->isRoot()) {
-                $this->ui->error(sprintf(_('Install it as root: sudo apt install %s'), $package));
+                $this->ui->error(sprintf(_(".NET %d runtime is missing.\nsudo apt install %s"), $major, $package));
 
                 return false;
             }
@@ -122,7 +122,7 @@ final class DotnetInstaller
         }
         $this->ui->warn(
             _(
-                'OpenSim regions also need libgdiplus: install it with your package manager (e.g. sudo apt install libgdiplus).',
+                "libgdiplus is missing: the regions need it.\nsudo apt install libgdiplus",
             ),
         );
     }
@@ -163,7 +163,7 @@ final class DotnetInstaller
         }
 
         if (!$this->exists('curl')) {
-            $this->ui->error(_('curl is needed to download the install script'));
+            $this->ui->error(_("curl is missing: it downloads the install script.\nsudo apt install curl"));
 
             return false;
         }
@@ -190,7 +190,7 @@ final class DotnetInstaller
             is_dir($curl) && rmdir($curl);
         }
         if ($status !== 0) {
-            $this->ui->error(sprintf(_('The .NET %d runtime was not installed: its download from Microsoft failed, or stalled and was stopped after a minute without data.'), $major));
+            $this->ui->error(sprintf(_('The .NET %d runtime was not installed: its download from Microsoft failed or stalled.'), $major));
 
             return false;
         }
@@ -216,7 +216,7 @@ final class DotnetInstaller
         }
         $this->ui->note(
             sprintf(
-                _("Add %s to your PATH, e.g. in ~/.profile:\n  export PATH=\"%s:\$PATH\""),
+                _("%s is not in your PATH. Add this line to ~/.profile:\nexport PATH=\"%s:\$PATH\""),
                 dirname($dotnet),
                 dirname($dotnet),
             ),

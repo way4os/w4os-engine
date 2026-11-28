@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- change (messages): what is wrong on a line, each command or choice alone on the next (the start, the runtime, its installer)
 - fix (search): an event of another grid told to a viewer: nobody for its organizer, its region by its hypergrid name alone
 - fix (search): an event of another grid is placed in a region of the grid asking, where the panel of a viewer shows it
 - new (setup): a grid a run wrote and did not start is finished by a rerun: its owner asked, its Robust and simulators started

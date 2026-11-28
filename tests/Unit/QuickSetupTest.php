@@ -1918,7 +1918,7 @@ describe('quick setup, the .NET runtime of the core', function () {
             ->and($again['step']['name'])->toBe('install-dotnet')
             ->and($abort)->toBe(['action' => 'abort', 'code' => 4, 'stopped' => true, 'error' => 'Stopped at your request. The .NET 8 runtime is not installed: nothing was made.'])
             ->and($still['name'])->toBe('error')
-            ->and($still['text'])->toContain('OpenSim needs Microsoft.NETCore.App 8, which is not installed (installed: 9')
+            ->and($still['text'])->toBe(".NET 8 runtime is missing (found: 9).\nsudo opensim install-dotnet 8")
             ->and($written($box))->toHaveCount(1)
             ->and($done['action'])->toBe('quit');
     });

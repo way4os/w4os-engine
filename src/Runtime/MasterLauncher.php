@@ -29,7 +29,7 @@ final class MasterLauncher implements LauncherInterface
         $connection = file_exists($this->socket) ? @stream_socket_client('unix://' . $this->socket, $code, $message, 5) : false;
         if ($connection === false) {
             if ($this->warn !== null && ($this->service ?? self::hasService())) {
-                ($this->warn)("opensim.service is not running: {$spec->name} runs outside it and is not stopped with it, at shutdown either. Start the service: sudo systemctl start opensim");
+                ($this->warn)("opensim.service is not running: {$spec->name} runs outside it and is not stopped with it, at shutdown either.\nsudo systemctl start opensim");
             }
 
             return $this->direct->launch($spec);

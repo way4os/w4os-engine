@@ -22,7 +22,8 @@ class RuntimeProbe
     ) {}
 
     /**
-     * What stops the core from running with the runtime it asks for, null when nothing does.
+     * What stops the core from running with the runtime it asks for, null when nothing does: what is missing on a line, the command
+     * that installs it alone on the next.
      *
      * @param string $installer the command that installs .NET, as told in the message
      */
@@ -32,11 +33,11 @@ class RuntimeProbe
         if ($runtime === 'mono') {
             return $this->exists('mono')
                 ? null
-                : 'mono is not installed (required for OpenSim < 0.9.3.0): install it with your package manager (e.g. sudo apt install mono-complete)';
+                : "mono is missing: OpenSim before 0.9.3.0 needs it.\nsudo apt install mono-complete";
         }
         $major = (int) explode('.', $core->dotnetRequired($assembly))[0];
         if (!$this->exists('dotnet')) {
-            return "dotnet is not installed. Install the .NET runtime with: sudo $installer $major";
+            return ".NET $major runtime is missing.\nsudo $installer $major";
         }
         // The major it targets, never a newer one: .NET 9 removed what its asset cache writes with
         $installed = $this->dotnetMajors();
@@ -44,9 +45,9 @@ class RuntimeProbe
             return null;
         }
 
-        return "OpenSim needs Microsoft.NETCore.App $major, which is not installed (installed: " .
+        return ".NET $major runtime is missing (found: " .
             (implode(' ', array_map(static fn(int $m): string => (string) $m, $installed)) ?: 'none') .
-            "; a newer one breaks its asset cache). Install it (sudo $installer $major) and retry";
+            ").\nsudo $installer $major";
     }
 
     /** The .NET major a process runs on, from the runtime it loaded; null when it is not a .NET process or cannot be read. */

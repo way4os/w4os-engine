@@ -26,7 +26,7 @@ final class InstanceAccess
             return null;
         }
 
-        return "this process runs as $current, the instances of this machine as $owner: they are started and stopped by $owner (opensim start, opensim stop)";
+        return "this process runs as $current, the instances of this machine as $owner, who starts and stops them.\nopensim start\nopensim stop";
     }
 
     /** The effective user of this process. */

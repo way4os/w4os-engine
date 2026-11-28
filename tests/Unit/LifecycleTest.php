@@ -132,7 +132,7 @@ describe('Starting Robust', function () {
 
         $robust = Grid::find($env, 'demo')->robust();
 
-        expect(fn() => $robust->start())->toThrow(InstanceFailed::class, 'dotnet is not installed');
+        expect(fn() => $robust->start())->toThrow(InstanceFailed::class, '.NET 8 runtime is missing.');
         expect($machine->launcher->launched)->toBe([]);
     });
 });
@@ -150,7 +150,7 @@ describe('Starting a simulator', function () {
 
         expect(fn() => Grid::find($machine->environment, 'demo')->simulator('alpha')->start())->toThrow(
             InstanceFailed::class,
-            'alpha runs, but its grid refused its regions (Registration failed when contacting http://grid.example.org:8003/grid)',
+            'alpha runs, but its grid refused its regions: Registration failed when contacting http://grid.example.org:8003/grid.',
         );
         expect($machine->reporter->steps)->toContain('  Plaza: refused by the grid')->not->toContain('  Plaza: registered in the grid (1/1)');
     });
@@ -195,7 +195,7 @@ describe('Starting a simulator', function () {
         }
 
         expect($failed?->reason)->toBe('estate-owner-missing')
-            ->and($failed?->getMessage())->toContain('alpha stopped: the owner of its estate', 'DefaultEstateOwnerName', 'opensim start alpha')
+            ->and($failed?->getMessage())->toContain('alpha stopped: the owner of its estate', 'is not an account of its grid.', "\nCreate that account on the grid\nOr set DefaultEstateOwnerName in [Estates] of ", "\nopensim start alpha")
             ->and(Grid::find($machine->environment, 'demo')->simulator('alpha')->isRunning())->toBeFalse();
     });
 
@@ -234,7 +234,7 @@ describe('Starting a simulator', function () {
         }
 
         expect($starting)->toBe(Outcome::Starting)
-            ->and($machine->reporter->info)->toContain('alpha still starting: its regions are not up yet, check opensim status later')
+            ->and($machine->reporter->info)->toContain("alpha is still starting: its regions are not up yet.\nopensim status")
             ->and($failed?->reason)->toBe('regions-not-up')
             ->and($failed?->getMessage())->toContain('not up after', '[WORLD MAP]: Access to the path is denied.');
     });
@@ -304,7 +304,7 @@ describe('Starting a simulator', function () {
         expect($unused[0])->toBeFalse()
             ->and($unused[1])->not->toContain('gloebit')
             ->and($off)->toBeFalse()
-            ->and($said)->toContain('the module gloebit is installed but not configured ([Gloebit] GLBKey, [Gloebit] GLBSecret)', 'opensim settings demo economy --set gloebitKey=')
+            ->and($said)->toContain('the module gloebit is installed but not configured, it stays off. Missing: [Gloebit] GLBKey, [Gloebit] GLBSecret.', "\nopensim settings demo economy --set gloebitKey=KEY --set gloebitSecret=SECRET\nopensim restart alpha")
             ->and(is_link("$addins/Gloebit.dll"))->toBeTrue();
     });
 
@@ -540,7 +540,7 @@ describe('Stopping a simulator', function () {
         expect(Grid::find($environment, 'demo')->simulator('alpha')->start())
             ->toBe(Outcome::Running)
             ->and($machine->reporter->info)
-            ->toContain('alpha runs already, as root, not as opensim: the service cannot stop it (sudo opensim stop alpha, then opensim start alpha)');
+            ->toContain("alpha runs already as root, not as opensim: the service cannot stop it.\nsudo opensim stop alpha\nopensim start alpha");
     });
 
     test('run by an account this one cannot stop is said at once, never waited for nor forced', function () {
@@ -548,7 +548,7 @@ describe('Stopping a simulator', function () {
         $machine->processes->foreign = [$machine->processes->add('dotnet OpenSim.dll -inifile=' . $machine->etc . '/opensim.d/alpha.ini')->pid];
 
         expect(fn() => Grid::find($machine->environment, 'demo')->simulator('alpha')->stop(true))
-            ->toThrow(InstanceFailed::class, 'an account this one cannot stop: sudo opensim stop alpha')
+            ->toThrow(InstanceFailed::class, "an account this one cannot stop.\nsudo opensim stop alpha")
             ->and($machine->processes->signals)
             ->toBe([])
             ->and($machine->consoles->console('alpha')->sent)

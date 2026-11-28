@@ -121,7 +121,7 @@ final class StartService
             $owner = $instance->process()?->user ?? '';
             $system = $env->layout->systemUser();
             $env->reporter->info($owner !== '' && $system !== '' && $owner !== $system
-                ? "$name runs already, as $owner, not as $system: the service cannot stop it (sudo opensim stop $name, then opensim start $name)"
+                ? "$name runs already as $owner, not as $system: the service cannot stop it.\nsudo opensim stop $name\nopensim start $name"
                 : "$name runs already");
 
             return Outcome::Running;
@@ -131,7 +131,7 @@ final class StartService
         if ($port !== null && in_array($port, $env->processes->listening(), true)) {
             $this->fail(
                 $name,
-                "$name cannot start: its port $port is taken by another program (the simulator of an older install still running?): stop it first",
+                "$name cannot start: its port $port is taken by another program, maybe the simulator of an older install.\nStop that program first",
                 reason: 'port-taken',
             );
         }
@@ -159,14 +159,14 @@ final class StartService
         ) {
             $this->fail(
                 $name,
-                "$name cannot start: the native library libgdiplus is missing. Install it with: sudo apt install libgdiplus (or sudo opensim install-dotnet)",
+                "$name cannot start: libgdiplus is missing.\nsudo apt install libgdiplus",
             );
         }
         // A simulator needs a region: without one it waits for the answers of a first start, on a console nobody reads
         if ($instance instanceof OpenSimController && $base === 'OpenSim' && !$instance->hasRegion()) {
             $this->fail(
                 $name,
-                "$name has no region to load (all disabled, or none yet): add one first, with opensim setup",
+                "$name has no region to load: all disabled, or none yet.\nopensim setup",
             );
         }
 
@@ -182,7 +182,7 @@ final class StartService
             // The folder the modules keep their own config in: one of the instance, never the core (relative, it is in the core)
             $configs = $instance->launchSetting('ConfigDirectory');
             $configs === '' || str_starts_with($configs, "/") || $env->reporter->info(
-                "$name: ConfigDirectory of [Startup] is \"$configs\", a folder of the core: the add-ins cannot write their config there (opensim enable or the master give one of the simulator)",
+                "$name: ConfigDirectory of [Startup] is \"$configs\", a folder of the core: the add-ins cannot write their config there.",
             );
             // A module enabled that its config does not set up stays off: it would stop the simulator (said when the config uses it)
             $modules = $env->layout->enabledModules();
@@ -193,9 +193,9 @@ final class StartService
                     continue;
                 }
                 $grid = $instance->grid()?->nick() ?? 'GRID';
-                $env->reporter->error("$name: the module $module is installed but not configured (" . implode(', ', $missing) . "): it stays off."
-                    . (strtolower($module) === 'gloebit' ? " Set them (opensim settings $grid economy --set gloebitKey=KEY --set gloebitSecret=SECRET)," : ' Set them,')
-                    . " then opensim restart $name");
+                $env->reporter->error("$name: the module $module is installed but not configured, it stays off. Missing: " . implode(', ', $missing) . '.'
+                    . (strtolower($module) === 'gloebit' ? "\nopensim settings $grid economy --set gloebitKey=KEY --set gloebitSecret=SECRET" : '')
+                    . "\nopensim restart $name");
             }
             foreach (
                 ModuleLinker::sync(
@@ -377,7 +377,7 @@ final class StartService
             case 8:
                 $this->fail(
                     $name,
-                    "$name runs, but its grid refused its regions ($refused): the log of its grid says why",
+                    "$name runs, but its grid refused its regions: $refused.\nSee the log of its grid",
                     "Its log: {$log->path()}",
                     'regions-refused',
                 );
@@ -407,8 +407,8 @@ final class StartService
                 $asked = implode(' ', array_slice(array_values(array_filter(array_map('trim', explode("\n", $said)), 'strlen')), -2));
                 $this->fail(
                     $name,
-                    "$name stopped: it waited at its console for an answer nothing gives under the service ("
-                    . ($asked !== '' ? $asked : 'a question of a first start') . '). Its estate could not be read, or has no owner: check its estate service and its grid, or name its owner in [Estates] (DefaultEstateOwnerName) of ' . $instance->ini()
+                    "$name stopped: it waited at its console for an answer nothing gives under the service. Asked: "
+                    . ($asked !== '' ? $asked : 'a question of a first start') . ". Its estate could not be read, or has no owner.\nCheck its estate service and its grid\nOr set DefaultEstateOwnerName in [Estates] of " . $instance->ini()
                     . $this->errors($log, $mark),
                     "Its log: {$log->path()}, its output: $output",
                     'console-prompt',
@@ -418,7 +418,7 @@ final class StartService
                 $owner = $instance instanceof OpenSimController ? (string) $instance->estateOwner() : '';
                 $this->fail(
                     $name,
-                    "$name stopped: the owner of its estate" . ($owner !== '' ? " ($owner)" : '') . ' is not an account of its grid, and OpenSim asks for it without end. Create that account on the grid, or give the estate the name of an account it has (DefaultEstateOwnerName in [Estates] of ' . $instance->ini() . "), then: opensim start $name",
+                    "$name stopped: the owner of its estate" . ($owner !== '' ? ", $owner," : '') . " is not an account of its grid.\nCreate that account on the grid\nOr set DefaultEstateOwnerName in [Estates] of " . $instance->ini() . "\nopensim start $name",
                     "Its log: {$log->path()}",
                     'estate-owner-missing',
                 );
@@ -432,7 +432,7 @@ final class StartService
                         'regions-not-up',
                     );
                 }
-                $env->reporter->info("$name still starting: its regions are not up yet, check opensim status later");
+                $env->reporter->info("$name is still starting: its regions are not up yet.\nopensim status");
 
                 return Outcome::Starting;
         }

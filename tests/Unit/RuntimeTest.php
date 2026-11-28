@@ -34,14 +34,15 @@ describe('runtime of a core', function () {
 
         expect($runtimes("Microsoft.NETCore.App 8.0.34 [/x]\nMicrosoft.NETCore.App 10.0.14 [/x]\n")->problem(probe_core(), 'OpenSim.dll'))->toBeNull()
             ->and($runtimes("Microsoft.NETCore.App 10.0.14 [/x]\n")->problem(probe_core(), 'OpenSim.dll'))
-            ->toContain('needs Microsoft.NETCore.App 8, which is not installed (installed: 10', 'sudo opensim install-dotnet 8');
+            // What is wrong on a line, the command that puts it right alone on the next
+            ->toBe(".NET 8 runtime is missing (found: 10).\nsudo opensim install-dotnet 8");
     });
 
     test('is missing when dotnet is not installed, with the command that installs it', function () {
         $probe = new RuntimeProbe(static fn(string $c): string => '');
 
         expect($probe->problem(probe_core(), 'OpenSim.dll'))->toBe(
-            'dotnet is not installed. Install the .NET runtime with: sudo opensim install-dotnet 8',
+            ".NET 8 runtime is missing.\nsudo opensim install-dotnet 8",
         );
     });
 
@@ -53,8 +54,7 @@ describe('runtime of a core', function () {
         );
 
         expect($probe->problem(probe_core(), 'OpenSim.dll'))
-            ->toContain('needs Microsoft.NETCore.App 8, which is not installed')
-            ->toContain('installed: 6');
+            ->toBe(".NET 8 runtime is missing (found: 6).\nsudo opensim install-dotnet 8");
     });
 
     test('is Mono for a release before 0.9.3.0', function () {
@@ -65,7 +65,7 @@ describe('runtime of a core', function () {
         expect(
             (new RuntimeProbe(static fn(string $c): string => ''))->problem(Core::at("$root/0.9.2.2"), 'OpenSim.exe'),
         )
-            ->toContain('mono is not installed')
+            ->toBe("mono is missing: OpenSim before 0.9.3.0 needs it.\nsudo apt install mono-complete")
             ->and(
                 (new RuntimeProbe(static fn(string $c): string => '/usr/bin/mono'))->problem(
                     Core::at("$root/0.9.2.2"),

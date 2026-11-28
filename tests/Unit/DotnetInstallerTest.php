@@ -197,7 +197,7 @@ describe('.NET runtime', function () {
             // What the script downloads follows a config of curl of its own: stopped when nothing comes for a minute
             ->and((string) end($commands))->toMatch("#^CURL_HOME='[^']+' bash #")
             ->and(DotnetInstaller::CURLRC)->toContain('speed-limit = 1024', 'speed-time = 60', 'retry-max-time = 300')
-            ->and($ui->said)->toContain('error: The .NET 8 runtime was not installed: its download from Microsoft failed, or stalled and was stopped after a minute without data.');
+            ->and($ui->said)->toContain('error: The .NET 8 runtime was not installed: its download from Microsoft failed or stalled.');
     });
 
     test('is installed by a person who is not root only as far as telling them how', function () {
@@ -211,7 +211,7 @@ describe('.NET runtime', function () {
             ->and($ran->getArrayCopy())
             ->toBe([])
             ->and($ui->said)
-            ->toContain('error: Install it as root: sudo apt install dotnet-runtime-8.0');
+            ->toContain("error: .NET 8 runtime is missing.\nsudo apt install dotnet-runtime-8.0");
     });
 
     test('says when the system packages fail', function () {
@@ -285,7 +285,7 @@ describe('.NET runtime', function () {
             expect((new DotnetInstaller($ui, $capture, $run, false, 'Linux', '/home/jane'))->install(8))
                 ->toBeFalse()
                 ->and($ui->said)
-                ->toContain('error: curl is needed to download the install script');
+                ->toContain("error: curl is missing: it downloads the install script.\nsudo apt install curl");
 
             [$capture, $run] = dotnet_machine(dotnet_tools(), ['/curl -fsSL/' => 22]);
             $ui = new DotnetUiFake();
@@ -361,6 +361,6 @@ describe('libgdiplus', function () {
         expect($ran->getArrayCopy())
             ->toBe([])
             ->and($ui->said[0])
-            ->toContain('warn: OpenSim regions also need libgdiplus');
+            ->toContain("warn: libgdiplus is missing: the regions need it.\nsudo apt install libgdiplus");
     });
 });

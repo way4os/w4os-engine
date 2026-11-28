@@ -992,7 +992,8 @@ final class QuickSetup
         }
         // Nobody there to have it installed: said before anything is written
         if (self::runtimeMissing($environment) !== null) {
-            return ['action' => 'abort', 'error' => self::runtimeProblem($environment) . ' ' . _('Nothing was made.')];
+            // What is missing, that nothing was made, then the command on its own line
+            return ['action' => 'abort', 'error' => (string) preg_replace('/\n/', ' ' . _('Nothing was made.') . "\n", self::runtimeProblem($environment), 1)];
         }
         $result = self::install($environment, $answers);
         // Its website step, nobody there to choose when it fails

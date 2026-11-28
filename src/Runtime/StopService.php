@@ -45,7 +45,7 @@ final class StopService
         }
         // Running as an account this one cannot stop (root's, when this is the service's): said at once, never waited for
         if ($process !== null && !$env->processes->controls($process->pid)) {
-            throw new InstanceFailed($name, "$name runs as {$process->user}, an account this one cannot stop: sudo opensim stop $name");
+            throw new InstanceFailed($name, "$name runs as {$process->user}, an account this one cannot stop.\nsudo opensim stop $name");
         }
 
         // Only a running simulator has users to warn
