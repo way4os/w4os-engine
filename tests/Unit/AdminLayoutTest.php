@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 /**
  * The admin of a site, said once for every bridge (`x-admin` of the contract): its menu, what each page and tab shows, the form of
- * the settings a site has of its own, and the titles of the groups of the health report.
+ * the settings a site has of its own, the cards and the notices of its dashboard, and the titles of the groups of the health
+ * report.
  */
 
 use W4OS\Engine\Api\Admin;
 use W4OS\Engine\Api\Contract;
 use W4OS\Engine\Health\Health;
+use W4OS\Engine\Health\HealthCheck;
 use W4OS\Engine\I18n\Catalog;
 
 /** Every part of the pages of a tree: of a page, and of the pages under it. */
@@ -131,7 +133,62 @@ describe('The admin of a site', function () {
 
         expect(array_diff($labels, array_keys(Catalog::MESSAGES)))->toBe([])
             ->and(array_map(static fn(string $key): string => (string) Catalog::MESSAGES[$key], ['admin_connection', 'admin_site', 'admin_shortcodes', 'admin_health', 'site_helpers']))
-            ->toBe(['Connection', 'Site', 'Shortcodes', 'Health', 'Helpers']);
+            ->toBe(['Connection', 'Site', 'Shortcodes', 'Diagnostics', 'Helpers']);
+    });
+
+    test('says the dashboard: the problems of the health as a notice, never a card, then the same cards for every client', function () {
+        $document = Contract::document();
+        $dashboard = $document['x-admin']['pages'][0]['parts'][0];
+        $cards = $dashboard['cards'];
+        $texts = [...array_column($cards, 'title'), ...array_column($cards, 'text'), ...array_column($dashboard['notices'], 'link')];
+
+        expect($dashboard['kind'])->toBe('dashboard')
+            // The health: how many problems, the first ones as a list, a link to its page named as a page
+            ->and($dashboard['notices'])->toBe([['kind' => 'health', 'rows' => 5, 'link' => 'admin_health_link']])
+            ->and(array_column($dashboard['notices'], 'kind'))->each->toBeIn(Admin::NOTICES)
+            ->and($cards)->toBe([
+                ['kind' => 'block', 'block' => 'grid-info', 'title' => 'dashboard_grid_info'],
+                ['kind' => 'block', 'block' => 'grid-status', 'title' => 'dashboard_grid_status'],
+                ['kind' => 'count', 'type' => 'regions', 'title' => 'regions_title', 'filter' => ['status' => 'online'], 'text' => 'regions_online'],
+                ['kind' => 'count', 'type' => 'simulators', 'title' => 'simulators_title', 'filter' => ['running' => 'yes'], 'text' => 'simulators_running'],
+                ['kind' => 'counts', 'type' => 'avatars', 'title' => 'manage_title', 'filters' => [['online' => 'online'], ['status' => 'pending'], ['type' => 'model'], ['type' => 'service']]],
+                ['kind' => 'rows', 'type' => 'avatars', 'title' => 'recent_avatars', 'rows' => 5],
+            ])
+            ->and(array_column($cards, 'kind'))->each->toBeIn(Admin::CARDS)
+            ->and(array_diff($texts, array_keys(Catalog::MESSAGES)))->toBe([])
+            ->and(json_encode($cards))->not->toContain('health');
+        // A card of a list names a list of the contract, and filters it has, by values it knows
+        foreach ($cards as $card) {
+            if (!isset($card['type'])) {
+                continue;
+            }
+            $list = $document['paths']["/grids/{grid}/{$card['type']}"]['get']['x-list'] ?? $document['paths']["/{$card['type']}"]['get']['x-list'] ?? null;
+            $known = array_column($list['filters'] ?? [], 'values', 'name');
+            expect($list)->not->toBeNull($card['type']);
+            foreach ([...(isset($card['filter']) ? [$card['filter']] : []), ...($card['filters'] ?? [])] as $filter) {
+                foreach ($filter as $name => $value) {
+                    expect(array_column($known[$name] ?? [], 'value'))->toContain($value);
+                }
+            }
+        }
+    });
+
+    test('has the texts of the health notice and of a secret shown or hidden, the ones of the sites of today in their languages', function () {
+        $english = array_intersect_key(Catalog::MESSAGES, array_flip(['admin_health', 'admin_health_link', 'admin_health_errors_one', 'admin_health_errors_other',
+            'admin_health_warnings_one', 'admin_health_warnings_other', 'admin_health_none', 'action_show', 'action_hide']));
+        $french = Catalog::messages('fr_FR', false);
+
+        expect($english)->toEqual(['action_show' => 'Show', 'action_hide' => 'Hide', 'admin_health' => 'Diagnostics', 'admin_health_link' => 'Diagnostics page', 'admin_health_errors_one' => '%d error',
+            'admin_health_errors_other' => '%d errors', 'admin_health_warnings_one' => '%d warning', 'admin_health_warnings_other' => '%d warnings', 'admin_health_none' => 'No problem'])
+            // Never "Health" for a page or a link
+            ->and(array_filter(Catalog::MESSAGES, static fn(string $text): bool => in_array($text, ['Health', 'Health page'], true)))->toBe([])
+            ->and(array_intersect_key($french, array_flip(['admin_health', 'admin_health_link', 'admin_health_errors_other', 'admin_health_warnings_one', 'admin_health_none'])))
+            ->toEqual(['admin_health' => 'Diagnostic', 'admin_health_link' => 'Page de diagnostic', 'admin_health_errors_other' => '%d erreurs', 'admin_health_warnings_one' => '%d avertissement', 'admin_health_none' => 'Aucun problème'])
+            ->and(array_intersect(Catalog::PENDING, ['admin_health', 'admin_health_link', 'admin_health_errors_one', 'admin_health_none']))->toBe([])
+            ->and(array_values(array_intersect(Catalog::PENDING, ['action_show', 'action_hide'])))->toBe(['action_show', 'action_hide']);
+        foreach (['de_DE', 'it_IT', 'nl_NL', 'pt_BR', 'cy_GB'] as $locale) {
+            expect(Catalog::messages($locale, false))->toHaveKeys(['admin_health', 'admin_health_link', 'admin_health_errors_one', 'admin_health_warnings_other', 'admin_health_none']);
+        }
     });
 
     test('gives each group of the health report a title: a text of the catalog, never a code nor brackets', function () {
@@ -152,5 +209,21 @@ describe('The admin of a site', function () {
         foreach (Health::GROUPS as $key) {
             expect(Catalog::MESSAGES[$key] ?? '')->not->toBe('')->not->toContain('[')->not->toContain('_');
         }
+    });
+
+    test('gives a report kept before the groups had titles its titles when it is read', function () {
+        $machine = new W4OS\Engine\Testing\Machine();
+        $grid = W4OS\Engine\Models\Grid::find($machine->environment, 'demo');
+        $kept = ['level' => 'ok', 'checkedAt' => 1, 'groups' => [
+            ['file' => 'pages', 'title' => '', 'rows' => []],
+            ['file' => 'Robust.HG.ini', 'title' => '[LoginService]', 'rows' => []],
+            ['file' => 'PHP', 'title' => '', 'label' => 'kept_as_it_is', 'params' => ['x' => 1], 'rows' => []],
+        ]];
+        W4OS\Engine\Data\Cache::for($machine->environment, $grid->config())->set('health.demo', $kept, 0);
+        $last = HealthCheck::last($machine->environment, $grid, $grid->config());
+
+        expect(array_column($last['groups'], 'label'))->toBe(['health_group_pages', 'health_group_settings', 'kept_as_it_is'])
+            ->and($last['groups'][1]['params'])->toBe(['file' => 'Robust.HG.ini', 'section' => 'LoginService'])
+            ->and($last['checkedAt'])->toBe(1);
     });
 });

@@ -14,7 +14,7 @@ namespace W4OS\Engine\Api;
  *
  * A page shows `parts`, has pages under it (`children`), or both; one without parts is a heading over its children. How the
  * children show (a submenu, tabs, a list of choices) is the client's own. A part is one thing the contract has, by its kind
- * (KINDS): the dashboard; a list (`type`: the list of that type, its `x-list`); the form of a group of settings (`group`: its
+ * (KINDS): the dashboard (its `notices` and its `cards`, CARDS, the same for every client); a list (`type`: the list of that type, its `x-list`); the form of a group of settings (`group`: its
  * `x-form` of /grids/{grid}/settings/<group>; `sections`: these sections of it only, in this order); a section of the settings
  * of the site (`section`: the fields of that group of `site`); the health report; the shortcodes. The labels are keys of the
  * catalog. Who may see a part is said by what it shows (`x-access` of its operation, `x-site` for the site's own).
@@ -27,9 +27,31 @@ final class Admin
     /** The kinds of parts. */
     public const KINDS = ['dashboard', 'list', 'settings', 'site', 'health', 'shortcodes'];
 
+    /** What a card of the dashboard is: a block of the helpers, a count of a list, several counts of one, its first rows. */
+    public const CARDS = ['block', 'count', 'counts', 'rows'];
+
+    /** What a notice of the dashboard is about. */
+    public const NOTICES = ['health'];
+
     /** The pages, in the order of the menu. */
     private const PAGES = [
-        ['name' => 'dashboard', 'label' => 'dashboard_title', 'parts' => [['kind' => 'dashboard']]],
+        ['name' => 'dashboard', 'label' => 'dashboard_title', 'parts' => [[
+            'kind' => 'dashboard',
+            // What needs the manager, above the cards: the problems the last health report found (how many errors and warnings,
+            // the first ones as a list, each its name and what it answered), with a link to the page of the health
+            'notices' => [['kind' => 'health', 'rows' => 5, 'link' => 'admin_health_link']],
+            // The cards, in their order: a block of the helpers; how many of a list its filter keeps, of all it has (`text`: both
+            // numbers); the counts of a list, one by filter, each named as the value of its filter; the first rows of a list as
+            // it sorts them
+            'cards' => [
+                ['kind' => 'block', 'block' => 'grid-info', 'title' => 'dashboard_grid_info'],
+                ['kind' => 'block', 'block' => 'grid-status', 'title' => 'dashboard_grid_status'],
+                ['kind' => 'count', 'type' => 'regions', 'title' => 'regions_title', 'filter' => ['status' => 'online'], 'text' => 'regions_online'],
+                ['kind' => 'count', 'type' => 'simulators', 'title' => 'simulators_title', 'filter' => ['running' => 'yes'], 'text' => 'simulators_running'],
+                ['kind' => 'counts', 'type' => 'avatars', 'title' => 'manage_title', 'filters' => [['online' => 'online'], ['status' => 'pending'], ['type' => 'model'], ['type' => 'service']]],
+                ['kind' => 'rows', 'type' => 'avatars', 'title' => 'recent_avatars', 'rows' => 5],
+            ],
+        ]]],
         // The grid, the first page of settings: what it is called and how its links are written
         ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'links']]]],
         // The connection, and nothing else: the one of the site to the grid, and the Robust of the grid

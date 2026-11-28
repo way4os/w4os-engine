@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: d8a48c5
+  version: ee4a3a7
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -22,7 +22,7 @@ info:
 
     What the viewers, the simulators and the visitors of a site call needs none (the message of the day, the guide, the pictures, the status of the grid, the pages): the operations marked as open. The calls in a format of OpenSimulator and the viewers (search, registration, offline messages, currency, land tools) are protected by what the protocol has: the secure session of an avatar, the secret of a region, the key of the money server.
 
-    The admin of a site is said once, for every site (`x-admin`, at the root): `pages`, the pages of its menu in their order, each showing `parts`, having pages under it (`children`), or both (one without parts is a heading; how the children show is the client's own); a part is by its `kind` the dashboard, a list (`type`), the form of a group of settings (`group`, and the `sections` of it to show there), a section of the settings of the site (`section`), the health report or the shortcodes. `site` is the form of the settings a site has of its own (its connection to the grid, the address of its helpers, who manages), as any `x-form`: the site only stores the values. The labels are keys of the catalog.
+    The admin of a site is said once, for every site (`x-admin`, at the root): `pages`, the pages of its menu in their order, each showing `parts`, having pages under it (`children`), or both (one without parts is a heading; how the children show is the client's own); a part is by its `kind` the dashboard, a list (`type`), the form of a group of settings (`group`, and the `sections` of it to show there), a section of the settings of the site (`section`), the health report or the shortcodes. The dashboard says its `notices` (`health`: the problems of the last report as a list of `rows` at most, with a `link` to its page) and its `cards`, in their order: a block of the helpers (`block`), how many of a list a `filter` keeps of all it has (`count`, said by `text`), the counts of a list by `filters` (`counts`), its first `rows`; each with its `title`. `site` is the form of the settings a site has of its own (its connection to the grid, the address of its helpers, who manages), as any `x-form`: the site only stores the values. The labels are keys of the catalog.
 servers:
   -
     url: /
@@ -12614,6 +12614,52 @@ x-admin:
       parts:
         -
           kind: dashboard
+          notices:
+            -
+              kind: health
+              rows: 5
+              link: admin_health_link
+          cards:
+            -
+              kind: block
+              block: grid-info
+              title: dashboard_grid_info
+            -
+              kind: block
+              block: grid-status
+              title: dashboard_grid_status
+            -
+              kind: count
+              type: regions
+              title: regions_title
+              filter:
+                status: online
+              text: regions_online
+            -
+              kind: count
+              type: simulators
+              title: simulators_title
+              filter:
+                running: 'yes'
+              text: simulators_running
+            -
+              kind: counts
+              type: avatars
+              title: manage_title
+              filters:
+                -
+                  online: online
+                -
+                  status: pending
+                -
+                  type: model
+                -
+                  type: service
+            -
+              kind: rows
+              type: avatars
+              title: recent_avatars
+              rows: 5
     -
       name: grid
       label: settings_menu_grid

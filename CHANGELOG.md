@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- new (contract): the dashboard of x-admin says its cards and its health notice; the texts of the notice, Show and Hide are in the catalog
+- fix (health): a report kept before its groups had titles gets them when read; its page is named Diagnostics, never Health
 - update (avatars): the forbidden names not set are Default, Test, Admin and each word of the grid's name; a saved list is the only one
 - update (contract): x-admin follows the present admin of the sites: pages with their parts and their children, no tabs
 - new (contract): x-admin, the admin of a site said once: its menu, what each page and tab shows, the form of the site's own settings

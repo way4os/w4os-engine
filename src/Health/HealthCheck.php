@@ -250,7 +250,7 @@ final class HealthCheck
     }
 
     /**
-     * The last check of a grid, as it was kept.
+     * The last check of a grid, as it was kept, each group with its title.
      *
      * @return ?array{level:string,groups:list<array<string,mixed>>,checked:int}
      */
@@ -258,7 +258,13 @@ final class HealthCheck
     {
         $last = Cache::for($environment, $config)->get(self::KEY . $grid->nick());
 
-        return is_array($last) && isset($last['groups'], $last['checkedAt']) ? $last : null;
+        if (!is_array($last) || !isset($last['groups'], $last['checkedAt'])) {
+            return null;
+        }
+        // A report kept before its groups had titles
+        $last['groups'] = array_map(Health::titled(...), (array) $last['groups']);
+
+        return $last;
     }
 
     /**

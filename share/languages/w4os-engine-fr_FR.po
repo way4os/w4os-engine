@@ -1242,6 +1242,14 @@ msgctxt "action_save_changes"
 msgid "Save Changes"
 msgstr "Enregistrer les modifications"
 
+msgctxt "action_show"
+msgid "Show"
+msgstr ""
+
+msgctxt "action_hide"
+msgid "Hide"
+msgstr ""
+
 msgctxt "models_preview"
 msgid "Models Preview"
 msgstr "Aperçu des modèles"
@@ -1634,8 +1642,36 @@ msgid "Shortcodes"
 msgstr ""
 
 msgctxt "admin_health"
-msgid "Health"
-msgstr ""
+msgid "Diagnostics"
+msgstr "Diagnostic"
+
+msgctxt "admin_health_link"
+msgid "Diagnostics page"
+msgstr "Page de diagnostic"
+
+#, php-format
+msgctxt "admin_health_errors_one"
+msgid "%d error"
+msgstr "%d erreur"
+
+#, php-format
+msgctxt "admin_health_errors_other"
+msgid "%d errors"
+msgstr "%d erreurs"
+
+#, php-format
+msgctxt "admin_health_warnings_one"
+msgid "%d warning"
+msgstr "%d avertissement"
+
+#, php-format
+msgctxt "admin_health_warnings_other"
+msgid "%d warnings"
+msgstr "%d avertissements"
+
+msgctxt "admin_health_none"
+msgid "No problem"
+msgstr "Aucun problème"
 
 msgctxt "site_helpers"
 msgid "Helpers"
