@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (environment): what the run was given wins over the rc files; a later reader of the run reads the files again for the rest
 - fix (setup): a core unpacked from a release on a machine that has .NET gets libgdiplus by the runtime step (the grid stopped at its start)
 - fix (setup): a region is given to the simulator the grid has when its name is written another way (sandbox093 for sandbox_093)
 - fix (setup): a new simulator of a grid that names no DB user takes the one of a simulator of the grid here, else the environment's
