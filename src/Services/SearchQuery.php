@@ -289,7 +289,7 @@ final class SearchQuery
 
                 // The landing point is only needed to put the events on the map
                 return [
-                    'owner_id' => $row['owneruuid'],
+                    'owner_id' => self::organizer((string) $row['owneruuid']),
                     'name' => $row['name'],
                     'event_id' => $row['eventid'],
                     'date' => $date->format('m/d h:i A'),
@@ -362,18 +362,16 @@ final class SearchQuery
             true,
             '',
             array_map(function (array $row): array {
-                // The grid asking is the one of the event: its region by its name alone. Another grid: host:port:Region, the way a
-                // viewer names a region of another grid, which its panel of the event links as hop://<its grid>/host:port:Region/x/y/z
+                // The grid asking is the one of the event: its region by its name alone. Another grid: host:port:Region
+                // (regionOfAnotherGrid()), at a place the viewer shows (shownOn())
                 $own = $this->gatekeeper !== null
                     && rtrim($this->gatekeeper, '/') === rtrim((string) self::gatekeeperUrl((string) ($row['gatekeeperURL'] ?? '')), '/');
                 $stored = (string) $row['simname'];
-                $simname = $own
-                    ? trim((string) preg_replace('/^\S+:\d+[ :]/', '', $stored))
-                    : ((string) (new \W4OS\Engine\Hypergrid\Place($stored))->tpLink(\W4OS\Engine\Hypergrid\Destination::LSL) ?: $stored);
+                $simname = $own ? self::regionOfThisGrid($stored) : self::regionOfAnotherGrid($stored);
 
                 return [
                     'event_id' => $row['eventid'],
-                    'creator' => $row['creatoruuid'],
+                    'creator' => self::organizer((string) $row['creatoruuid']),
                     'name' => $row['name'],
                     'category' => self::EVENT_CATEGORIES[(int) $row['category']] ?? '*Unspecified*',
                     'description' => self::viewerDescription((string) $row['description'], $stored),
@@ -383,11 +381,63 @@ final class SearchQuery
                     'covercharge' => $row['covercharge'],
                     'coveramount' => $row['coveramount'],
                     'simname' => $simname,
-                    'globalposition' => $row['globalPos'],
+                    'globalposition' => $own ? $row['globalPos'] : $this->shownOn($stored, (string) $row['globalPos']),
                     'eventflags' => $row['eventflags'],
                 ];
             }, $rows),
         );
+    }
+
+    /**
+     * The organizer of an event as a viewer is given it: the null key for one the calendar does not tell (EventsParser::NOBODY).
+     * The panel of the event of a viewer shows the null key as nobody at once; any other key waits for a name its grid never gives.
+     */
+    private static function organizer(string $uuid): string
+    {
+        return $uuid === EventsParser::NOBODY ? '00000000-0000-0000-0000-000000000000' : $uuid;
+    }
+
+    /** The region of an event of the grid asking, by its name alone: neither its grid nor its point in it. */
+    private static function regionOfThisGrid(string $place): string
+    {
+        $region = trim((string) (\W4OS\Engine\Hypergrid\Destination::parse($place)['region'] ?? ''));
+
+        return $region !== '' ? $region : trim((string) preg_replace('/^\S+:\d+[ :]/', '', $place));
+    }
+
+    /**
+     * The region of an event of another grid as a viewer names one: host:port:Region, never its point in it. The panel of the
+     * event links it as hop://<the grid of the viewer>/host:port:Region/x/y/z, which that grid resolves as a hypergrid name.
+     */
+    private static function regionOfAnotherGrid(string $place): string
+    {
+        $parts = \W4OS\Engine\Hypergrid\Destination::parse($place);
+        $host = trim((string) ($parts['host'] ?? ''));
+        $region = trim((string) ($parts['region'] ?? ''));
+
+        return $host === '' || $region === '' ? $place : $host . ':' . (int) ($parts['port'] ?? 8002) . ':' . $region;
+    }
+
+    /**
+     * The global position of an event of another grid as the panel of a viewer needs it: the panel shows the place of an event
+     * only where the grid of the viewer has a region (it reads that position on its own map, never on the grid of the event). So,
+     * the point of the event in a region of the grid asking, when it is known (`gk`) and has one; else the position as it is.
+     */
+    private function shownOn(string $place, string $position): string
+    {
+        if ($this->gatekeeper === null) {
+            return $position;
+        }
+        $rows = $this->rows($this->search, "SELECT regionhandle FROM `{$this->regions}` WHERE gatekeeperURL = ? ORDER BY regionname LIMIT 1", [$this->gatekeeper]);
+        $handle = (string) ($rows[0]['regionhandle'] ?? '');
+        if (preg_match('/^\d+$/', $handle) !== 1 || (int) $handle <= 0) {
+            return $position;
+        }
+        // A handle is the place of a region in meters: x in its high half, y in its low half
+        [$x, $y] = [(int) $handle >> 32, (int) $handle & 0xFFFFFFFF];
+        $point = array_map('intval', explode('/', (string) (\W4OS\Engine\Hypergrid\Destination::parse($place)['pos'] ?? '')) + [128, 128, 25]);
+
+        return implode(',', [$x + $point[0], $y + $point[1], $point[2]]);
     }
 
     /**

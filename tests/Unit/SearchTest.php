@@ -744,6 +744,36 @@ describe('The questions of the search', function () {
             ->toBe([(new W4OS\Engine\Hypergrid\Place('far.example.org:8002/Lonely Lands'))->tpLink(W4OS\Engine\Hypergrid\Destination::LSL), '2583726,2579592,24']);
     });
 
+    test('tell an event of another grid so that the panel of a viewer shows it at once: nobody for its organizer, its region by its hypergrid name, a place the viewer knows', function () {
+        $db = search_database();
+        $nobody = W4OS\Engine\Services\EventsParser::NOBODY;
+        // A region of the grid asking, at 1000,1000 on its map (its handle, in meters)
+        $handle = (string) ((1000 * 256 << 32) | (1000 * 256));
+        $db->exec("INSERT INTO regionsregister VALUES ('Welcome', '" . SEARCH_REGION . "', '$handle', 'http://sim.example.org:9000', 'Ada', 'a', '" . SEARCH_GK . "')");
+        $db->exec("INSERT INTO events VALUES ('$nobody', 'Bingo', 5, '$nobody', 24, 'Fun', 1700003600, 120, 0, 0, 'far.example.org:8002 Lonely Lands/180/127/22', 'p', '1408180,1408127,22', 0, 'http://far.example.org:8002'), "
+            . "('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Home party', 6, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 24, 'Here', 1700003600, 120, 0, 0, 'grid.example.org:8002 Welcome/10/20/30', 'p', '256010,256020,30', 0, '" . SEARCH_GK . "')");
+        $clock = new ClockFake();
+        $clock->now = 1_700_000_000.0;
+        $rpc = new XmlRpc((new SearchQuery($db, 'regionsregister', gk: SEARCH_GK, clock: $clock))->methods());
+        $unknown = new XmlRpc((new SearchQuery($db, 'regionsregister'))->methods());
+
+        $far = rpc_call($rpc, 'event_info_query', ['eventID' => '5'])['data']['data'][0];
+        $home = rpc_call($rpc, 'event_info_query', ['eventID' => '6'])['data']['data'][0];
+        $listed = array_column(rpc_call($rpc, 'dir_events_query', ['text' => 'u|0|', 'flags' => '0'])['data']['data'], 'owner_id', 'name');
+
+        // Its organizer is no avatar of any grid: the null key, which a viewer shows as nobody at once (any other waits for a name)
+        expect($far['creator'])->toBe('00000000-0000-0000-0000-000000000000')
+            ->and($listed)->toMatchArray(['Bingo' => '00000000-0000-0000-0000-000000000000', 'Home party' => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'])
+            // Its region as a viewer names one of another grid, its point never in the name
+            ->and($far['simname'])->toBe('far.example.org:8002:Lonely Lands')
+            // The panel shows a place only where the grid of the viewer has a region: one of its own, the point of the event in it
+            ->and($far['globalposition'])->toBe('256180,256127,22')
+            // An event of the grid asking: as it is
+            ->and([$home['creator'], $home['simname'], $home['globalposition']])->toBe(['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Welcome', '256010,256020,30'])
+            // The grid asking not told (no gk): the place as the calendar gave it
+            ->and(rpc_call($unknown, 'event_info_query', ['eventID' => '5'])['data']['data'][0]['globalposition'])->toBe('1408180,1408127,22');
+    });
+
     test('tell an event to a viewer with the teleport links of its place before its description, once, never stored', function () {
         $db = search_database();
         $links = (string) (new W4OS\Engine\Hypergrid\Place('far.example.org:8002 Lonely Lands/128/128/24'))->tpLink(W4OS\Engine\Hypergrid\Destination::APPTP + W4OS\Engine\Hypergrid\Destination::HOP);

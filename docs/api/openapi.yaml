@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: aba1422
+  version: a36d59f
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -10233,7 +10233,7 @@ paths:
 
         | Field | Type | |
         | --- | --- | --- |
-        | `owner_id` | string | Who organizes it |
+        | `owner_id` | string | Who organizes it (the null key when the calendar does not tell) |
         | `name` | string | Its title |
         | `event_id` | integer | Its identifier |
         | `date` | string | When it starts, in Pacific time (`m/d h:i A`), as the viewers show it |
@@ -10280,7 +10280,7 @@ paths:
         | Field | Type | |
         | --- | --- | --- |
         | `event_id` | integer | Its identifier |
-        | `creator` | string | Who made it |
+        | `creator` | string | Who made it (the null key when the calendar does not tell) |
         | `name` | string | Its title |
         | `category` | string | Its category by name (Discussion, Sports, Live Music, Commercial, Nightlife/Entertainment, Games/Contests, Pageants, Education, Arts and Culture, Charity/Support Groups, Miscellaneous) |
         | `description` | string | What it is |
@@ -10289,8 +10289,8 @@ paths:
         | `duration` | integer | Minutes |
         | `covercharge` | integer | Whether there is a cover charge |
         | `coveramount` | integer | How much |
-        | `simname` | string | Where it is, as a link; without the grid when it is the grid that asks (`gk`) |
-        | `globalposition` | string | Where on the map of the world |
+        | `simname` | string | Its region: by its name alone for the grid that asks (`gk`), host:port:Region for another grid |
+        | `globalposition` | string | Where on the map of the grid that asks: for an event of another grid, its point in a region of the grid that asks |
         | `eventflags` | integer | The rating |
 
         ### `classifieds_info_query`
@@ -10708,7 +10708,7 @@ paths:
                     <data>
                     <value><struct>
                     <member><name>owner_id</name>
-                    <value><string>00000000-0000-0000-0000-000000000001</string></value>
+                    <value><string>00000000-0000-0000-0000-000000000000</string></value>
                     </member>
                     <member><name>name</name>
                     <value><string>Jazz night</string></value>
@@ -10798,7 +10798,7 @@ paths:
                     <value><int>1</int></value>
                     </member>
                     <member><name>creator</name>
-                    <value><string>00000000-0000-0000-0000-000000000001</string></value>
+                    <value><string>00000000-0000-0000-0000-000000000000</string></value>
                     </member>
                     <member><name>name</name>
                     <value><string>Jazz night</string></value>
@@ -10825,10 +10825,10 @@ paths:
                     <value><int>0</int></value>
                     </member>
                     <member><name>simname</name>
-                    <value><string>Welcome (grid.example.org:8002)</string></value>
+                    <value><string>far.example.org:8002:Lonely Lands</string></value>
                     </member>
                     <member><name>globalposition</name>
-                    <value><string>128,128,25</string></value>
+                    <value><string>256180,256127,22</string></value>
                     </member>
                     <member><name>eventflags</name>
                     <value><int>0</int></value>

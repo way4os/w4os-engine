@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- fix (search): an event of another grid told to a viewer: nobody for its organizer, its region by its hypergrid name alone
+- fix (search): an event of another grid is placed in a region of the grid asking, where the panel of a viewer shows it
 - new (setup): a grid a run wrote and did not start is finished by a rerun: its owner asked, its Robust and simulators started
 - change (setup): the 3D map is on by default for a new grid wherever its simulators can draw it; elsewhere off, and said
 - new (setup): the package of the 3D map of a packaged core is a step of the run of a new grid (Retry, Skip, Abort)

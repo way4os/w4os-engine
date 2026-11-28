@@ -109,7 +109,7 @@ final class Formats
                 'query_start' => ['integer', 'The row to start from, 101 are given at most', '0'],
             ],
             'answer' => [
-                'owner_id' => ['string', 'Who organizes it', '00000000-0000-0000-0000-000000000001'],
+                'owner_id' => ['string', 'Who organizes it (the null key when the calendar does not tell)', '00000000-0000-0000-0000-000000000000'],
                 'name' => ['string', 'Its title', 'Jazz night'],
                 'event_id' => ['integer', 'Its identifier', '1'],
                 'date' => [
@@ -144,7 +144,7 @@ final class Formats
             'request' => ['eventID' => ['integer', 'The identifier of the event', '1']],
             'answer' => [
                 'event_id' => ['integer', 'Its identifier', '1'],
-                'creator' => ['string', 'Who made it', '00000000-0000-0000-0000-000000000001'],
+                'creator' => ['string', 'Who made it (the null key when the calendar does not tell)', '00000000-0000-0000-0000-000000000000'],
                 'name' => ['string', 'Its title', 'Jazz night'],
                 'category' => [
                     'string',
@@ -159,10 +159,10 @@ final class Formats
                 'coveramount' => ['integer', 'How much', '0'],
                 'simname' => [
                     'string',
-                    'Where it is, as a link; without the grid when it is the grid that asks (`gk`)',
-                    'Welcome (grid.example.org:8002)',
+                    'Its region: by its name alone for the grid that asks (`gk`), host:port:Region for another grid',
+                    'far.example.org:8002:Lonely Lands',
                 ],
-                'globalposition' => ['string', 'Where on the map of the world', '128,128,25'],
+                'globalposition' => ['string', 'Where on the map of the grid that asks: for an event of another grid, its point in a region of the grid that asks', '256180,256127,22'],
                 'eventflags' => ['integer', 'The rating', '0'],
             ],
         ],
