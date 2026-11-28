@@ -50,7 +50,7 @@ final class GridFileService
                 new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS),
             );
             foreach ($iterator as $file) {
-                if ($file->isFile() && !$file->isLink() && str_ends_with(strtolower($file->getFilename()), '.ini')) {
+                if ($file->isFile() && !$file->isLink() && str_ends_with(strtolower($file->getFilename()), '.ini') && !ForeignFiles::is($file->getFilename())) {
                     $files[] = $file->getPathname();
                 }
             }
@@ -173,6 +173,7 @@ final class GridFileService
             $relative = substr($file->getPathname(), strlen($from) + 1);
             if (
                 !$file->isFile() ||
+                ForeignFiles::is($relative) ||
                 is_file("$to/$relative") ||
                 ($skipIni && preg_match('/\.ini$/i', $relative) === 1)
             ) {

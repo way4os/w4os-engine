@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (config): the ._ files of macOS and .DS_Store are never taken for a config, a template of an option or a file to copy
 - new (grids): a command or a request names a grid by its nick or by its name, whatever its capitals and spaces (Grid::called())
 - fix (environment): what the run was given wins over the rc files; a later reader of the run reads the files again for the rest
 - fix (setup): a core unpacked from a release on a machine that has .NET gets libgdiplus by the runtime step (the grid stopped at its start)

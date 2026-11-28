@@ -223,7 +223,7 @@ final class Presets
             new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS))
             as $file
         ) {
-            if ($file->isFile() && preg_match('/\.ini$/i', $file->getFilename()) === 1) {
+            if ($file->isFile() && preg_match('/\.ini$/i', $file->getFilename()) === 1 && !\W4OS\Engine\Config\ForeignFiles::is($file->getFilename())) {
                 $files[] = substr($file->getPathname(), strlen($dir) + 1);
             }
         }
@@ -240,7 +240,7 @@ final class Presets
                 new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS))
                 as $file
             ) {
-                if ($file->isFile()) {
+                if ($file->isFile() && !\W4OS\Engine\Config\ForeignFiles::is($file->getFilename())) {
                     $files[$file->getPathname()] = (string) md5_file($file->getPathname());
                 }
             }

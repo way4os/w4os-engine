@@ -248,7 +248,8 @@ final class OptionTemplate
         );
         foreach ($iterator as $file) {
             $relative = substr($file->getPathname(), strlen($this->directory) + 1);
-            if ($file->isFile() && $relative !== self::MANIFEST) {
+            // Its manifest apart; what another system left beside its files is none of them
+            if ($file->isFile() && $relative !== self::MANIFEST && !\W4OS\Engine\Config\ForeignFiles::is($relative)) {
                 $files[] = $relative;
             }
         }

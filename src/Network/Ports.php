@@ -190,6 +190,7 @@ final class Ports
                 if (
                     $file->isFile() &&
                     str_ends_with($path, '.ini') &&
+                    !\W4OS\Engine\Config\ForeignFiles::is($path) &&
                     !str_contains($path, '#') &&
                     !self::isDefaults($path)
                 ) {
