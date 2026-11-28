@@ -1179,7 +1179,19 @@ final class QuickSetup
         }
 
         // The administrator of the database server first: it makes the databases and their users later
+        $prepare || isset($answers['admin_checked']) || ($answers = self::keptAdmin($environment, $answers));
+
         return $prepare || isset($answers['admin_checked']) ? self::screenForm($environment, $answers, '') : self::screenAdmin($answers, '');
+    }
+
+    /** The answers with the DB admin user the environment keeps, when it manages the server: it is not asked again. */
+    private static function keptAdmin(Environment $environment, array $answers): array
+    {
+        $kept = ['admin_user' => (string) getenv('OPENSIM_DB_ADMIN_USER'), 'admin_password' => (string) getenv('OPENSIM_DB_ADMIN_PASS')];
+
+        return !in_array('', $kept, true) && !isset($answers['admin_user']) && self::manages($environment, $kept + $answers)
+            ? $kept + ['admin_checked' => true] + $answers
+            : $answers;
     }
 
     /** The folders of the install a review shows, by their setting of w4os.conf: what each is called. */

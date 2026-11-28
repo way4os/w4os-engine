@@ -1730,22 +1730,46 @@ describe('quick setup, the database users', function () {
             ->and(quick_step($machine, $form, [], 'quit'))->toBe(['action' => 'abort', 'code' => 4, 'stopped' => true, 'error' => 'Stopped at your request. The DB admin user opensim_admin stays, kept for the next run.']);
     });
 
-    test('takes the DB admin user of the environment as it works, with nothing made', function () use ($doubles) {
+    test('does not ask the DB admin user kept in the environment while it works, asks it as before when it is refused', function () use ($doubles) {
         $machine = new Machine();
-        quick_doubles($doubles(['manages' => static fn(string $user, string $password): bool => $user === 'kept_admin' && $password === 'kept-secret']));
+        $works = true;
+        quick_doubles($doubles(['manages' => static function (string $user, string $password) use (&$works): bool {
+            return $works && $user === 'kept_admin' && $password === 'kept-secret';
+        }]));
         putenv('OPENSIM_DB_ADMIN_USER=kept_admin');
         putenv('OPENSIM_DB_ADMIN_PASS=kept-secret');
         try {
+            $form = quick_step($machine, quick_step($machine, null), ['type' => 'grid']);
+            $review = quick_until($machine, 'review');
+            $works = false;
             $admin = quick_step($machine, quick_step($machine, null), ['type' => 'grid']);
-            $form = quick_step($machine, $admin, []);
+            $step = quick_step($machine, $admin, []);
         } finally {
             putenv('OPENSIM_DB_ADMIN_USER');
             putenv('OPENSIM_DB_ADMIN_PASS');
         }
 
-        expect(array_column($admin['fields'], 'value', 'name'))->toBe(['admin_user' => 'kept_admin', 'admin_password' => 'kept-secret'])
-            ->and($form['kind'])->toBe('form')
-            ->and($form['title'])->toBe('Grid');
+        // Kept and working: the questions of the grid at once, the DB admin user a row of the review as when it is asked
+        expect($form)->toMatchArray(['kind' => 'form', 'title' => 'Grid'])
+            ->and(array_column($review['rows'], 'value', 'label'))->toMatchArray(['DB admin user' => 'kept_admin'])
+            // Refused by the server: the panel as it was, with what is kept, then made or checked as root by the client
+            ->and($admin)->toMatchArray(['kind' => 'form', 'name' => 'db-admin', 'title' => 'Databases admin user', 'notice' => ''])
+            ->and(array_column($admin['fields'], 'value', 'name'))->toBe(['admin_user' => 'kept_admin', 'admin_password' => 'kept-secret'])
+            ->and($step['step'])->toMatchArray(['name' => 'db-admin', 'root' => true, 'args' => ['user' => 'kept_admin', 'password' => 'kept-secret']]);
+    });
+
+    test('asks the DB admin user when the environment keeps a name without its password', function () use ($doubles) {
+        $machine = new Machine();
+        quick_doubles($doubles(['manages' => static fn(string $user, string $password): bool => true]));
+        putenv('OPENSIM_DB_ADMIN_USER=kept_admin');
+        try {
+            $admin = quick_step($machine, quick_step($machine, null), ['type' => 'grid']);
+        } finally {
+            putenv('OPENSIM_DB_ADMIN_USER');
+        }
+
+        expect($admin)->toMatchArray(['kind' => 'form', 'name' => 'db-admin'])
+            ->and(array_column($admin['fields'], 'value', 'name')['admin_user'])->toBe('kept_admin');
     });
 
     test('asks the database user of a grid once its name is known: OpenSimulator\'s, its nick or another', function () use ($doubles) {
