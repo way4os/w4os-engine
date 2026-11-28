@@ -2744,7 +2744,7 @@ final class Grid extends InstalledModel implements \W4OS\Engine\Hypergrid\Reacha
 
     /**
      * One of its simulators by name: its own, else the one it would be made as snake_case before (wonderful_green_field for
-     * wonderful_green-field).
+     * wonderful_green-field), else the only one whose own name has the same letters and digits (sandbox093 for sandbox_093).
      */
     public function simulator(string $name): ?Simulator
     {
@@ -2766,8 +2766,11 @@ final class Grid extends InstalledModel implements \W4OS\Engine\Hypergrid\Reacha
                 }
             }
         }
+        // Written another way (a space, a hyphen, a capital more or less): the only one it can be, never one of two
+        $letters = fn(string $text): string => (string) preg_replace('/[^a-z0-9]+/', '', strtolower(Slug::simulatorOf($text, $this->nick())));
+        $same = $letters($name) === '' ? [] : array_values(array_filter($this->simulators(), static fn(Simulator $simulator): bool => $letters($simulator->name()) === $letters($name)));
 
-        return null;
+        return count($same) === 1 ? $same[0] : null;
     }
 
     /**

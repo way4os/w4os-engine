@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- fix (setup): a region is given to the simulator the grid has when its name is written another way (sandbox093 for sandbox_093)
+- fix (setup): a new simulator of a grid that names no DB user takes the one of a simulator of the grid here, else the environment's
 - change (messages): the problem details of the models say what is wrong, then what to give on its own line
 - change (messages): the imports, the prepared setups, the planners and the options say what is wrong, then each command on its own line
 - change (packaging): the completion of the grids says the restart once, after what it changed

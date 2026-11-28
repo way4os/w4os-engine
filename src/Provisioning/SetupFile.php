@@ -194,7 +194,7 @@ final class SetupFile
             } elseif ($simulatorDriver === 'mysql' && !$creates && !in_array($i, $existing, true)) {
                 foreach (['user', 'password'] as $key) {
                     if (trim((string) ($simulator['database'][$key] ?? '')) === '') {
-                        $problems[] = "simulators.$i.database.$key is required (the simulators of a grid that is not in the file)";
+                        $problems[] = "simulators.$i.database.$key is required: nothing names a DB user for a new simulator of this grid";
                     }
                 }
             }

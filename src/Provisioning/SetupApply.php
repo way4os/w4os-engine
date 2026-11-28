@@ -42,6 +42,30 @@ final class SetupApply
     ) {}
 
     /**
+     * The database account a new simulator of a grid takes when the file names none, by where it is known: the configs of the
+     * grid (its Robust), else a simulator of the grid on this machine (a grid whose Robust runs elsewhere has no other), else
+     * the environment (the rc files of whoever runs it, the command line). An account is a user with its password: the user a
+     * grid has by default, without one, is none.
+     *
+     * @return ?array{host:string,user:string,password:string} null when nothing says one
+     */
+    private static function account(Grid $grid): ?array
+    {
+        if ($grid->databaseUser() !== '' && $grid->databasePassword() !== '') {
+            return ['host' => $grid->databaseHost(), 'user' => $grid->databaseUser(), 'password' => $grid->databasePassword()];
+        }
+        foreach ($grid->simulators() as $simulator) {
+            $database = $simulator->database();
+            if ($database !== null && $database->driver === 'mysql' && $database->user !== '' && $database->password !== '') {
+                return ['host' => $database->source, 'user' => $database->user, 'password' => $database->password];
+            }
+        }
+        [$host, $user, $password] = array_map(static fn(string $name): string => (string) getenv($name), ['OPENSIM_DB_HOST', 'OPENSIM_DB_USER', 'OPENSIM_DB_PASS']);
+
+        return $user !== '' && $password !== '' ? ['host' => $host, 'user' => $user, 'password' => $password] : null;
+    }
+
+    /**
      * What the file stands for, checked, nothing written.
      *
      * @param array<string,mixed> $data a setup (SetupFile::read()), checked here
@@ -88,12 +112,13 @@ final class SetupApply
                 is_array($size) && ($data['simulators'][$i]['regions'][$j]['size'] = max($size));
             }
         }
-        // A new simulator takes the database account of its grid, the one its configs hold, unless the file names another
+        // A new simulator takes the database account known for its grid, unless the file names another
+        $account = self::account($grid);
         foreach ($data['simulators'] ?? [] as $i => $simulator) {
-            if (in_array($i, $existing, true) || $grid->databaseUser() === '') {
+            if (in_array($i, $existing, true) || $account === null) {
                 continue;
             }
-            foreach (['host' => $grid->databaseHost(), 'user' => $grid->databaseUser(), 'password' => $grid->databasePassword()] as $key => $value) {
+            foreach ($account as $key => $value) {
                 if (trim((string) ($simulator['database'][$key] ?? '')) === '' && trim((string) ($data['grid']['database'][$key] ?? '')) === '' && $value !== '') {
                     $data['simulators'][$i]['database'][$key] = $value;
                 }

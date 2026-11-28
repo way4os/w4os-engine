@@ -86,6 +86,61 @@ describe('A setup file applied', function () {
             ->and($plan['steps'][0]['database'])->toMatchArray(['host' => $grid->databaseHost(), 'user' => $grid->databaseUser(), 'name' => 'demo_north']);
     });
 
+    test('gives its regions to the simulator the grid has when its name is written another way, the only one it can be', function () {
+        $machine = new Machine();
+        $simulators = \W4OS\Engine\Config\GridConfig::simulatorsDirectory($machine->grid);
+        $ini = static fn(string $name, int $port): string => "[Startup]\n    regionload_regionsdir = \"$simulators/$name/regions\"\n[Network]\n    http_listener_port = $port\n";
+        // A simulator named as the setup names them: its grid, a point, its own name
+        $machine->write("$simulators/demo.sandbox_093.ini", $ini('demo.sandbox_093', 9020));
+        $grid = \W4OS\Engine\Models\Grid::find($machine->environment, 'demo');
+        $file = ['grid' => ['nick' => 'demo'], 'simulators' => [['name' => 'sandbox093', 'regions' => [['name' => 'Test CLI add', 'location' => '1234,5678']]]]];
+        $plan = SetupApply::prepare($machine->environment, $file)->document();
+
+        expect(array_map(static fn(string $name): ?string => $grid->simulator($name)?->name(), ['sandbox_093', 'sandbox093', 'Sandbox 093', 'SANDBOX-093', 'demo.sandbox093', 'sandbox']))
+            ->toBe(['demo.sandbox_093', 'demo.sandbox_093', 'demo.sandbox_093', 'demo.sandbox_093', 'demo.sandbox_093', null])
+            // No database, no account: the simulator has its own
+            ->and($plan['problems'])->toBe([])
+            ->and(array_column($plan['steps'], 'kind'))->toBe(['region'])
+            ->and($plan['steps'][0]['slug'])->toBe('demo.sandbox_093');
+
+        // Two it could be: none is taken for the other
+        $machine->write("$simulators/demo.sand_box093.ini", $ini('demo.sand_box093', 9030));
+        expect(\W4OS\Engine\Models\Grid::find($machine->environment, 'demo')->simulator('sandbox093'))->toBeNull()
+            ->and(\W4OS\Engine\Models\Grid::find($machine->environment, 'demo')->simulator('sandbox_093')?->name())->toBe('demo.sandbox_093');
+    });
+
+    test('gives a new simulator of a grid that names no account the one a simulator of the grid has here, else the one of the environment', function () {
+        $machine = new Machine();
+        $simulators = \W4OS\Engine\Config\GridConfig::simulatorsDirectory($machine->grid);
+        $file = ['grid' => ['nick' => 'demo'], 'owner' => ['name' => 'Ada Love', 'password' => 'secret-pass'], 'simulators' => [['name' => 'North', 'regions' => [['name' => 'Big Garden']]]]];
+        $kept = [getenv('OPENSIM_DB_HOST'), getenv('OPENSIM_DB_USER'), getenv('OPENSIM_DB_PASS')];
+        putenv('OPENSIM_DB_HOST');
+        putenv('OPENSIM_DB_USER');
+        putenv('OPENSIM_DB_PASS');
+        try {
+            // Nothing says one: refused, never the default user without its password
+            $none = SetupApply::prepare($machine->environment, $file)->document()['problems'];
+            // The environment: the rc files of whoever runs it, the command line
+            putenv('OPENSIM_DB_HOST=db.example.org');
+            putenv('OPENSIM_DB_USER=rc_user');
+            putenv('OPENSIM_DB_PASS=rc-secret');
+            $environment = SetupApply::prepare($machine->environment, $file)->document();
+            // A simulator of the grid on this machine has one: before the environment
+            file_put_contents("$simulators/alpha.ini", "\n[DatabaseService]\n    StorageProvider = \"OpenSim.Data.MySQL.dll\"\n    ConnectionString = \"Data Source=localhost;Database=demo_alpha;User ID=sim_user;Password=sim-secret;Old Guids=true;\"\n", FILE_APPEND);
+            $sibling = SetupApply::prepare($machine->environment, $file)->document();
+        } finally {
+            foreach (['OPENSIM_DB_HOST', 'OPENSIM_DB_USER', 'OPENSIM_DB_PASS'] as $n => $name) {
+                putenv($kept[$n] === false ? $name : "$name={$kept[$n]}");
+            }
+        }
+
+        expect(implode("\n", $none))->toContain('simulators.0.database.user is required', 'simulators.0.database.password is required')
+            ->and($environment['problems'])->toBe([])
+            ->and($environment['steps'][0]['database'])->toMatchArray(['host' => 'db.example.org', 'user' => 'rc_user'])
+            ->and($sibling['problems'])->toBe([])
+            ->and($sibling['steps'][0]['database'])->toMatchArray(['host' => 'localhost', 'user' => 'sim_user', 'name' => 'demo_north']);
+    });
+
     test('gives a simulator whose owner it names an estate of that owner, unless it names the estate', function () {
         $machine = new Machine();
         $file = static fn(array $estate): array => [
