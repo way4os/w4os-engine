@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (setup): a migration and an install in place install the start at boot too, where nothing has it yet
 - change (messages): the notices and errors of the catalog say what is wrong, then each command or choice on its own line (34 texts, pending translation)
 - new (i18n): detail_up, the link of a detail back to its row in the list (pending translation)
 - change (settings): the offline messages modules by the names their config has, what each does as a list; V1 is not said deprecated

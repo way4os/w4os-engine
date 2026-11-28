@@ -415,6 +415,7 @@ final class MigrationScenario
         $legacy->running() !== [] && ($rows[] = ['section' => _('Old install'), 'label' => _('Instances'), 'value' => _('stopped, their start at boot set aside')]);
         $rows[] = ['section' => _('Old install'), 'label' => _('Folder'), 'value' => sprintf(_('%s, kept'), $legacy->root)];
         // Where it goes: the folders of the install, changed here while no grid is on this machine
+        $rows = [...$rows, ...QuickSetup::bootRows()];
         self::$current === null || ($rows = [...$rows, ...QuickSetup::asideRows(self::$current), ...QuickSetup::folderRows(self::$current, $answers)]);
 
         return [
@@ -475,6 +476,8 @@ final class MigrationScenario
             $steps[] = ['name' => 'in-place-apply', 'root' => false, 'label' => 'Config', 'args' => [], 'skippable' => false];
             // The service and its folders made to follow the accounts the kit took from it
             $steps[] = ['name' => 'give-ownership', 'root' => true, 'label' => 'Ownership', 'args' => [], 'skippable' => false];
+            // Its start at boot, where nothing has it yet: installed here, started by the restart that follows
+            QuickSetup::bootInstalls() && ($steps[] = ['name' => 'install-service', 'root' => true, 'label' => 'Start at boot', 'args' => ['start' => false], 'skippable' => true]);
             $restart && $running !== [] && ($steps[] = ['name' => 'stop-old-instances', 'root' => true, 'label' => 'Start', 'args' => ['configs' => $running] + ($legacy->location() === [] ? [] : ['location' => $legacy->location()]), 'skippable' => false]);
             $restart && ($steps[] = ['name' => 'restart-service', 'root' => true, 'label' => 'Start', 'args' => [], 'skippable' => false]);
             $restart && ($steps[] = ['name' => 'in-place-check', 'root' => false, 'label' => 'Start', 'args' => ['grid' => $plan['grid']], 'skippable' => false]);
@@ -498,6 +501,8 @@ final class MigrationScenario
             $files = self::vhostFiles($site);
             $steps[] = ['name' => 'install-website', 'root' => true, 'label' => 'Website', 'args' => ['grid' => $plan['grid']] + ($files !== null ? ['edit_vhosts' => true] : []), 'skippable' => true];
         }
+        // Its start at boot, where nothing has it yet: the service runs before the grid starts, which is then its own
+        QuickSetup::bootInstalls() && ($steps[] = ['name' => 'install-service', 'root' => true, 'label' => 'Start at boot', 'args' => [], 'skippable' => true]);
         $steps[] = ['name' => 'switch', 'root' => false, 'label' => 'Start', 'args' => [], 'skippable' => false];
 
         return $steps;
@@ -785,6 +790,8 @@ final class MigrationScenario
         } else {
             $lines[] = sprintf('Old install  %s, stopped, kept', $legacy->root);
         }
+        // Its start at boot left out of the run: said off, with the command that installs it
+        in_array('install-service', (array) ($answers['skipped'] ?? []), true) && array_push($lines, ...QuickSetup::bootLeft());
         $why === '' || ($lines[] = "Website    not installed: $why");
 
         return implode("\n", $lines);

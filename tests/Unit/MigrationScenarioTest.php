@@ -207,6 +207,40 @@ describe('The scenario of an install of before the kit', function () {
             ->and(array_column($fromReview['fields'], 'value', 'name')['website'])->toBe('https://www.w4os.org/opensim/');
     });
 
+    test('installs the start at boot where no unit runs the grids yet: a row of its review, a step before its start; skipped, said with its command', function () {
+        $calls = [];
+        $doubles = migration_doubles($calls);
+        QuickSetup::through($doubles);
+        QuickSetup::$boot = static fn(): string => 'install';
+        try {
+            $machine = new Machine();
+            $legacy = ($doubles['legacy'])();
+            $questions = migration_step($machine, QuickSetup::next($machine->environment, ['existing' => true]), ['existing' => 'migrate']);
+            $review = migration_step($machine, $questions, []);
+            $step = migration_step($machine, $review);
+            $names = [];
+            $done = [];
+            while (($step['action'] ?? '') === 'step') {
+                $names[] = $step['step']['name'];
+                $step['step']['name'] === 'stop-old-instances' && exec('rm -rf ' . escapeshellarg(dirname($legacy->root, 2) . '/proc'));
+                // Its step fails, and is skipped
+                if ($step['step']['name'] === 'install-service') {
+                    $step = migration_step($machine, migration_step($machine, $step, ['error_text' => 'no sudo'], 'failed'), ['error' => 'skip']);
+
+                    continue;
+                }
+                $step = migration_step($machine, $step);
+            }
+            $done = $step;
+        } finally {
+            QuickSetup::$boot = static fn(): string => 'installed';
+        }
+
+        expect(array_column($review['rows'], 'value', 'label'))->toMatchArray(['Start at boot' => PHP_OS_FAMILY === 'Darwin' ? 'on (installs a launchd agent)' : 'on (installs opensim.service)'])
+            ->and(array_slice($names, -2))->toBe(['install-service', 'switch'])
+            ->and($done['message'])->toContain("Boot       off\n" . (PHP_OS_FAMILY === 'Darwin' ? '' : 'sudo ') . 'opensim service --install');
+    });
+
     test('keeps the steps it started with, the instances it stops being stopped by then', function () {
         $calls = [];
         $doubles = migration_doubles($calls);

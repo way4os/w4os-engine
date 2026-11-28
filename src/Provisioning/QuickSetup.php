@@ -1339,6 +1339,32 @@ final class QuickSetup
         return 'install';
     }
 
+    /** Whether a run installs the start at boot here: nothing runs the grids at boot yet, and something can. */
+    public static function bootInstalls(): bool
+    {
+        return self::bootState() === 'install';
+    }
+
+    /**
+     * The rows of a review about the start at boot: what the run installs, or that nothing here can run one.
+     *
+     * @return list<array{section:string,label:string,value:string}>
+     */
+    public static function bootRows(): array
+    {
+        return match (self::bootState()) {
+            'install' => [['section' => _('System'), 'label' => _('Start at boot'), 'value' => PHP_OS_FAMILY === 'Darwin' ? _('on (installs a launchd agent)') : sprintf(_('on (installs %s)'), \W4OS\Engine\Runtime\BootService::UNIT)]],
+            'none' => [['section' => _('Left aside'), 'label' => _('Start at boot'), 'value' => _('no systemd here')]],
+            default => [],
+        };
+    }
+
+    /** The lines of a summary for a start at boot the run left out: said off, then the command that installs it. */
+    public static function bootLeft(): array
+    {
+        return ['Boot       off', self::bootCommand()];
+    }
+
     /** The command that installs the start at boot by hand: as root where it is a unit of systemd. */
     private static function bootCommand(): string
     {
@@ -2232,13 +2258,13 @@ final class QuickSetup
         // What the run installs by itself before anything else
         ($major = self::runtimeMissing($environment)) === null || ($rows[] = ['section' => _('System'), 'label' => _('.NET runtime'), 'value' => sprintf(_('%d (to install)'), $major)]);
         // The start at boot where the run installs it
-        self::bootState() !== 'install' || ($rows[] = ['section' => _('System'), 'label' => _('Start at boot'), 'value' => PHP_OS_FAMILY === 'Darwin' ? _('on (installs a launchd agent)') : sprintf(_('on (installs %s)'), \W4OS\Engine\Runtime\BootService::UNIT)]);
+        self::bootState() !== 'install' || array_push($rows, ...self::bootRows());
 
         // The 3D map where the simulators of a new grid cannot draw it: left aside, with why
         $aside = self::asideRows($environment);
         ($why = self::map($environment)[2]) === '' || ($aside[] = ['section' => _('Left aside'), 'label' => _('3D map'), 'value' => $why]);
         // The start at boot where nothing runs one
-        self::bootState() !== 'none' || ($aside[] = ['section' => _('Left aside'), 'label' => _('Start at boot'), 'value' => _('no systemd here')]);
+        self::bootState() !== 'none' || array_push($aside, ...self::bootRows());
 
         return [...$rows, ...$aside, ...self::folderRows($environment, $answers)];
     }
@@ -2581,7 +2607,7 @@ final class QuickSetup
             sprintf('Grid       %s (%s)', $plan?->gridName ?? $grid?->name(), $plan?->gridNick ?? $grid?->nick()),
             sprintf('Login      http://%s:%d', $plan?->baseHostname ?? $grid?->baseHostname(), $plan?->publicPort ?? $grid?->publicPort()),
             // The start at boot left out of the run: what installs it
-            ...(isset($answers['boot_skipped']) ? ['Boot       off', self::bootCommand()] : []),
+            ...(isset($answers['boot_skipped']) ? self::bootLeft() : []),
         ];
         if ($site === '') {
             return ['action' => 'quit', 'message' => implode("\n", [...$head, sprintf('Owner      %s', $simulator->estateOwner)])];
