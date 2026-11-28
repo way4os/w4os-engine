@@ -273,7 +273,7 @@ describe('A setup file applied', function () {
 
         expect(fn() => $setup->apply(new NullUi(), static function ($db, $ui): int {
             $ui->error('Could not create the database: access denied');
-            $ui->note("From an account with administrator rights on the database server, run what is missing:\n  CREATE DATABASE `demo_north`;");
+            $ui->note("As a DB admin user, run what is missing:\n  CREATE DATABASE `demo_north`;");
 
             return DatabaseService::ABORT;
         }))->toThrow(InvalidValue::class, 'CREATE DATABASE `demo_north`')

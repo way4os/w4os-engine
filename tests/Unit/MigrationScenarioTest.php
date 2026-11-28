@@ -99,7 +99,7 @@ describe('The scenario of an install of before the kit', function () {
 
         expect($bin)->toMatchArray(['kind' => 'form', 'name' => 'location', 'title' => 'Specify existing installation path'])
             ->and(array_column($bin['fields'], 'label', 'name'))->toBe(['bin' => 'OpenSim bin folder'])
-            ->and($wrong['notice'])->toBe("Not an OpenSim bin folder (no OpenSim.dll): $base/opensim")
+            ->and($wrong['notice'])->toBe("No OpenSim.dll in $base/opensim: not an OpenSim bin folder.")
             // None found: the field empty, said; one found: proposed, to confirm
             ->and($none)->toMatchArray(['name' => 'location-robust', 'notice' => "No Robust.HG.ini nor Robust.ini in $base/opensim/bin."])
             ->and(array_column($none['fields'], 'value', 'label'))->toBe(['Robust.ini file' => ''])
@@ -244,7 +244,7 @@ describe('The scenario of an install of before the kit', function () {
             ->and(array_column($failed['items'], 'key'))->toBe(['retry', 'skip', 'abort'])
             ->and($failed['text'])->toBe('Apache refuses it')
             ->and($skipped['step']['name'])->toBe('switch')
-            ->and($done['message'])->toContain('Website    not installed (rerun to install it)')
+            ->and($done['message'])->toContain('Website    not installed: a rerun installs it')
             ->and($stopped['error'])->toContain('the grid is written here, not started');
     });
 
@@ -275,7 +275,7 @@ describe('The scenario of an install of before the kit', function () {
         $lines = explode("\n", $step['message']);
 
         expect($names)->toBe(['set-aside-starters', 'stop-old-instances', 'import-apply', 'give-ownership', 'switch'])
-            ->and(end($lines))->toBe('Website    not installed (no answer for vhosts)')
+            ->and(end($lines))->toBe('Website    not installed: no answer for vhosts')
             ->and($step['message'])->not->toContain('Admin')
             ->and($answered['step']['name'])->toBe('set-aside-starters')
             ->and(array_column(QuickSetup::decode($answered['state'])['answers']['run'], 'name'))->toContain('install-website');
@@ -289,7 +289,7 @@ describe('The scenario of an install of before the kit', function () {
         $value = QuickSetup::next($machine->environment, ['existing' => true, 'unattended' => true, 'answers' => ['maptiles' => 'maybe']]);
         $address = QuickSetup::next($machine->environment, ['existing' => true, 'unattended' => true, 'answers' => ['website' => 'not an address']]);
 
-        expect($unknown)->toBe(['action' => 'abort', 'code' => 2, 'error' => 'Unknown answer: websit (opensim setup --legacy --config-keys lists them).'])
+        expect($unknown)->toBe(['action' => 'abort', 'code' => 2, 'error' => "Unknown answer: websit.\nopensim setup --legacy --config-keys"])
             ->and($value['error'])->toBe('maptiles: maybe is not one of yes, no.')
             ->and($address['error'])->toBe('Not an address: not an address')
             ->and(array_column($calls, 0))->not->toContain('apply', 'switch');
@@ -307,7 +307,7 @@ describe('The scenario of an install of before the kit', function () {
 
         expect($failed['action'])->toBe('abort')
             ->and($failed['code'])->toBe(1)
-            ->and($failed['error'])->toBe('[5/8] Ownership: chown: no such user. Stopped: the grid is written here, not started; the old install is kept. A rerun goes on from here.');
+            ->and($failed['error'])->toBe("[5/8] Ownership: chown: no such user. Stopped: the grid is written here, not started; the old install is kept.\nsudo opensim setup");
     });
 
     test('runs an install in place: its review, its accounts taken, its restart under the kit, then its steps and summary', function () {
@@ -346,7 +346,7 @@ describe('The scenario of an install of before the kit', function () {
         }
 
         expect($names)->toBe(['set-aside-starters', 'in-place-apply', 'give-ownership'])
-            ->and($step['message'])->toContain('Instances  still run as before: opensim restart w4osdemogrid runs them under w4os');
+            ->and($step['message'])->toContain("Instances  still run as before, not under w4os\nopensim restart w4osdemogrid");
     });
 
     test('says the grid of a run before is here, starts it when it does not run, and has nothing to do once it does', function () {

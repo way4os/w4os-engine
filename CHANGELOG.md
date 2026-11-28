@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- change (messages): the setup, a migration and the databases say what is wrong, then each command on its own line; DB user, never user alone
 - change (messages): what is wrong on a line, each command or choice alone on the next (the start, the runtime, its installer)
 - fix (search): an event of another grid told to a viewer: nobody for its organizer, its region by its hypergrid name alone
 - fix (search): an event of another grid is placed in a region of the grid asking, where the panel of a viewer shows it

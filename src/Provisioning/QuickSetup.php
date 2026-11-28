@@ -509,7 +509,7 @@ final class QuickSetup
                 return self::websiteAddress($answers, '', true);
             }
             if ($files !== null && !Result::isTrue($given['vhosts'] ?? 'yes')) {
-                return ['action' => 'quit', 'message' => implode("\n", [...(array) $answers['head'], 'Website    not installed (it needs its line in the sites of Apache)'])];
+                return ['action' => 'quit', 'message' => implode("\n", [...(array) $answers['head'], 'Website    not installed: it needs its line in the sites of Apache'])];
             }
             $grid = \W4OS\Engine\Models\Grid::find($environment, (string) $answers['grid']);
             $grid === null || \W4OS\Engine\Models\Grid::keepSiteAddress($grid->directory() . '/' . $grid->nick() . '.conf', $site);
@@ -618,7 +618,7 @@ final class QuickSetup
                 }
                 $bin = rtrim(trim((string) ($answers['bin'] ?? '')), '/');
                 if ($bin === '' || !is_dir($bin) || (!is_file("$bin/OpenSim.dll") && !is_file("$bin/OpenSim.exe"))) {
-                    return self::screenLocation($answers, sprintf(_('Not an OpenSim bin folder (no OpenSim.dll): %s'), $bin));
+                    return self::screenLocation($answers, sprintf(_('No OpenSim.dll in %s: not an OpenSim bin folder.'), $bin));
                 }
                 // The Robust config found from it, to confirm or give
                 $robust = Import\LegacyInstall::robustIn($bin);
@@ -983,7 +983,7 @@ final class QuickSetup
             };
             foreach ($given as $field => $value) {
                 if ($value !== ($effective[$field] ?? null)) {
-                    return ['action' => 'abort', 'error' => sprintf(_('The prepared setting %s changed on the target; prepare the setup again.'), "$section.$field")];
+                    return ['action' => 'abort', 'error' => sprintf(_("The prepared setting %s changed on the target.\nopensim setup --prepare FILE"), "$section.$field")];
                 }
             }
         }
@@ -1379,7 +1379,7 @@ final class QuickSetup
     {
         $releases = self::releases($environment)->available();
         if ($releases === []) {
-            return ['action' => 'abort', 'error' => sprintf(_('No OpenSim core in %s, and the list of the releases cannot be had from %s.'), $environment->layout->coreRoot(), CoreReleases::URL)];
+            return ['action' => 'abort', 'error' => sprintf(_('No OpenSim core in %s. The list of the releases cannot be read from %s.'), $environment->layout->coreRoot(), CoreReleases::URL)];
         }
 
         return [
@@ -2339,7 +2339,7 @@ final class QuickSetup
         if (SystemLayout::needed($environment->layout)) {
             return [
                 'action' => 'abort',
-                'error' => _('The OpenSim system layout is missing: install w4os-engine before running setup.'),
+                'error' => _("The OpenSim system layout is missing.\nsudo apt install w4os-engine"),
             ];
         }
         if (!is_dir($existing) || !is_writable($existing)) {
@@ -2347,7 +2347,7 @@ final class QuickSetup
                 'action' => 'abort',
                 'error' => sprintf(
                     _(
-                        'Cannot write in %s: run the setup as a user who can, or set EtcRoot in w4os.conf to a folder that can be written.',
+                        "Cannot write in %s.\nsudo opensim setup\nOr set EtcRoot in w4os.conf to a folder you can write in",
                     ),
                     $existing,
                 ),
@@ -2498,7 +2498,7 @@ final class QuickSetup
         $left = self::lineLeft($site, $answers);
 
         return $left !== ''
-            ? ['action' => 'quit', 'message' => implode("\n", [...$head, "Website    not installed ($left)"])]
+            ? ['action' => 'quit', 'message' => implode("\n", [...$head, "Website    not installed: $left"])]
             : self::websiteStep(['grid' => (string) $plan?->gridNick, 'site' => $site, 'head' => $head, 'done' => $done, 'number' => $steps, 'count' => $steps]);
     }
 
@@ -2592,7 +2592,7 @@ final class QuickSetup
             return self::websiteStep($website);
         }
         if ($button === 'failed' && ($website['unattended'] ?? false)) {
-            return ['action' => 'abort', 'code' => 1, 'error' => sprintf('[%d/%d] Website: %s. %s', (int) ($website['number'] ?? 1), (int) ($website['count'] ?? 1), rtrim(trim((string) ($request['answers']['error_text'] ?? _('the step failed'))), '.'), _('The grid is set up; a rerun installs its website.'))];
+            return ['action' => 'abort', 'code' => 1, 'error' => sprintf("[%d/%d] Website: %s. %s\nsudo opensim web %s site --install", (int) ($website['number'] ?? 1), (int) ($website['count'] ?? 1), rtrim(trim((string) ($request['answers']['error_text'] ?? _('the step failed'))), '.'), _('The grid is set up.'), (string) ($website['grid'] ?? 'GRID'))];
         }
         if ($button === 'failed' || $choice === 'skip' || $choice === 'abort') {
             if ($button === 'failed') {
@@ -2604,7 +2604,7 @@ final class QuickSetup
                 ];
             }
 
-            return ['action' => 'quit', 'message' => implode("\n", [...(array) ($website['head'] ?? []), 'Website    not installed (rerun to install it)'])];
+            return ['action' => 'quit', 'message' => implode("\n", [...(array) ($website['head'] ?? []), 'Website    not installed: a rerun installs it'])];
         }
 
         return ['action' => 'quit', 'message' => implode("\n", [...(array) ($website['head'] ?? []), ...(array) ($website['done'] ?? [])])];
@@ -3174,7 +3174,7 @@ final class QuickSetup
             if ($file !== '' && (!is_file($file) || !is_readable($file))) {
                 $problems[$answer] = sprintf(_('cannot read %s'), $file);
             } elseif ($file !== '' && $existingRegion !== '') {
-                $problems[$answer] = _('an adopted region keeps its own database: load its archive with opensim load oar once it runs');
+                $problems[$answer] = _("an adopted region keeps its own database. Load its archive once it runs.\nopensim load oar");
             } else {
                 $simulator->$field = $file;
             }
@@ -3264,7 +3264,7 @@ final class QuickSetup
     /** What the review says of the address of an adopted region: SYSTEMIP is said for what it is. */
     private static function addressRow(string $host): string
     {
-        return strcasecmp($host, 'SYSTEMIP') === 0 ? _('SYSTEMIP: the address of this machine, the grid knowing none for it (behind NAT or in a container, give its own)') : $host;
+        return strcasecmp($host, 'SYSTEMIP') === 0 ? _('SYSTEMIP: the address of this machine. Behind NAT or in a container, give its own.') : $host;
     }
 
     /**

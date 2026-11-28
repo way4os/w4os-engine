@@ -87,7 +87,7 @@ final class MigrationScenario
         foreach ($given as $name => $value) {
             $key = self::KEYS[$name] ?? null;
             if ($key === null) {
-                return $refused(sprintf(_('Unknown answer: %s (opensim setup --legacy --config-keys lists them).'), $name));
+                return $refused(sprintf(_("Unknown answer: %s.\nopensim setup --legacy --config-keys"), $name));
             }
             $value = is_bool($value) ? ($value ? 'yes' : 'no') : trim((string) $value);
             if (is_array($key['values']) && !in_array($value, $key['values'], true)) {
@@ -110,7 +110,7 @@ final class MigrationScenario
             return self::start($environment, $legacy, $answers + ['mode' => 'in-place']);
         }
         if ($choice !== 'migrate') {
-            return $refused(_('A new grid beside it is made by its own setup (kickstart --new).'));
+            return $refused(_("A new grid beside it is made by its own setup.\nkickstart.sh --new"));
         }
         unset($answers['existing']);
         $problem = self::problem($legacy, $answers);
@@ -335,10 +335,10 @@ final class MigrationScenario
     private static function problem(LegacyInstall $legacy, array $answers): string
     {
         if ($legacy->running() !== [] && !Result::isTrue($answers['stop'] ?? 'yes')) {
-            return _('The migration needs the old instances stopped (same ports, same database).');
+            return _('The migration needs the old instances stopped: they use the same ports and the same database.');
         }
         if (preg_match('/[^ -~]/', (string) ($answers['name'] ?? '')) === 1) {
-            return _('The grid name is ASCII only (viewers need it).');
+            return _('The grid name is ASCII only: the viewers need it.');
         }
         $site = trim((string) ($answers['website'] ?? ''));
         if ($site !== '' && filter_var($site, FILTER_VALIDATE_URL) === false) {
@@ -597,15 +597,15 @@ final class MigrationScenario
         $done = array_column(array_slice($steps, 0, $k), 'name');
 
         if (in_array('in-place-apply', $done, true)) {
-            return _('Stopped: the grid is registered here, run where it is; w4os does not start it yet. A rerun goes on from here.');
+            return _("Stopped: the grid is registered here, run where it is; w4os does not start it yet.\nsudo opensim setup");
         }
         if ($done === ['set-aside-starters']) {
-            return _('Stopped: the start at boot of the old install is set aside (*.w4os-disabled), its instances run as before; a rerun goes on from here.');
+            return _("Stopped: the start at boot of the old install is set aside as *.w4os-disabled, its instances run as before.\nsudo opensim setup");
         }
 
         return in_array('import-apply', $done, true)
-            ? _('Stopped: the grid is written here, not started; the old install is kept. A rerun goes on from here.')
-            : (in_array('stop-old-instances', $done, true) ? _('Stopped: the old install is kept, its instances stopped; a rerun goes on from here.') : _('Stopped: nothing changed.'));
+            ? _("Stopped: the grid is written here, not started; the old install is kept.\nsudo opensim setup")
+            : (in_array('stop-old-instances', $done, true) ? _("Stopped: the old install is kept, its instances stopped.\nsudo opensim setup") : _('Stopped: nothing changed.'));
     }
 
     /** A step of the engine: the import written (its backup, config, data), the 3D map's option, the start. */
@@ -768,11 +768,11 @@ final class MigrationScenario
             sprintf('Login      http://%s', $login),
         ];
         // Why the website is not there, said last (a script finds it there): skipped, its line of Apache not answered or refused
-        $why = $left ? 'rerun to install it' : ($site === '' ? '' : (in_array('vhosts', (array) ($answers['unanswered'] ?? []), true) && self::websiteLeft($site, $answers) !== '' ? 'no answer for vhosts' : self::websiteLeft($site, $answers)));
+        $why = $left ? 'a rerun installs it' : ($site === '' ? '' : (in_array('vhosts', (array) ($answers['unanswered'] ?? []), true) && self::websiteLeft($site, $answers) !== '' ? 'no answer for vhosts' : self::websiteLeft($site, $answers)));
         $why = (string) preg_replace('/^not installed: /', '', $why);
         // A rerun says the website as it stands: not there when its step did not put it there
         if (($answers['here'] ?? false) && $site !== '' && $why === '' && !self::siteInstalled((string) $plan['grid'])) {
-            $why = 'rerun to install it';
+            $why = 'a rerun installs it';
         }
         if ($site !== '' && $why === '') {
             $lines[] = sprintf('Website    %s', rtrim($site, '/') . '/');
@@ -781,11 +781,11 @@ final class MigrationScenario
         if (($answers['mode'] ?? '') === 'in-place') {
             $started = ($answers['here'] ?? false) || Result::isTrue($answers['restart'] ?? 'no');
             $lines[] = sprintf('In place   %s, run by w4os', $legacy->root);
-            $started || ($lines[] = sprintf('Instances  still run as before: opensim restart %s runs them under w4os', $plan['grid']));
+            $started || ($lines[] = sprintf("Instances  still run as before, not under w4os\nopensim restart %s", $plan['grid']));
         } else {
             $lines[] = sprintf('Old install  %s, stopped, kept', $legacy->root);
         }
-        $why === '' || ($lines[] = "Website    not installed ($why)");
+        $why === '' || ($lines[] = "Website    not installed: $why");
 
         return implode("\n", $lines);
     }

@@ -1244,7 +1244,7 @@ describe('quick setup, the scenario', function () {
             ->and($website['step'])->toMatchArray(['name' => 'install-website', 'root' => true, 'number' => 4, 'count' => 4, 'args' => ['grid' => 'magic_grid']])
             ->and($done['action'])->toBe('quit')
             ->and($failed['kind'])->toBe('menu')
-            ->and($skipped['message'])->toContain('Website    not installed (rerun to install it)')
+            ->and($skipped['message'])->toContain('Website    not installed: a rerun installs it')
             ->and($grid?->siteAddress())->toEndWith('/opensim/')
             ->and($grid?->detail()['site'] ?? null)->toBe($grid?->siteAddress())
             ->and($done['message'])->toContain('Website    ' . $grid?->siteAddress());
@@ -1258,7 +1258,7 @@ describe('quick setup, the scenario', function () {
         $done = quick_step($machine, quick_step($machine, $web, ['site' => 'yes', 'site_path' => '/opensim']));
 
         expect($done['action'])->toBe('quit')
-            ->and($done['message'])->toContain('Website    not installed (w4os-site is not installed here)');
+            ->and($done['message'])->toContain('Website    not installed: w4os-site is not installed here');
     });
 
     test('asks beside Apache the line of the website before the start, and leaves the website out without it', function () {
@@ -1273,7 +1273,7 @@ describe('quick setup, the scenario', function () {
         expect($line['kind'])->toBe('form')
             ->and($line['fields'][0]['label'])->toBe('Add one line to /etc/apache2/sites-available/example.org-le-ssl.conf')
             ->and($without['action'])->toBe('quit')
-            ->and($without['message'])->toContain('Website    not installed (it needs its line in the sites of Apache)');
+            ->and($without['message'])->toContain('Website    not installed: it needs its line in the sites of Apache');
     });
 
     test('offers the website a run before left, its grid chosen in the first menu', function () {

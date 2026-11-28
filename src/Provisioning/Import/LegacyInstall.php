@@ -37,7 +37,7 @@ final class LegacyInstall
         $bin = rtrim(trim($bin), '/');
         $robust = trim($robust);
         if ($bin === '' || !is_dir($bin) || (!is_file("$bin/OpenSim.dll") && !is_file("$bin/OpenSim.exe"))) {
-            throw new \InvalidArgumentException(sprintf(_('Not an OpenSim bin folder (no OpenSim.dll): %s'), $bin));
+            throw new \InvalidArgumentException(sprintf(_('No OpenSim.dll in %s: not an OpenSim bin folder.'), $bin));
         }
         if ($robust === '') {
             $robust = self::robustIn($bin);

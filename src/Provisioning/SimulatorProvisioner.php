@@ -144,7 +144,7 @@ final class SimulatorProvisioner
                     $this->startSimulator($plan, $grid, $environment);
                 }
             } else {
-                $this->ui->warn(_('Could not enable the simulator (config missing).'));
+                $this->ui->warn(_('Could not enable the simulator: its config is missing.'));
             }
         }
 
@@ -184,7 +184,7 @@ final class SimulatorProvisioner
                     $plan,
                     sprintf(
                         _(
-                            "The grid '%s' is not running, and a simulator cannot start without it. Enable and start it first: %s -v start %s",
+                            "The grid '%s' is not running: a simulator cannot start without it.\n%s -v start %s",
                         ),
                         $grid->nick(),
                         'opensim',
@@ -338,7 +338,7 @@ final class SimulatorProvisioner
         [$code] = $runner->run('load', ['oar', $plan->gridNick, $plan->slug, "--region={$plan->regionName}", $plan->regionArchive]);
         if ($code !== 0) {
             $this->failed($plan, sprintf(
-                _('The region %s runs, but its archive %s was not loaded. Try again: opensim load oar %s %s --region="%s" %s'),
+                _("The region %s runs, but its archive %s was not loaded.\nopensim load oar %s %s --region=\"%s\" %s"),
                 $plan->regionName,
                 $plan->regionArchive,
                 $plan->gridNick,
@@ -400,7 +400,7 @@ final class SimulatorProvisioner
         if ($done !== true) {
             $this->ui->warn(
                 sprintf(
-                    _('Could not set the home of %s: set it from the viewer, or the first login ends with an error.'),
+                    _("Could not set the home of %s: its first login would end with an error.\nSet its home from the viewer"),
                     $owner,
                 ),
             );
@@ -509,7 +509,7 @@ final class SimulatorProvisioner
                 $plan,
                 sprintf(
                     _(
-                        "The simulator '%s' did not take the region %s through its console. It is described, and loaded the next time the simulator starts: opensim restart %s",
+                        "The simulator '%s' did not take the region %s through its console: it is described, and loaded at its next start.\nopensim restart %s",
                     ),
                     $plan->simulatorName,
                     $plan->regionName,
@@ -544,7 +544,7 @@ final class SimulatorProvisioner
         } catch (\Throwable $error) {
             $this->ui->warn(
                 sprintf(
-                    _('The roles of %s are not given yet (%s): opensim region set %s "%s" --roles %s'),
+                    _("The roles of %s are not given yet: %s.\nopensim region set %s \"%s\" --roles %s"),
                     $plan->regionName,
                     $error->getMessage(),
                     $grid->nick(),

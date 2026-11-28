@@ -111,7 +111,7 @@ final class DatabaseService
         $this->adminAccess = null;
         if ($plan->dbDriver === 'sqlite') {
             if (!extension_loaded('pdo_sqlite')) {
-                $this->ui->error(_('The PHP SQLite extension is missing: install php-sqlite3.'));
+                $this->ui->error(_("The PHP SQLite extension is missing.\nsudo apt install php-sqlite3"));
 
                 return self::ABORT;
             }
@@ -120,7 +120,7 @@ final class DatabaseService
             return self::OK;
         }
         if (!self::available()) {
-            $this->ui->error(_('The PHP extension for MySQL is missing: install php-mysql.'));
+            $this->ui->error(_("The PHP extension for MySQL is missing.\nsudo apt install php-mysql"));
 
             return self::ABORT;
         }
@@ -142,7 +142,7 @@ final class DatabaseService
             ) {
                 $this->ui->error(sprintf(_('Cannot reach the database server %s: %s'), $plan->dbHost, trim($err)));
                 $this->ui->error(
-                    _('OpenSim needs MySQL or MariaDB, on this machine (install default-mysql-server) or another one.'),
+                    _("OpenSim needs a MySQL or MariaDB server, on this machine or another one.\nsudo apt install default-mysql-server"),
                 );
 
                 return self::RETRY;
@@ -217,7 +217,7 @@ final class DatabaseService
             $this->ui->error(
                 sprintf(
                     _(
-                        "Login refused for user %s: the password is wrong, or the account does not exist for '%s'. The administrator access to the server, to check, is not available (%s).%s",
+                        "Login refused for DB user %s: wrong password, or no such user for '%s'. No DB admin access to check: %s.%s",
                     ),
                     $plan->dbUser,
                     $host,
@@ -232,7 +232,7 @@ final class DatabaseService
         if (in_array($host, $hosts, true)) {
             $this->ui->error(
                 sprintf(
-                    _("User '%s'@'%s' exists but the password is rejected: give the right password."),
+                    _("DB user '%s'@'%s' exists, but its password is refused."),
                     $plan->dbUser,
                     $host,
                 ),
@@ -245,7 +245,7 @@ final class DatabaseService
         // install whose grid uses the other ('opensim'@'%') would lose them. Its own password is the one to give
         if ($hosts !== [] && $host === 'localhost') {
             $this->ui->error(sprintf(
-                _("User %s exists for %s, which the server takes for the logins from '%s' too: the password given is not its own. Give its own (the one the config of its grid keeps), or another user name; it is never made again for '%s'."),
+                _("DB user %s exists for %s, which the server takes for the logins from '%s' too: the password given is not its own, and it is never made again for '%s'.\nGive its own password, the one the config of its grid keeps\nOr give another user name"),
                 $plan->dbUser,
                 implode(', ', $hosts),
                 $host,
@@ -260,7 +260,7 @@ final class DatabaseService
             $hosts === []
                 ? sprintf(_('User %s does not exist on %s.'), $plan->dbUser, $plan->dbHost)
                 : sprintf(
-                    _("User %s exists for %s, not for '%s' (the host it connects from)."),
+                    _("DB user %s exists for %s, not for '%s', the host it connects from."),
                     $plan->dbUser,
                     implode(', ', $hosts),
                     $host,
@@ -296,7 +296,7 @@ final class DatabaseService
             $this->ui->warn(
                 sprintf(
                     _(
-                        'User %s can connect to %s, but has no access to database %s: it does not exist, or the user has no rights on it.',
+                        'DB user %s can connect to %s, but cannot use database %s: no such database, or no rights on it.',
                     ),
                     $plan->dbUser,
                     $plan->dbHost,
@@ -305,7 +305,7 @@ final class DatabaseService
             );
             $this->ui->error(
                 sprintf(
-                    _('The administrator access to the server, to check or create it, is not available (%s).%s'),
+                    _('No DB admin access to check or create it: %s.%s'),
                     $this->adminReason,
                     $this->adminHint(),
                 ),
@@ -318,7 +318,7 @@ final class DatabaseService
         // The setup can make it: said as what is going to be done, not as a problem
         $this->ui->note(
             $exists
-                ? sprintf(_('User %s has no access to database %s yet.'), $plan->dbUser, $plan->dbName)
+                ? sprintf(_('DB user %s has no access to database %s yet.'), $plan->dbUser, $plan->dbName)
                 : sprintf(_('Database %s does not exist yet on %s.'), $plan->dbName, $plan->dbHost),
         );
 
@@ -409,7 +409,7 @@ final class DatabaseService
         }
         $lines[] = "GRANT ALL ON `{$plan->dbName}`.* TO $account;";
         $this->ui->note(
-            _('From an account with administrator rights on the database server, run what is missing:') .
+            _('As a DB admin user, run what is missing:') .
                 "\n  " .
                 implode("\n  ", $lines),
         );
@@ -443,7 +443,7 @@ final class DatabaseService
     private function adminHint(): string
     {
         return function_exists('posix_geteuid') && posix_geteuid() !== 0 && ShellService::commandExists('sudo')
-            ? ' Run as root (e.g. sudo opensim setup), the setup has that access.'
+            ? "\nsudo opensim setup"
             : '';
     }
 
@@ -568,12 +568,12 @@ final class DatabaseService
         $this->ui->note(
             sprintf(
                 _(
-                    'Creating what is missing needs an administrator account of the database server %s, one that may create users and databases.',
+                    'Creating what is missing needs a DB admin user of the database server %s.',
                 ),
                 $plan->dbHost,
             ) .
                 ' ' .
-                _('Its password is used for this setup only, kept in memory, never written.'),
+                _('Its password is used for this setup only: kept in memory, never written.'),
         );
         if (
             !$this->ui->confirm(

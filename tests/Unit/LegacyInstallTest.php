@@ -90,7 +90,7 @@ describe('An install of before the kit', function () {
         file_put_contents("$base/proc/201/cmdline", "dotnet\0OpenSim.dll\0");
         symlink($bin, "$base/proc/201/cwd");
 
-        expect($noCore)->toBe("Not an OpenSim bin folder (no OpenSim.dll): $bin")
+        expect($noCore)->toBe("No OpenSim.dll in $bin: not an OpenSim bin folder.")
             ->and($noRobust)->toBe("No Robust.HG.ini nor Robust.ini in $bin: give its Robust file.")
             ->and($notAFile)->toBe("Not a Robust config file: $base/etc/none.ini")
             ->and($elsewhere->found())->toBeTrue()

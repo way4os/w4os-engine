@@ -67,7 +67,7 @@ final class SystemLayout
     {
         $root = $this->root ?? (function_exists('posix_geteuid') && posix_geteuid() === 0);
         if (!$root) {
-            $this->ui->error(_('Making the system layout needs root: run it with sudo.'));
+            $this->ui->error(_('Making the system layout needs root.'));
 
             return false;
         }
@@ -89,7 +89,7 @@ final class SystemLayout
         if (!$this->account($user) && !($this->canMake ?? static fn(): bool => ShellService::commandExists('adduser') || ShellService::commandExists('useradd'))()) {
             $caller = (string) (getenv('SUDO_USER') ?: (function_exists('posix_getpwuid') ? (posix_getpwuid(posix_getuid())['name'] ?? '') : get_current_user()));
             if ($caller === '' || $caller === 'root' || !$this->account($caller)) {
-                $this->ui->error(sprintf(_('No account %s here, and none can be made: run it with sudo from the account that runs the grids.'), $user));
+                $this->ui->error(sprintf(_("No account %s here, and none can be made.\nRun it with sudo from the account that runs the grids"), $user));
 
                 return false;
             }

@@ -70,7 +70,7 @@ final class GridProvisioner
                     $this->startGrid($plan);
                 }
             } else {
-                $this->ui->warn(_('Could not enable the grid (Robust config missing).'));
+                $this->ui->warn(_('Could not enable the grid: its Robust config is missing.'));
             }
         }
 
@@ -266,7 +266,7 @@ apache:
             if (MoneyServerConfig::original() === null) {
                 $this->ui->warn(
                     _(
-                        'The original MoneyServer.ini is not in this install: the grid has none, and the helpers tie the quotes with their default key.',
+                        'MoneyServer.ini is not in this install: the grid has none. The helpers tie the quotes with their default key.',
                     ),
                 );
             } elseif (($money = MoneyServerConfig::write($plan->gridDir)) !== null) {
