@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: 855f3d8
+  version: '1879115'
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -12672,18 +12672,19 @@ x-admin:
           sections:
             - grid
             - links
-    -
-      name: connection
-      label: admin_connection
-      parts:
+      children:
         -
-          kind: site
-          section: connection
-        -
-          kind: settings
-          group: grid
-          sections:
-            - robust
+          name: connection
+          label: admin_connection
+          parts:
+            -
+              kind: site
+              section: connection
+            -
+              kind: settings
+              group: grid
+              sections:
+                - robust
     -
       name: simulators
       label: simulators_title

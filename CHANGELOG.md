@@ -3,6 +3,7 @@
 ### Unreleased
 
 - new (health): a row says where its setting is changed, when a form of the admin has it (part, field)
+- update (contract): in x-admin the connection is a child of the grid, not a page of its own
 - new (api): every answer says the version of the engine (X-Engine-Version), the info.version of the contract it serves
 - fix (avatars): the list filtered by type service gives its rows, as its count says (a query parameter it did not name)
 - new (contract): the dashboard of x-admin says its cards and its health notice; the texts of the notice, Show and Hide are in the catalog

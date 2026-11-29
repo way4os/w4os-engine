@@ -47,7 +47,7 @@ describe('The admin of a site', function () {
         $admin = Contract::document()['x-admin'];
         $pages = $admin['pages'];
 
-        expect(admin_names($pages))->toBe('dashboard grid connection simulators regions[map] avatars[models posts settings] services[helpers search guide economy offline assets] site[shortcodes] health')
+        expect(admin_names($pages))->toBe('dashboard grid[connection] simulators regions[map] avatars[models posts settings] services[helpers search guide economy offline assets] site[shortcodes] health')
             ->and($admin)->toBe(Admin::document())
             // A page shows parts, has pages under it, or both; a heading has pages only. Nothing says how a client draws them
             ->and(array_filter($pages, static fn(array $page): bool => !isset($page['parts']) && !isset($page['children'])))->toBe([])
@@ -60,8 +60,9 @@ describe('The admin of a site', function () {
         $under = static fn(string $page): array => array_column($pages[$page]['children'], 'parts', 'name');
 
         expect($pages['grid']['parts'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'links']]])
-            // The connection, and nothing else: the one of the site, the Robust of the grid
-            ->and($pages['connection']['parts'])->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
+            // The connection, under the grid, and nothing else: the one of the site, the Robust of the grid
+            ->and($pages)->not->toHaveKey('connection')
+            ->and($under('grid')['connection'])->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
             // The address of the helpers with the services, apart
             ->and($under('services')['helpers'])->toBe([['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]])
             // All that is set about the avatars with the avatars: none of it left in the grid

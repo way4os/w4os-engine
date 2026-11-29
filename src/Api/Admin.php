@@ -53,9 +53,10 @@ final class Admin
             ],
         ]]],
         // The grid, the first page of settings: what it is called and how its links are written
-        ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'links']]]],
-        // The connection, and nothing else: the one of the site to the grid, and the Robust of the grid
-        ['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
+        ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'links']]], 'children' => [
+            // The connection, and nothing else: the one of the site to the grid, and the Robust of the grid
+            ['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
+        ]],
         ['name' => 'simulators', 'label' => 'simulators_title', 'parts' => [['kind' => 'list', 'type' => 'simulators']]],
         ['name' => 'regions', 'label' => 'regions_title', 'parts' => [['kind' => 'list', 'type' => 'regions']], 'children' => [
             ['name' => 'map', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'map']]],
