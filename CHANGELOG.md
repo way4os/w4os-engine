@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (client): the client of the API every bridge shares, in the package of the engine (W4OS\Engine\Client)
 - new (settings): the page of a profile, the splash and the web search are set in three ways: a page of the site, the helpers, a custom URL
 - change (profile): [AGENT_NAME] is added right after an address that ends with = or /
 - new (texts): what the page of a profile says of one that is not public, or that does not exist (profile_private, profile_not_found)
