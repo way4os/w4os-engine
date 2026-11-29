@@ -195,6 +195,11 @@ describe('The admin of a site', function () {
         foreach (['de_DE', 'it_IT', 'nl_NL', 'pt_BR', 'cy_GB'] as $locale) {
             expect(Catalog::messages($locale, false))->toHaveKeys(['admin_health', 'admin_health_link', 'admin_health_errors_one', 'admin_health_warnings_other', 'admin_health_none']);
         }
+        // The notice of a dashboard is one sentence: how many issues, all of them, and where to see them (its link)
+        expect([Catalog::MESSAGES['admin_health_issues_one'], Catalog::MESSAGES['admin_health_issues_other']])
+            ->toBe(['%1$d configuration issue detected, see %2$s.', '%1$d configuration issues detected, see %2$s.'])
+            ->and(sprintf(Catalog::MESSAGES['admin_health_issues_other'], 6, Catalog::MESSAGES['admin_health_link']))->toBe('6 configuration issues detected, see Diagnostics page.')
+            ->and(array_values(array_intersect(Catalog::PENDING, ['admin_health_issues_one', 'admin_health_issues_other'])))->toBe(['admin_health_issues_one', 'admin_health_issues_other']);
     });
 
     test('gives each group of the health report a title: a text of the catalog, never a code nor brackets', function () {

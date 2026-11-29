@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (texts): the health notice of a dashboard is one sentence, how many issues and the link (admin_health_issues_one, _other)
 - update (settings): a page of a service says what it is in one sentence (intro); the offline module says each choice (optionDescriptions)
 - update (settings): the web search page is set whatever Provide, the one of 2do.directory when the search is not provided
 - update (contract): the health notice of the dashboard has the counts and the link, no list; Teleport links are under the site

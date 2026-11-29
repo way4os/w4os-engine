@@ -55,6 +55,7 @@ final class Catalog
         'setting_reserved_names_help', 'admin_settings', 'admin_connection', 'admin_site', 'admin_shortcodes', 'site_helpers', 'action_show', 'action_hide',
         // The pages of the services, after their review
         'group_links', 'search_intro', 'search_help_local', 'search_help_external', 'search_help_both', 'offline_intro', 'offline_module_label',
+        'admin_health_issues_one', 'admin_health_issues_other',
         'site_engine', 'site_engine_bundled', 'site_engine_bundled_help', 'site_engine_remote', 'site_engine_remote_help',
         'site_database', 'site_api_url', 'site_api_url_help', 'site_api_key', 'site_api_key_help', 'site_grid',
         'site_grid_help', 'site_helpers_url', 'site_helpers_url_help', 'site_admin_level', 'site_admin_level_help',
@@ -496,6 +497,9 @@ final class Catalog
         'admin_health_warnings_one' => '%d warning',
         'admin_health_warnings_other' => '%d warnings',
         'admin_health_none' => 'No problem',
+        // The notice of a dashboard, one sentence: how many issues (errors and warnings together), and the link to their page
+        'admin_health_issues_one' => '%1$d configuration issue detected, see %2$s.',
+        'admin_health_issues_other' => '%1$d configuration issues detected, see %2$s.',
         'site_helpers' => 'Helpers',
         'site_engine' => 'Connection type',
         'site_engine_bundled' => 'Database',

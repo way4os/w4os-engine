@@ -37,8 +37,8 @@ final class Admin
     private const PAGES = [
         ['name' => 'dashboard', 'label' => 'dashboard_title', 'parts' => [[
             'kind' => 'dashboard',
-            // What needs the manager, above the cards: how many errors and how many warnings the last health report found, with
-            // a link to its page, which has each of them
+            // What needs the manager, above the cards: how many issues the last health report found (its errors and its warnings
+            // together), in one sentence with a link to its page, which has each of them (admin_health_issues_one, _other)
             'notices' => [['kind' => 'health', 'link' => 'admin_health_link']],
             // The cards, in their order: a block of the helpers; how many of a list its filter keeps, of all it has (`text`: both
             // numbers); the counts of a list, one by filter, each named as the value of its filter; the first rows of a list as

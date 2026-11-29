@@ -1451,6 +1451,16 @@ msgctxt "admin_health_none"
 msgid "No problem"
 msgstr ""
 
+#, php-format
+msgctxt "admin_health_issues_one"
+msgid "%1$d configuration issue detected, see %2$s."
+msgstr ""
+
+#, php-format
+msgctxt "admin_health_issues_other"
+msgid "%1$d configuration issues detected, see %2$s."
+msgstr ""
+
 msgctxt "site_helpers"
 msgid "Helpers"
 msgstr ""
