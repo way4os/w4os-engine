@@ -1371,6 +1371,14 @@ msgctxt "profile_none"
 msgid "None."
 msgstr "Geen."
 
+msgctxt "profile_private"
+msgid "This profile is not public."
+msgstr "Dit profiel is niet openbaar."
+
+msgctxt "profile_not_found"
+msgid "This profile does not exist."
+msgstr "Dit profiel bestaat niet."
+
 msgctxt "profile_name"
 msgid "Name"
 msgstr "Naam"

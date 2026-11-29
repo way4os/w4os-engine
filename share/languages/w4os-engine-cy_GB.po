@@ -1363,6 +1363,14 @@ msgctxt "profile_none"
 msgid "None."
 msgstr "Dim."
 
+msgctxt "profile_private"
+msgid "This profile is not public."
+msgstr "Nid yw’r proffil hwn yn gyhoeddus."
+
+msgctxt "profile_not_found"
+msgid "This profile does not exist."
+msgstr "Nid yw’r proffil hwn yn bodoli."
+
 msgctxt "profile_name"
 msgid "Name"
 msgstr "Enw"

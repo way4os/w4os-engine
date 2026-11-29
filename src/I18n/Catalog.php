@@ -420,6 +420,9 @@ final class Catalog
         // The picks and the classifieds, which only a viewer makes and changes, and a tab of a profile that has nothing
         'profile_viewer_only' => 'Created and edited in the viewer.',
         'profile_none' => 'None.',
+        // What the page of a profile says instead of it: one its avatar did not publish, an avatar that has no page
+        'profile_private' => 'This profile is not public.',
+        'profile_not_found' => 'This profile does not exist.',
         // The in-world tab of a profile: the name, the age of the account (profile_age_days changes with the number)
         'profile_name' => 'Name',
         'profile_age_today' => 'Joined today',

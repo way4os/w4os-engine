@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (texts): what the page of a profile says of one that is not public, or that does not exist (profile_private, profile_not_found)
 - new (contract): the forms of an account are said once (x-account): registration, sign-in, forgotten and new password, confirmation
 - new (texts): what a site says of its connection, of a list or settings the engine does not describe, Filter, List, Check again
 - new (profile): the page of a profile as data, its banner and its sections with what each shows (GET /grids/{grid}/avatars/{id}/profile)
