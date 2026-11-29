@@ -109,7 +109,7 @@ describe('The address of a service', function () {
 
     test('of the web search is set whatever Provide: the search not provided, saved without one, gets the page of 2do.directory', function () {
         [, $router] = provided_grid();
-        $web = static fn(): string => (string) ($router->get('/grids/demo/settings/search')->document['data']['attributes']['webSearchUrl'] ?? '');
+        $web = static fn(): string => (string) ($router->get('/grids/demo/settings/search')->document['data']['attributes']['webSearchUrl']['url'] ?? '');
 
         // Provided: an empty web search stays empty, the viewers keep their own
         address_patch($router, 'search', ['provide' => true, 'webSearchUrl' => '']);

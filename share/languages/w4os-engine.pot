@@ -2843,6 +2843,22 @@ msgctxt "setting_web_profile_help"
 msgid "The base URL for avatar web profiles."
 msgstr ""
 
+msgctxt "web_profile_tags_help"
+msgid "The grid replaces [AGENT_NAME] with the name of the avatar. It is added at the end of the address when the address does not have it."
+msgstr ""
+
+msgctxt "web_address_page"
+msgid "Select a page"
+msgstr ""
+
+msgctxt "web_address_helpers"
+msgid "Provided by the helpers"
+msgstr ""
+
+msgctxt "web_address_url"
+msgid "Custom URL"
+msgstr ""
+
 msgctxt "setting_web_search"
 msgid "Web Search"
 msgstr ""

@@ -224,7 +224,7 @@ describe('The admin of a site', function () {
 
     test('says on a row of the health where its setting is changed: a part of the admin, and its field there, for a setting a form has', function () {
         $groups = Health::describe([
-            ['file' => 'Robust.HG.ini', 'title' => '[GridInfoService]', 'rows' => [['label' => 'gridname'], ['label' => 'web_profile_url'], ['label' => 'welcome'], ['label' => 'search']]],
+            ['file' => 'Robust.HG.ini', 'title' => '[GridInfoService]', 'rows' => [['label' => 'gridname'], ['label' => 'web_profile_url'], ['label' => 'welcome'], ['label' => 'search'], ['label' => 'about']]],
             ['file' => 'Robust.HG.ini', 'title' => '[LoginService]', 'rows' => [['label' => 'SearchURL'], ['label' => 'DestinationGuide']]],
             ['file' => 'OpenSim.ini', 'title' => '[Search]', 'rows' => [['label' => 'SearchURL']]],
             ['file' => 'OpenSim.ini', 'title' => '[Messaging]', 'rows' => [['label' => 'OfflineMessageURL']]],
@@ -249,8 +249,9 @@ describe('The admin of a site', function () {
 
         expect($place(0, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']], 'field' => 'gridName'])
             ->and($place(0, 1))->toBe(['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']], 'field' => 'webProfileUrl'])
+            ->and($place(0, 2))->toBe(['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']], 'field' => 'welcomePage'])
             // A page of the site, which no form sets: nothing
-            ->and($place(0, 2))->toBe([])
+            ->and($place(0, 4))->toBe([])
             ->and($place(0, 3))->toBe(['part' => ['kind' => 'settings', 'group' => 'search'], 'field' => 'webSearchUrl'])
             // What follows the search without a field of its own: the page alone
             ->and($place(1, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'search']])

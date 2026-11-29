@@ -13,6 +13,7 @@ use W4OS\Engine\Exceptions\InvalidValue;
 use W4OS\Engine\Exceptions\NotFound;
 use W4OS\Engine\Hypergrid\Destination;
 use W4OS\Engine\Provisioning\Web\HelpersConfig;
+use W4OS\Engine\Provisioning\Web\SitePages;
 use W4OS\Engine\Text\Notice;
 use W4OS\Engine\Text\Uuid;
 
@@ -79,6 +80,15 @@ final class GridSettings
         'assets' => ['setting' => 'assetsUrl', 'service' => 'assets', 'label' => 'provide_assets', 'url' => 'assets_url', 'help' => ['assets_path_help'], 'urlHelp' => ['assets_external_help'], 'example' => 'https://example.org/assets', 'required' => true],
     ];
 
+    /**
+     * The settings that are the address of a page of the grid for people (a page of SitePages), set in three ways: a page of the
+     * site, the helpers and a path under their base, the whole address of another server (`web-address`).
+     */
+    private const WEB_PAGES = ['webProfileUrl' => 'profile', 'welcomePage' => 'welcome', 'webSearchUrl' => 'search'];
+
+    /** The label of each way of the address of a page. */
+    private const WAYS = ['page' => 'web_address_page', 'helpers' => 'web_address_helpers', 'url' => 'web_address_url'];
+
     /** The tip of a field, under its label where the label is not enough: a few words, the details being its description. */
     private const TIPS = [
         'models' => ['match' => 'tip_models_match', 'pattern' => 'tip_models_pattern'],
@@ -102,7 +112,7 @@ final class GridSettings
         'economy' => ['economyModule', 'currencySymbol', 'moneyDatabase', 'moneyBanker', 'gloebitEnvironment', 'gloebitKey', 'gloebitSecret', 'gloebitOwnerName', 'gloebitOwnerEmail', 'gloebitDatabase', 'currencyRate', 'moneyScriptKey', 'podexMessage', 'podexUrl'],
         'search' => ['searchDatabase', 'webSearchUrl', 'eventsUrl'],
         'map' => ['mapImageModule', 'textureOnMapTile', 'drawPrimOnMapTile', 'texturePrims', 'renderMeshes', 'maptileRefresh'],
-        'grid' => ['loginUri', 'gridName', 'gridNick', 'welcomeMessage', 'gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort', 'assetServerUri', 'profileServiceUrl', 'webProfileUrl', 'excludeFromStats', 'linkFormatBrowser', 'linkFormatViewer'],
+        'grid' => ['loginUri', 'gridName', 'gridNick', 'welcomeMessage', 'welcomePage', 'gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort', 'assetServerUri', 'profileServiceUrl', 'webProfileUrl', 'excludeFromStats', 'linkFormatBrowser', 'linkFormatViewer'],
     ];
 
     /**
@@ -115,6 +125,7 @@ final class GridSettings
             'gridName' => ['group' => 'grid'],
             'gridNick' => ['group' => 'grid'],
             'welcomeMessage' => ['group' => 'grid'],
+            'welcomePage' => ['group' => 'grid'],
             'gridServerUri' => ['group' => 'robust', 'label' => 'setting_robust_uri', 'description' => 'setting_robust_uri_help'],
             'database' => ['group' => 'robust', 'label' => 'setting_robust_database'],
             'consoleUser' => ['group' => 'robust'],
@@ -123,7 +134,7 @@ final class GridSettings
             // The services that may be in Robust instances of their own
             'assetServerUri' => ['group' => 'services', 'label' => 'setting_assets_service_uri', 'description' => ['uri_default_robust']],
             'profileServiceUrl' => ['group' => 'services', 'label' => 'setting_profile_service_uri', 'description' => ['uri_default_login']],
-            'webProfileUrl' => ['group' => 'avatars', 'label' => 'setting_profile_page'],
+            'webProfileUrl' => ['group' => 'avatars', 'label' => 'setting_profile_page', 'description' => ['setting_web_profile_help', 'web_profile_tags_help']],
             'linkFormatBrowser' => ['group' => 'links'],
             'linkFormatViewer' => ['group' => 'links'],
             'excludeFromStats' => ['group' => 'avatars'],
@@ -222,9 +233,27 @@ final class GridSettings
         }
         // The tip under the label, where the label is not enough
         $fields = array_map(static fn(array $field): array => isset(self::TIPS[$page][$field['name']]) ? ['tip' => self::TIPS[$page][$field['name']]] + $field : $field, $fields);
+        // The address of a page for people: its ways, the path the helpers have for it, the tag that follows it
+        $fields = array_map(static fn(array $field): array => isset(self::WEB_PAGES[$field['name']]) ? self::webAddress($field) : $field, $fields);
 
         return ['title' => self::PAGES[$page]['title'], 'menu' => self::PAGES[$page]['menu'], 'fields' => $fields, 'submit' => 'action_save_changes', 'saved' => 'settings_saved']
             + array_intersect_key(self::PAGES[$page], ['intro' => 1, 'description' => 1, 'preview' => 1, 'groups' => 1, 'parent' => 1]);
+    }
+
+    /**
+     * The field of the address of a page of the grid for people: its type, the ways it is given in (each its label), the path
+     * the helpers have for it, and for a profile the tag that follows it, which the engine adds, among the tags it may have.
+     *
+     * @param array<string,mixed> $field
+     * @return array<string,mixed>
+     */
+    private static function webAddress(array $field): array
+    {
+        $page = self::WEB_PAGES[$field['name']];
+        $suffix = SitePages::PAGES[$page]['suffix'] ?? null;
+
+        return ['type' => 'web-address', 'ways' => array_intersect_key(self::WAYS, array_flip(SitePages::ways($page))), 'helpersPath' => SitePages::helpersPath($page)]
+            + ($suffix === null ? [] : ['suffix' => $suffix, 'tags' => [$suffix]]) + $field;
     }
 
     /**
@@ -266,11 +295,27 @@ final class GridSettings
     private static array $forms = [];
 
     /**
-     * The settings of a page, as the grid says them, else their defaults; a secret masked.
+     * The settings of a page, as the grid says them, else their defaults; a secret masked. The address of a page for people is its
+     * way, its address and its path (SitePages::way()).
      *
      * @return array<string,mixed>
      */
     public function read(string $page, bool $provide = true): array
+    {
+        $values = $this->values($page, $provide);
+        foreach (self::WEB_PAGES as $name => $sitePage) {
+            array_key_exists($name, $values) && ($values[$name] = SitePages::way($this->grid, $sitePage, is_string($values[$name]) ? $values[$name] : null));
+        }
+
+        return $values;
+    }
+
+    /**
+     * The settings of a page as the files of the grid say them, each an address or a value (read()).
+     *
+     * @return array<string,mixed>
+     */
+    private function values(string $page, bool $provide = true): array
     {
         $config = $this->config();
         $values = [];
@@ -470,6 +515,10 @@ final class GridSettings
     /** @return array<string,mixed> see write() */
     private function written(string $page, array $values): array
     {
+        // The address of a page for people, from the way it is given in
+        foreach (self::WEB_PAGES as $name => $sitePage) {
+            array_key_exists($name, $values) && $values[$name] !== null && ($values[$name] = SitePages::address($this->grid, $sitePage, $values[$name]));
+        }
         $entries = array_column(self::entries($page), null, 'name');
         // Provide switched on, before it becomes the address
         $switchedOn = filter_var($values['provide'] ?? false, FILTER_VALIDATE_BOOLEAN);
@@ -483,7 +532,7 @@ final class GridSettings
             $values['economyProvided'] = $provided ? 'true' : 'false';
             $entries['economyProvided'] = Settings::named('economyProvided');
         }
-        $now = $this->read($page);
+        $now = $this->values($page);
         $before = $now;
         // The registration closed: no registration page announced, the grid's kept; open again: the one kept, else the site's
         if ($page === 'avatars' && isset($values['registration']) && $values['registration'] !== $now['registration']) {
@@ -720,7 +769,7 @@ final class GridSettings
     private function fixed(string $page): array
     {
         $config = $this->config();
-        $values = $this->read($page, false);
+        $values = $this->values($page, false);
         $fixed = [];
         foreach (self::entries($page) as $entry) {
             if ($entry['readOnly'] ?? false) {
@@ -784,7 +833,7 @@ final class GridSettings
      */
     private function offlineOf(array $values): array
     {
-        $now = array_key_exists('provide', $values) && array_key_exists('offlineModule', $values) ? [] : $this->read('offline');
+        $now = array_key_exists('provide', $values) && array_key_exists('offlineModule', $values) ? [] : $this->values('offline');
         $on = array_key_exists('provide', $values) ? filter_var($values['provide'], FILTER_VALIDATE_BOOLEAN) : (bool) ($now['provide'] ?? true);
         if (!$on) {
             return ['offlineModule' => 'None'] + array_diff_key($values, ['provide' => 1, 'path' => 1, 'offlineMessageUrl' => 1]);
@@ -817,7 +866,7 @@ final class GridSettings
         $external = $provide['external'] ?? null;
         $register = $page === 'search' ? array_intersect_key($values, ['registerPath' => 1, 'registers' => 1, 'include2do' => 1]) : [];
         $given = array_key_exists('provide', $values) || array_key_exists('path', $values) || ($external !== null && array_key_exists($external, $values)) || $register !== [];
-        $now = $given ? $this->read($page) : [];
+        $now = $given ? $this->values($page) : [];
         $on = array_key_exists('provide', $values) ? filter_var($values['provide'], FILTER_VALIDATE_BOOLEAN) : (bool) ($now['provide'] ?? true);
         $path = $values['path'] ?? null;
         unset($values['provide'], $values['path'], $values['registerPath'], $values['registers'], $values['include2do']);
@@ -1017,7 +1066,7 @@ final class GridSettings
         $config = $this->config();
         $robust = Settings::file('robust', $config);
         $url = $this->address($page) ?? '';
-        $values = $this->read($page);
+        $values = $this->values($page);
         $blocks = [];
         // The sections of a file, the ones given after the first merged in them
         $add = static function (string $file, array $sections) use (&$blocks): void {
@@ -1136,7 +1185,7 @@ final class GridSettings
     /** The address of the service of a page: the one the grid sets, else where its helpers answer it on its site; null for none. */
     private function address(string $page): ?string
     {
-        $said = $this->read($page, false)[self::PROVIDE[$page]['setting']] ?? null;
+        $said = $this->values($page, false)[self::PROVIDE[$page]['setting']] ?? null;
         if (is_string($said) && $said !== '') {
             return $said;
         }

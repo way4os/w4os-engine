@@ -121,9 +121,7 @@ final class SitePages
             throw new \InvalidArgumentException("'$url' is not an address (https://...)");
         }
         $definition = self::PAGES[$page] ?? self::INFO_PAGES[$page] ?? ['keys' => [['Helpers', HelpersConfig::URL_KEY]]];
-        if (isset($definition['suffix']) && !str_contains($url, $definition['suffix'])) {
-            $url = rtrim($url, '/') . '/' . $definition['suffix'];
-        }
+        isset($definition['suffix']) && ($url = self::tagged($url, $definition['suffix']));
         $site = rtrim((string) $grid->site(), '/');
         $value = $url;
         if ($onSite && $site !== '' && ($url === $site || str_starts_with($url, "$site/"))) {
@@ -152,6 +150,103 @@ final class SitePages
             'keys' => $written,
             'restart' => $helpers ? null : ($grid->isStandalone() ? 'simulator' : 'Robust'),
         ];
+    }
+
+    /**
+     * An address with the tag that follows it (the name of the avatar of a profile, `[AGENT_NAME]`): added at its end when the
+     * address does not have it, right after an address that ends where a value is expected (`/`, `=`), after a slash otherwise.
+     *
+     *     SitePages::tagged('https://example.org/profile', '[AGENT_NAME]');              // https://example.org/profile/[AGENT_NAME]
+     *     SitePages::tagged('https://example.org/profile.php?avatar=', '[AGENT_NAME]');  // https://example.org/profile.php?avatar=[AGENT_NAME]
+     */
+    public static function tagged(string $url, string $suffix): string
+    {
+        if ($url === '' || $suffix === '' || str_contains($url, $suffix)) {
+            return $url;
+        }
+
+        return $url . (in_array(substr($url, -1), ['/', '='], true) ? '' : '/') . $suffix;
+    }
+
+    /** An address without the tag the engine adds at its end (tagged()), as it is typed; one with its tag elsewhere as it is. */
+    private static function untagged(string $url, string $suffix): string
+    {
+        if ($suffix === '' || !str_ends_with($url, $suffix)) {
+            return $url;
+        }
+        $bare = substr($url, 0, -strlen($suffix));
+
+        return str_ends_with($bare, '=') ? $bare : rtrim($bare, '/');
+    }
+
+    /** The path the helpers serve a page at, under their base (`profile`); empty for a page they have none of. */
+    public static function helpersPath(string $page): string
+    {
+        return (string) (self::PAGES[$page]['default'] ?? '');
+    }
+
+    /**
+     * The ways the address of a page is given in, for whoever sets it: `page` a page of the site, `helpers` the page of the helpers
+     * at a path under their base, `url` the whole address of another server. The helpers have no registration, password, about
+     * nor help page.
+     *
+     * @return list<string>
+     */
+    public static function ways(string $page): array
+    {
+        return self::helpersPath($page) === '' ? ['page', 'url'] : ['page', 'helpers', 'url'];
+    }
+
+    /**
+     * The address of a page as whoever sets it reads it: the `way` it is given in (`helpers` under their base, `page` elsewhere on
+     * the site of the grid, `url` on another server; empty when the grid has none), its `url` as it is typed (without the tag the
+     * engine adds at its end), its `path` under the base of the helpers (the one they have for the page, in another way), and that
+     * `base`, ending with the slash the path never starts with (empty for a grid without helpers).
+     *
+     * @param ?string $url the address as the grid reads it, its constants replaced
+     * @return array{way:string,url:string,path:string,base:string}
+     */
+    public static function way(Grid $grid, string $page, ?string $url): array
+    {
+        $url = self::untagged(trim((string) $url), (string) (self::PAGES[$page]['suffix'] ?? ''));
+        $path = self::helpersPath($page);
+        $helpers = $path === '' ? null : $grid->helpersUrl();
+        $base = $helpers === null ? '' : rtrim($helpers, '/') . '/';
+        if ($url === '') {
+            return ['way' => '', 'url' => '', 'path' => $path, 'base' => $base];
+        }
+        if ($base !== '' && Services::isUnder($url, $base) && rtrim($url, '/') . '/' !== $base) {
+            return ['way' => 'helpers', 'url' => $url, 'path' => ltrim(substr($url, strlen($base) - 1), '/'), 'base' => $base];
+        }
+        $site = $grid->site();
+
+        return ['way' => $site !== null && Services::isUnder($url, $site) ? 'page' : 'url', 'url' => $url, 'path' => $path, 'base' => $base];
+    }
+
+    /**
+     * The address a way gives a page (way()): the one of a page of the site or of another server as it is given (`url`), the one of
+     * the helpers under their base (`path`, theirs for the page without one); a plain address is one of another server. With the
+     * tag of the page (tagged()). Empty for no address: what is read of a page the grid has none of is taken back as it is.
+     *
+     * @param string|array<string,mixed> $given
+     * @throws InvalidValue for a way that is not one of the page, a path that is not one, a grid without helpers
+     */
+    public static function address(Grid $grid, string $page, string|array $given): string
+    {
+        $given = is_array($given) ? $given : ['way' => 'url', 'url' => $given];
+        // No way chosen (what is read of a page the grid has none of, sent back): the address given, if any
+        $way = (string) ($given['way'] ?? '') ?: 'url';
+        in_array($way, self::ways($page), true) || throw InvalidValue::because('invalid-request', "'$way' is not a way to give the $page page: " . implode(', ', self::ways($page)));
+        if ($way === 'helpers') {
+            $base = $grid->helpersUrl() ?? throw InvalidValue::because('invalid-request', "the grid has no helpers to provide its $page page.\nGive the address of a page of the site, or of another server");
+            $path = trim((string) ($given['path'] ?? ''), "/ \t") ?: self::helpersPath($page);
+            preg_match('#^[^\s"<>:]+$#', $path) === 1 || throw InvalidValue::because('invalid-request', "'$path' is not a path under the helpers");
+            $url = rtrim($base, '/') . '/' . $path;
+        } else {
+            $url = trim((string) ($given['url'] ?? ''));
+        }
+
+        return self::tagged($url, (string) (self::PAGES[$page]['suffix'] ?? ''));
     }
 
     /**

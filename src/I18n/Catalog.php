@@ -56,6 +56,8 @@ final class Catalog
         // The pages of the services, after their review
         'group_links', 'search_intro', 'search_help_local', 'search_help_external', 'search_help_both', 'offline_intro', 'offline_module_label',
         'admin_health_issues_one', 'admin_health_issues_other',
+        // The address of a page of the grid, in three ways
+        'web_address_helpers', 'web_profile_tags_help',
         // The names of the blocks of a site, as an editor lists them
         'block_grid_info', 'block_grid_status', 'block_profile', 'block_popular_places', 'block_search', 'block_destination_guide',
         'block_new_avatars', 'block_directory_info', 'block_motd', 'block_map', 'shortcode_base_url',
@@ -871,6 +873,11 @@ final class Catalog
         'setting_grid_status_rss_help' => 'The feed of the status of the grid the viewers read (RSS).',
         'setting_web_profile' => 'Avatar profile',
         'setting_web_profile_help' => 'The base URL for avatar web profiles.',
+        'web_profile_tags_help' => 'The grid replaces [AGENT_NAME] with the name of the avatar. It is added at the end of the address when the address does not have it.',
+        // The ways the address of a page of the grid for people is given in
+        'web_address_page' => 'Select a page',
+        'web_address_helpers' => 'Provided by the helpers',
+        'web_address_url' => 'Custom URL',
         'setting_web_search' => 'Web Search',
         'setting_web_search_help' => 'Web tab of viewer search windows. Relevant if you have a search page providing content from the grid.',
         'setting_destination_guide' => 'Destinations Guide',

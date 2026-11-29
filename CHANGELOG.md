@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- new (settings): the page of a profile, the splash and the web search are set in three ways: a page of the site, the helpers, a custom URL
+- change (profile): [AGENT_NAME] is added right after an address that ends with = or /
 - new (texts): what the page of a profile says of one that is not public, or that does not exist (profile_private, profile_not_found)
 - new (contract): the forms of an account are said once (x-account): registration, sign-in, forgotten and new password, confirmation
 - new (texts): what a site says of its connection, of a list or settings the engine does not describe, Filter, List, Check again

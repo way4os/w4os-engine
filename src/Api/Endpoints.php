@@ -119,6 +119,12 @@ final class Endpoints
                         array_column($field['fields'], 'name'),
                         array_map(static fn(array $part): array => ['type' => $part['type'] === 'integer' ? 'integer' : 'string'], $field['fields']),
                     ) + (isset($field['fallback']) ? ['useDefault' => ['type' => 'boolean', 'description' => 'true: the database the grid uses by default, the setting removed']] : []), 'nullable' => true],
+                    $field['type'] === 'web-address' => ['type' => 'object', 'description' => 'The address of a page of the grid for people, by the way it is given in. A plain address is taken too, as one of another server.', 'properties' => [
+                        'way' => ['type' => 'string', 'enum' => array_keys($field['ways']), 'description' => '`page` a page of the site, `helpers` the page of the helpers, `url` the address of another server; empty when the grid has none'],
+                        'url' => ['type' => 'string', 'description' => 'The address, as it is typed: without the tag the engine adds at its end (`suffix` of the field)'],
+                        'path' => ['type' => 'string', 'description' => 'The path under the base of the helpers, for the way `helpers`'],
+                        'base' => ['type' => 'string', 'readOnly' => true, 'description' => 'The base of the helpers the path is under, ending with its slash; empty for a grid without helpers'],
+                    ]],
                     in_array($field['type'], ['integer', 'number', 'boolean'], true) => ['type' => $field['type']],
                     default => ['type' => 'string'] + (isset($field['options']) ? ['enum' => array_keys($field['options'])] : []),
                 } + (($field['readOnly'] ?? false) ? ['readOnly' => true] : []);
