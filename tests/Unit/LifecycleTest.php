@@ -646,6 +646,18 @@ describe('Starting and stopping what a name means', function () {
         expect(array_keys($all))->toBe(['demo', 'alpha', 'beta']);
     });
 
+    test('a grid restarts, stops and starts its simulators alone, its Robust left as it is', function () {
+        $machine = new Machine();
+        demo_machine_running($machine);
+        demo_machine_ready($machine);
+
+        expect(array_keys(OpenSim::restart('demo', true, $machine->environment, simulators: true, robust: false)))->toBe(['alpha', 'beta'])
+            ->and(array_keys(OpenSim::stop('demo', true, $machine->environment, simulators: true, robust: false)))->toBe(['alpha', 'beta'])
+            ->and(array_keys(OpenSim::start('demo', $machine->environment, simulators: true, robust: false)))->toBe(['alpha', 'beta'])
+            // A simulator named is itself, whatever is asked of the grids
+            ->and(array_keys(OpenSim::restart('alpha', true, $machine->environment, simulators: true, robust: false)))->toBe(['alpha']);
+    });
+
     test('a config file names one instance', function () {
         $machine = new Machine();
 

@@ -43,16 +43,18 @@ final class OpenSim
      *
      * @param string|list<string>|null $targets none for every enabled instance
      * @param bool $simulators the enabled simulators of the grids named are started too
+     * @param bool $robust false: the simulators of the grids named alone, their Robust left as it is
      * @return array<string,Outcome|InstanceFailed> what became of each instance, by its name
      */
     public static function start(
         string|array|null $targets = null,
         ?Environment $environment = null,
         bool $simulators = false,
+        bool $robust = true,
     ): array {
         $environment ??= self::environment();
         $results = [];
-        $instances = self::resolve($environment, $targets, $results, $simulators);
+        $instances = self::resolve($environment, $targets, $results, $simulators, $robust);
 
         // One after another, the Robusts first: each started before the next is launched
         return $results + (new \W4OS\Engine\Runtime\StartService($environment))->all($instances);
@@ -64,6 +66,7 @@ final class OpenSim
      * @param string|list<string>|null $targets none for every enabled instance
      * @param bool $now stop without warning the users
      * @param bool $simulators the enabled simulators of the grids named are stopped too
+     * @param bool $robust false: the simulators of the grids named alone, their Robust left as it is
      * @return array<string,Outcome|InstanceFailed> what became of each instance, by its name
      */
     public static function stop(
@@ -71,10 +74,11 @@ final class OpenSim
         bool $now = false,
         ?Environment $environment = null,
         bool $simulators = false,
+        bool $robust = true,
     ): array {
         $environment ??= self::environment();
         $results = [];
-        foreach (self::stopOrder(self::resolve($environment, $targets, $results, $simulators)) as $instance) {
+        foreach (self::stopOrder(self::resolve($environment, $targets, $results, $simulators, $robust)) as $instance) {
             $results[$instance->name()] = self::attempt(static fn(): Outcome => $instance->stop($now));
         }
 
@@ -87,6 +91,7 @@ final class OpenSim
      * @param string|list<string>|null $targets none for every enabled instance
      * @param bool $now stop without warning the users
      * @param bool $simulators the enabled simulators of the grids named restart too
+     * @param bool $robust false: the simulators of the grids named alone, their Robust left as it is
      * @return array<string,Outcome|InstanceFailed> what became of each instance, by its name
      */
     public static function restart(
@@ -94,10 +99,11 @@ final class OpenSim
         bool $now = false,
         ?Environment $environment = null,
         bool $simulators = false,
+        bool $robust = true,
     ): array {
         $environment ??= self::environment();
         $results = [];
-        $instances = self::resolve($environment, $targets, $results, $simulators);
+        $instances = self::resolve($environment, $targets, $results, $simulators, $robust);
         foreach (self::stopOrder($instances) as $instance) {
             $stopped = self::attempt(static fn(): Outcome => $instance->stop($now));
             // One that did not stop is not started again
@@ -228,6 +234,7 @@ final class OpenSim
      * @param string|list<string>|null $targets
      * @param array<string,Outcome|InstanceFailed> $results where the targets that name nothing are told
      * @param bool $simulators the enabled simulators of the grids named come after their Robust
+     * @param bool $robust false: the simulators of a grid named without its Robust
      * @return list<AbstractController>
      */
     private static function resolve(
@@ -235,6 +242,7 @@ final class OpenSim
         string|array|null $targets,
         array &$results,
         bool $simulators = false,
+        bool $robust = true,
     ): array {
         $targets = array_values(array_filter((array) $targets, static fn($t): bool => trim((string) $t) !== ''));
         if ($targets === []) {
@@ -270,7 +278,10 @@ final class OpenSim
 
                 continue;
             }
-            $add($found);
+            // The Robust of a grid named, unless its simulators alone are asked
+            if ($robust || !$simulators || !($found instanceof RobustController)) {
+                $add($found);
+            }
             if ($simulators && $found instanceof RobustController) {
                 $enabled = $found->grid()?->enabledSimulators() ?? [];
                 // Said, so that a start of its Robust alone is not taken for one of the grid
