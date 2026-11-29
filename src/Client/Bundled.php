@@ -36,7 +36,7 @@ final class Bundled
 
     /**
      * @param array<string,mixed> $settings login (the address of a grid it describes), database (host, port, name, user, password),
-     *     grid
+     *     grid, helpers (the address the site serves the helpers of a described grid at: their base, which nothing else tells them)
      * @param string $root the folder of the site where a described grid is written (etc/grids/<nick>)
      * @param \Closure(string $url): ?string $fetch the body at an address (get_grid_info of a described grid)
      * @param string $cache the folder of the caches of the engine for this site (the pictures it converts...), one the site writes to
@@ -190,8 +190,10 @@ final class Bundled
         $port = (int) ($db['port'] ?? 3306);
         $source = (string) ($db['host'] ?? 'localhost').($port === 3306 ? '' : ":$port");
         $connection = (string) ConnectionString::for($source, (string) ($db['name'] ?? ''), (string) ($db['user'] ?? ''), (string) ($db['password'] ?? ''));
+        // The base of the helpers the site serves: a grid described from its login address has no web site to tell it
+        $helpers = rtrim(trim((string) ($this->settings['helpers'] ?? '')), '/');
         $files = [
-            'Helpers.ini' => self::ini([
+            'Helpers.ini' => self::ini((preg_match('#^https?://#i', $helpers) ? ['Helpers' => ['HelpersURL' => $helpers]] : []) + [
                 'DatabaseService' => ['StorageProvider' => 'OpenSim.Data.MySQL.dll', 'ConnectionString' => $connection],
                 'GridInfoService' => $said + ['login' => rtrim($login, '/').'/'],
             ]),

@@ -3,6 +3,7 @@
 ### Unreleased
 
 - new (client): the engine a site bundles, used as a library, the same for every bridge (W4OS\Engine\Client\Bundled)
+- fix (client): a grid described from its login address knows the base of the helpers its site serves
 - new (account): the registration page of the grid is a setting of the avatars, in two ways (a page of the site, a custom URL); the login page a setting of the site
 - new (account): each account form says the forms its page leads to (links), the registration that it is never for someone who has an avatar
 - fix (diagnostics): a check asks the grid now what it says (get_grid_info), so a config changed since Robust started shows as a difference

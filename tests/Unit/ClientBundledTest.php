@@ -78,6 +78,22 @@ describe('The engine a site bundles', function () {
         exec('rm -rf '.escapeshellarg($root));
     });
 
+    test('tells the helpers of a described grid their base, when the site serves them: nothing else does', function () {
+        $root = sys_get_temp_dir().'/client-bundled-'.bin2hex(random_bytes(4));
+        $says = fn (string $url) => '<gridinfo><gridname>Demo World</gridname><gridnick>demo</gridnick><login>http://grid.example.org:8002/</login><search>https://example.org/helpers/search</search></gridinfo>';
+        $settings = ['login' => 'http://grid.example.org:8002/', 'database' => ['host' => 'db.example.org', 'name' => 'robust', 'user' => 'opensim', 'password' => 'secret']];
+        $without = new Bundled($settings, "$root/a", $says);
+        $with = new Bundled(['helpers' => 'https://example.org/helpers/'] + $settings, "$root/b", $says);
+
+        expect($without->grid()?->helpersUrl())->toBeNull()
+            ->and((new Bundled(['helpers' => '/helpers'] + $settings, "$root/c", $says))->grid()?->helpersUrl())->toBeNull()
+            ->and($with->grid()?->helpersUrl())->toBe('https://example.org/helpers')
+            ->and($with->grid()?->servedByHelpers('https://example.org/helpers/search'))->toBeTrue()
+            ->and((string) file_get_contents("$root/b/etc/grids/demo/Helpers.ini"))->toContain('HelpersURL = "https://example.org/helpers"');
+
+        exec('rm -rf '.escapeshellarg($root));
+    });
+
     test('never reads a folder of config, the one the settings name or the one of the machine', function () {
         $root = sys_get_temp_dir().'/client-bundled-'.bin2hex(random_bytes(4));
         mkdir("$root/etc/grids/demo", 0700, true);
