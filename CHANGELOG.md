@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (profile): the page of a profile as data, its banner and its sections with what each shows (GET /grids/{grid}/avatars/{id}/profile)
 - new (contract): the shortcodes a site offers are said once (x-shortcodes): names, block or value, parameters, aliases
 - new (health): what a row shows is said once, for every client: the columns of the report, the cells of each row (cells, columns)
 - new (health): the report as text, the same rows and cells (GET /grids/{grid}/health format=text)

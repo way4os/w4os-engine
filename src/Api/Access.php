@@ -29,6 +29,8 @@ final class Access
     private const OPEN = [
         'pageAsset', 'pageBlock', 'pageDirectoryInfo', 'pageGridStatus', 'pageGuide', 'pageHealth', 'pageProfile', 'pageSearch',
         'pageWelcome', 'feedGridStatus', 'getGridInfo',
+        // The page of a profile as data: what the avatar published, for anybody
+        'getAvatarProfile',
     ];
 
     /** What a visitor does for themselves, with no level: signing in, their password, their email. */

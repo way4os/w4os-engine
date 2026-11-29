@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: cfeb1c9
+  version: ab883f0
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -9667,6 +9667,68 @@ paths:
         self: true
         needs:
           - databases
+  '/grids/{grid}/avatars/{id}/profile':
+    get:
+      operationId: getAvatarProfile
+      tags:
+        - Avatars
+      summary: 'Profile page of an avatar'
+      description: 'The page of the profile of an avatar as data, the same for every site: what anybody sees of it, as the viewers show it. `banner` is over every tab: its `picture` (the UUID of its asset), its `title`, and the `fields` the form of an avatar marks for it. `sections` are the ones of that form (its `x-form`), in the order of the tabs of the viewers, each with its `name` and `label` and what it shows: `fields` (the ones of its group that have something; under the about, the groups of the avatar), or `rows` of a list of its own (`items`: posts, picks, classifieds, as their own operations give them); `empty` says a section with nothing. `open` is the section to open on, the first that has something. A field shown has `name`, `label` (a key of the catalog; null for a value that reads alone), `type`, `value`, and where it has them `text` (the key of the text of a choice; the name of an avatar, for a site to link to its profile) or `texts` (the keys of the boxes checked). Nothing of a profile its avatar did not publish: `published` false, no section. A site draws the tabs with its own framework.'
+      parameters:
+        -
+          name: grid
+          in: path
+          required: true
+          description: 'The nick of the grid'
+          schema:
+            type: string
+        -
+          name: id
+          in: path
+          required: true
+          description: 'The UUID or the name of the avatar'
+          schema:
+            type: string
+        -
+          name: client
+          in: query
+          required: false
+          description: '`viewer` for a page shown in a viewer: its stream, About and the interests only, its own windows showing the rest'
+          schema:
+            type: string
+            enum:
+              - browser
+              - viewer
+        -
+          name: feedOnly
+          in: query
+          required: false
+          description: 'Its stream alone (1, true)'
+          schema:
+            type: boolean
+      responses:
+        200:
+          description: 'The page of the profile'
+          content:
+            application/vnd.api+json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      type: { const: profiles }
+                      id: { type: string, description: 'The UUID of the avatar' }
+                      attributes: { type: object, properties: { name: { type: string }, published: { type: boolean }, banner: { type: object }, sections: { type: array, items: { type: object } }, open: { type: [string, 'null'] } } }
+        404:
+          description: 'The grid is not known here, or the avatar has no page: unknown, not active, or the account of the services'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-access:
+        level: null
+        self: false
   '/grids/{grid}/avatars/{id}/posts':
     get:
       operationId: listAvatarPosts

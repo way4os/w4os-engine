@@ -545,6 +545,33 @@ final class Endpoints
             'created' => ['type' => 'integer', 'description' => 'When it was written (Unix time)'],
             'source' => ['type' => 'string', 'description' => 'Where it was brought from (`w4os-wp:<ID>`), empty for a post written here'],
         ];
+        $paths['/grids/{grid}/avatars/{id}/profile']['get'] = [
+            'operationId' => 'getAvatarProfile',
+            'tags' => ['Avatars'],
+            'summary' => 'Profile page of an avatar',
+            'description' =>
+                'The page of the profile of an avatar as data, the same for every site: what anybody sees of it, as the viewers show it. `banner` is over every tab: its `picture` (the UUID of its asset), its `title`, and the `fields` the form of an avatar marks for it. `sections` are the ones of that form (its `x-form`), in the order of the tabs of the viewers, each with its `name` and `label` and what it shows: `fields` (the ones of its group that have something; under the about, the groups of the avatar), or `rows` of a list of its own (`items`: posts, picks, classifieds, as their own operations give them); `empty` says a section with nothing. `open` is the section to open on, the first that has something. A field shown has `name`, `label` (a key of the catalog; null for a value that reads alone), `type`, `value`, and where it has them `text` (the key of the text of a choice; the name of an avatar, for a site to link to its profile) or `texts` (the keys of the boxes checked). Nothing of a profile its avatar did not publish: `published` false, no section. A site draws the tabs with its own framework.',
+            'parameters' => [
+                Contract::gridParameter(),
+                $avatar,
+                ['name' => 'client', 'in' => 'query', 'required' => false, 'description' => '`viewer` for a page shown in a viewer: its stream, About and the interests only, its own windows showing the rest', 'schema' => ['type' => 'string', 'enum' => ['browser', 'viewer']]],
+                ['name' => 'feedOnly', 'in' => 'query', 'required' => false, 'description' => 'Its stream alone (1, true)', 'schema' => ['type' => 'boolean']],
+            ],
+            'responses' => [
+                '200' => ['description' => 'The page of the profile', 'content' => [Response::JSON_API => ['schema' => ['type' => 'object', 'properties' => ['data' => ['type' => 'object', 'properties' => [
+                    'type' => ['const' => 'profiles'],
+                    'id' => ['type' => 'string', 'description' => 'The UUID of the avatar'],
+                    'attributes' => ['type' => 'object', 'properties' => [
+                        'name' => ['type' => 'string'],
+                        'published' => ['type' => 'boolean'],
+                        'banner' => ['type' => 'object'],
+                        'sections' => ['type' => 'array', 'items' => ['type' => 'object']],
+                        'open' => ['type' => ['string', 'null']],
+                    ]],
+                ]]]]]]],
+                '404' => Contract::problem('The grid is not known here, or the avatar has no page: unknown, not active, or the account of the services'),
+            ],
+        ];
         $paths['/grids/{grid}/avatars/{id}/posts']['get'] = [
             'operationId' => 'listAvatarPosts',
             'tags' => ['Avatars'],

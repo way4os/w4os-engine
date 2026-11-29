@@ -331,6 +331,51 @@ final class Api
     }
 
     /**
+     * The page of the profile of an avatar as data (Profile::page()): its banner, its sections in the order of the tabs of the
+     * viewers, each with what it shows, the one it opens on; what anybody sees, nothing of a profile that is not published. A
+     * site draws it with its own framework.
+     *
+     * @param array<string,mixed> $query `client` (viewer: the sections a viewer is shown), `feedOnly` (its stream alone)
+     */
+    public function profile(string $grid, string $id, array $query = []): Response
+    {
+        $instance = self::path('avatars', $id, $grid) . '/profile';
+        try {
+            $config = $this->gridConfig($grid);
+            $avatar = Avatar::find($config, $id);
+            // The account of the services of the grid, or one that is not active, has no page
+            if ($avatar === null || $avatar->isTechnical() || !$avatar->isEnabled()) {
+                return Response::problem(Problem::notFound("avatar called '$id'", $instance, 'avatars'));
+            }
+            $items = static fn(string $kind, array $rows): array => array_map(static function (array $row) use ($kind): array {
+                $item = self::avatarItem($kind, $row);
+
+                return ['id' => $item['id']] + $item['attributes'];
+            }, $rows);
+            $page = \W4OS\Engine\Models\Profile::page($avatar->form(), $avatar->detail(), [
+                'posts' => function () use ($config, $avatar, $items): array {
+                    try {
+                        return $items('posts', \W4OS\Engine\Flux\Posts::for($config)->of((string) $avatar->uuid(), 1, 100));
+                    } catch (\W4OS\Engine\Exceptions\ChannelUnavailable) {
+                        // The rest of the profile is there
+                        return [];
+                    }
+                },
+                'picks' => static fn(): array => $items('picks', $avatar->picks()),
+                'classifieds' => fn(): array => $items('classifieds', $avatar->classifieds((int) $this->environment->clock->time())),
+                'groups' => fn(): array => $avatar->groups(new \W4OS\Engine\Network\GridInfoCache($this->environment, cache: \W4OS\Engine\Data\Cache::for($this->environment, $config))),
+                'avatar' => static fn(string $uuid): ?string => Avatar::find($config, $uuid)?->name(),
+            ], ['client' => (string) ($query['client'] ?? ''), 'feedOnly' => \W4OS\Engine\Result::isTrue($query['feedOnly'] ?? false)]);
+        } catch (\Throwable $error) {
+            return Response::problem(Problem::from($error, $instance));
+        }
+
+        return Response::document([
+            'data' => ['type' => 'profiles', 'id' => (string) $avatar->uuid(), 'attributes' => $page, 'links' => ['self' => $instance]],
+        ]);
+    }
+
+    /**
      * Make a resource (an avatar; the others are made by the setup and answer that no channel does it).
      *
      * @param array<string,mixed> $attributes the values of the new resource, by the names of its attributes
