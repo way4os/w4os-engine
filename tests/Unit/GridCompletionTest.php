@@ -104,4 +104,21 @@ describe('The completion of the grids at an upgrade', function () {
             ->and((string) file_get_contents($robust))->toContain('web_profile_url = "${Const|WebURL}/helpers/profile/[AGENT_NAME]"')
             ->and((string) file_get_contents($alpha))->toContain('SearchURL = "${Const|WebURL}/helpers/query.php"');
     });
+
+    test('never replaces the page of a profile a manager gave on another server, a script or not; a script of its own site is still put right', function () {
+        $completed = static function (string $profile): string {
+            $machine = new Machine();
+            $robust = $machine->grid . '/Robust.HG.ini';
+            $text = str_replace("[Const]\n", "[Const]\n    WebURL = \"https://demo.example.org\"\n    BaseURL = \"http://demo.example.org\"\n", (string) file_get_contents($robust));
+            file_put_contents($robust, $text . "\n[GridInfoService]\n    web_profile_url = \"$profile\"\n");
+            file_put_contents($machine->grid . '/Helpers.ini', "[Helpers]\n");
+            GridCompletion::run($machine->environment, $machine->etc);
+
+            return (string) (W4OS\Engine\Config\ConfigReader::load($robust)['GridInfoService']['web_profile_url'] ?? '');
+        };
+
+        expect($completed('https://other.example.org/profile.php?avatar=[AGENT_NAME]'))->toBe('https://other.example.org/profile.php?avatar=[AGENT_NAME]')
+            ->and($completed('https://other.example.org/profile.php?avatar=[AGENT_NAME]&grid=yourgrid.org:8002'))->toBe('https://other.example.org/profile.php?avatar=[AGENT_NAME]&grid=yourgrid.org:8002')
+            ->and($completed('https://demo.example.org/helper/profile.php?name=[AGENT_NAME]'))->toBe('https://demo.example.org/helpers/profile/[AGENT_NAME]');
+    });
 });

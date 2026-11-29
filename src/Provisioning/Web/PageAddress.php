@@ -26,8 +26,11 @@ final class PageAddress
      * Why an address is wrong for its setting, its constants replaced; null when it is right, empty, or not read (a constant left).
      *
      * @param list<string> $robust the addresses of Robust (public, private), without their last slash
+     * @param ?list<string> $own the addresses of the grid's own web (its site, the base of its helpers): given, a profile that is a
+     *        script is wrong only under one of them (a script of an older install); elsewhere it is the page of another server, which
+     *        a manager chose
      */
-    public static function invalid(string $section, string $key, string $address, array $robust = []): ?string
+    public static function invalid(string $section, string $key, string $address, array $robust = [], ?array $own = null): ?string
     {
         $kind = self::SETTINGS[strtolower("$section/$key")] ?? null;
         $address = rtrim(trim($address, " \t\""), '/');
@@ -50,8 +53,14 @@ final class PageAddress
         }
 
         // A profile is a page of the avatar, never a script (the other pages may be pages of an older site in PHP)
-        return strcasecmp($key, 'web_profile_url') === 0 && preg_match('#\.php$#i', $path) === 1
-            ? 'a script, not a page: the page of this install in its place'
-            : null;
+        if (strcasecmp($key, 'web_profile_url') !== 0 || preg_match('#\.php$#i', $path) !== 1) {
+            return null;
+        }
+        // On another server: the page a manager gave, never judged
+        if ($own !== null && array_filter($own, static fn(string $base): bool => $base !== '' && Services::isUnder($address, $base)) === []) {
+            return null;
+        }
+
+        return 'a script, not a page: the page of this install in its place';
     }
 }

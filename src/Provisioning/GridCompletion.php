@@ -152,18 +152,20 @@ final class GridCompletion
         $site = rtrim((string) $grid->site(), '/');
         $written = static fn(string $url): string => '"' . ($site !== '' && str_starts_with($url, "$site/") ? '${Const|WebURL}' . substr($url, strlen($site)) : $url) . '"';
         $declared = \W4OS\Engine\Provisioning\Web\SitePages::declared($grid);
+        $own = array_values(array_filter([$site, (string) $grid->helpersUrl()]));
         $profiles = trim((string) $config?->find('UserProfiles', 'ProfileServiceURL')) !== '';
         $pages = [
             ['GridInfoService', 'web_profile_url', $declared['profile'] ?? rtrim($grid->helperUrl('profile'), '/') . '/[AGENT_NAME]', $profiles],
             ['GridInfoService', 'search', $declared['search'] ?? $grid->helperUrl('search'), false],
             ['LoginService', 'SearchURL', $declared['search'] ?? $grid->helperUrl('search'), false],
         ];
-        \W4OS\Engine\Models\AddressHistory::around($grid, static function () use ($file, $pages, $robust, $written, &$done, $grid): void {
+        \W4OS\Engine\Models\AddressHistory::around($grid, static function () use ($file, $pages, $robust, $own, $written, &$done, $grid): void {
             $read = \W4OS\Engine\Config\ConfigReader::load($file);
             $ini = \W4OS\Engine\Config\IniEditor::load($file);
             foreach ($pages as [$section, $key, $right, $needed]) {
                 $now = trim((string) ($read[$section][$key] ?? ''), " \t\"");
-                $why = $now === '' ? ($needed ? 'the profiles of the grid have no page' : null) : \W4OS\Engine\Provisioning\Web\PageAddress::invalid($section, $key, $now, $robust);
+                // The page of another server is the one a manager gave: never replaced
+                $why = $now === '' ? ($needed ? 'the profiles of the grid have no page' : null) : \W4OS\Engine\Provisioning\Web\PageAddress::invalid($section, $key, $now, $robust, $own);
                 if ($why === null || $right === '' || \W4OS\Engine\Provisioning\Web\PageAddress::invalid($section, $key, $right, $robust) !== null) {
                     continue;
                 }
