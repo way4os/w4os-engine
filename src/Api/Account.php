@@ -21,7 +21,9 @@ use W4OS\Engine\Models\Avatar;
  *   (`refused`, the text when it is not agreed);
  * - `from` (`query`): the value comes with the address of the page (the token of a link), never typed (`missing`, the text
  *   when the page is opened without it);
- * - `sends.link` (`form`): the address of the page of the site that shows that form, `{token}` in it.
+ * - `sends.link` (`form`): the address of the page of the site that shows that form, `{token}` in it;
+ * - `quiet`: the codes of the problems of the operation the visitor is never told (a forgotten password asked for a name
+ *   nobody has): the site says what it says when the operation is done.
  */
 final class Account
 {
@@ -73,6 +75,7 @@ final class Account
                 'sends' => ['link' => ['form' => 'reset']],
                 // The same whether an avatar has this name or this email, or none
                 'done' => ['sent' => 'forgot_sent', 'test' => 'forgot_test'],
+                'quiet' => ['not-found'],
             ],
             'reset' => self::operation('resetPassword') + [
                 'title' => 'reset_title',

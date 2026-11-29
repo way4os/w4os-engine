@@ -68,6 +68,9 @@ describe('The forms of an account', function () {
             ->and($forms['forgot'])->toMatchArray(['title' => 'forgot_title', 'description' => ['forgot_text'], 'submit' => 'forgot_button', 'sends' => ['link' => ['form' => 'reset']]])
             // The same answer whether somebody has this name or not
             ->and($forms['forgot']['done'])->toBe(['sent' => 'forgot_sent', 'test' => 'forgot_test'])
+            // A visitor never learns from the answer whether a name is someone's
+            ->and($forms['forgot']['quiet'])->toBe(['not-found'])
+            ->and(array_filter(array_column($forms, 'quiet', 'operation')))->toBe(['requestPasswordReset' => ['not-found']])
             ->and($names('reset'))->toBe(['token', 'password', 'passwordConfirm'])
             // Its token comes with the address of the page, never typed
             ->and($reset['token'])->toBe(['name' => 'token', 'type' => 'hidden', 'from' => 'query', 'required' => true, 'missing' => 'reset_no_token'])
@@ -82,7 +85,8 @@ describe('The forms of an account', function () {
 
     test('says every text by a key of the catalog, the ones the sites have today', function () {
         $keys = [];
-        $forms = Account::document();
+        // The codes of the problems kept quiet are no texts
+        $forms = array_map(static fn(array $form): array => array_diff_key($form, ['quiet' => 1]), Account::document());
         array_walk_recursive($forms, static function ($value, $key) use (&$keys): void {
             is_string($value) && !in_array($key, ['name', 'type', 'operation', 'method', 'path', 'pattern', 'autocomplete', 'confirms', 'site', 'from', 'form', 'widget', 'value', 'label', 'picture', 'empty'], true) && ($keys[] = $value);
             in_array($key, ['label', 'empty'], true) && is_string($value) && !in_array($value, ['label'], true) && ($keys[] = $value);
