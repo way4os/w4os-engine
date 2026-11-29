@@ -94,6 +94,34 @@ describe('The engine a site bundles', function () {
         exec('rm -rf '.escapeshellarg($root));
     });
 
+    test('shows the settings of the grid it cannot change, each with why: the grid has no files here, never a page that cannot be read', function () {
+        $root = sys_get_temp_dir().'/client-bundled-'.bin2hex(random_bytes(4));
+        $says = fn (string $url) => '<gridinfo><gridname>Demo World</gridname><gridnick>demo</gridnick><login>http://grid.example.org:8002/</login></gridinfo>';
+        $bundled = new Bundled(['login' => 'http://grid.example.org:8002/', 'database' => ['host' => 'db.example.org', 'name' => 'robust', 'user' => 'opensim', 'password' => 'secret']], $root, $says);
+        $read = $bundled->route('GET', '/grids/demo/settings/avatars');
+        $grid = $bundled->route('GET', '/grids/demo/settings/grid');
+        $write = $bundled->route('PATCH', '/grids/demo/settings/avatars', json_encode(['data' => ['type' => 'settings', 'id' => 'avatars', 'attributes' => ['registerPage' => ['way' => 'url', 'url' => 'https://join.example.org/new']]]]));
+        $own = $bundled->route('PATCH', '/grids/demo/settings/avatars', json_encode(['data' => ['type' => 'settings', 'id' => 'avatars', 'attributes' => ['registration' => 'closed']]]));
+        $document = json_decode($read[1], true);
+        $refused = json_decode($write[1], true);
+
+        expect([$read[0], $grid[0]])->toBe([200, 200])
+            ->and($document['data']['attributes'])->toHaveKey('registration')
+            // What the grid reads in the config of Robust is fixed, with the notice of a grid that has no files here
+            ->and(array_unique(array_column(array_column($document['meta']['fixed'] ?? [], 'reason'), 'code')))->toBe(['setting-no-files'])
+            ->and(array_keys($document['meta']['fixed']))->toBe(['registerPage'])
+            ->and(array_keys(json_decode($grid[1], true)['meta']['fixed'] ?? []))->toContain('gridName', 'loginUri')
+            // A change of one is refused with the same reason, never done silently nor refused as a wrong request
+            ->and($write[0])->toBe(503)
+            ->and($refused['reason']['code'] ?? null)->toBe('setting-no-files')
+            ->and($refused['code'] ?? null)->not->toBe('invalid-request')
+            // What the site and its helpers alone read is the site's to change
+            ->and($own[0])->toBe(200)
+            ->and(json_decode($own[1], true)['data']['attributes']['registration'])->toBe('closed');
+
+        exec('rm -rf '.escapeshellarg($root));
+    });
+
     test('never reads a folder of config, the one the settings name or the one of the machine', function () {
         $root = sys_get_temp_dir().'/client-bundled-'.bin2hex(random_bytes(4));
         mkdir("$root/etc/grids/demo", 0700, true);

@@ -718,8 +718,9 @@ final class GridSettings
         if ($kept && $this->grid->in(Grid::IN_PLACE)) {
             return ['store' => true];
         }
-        if (in_array('files', $this->grid->access(), true)) {
-            $file = $this->fileOf($entry);
+        // A grid whose files are here, the one of the setting among them: a grid a site describes has a folder, but no config of
+        // Robust in it
+        if (in_array('files', $this->grid->access(), true) && ($file = $this->fileOf($entry)) !== null) {
             if (self::canWrite($file)) {
                 return ['file' => $file];
             }
@@ -1465,10 +1466,11 @@ final class GridSettings
      * The file of the grid a setting is written in: the file of its instance that says it already, else the file of its instance (the
      * Robust config, the one of a standalone; the OpenSim.ini, the MoneyServer.ini, the Helpers.ini of the grid). For a process, the
      * same key in a file of another instance is never the one: it does nothing there; the helpers read every file of the grid.
+     * Null for a setting of Robust where the grid has no config of Robust (a grid a site describes from its login address).
      *
      * @param array<string,mixed> $entry
      */
-    private function fileOf(array $entry): string
+    private function fileOf(array $entry): ?string
     {
         $config = $this->config();
         // A process reads only its own files: the same key in another one does nothing there (the [Messaging] of the simulators in
@@ -1486,8 +1488,7 @@ final class GridSettings
         $dir = rtrim($this->grid->directory(), '/');
 
         return match ($entry['instance']) {
-            'robust' => ($this->grid->isStandalone() ? "$dir/config-include/StandaloneCommon.ini" : $this->grid->robustIni())
-                ?? throw InvalidValue::because('invalid-request', "the grid {$this->grid->nick()} has no Robust config on this machine"),
+            'robust' => $this->grid->isStandalone() ? "$dir/config-include/StandaloneCommon.ini" : $this->grid->robustIni(),
             'helpers' => HelpersConfig::path($dir),
             default => $dir . '/' . Settings::INSTANCES[$entry['instance']]['file'],
         };
