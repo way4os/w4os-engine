@@ -46,7 +46,7 @@ final class HealthCheck
             }
         }
 
-        return ['level' => Health::level($groups), 'groups' => $groups, 'checkedAt' => $now];
+        return Health::counted(['level' => Health::level($groups), 'groups' => $groups, 'checkedAt' => $now]);
     }
 
     /**
@@ -250,7 +250,7 @@ final class HealthCheck
     }
 
     /**
-     * The last check of a grid, as it was kept, each group with its title.
+     * The last check of a grid, as it was kept, each group with its title and its counts.
      *
      * @return ?array{level:string,groups:list<array<string,mixed>>,checked:int}
      */
@@ -261,10 +261,10 @@ final class HealthCheck
         if (!is_array($last) || !isset($last['groups'], $last['checkedAt'])) {
             return null;
         }
-        // A report kept before its groups had titles
+        // A report kept before its groups had titles; its counts as its rows are now (one checked again alone changed them)
         $last['groups'] = array_map(Health::titled(...), (array) $last['groups']);
 
-        return $last;
+        return Health::counted($last);
     }
 
     /**

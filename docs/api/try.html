@@ -17,7 +17,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "OpenSim engine",
-        "version": "1879115",
+        "version": "17f2249",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -15547,6 +15547,14 @@
                                                             "type": "boolean",
                                                             "description": "The last check kept, not one made for this request"
                                                         },
+                                                        "errors": {
+                                                            "type": "integer",
+                                                            "description": "How many rows of the report are errors"
+                                                        },
+                                                        "warnings": {
+                                                            "type": "integer",
+                                                            "description": "How many rows of the report are warnings, an answer that was slow among them"
+                                                        },
                                                         "level": {
                                                             "type": "string",
                                                             "enum": [
@@ -15569,6 +15577,14 @@
                                                                     "params": {
                                                                         "type": "object",
                                                                         "description": "The values the title takes: `file` and `section` of a group of settings, `name` of a group without a title of its own"
+                                                                    },
+                                                                    "errors": {
+                                                                        "type": "integer",
+                                                                        "description": "How many rows of the group are errors"
+                                                                    },
+                                                                    "warnings": {
+                                                                        "type": "integer",
+                                                                        "description": "How many rows of the group are warnings, an answer that was slow among them"
                                                                     },
                                                                     "file": {
                                                                         "type": "string",

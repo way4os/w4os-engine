@@ -62,6 +62,26 @@ class Health
         };
     }
 
+    /**
+     * A report with how many of its rows are errors and how many warnings (an answer that was slow is one): of each group, and
+     * of all of it. Counted again each time: a row checked again alone changes them.
+     *
+     * @param array{groups?:list<array<string,mixed>>} $check
+     * @return array<string,mixed>
+     */
+    public static function counted(array $check): array
+    {
+        $all = ['errors' => 0, 'warnings' => 0];
+        foreach ((array) ($check['groups'] ?? []) as $g => $group) {
+            $levels = array_count_values(array_map('strval', array_column((array) ($group['rows'] ?? []), 'level')));
+            $counts = ['errors' => $levels['error'] ?? 0, 'warnings' => ($levels['warning'] ?? 0) + ($levels['slow'] ?? 0)];
+            $check['groups'][$g] = array_diff_key($group, $counts) + $counts;
+            $all = ['errors' => $all['errors'] + $counts['errors'], 'warnings' => $all['warnings'] + $counts['warnings']];
+        }
+
+        return array_diff_key($check, $all) + $all;
+    }
+
     /** How long an address has to answer, in seconds. */
     const TIMEOUT = 5;
 

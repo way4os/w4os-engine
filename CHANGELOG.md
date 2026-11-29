@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (health): the report and each of its groups count their errors and their warnings (errors, warnings)
 - new (health): a row says where its setting is changed, when a form of the admin has it (part, field)
 - update (contract): in x-admin the connection is a child of the grid, not a page of its own
 - new (api): every answer says the version of the engine (X-Engine-Version), the info.version of the contract it serves

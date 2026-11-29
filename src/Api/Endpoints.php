@@ -782,6 +782,8 @@ final class Endpoints
                                                 'properties' => [
                                                     'checkedAt' => ['type' => 'integer', 'description' => 'When it was checked, all of it (Unix time); each line has its own (`checkedAt` of a line), a line checked alone later'],
                                                     'cached' => ['type' => 'boolean', 'description' => 'The last check kept, not one made for this request'],
+                                                    'errors' => ['type' => 'integer', 'description' => 'How many rows of the report are errors'],
+                                                    'warnings' => ['type' => 'integer', 'description' => 'How many rows of the report are warnings, an answer that was slow among them'],
                                                     'level' => [
                                                         'type' => 'string',
                                                         'enum' => ['ok', 'slow', 'error', 'none'],
@@ -800,6 +802,8 @@ final class Endpoints
                                                                     'type' => 'object',
                                                                     'description' => 'The values the title takes: `file` and `section` of a group of settings, `name` of a group without a title of its own',
                                                                 ],
+                                                                'errors' => ['type' => 'integer', 'description' => 'How many rows of the group are errors'],
+                                                                'warnings' => ['type' => 'integer', 'description' => 'How many rows of the group are warnings, an answer that was slow among them'],
                                                                 'file' => [
                                                                     'type' => 'string',
                                                                     'description' => 'The file the section is in',

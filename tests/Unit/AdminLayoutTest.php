@@ -258,6 +258,23 @@ describe('The admin of a site', function () {
             ->and(array_keys(Contract::healthRow()))->toContain('part', 'field');
     });
 
+    test('counts the errors and the warnings of a report and of each of its groups, the slow answers among the warnings', function () {
+        $check = Health::counted(['level' => 'error', 'checkedAt' => 1, 'groups' => [
+            ['file' => 'pages', 'title' => '', 'rows' => [['level' => 'error'], ['level' => 'slow'], ['level' => 'ok'], ['level' => 'warning'], ['level' => 'error']]],
+            ['file' => 'PHP', 'title' => '', 'rows' => [['level' => 'ok'], ['level' => 'none'], ['level' => 'unset'], []]],
+            ['file' => 'files', 'title' => '', 'rows' => []],
+            // Counted again each time: what a group said before is not kept
+            ['file' => 'cache', 'title' => '', 'errors' => 9, 'warnings' => 9, 'rows' => [['level' => 'slow']]],
+        ]]);
+
+        expect(array_map(static fn(array $group): array => [$group['errors'], $group['warnings']], $check['groups']))->toBe([[2, 2], [0, 0], [0, 0], [0, 1]])
+            ->and([$check['errors'], $check['warnings']])->toBe([2, 3])
+            ->and(array_keys($check))->toBe(['level', 'checkedAt', 'groups', 'errors', 'warnings'])
+            ->and(Health::counted(['groups' => []]))->toBe(['groups' => [], 'errors' => 0, 'warnings' => 0])
+            // The contract says them, of the report and of a group
+            ->and(json_encode(Contract::document()['paths']['/grids/{grid}/health']['get']['responses']))->toContain('"errors"', '"warnings"');
+    });
+
     test('gives a report kept before the groups had titles its titles when it is read', function () {
         $machine = new W4OS\Engine\Testing\Machine();
         $grid = W4OS\Engine\Models\Grid::find($machine->environment, 'demo');
@@ -270,6 +287,8 @@ describe('The admin of a site', function () {
         $last = HealthCheck::last($machine->environment, $grid, $grid->config());
 
         expect(array_column($last['groups'], 'label'))->toBe(['health_group_pages', 'health_group_settings', 'kept_as_it_is'])
+            // And its counts, as a report made now has them
+            ->and([$last['errors'], $last['warnings'], $last['groups'][0]['errors']])->toBe([0, 0, 0])
             ->and($last['groups'][1]['params'])->toBe(['file' => 'Robust.HG.ini', 'section' => 'LoginService'])
             ->and($last['checkedAt'])->toBe(1);
     });
