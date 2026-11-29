@@ -116,7 +116,9 @@ describe('The admin of a site', function () {
             in_array($key, ['label', 'description', 'title', 'submit', 'saved', 'bundled', 'remote'], true) && is_string($value) && ($texts[] = $value);
         });
 
-        expect(array_keys($fields))->toBe(['engine', 'loginUri', 'database', 'apiUrl', 'apiKey', 'grid', 'helpersUrl', 'adminLevel', 'sendMail'])
+        expect(array_keys($fields))->toBe(['engine', 'loginUri', 'database', 'apiUrl', 'apiKey', 'grid', 'helpersUrl', 'loginPage', 'adminLevel', 'sendMail'])
+            // Where a visitor signs in: a page of the site, chosen by the site's own chooser; none chosen, the page of its profiles
+            ->and($fields['loginPage'])->toBe(['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'])
             ->and(array_column($form['groups'], 'name'))->toBe(['connection', 'helpers', 'avatars'])
             ->and($fields['engine'])->toMatchArray(['type' => 'select', 'widget' => 'radio', 'group' => 'connection', 'options' => ['bundled' => 'site_engine_bundled', 'remote' => 'site_engine_remote']])
             ->and($fields['engine']['optionDescriptions'])->toBe(['bundled' => 'site_engine_bundled_help', 'remote' => 'site_engine_remote_help'])

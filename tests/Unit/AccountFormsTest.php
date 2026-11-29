@@ -85,8 +85,8 @@ describe('The forms of an account', function () {
 
     test('says every text by a key of the catalog, the ones the sites have today', function () {
         $keys = [];
-        // The codes of the problems kept quiet are no texts
-        $forms = array_map(static fn(array $form): array => array_diff_key($form, ['quiet' => 1]), Account::document());
+        // The codes of the problems kept quiet, and whom a form is for, are no texts
+        $forms = array_map(static fn(array $form): array => array_diff_key($form, ['quiet' => 1, 'for' => 1]), Account::document());
         array_walk_recursive($forms, static function ($value, $key) use (&$keys): void {
             is_string($value) && !in_array($key, ['name', 'type', 'operation', 'method', 'path', 'pattern', 'autocomplete', 'confirms', 'site', 'from', 'form', 'widget', 'value', 'label', 'picture', 'empty'], true) && ($keys[] = $value);
             in_array($key, ['label', 'empty'], true) && is_string($value) && !in_array($value, ['label'], true) && ($keys[] = $value);
@@ -95,5 +95,25 @@ describe('The forms of an account', function () {
         expect(array_values(array_diff(array_unique($keys), array_keys(Catalog::MESSAGES))))->toBe([])
             // No new text: nothing to translate
             ->and(array_values(array_intersect(Catalog::PENDING, array_unique($keys))))->toBe(['registered_not_sent']);
+    });
+
+    test('each say the forms their page leads to: one form a page, the others a link away', function () {
+        $forms = Account::document();
+        $names = array_keys($forms);
+
+        expect($forms['signIn']['links'])->toBe([['form' => 'register', 'label' => 'register', 'open' => true], ['form' => 'forgot', 'label' => 'forgot_title']])
+            // The registration: never for someone who has an avatar; who is not signed in is led to the sign-in
+            ->and($forms['register']['for'])->toBe('no-avatar')
+            ->and($forms['register']['links'])->toBe([['form' => 'signIn', 'label' => 'log_in', 'intro' => 'have_avatar', 'guest' => true]])
+            ->and($forms['forgot']['links'])->toBe([['form' => 'signIn', 'label' => 'log_in']])
+            ->and($forms['reset']['links'])->toBe([['form' => 'forgot', 'label' => 'forgot_title']])
+            ->and($forms['confirm'])->not->toHaveKey('links');
+        foreach ($forms as $form) {
+            foreach ($form['links'] ?? [] as $link) {
+                // A link leads to a form there is, and says it with texts of the catalog
+                expect($names)->toContain($link['form'])
+                    ->and(Catalog::MESSAGES)->toHaveKeys(array_values(array_intersect_key($link, ['label' => 1, 'intro' => 1])));
+            }
+        }
     });
 });

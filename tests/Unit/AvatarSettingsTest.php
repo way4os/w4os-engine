@@ -42,7 +42,7 @@ describe('The settings of the avatars', function () {
         $form = GridSettings::form('avatars');
         $fields = array_column($form['fields'], null, 'name');
 
-        expect(array_keys($fields))->toBe(['registration', 'allowMultipleAvatars', 'reservedNames'])
+        expect(array_keys($fields))->toBe(['registration', 'registerPage', 'allowMultipleAvatars', 'reservedNames'])
             ->and($fields['allowMultipleAvatars'])->toMatchArray(['type' => 'boolean', 'default' => true, 'label' => 'setting_allow_multiple_avatars'])
             ->and($fields['reservedNames'])->toMatchArray(['type' => 'string', 'multiple' => true, 'default' => ['Default', 'Test', 'Admin'], 'label' => 'setting_reserved_names'])
             ->and(Catalog::MESSAGES[$form['title']])->toBe('Avatar Settings')
@@ -127,5 +127,42 @@ describe('The registration of the grid', function () {
             // Written with the constant of the site, as the engine writes its addresses
             ->and(trim((string) $reopened, '"'))->toBe('${Const|WebURL}/join')
             ->and(trim((string) $register(), '"'))->toBe('${Const|WebURL}/register');
+    });
+});
+
+describe('The registration page of the grid', function () {
+    test('is set with the avatars, as a page of the site or a custom URL, while the grid takes new avatars; empty, the site shows it where its profiles are', function () {
+        $field = array_column(GridSettings::form('avatars')['fields'], null, 'name')['registerPage'];
+
+        expect($field)->toMatchArray(['type' => 'web-address', 'label' => 'setting_register', 'ways' => ['page' => 'web_address_page', 'url' => 'web_address_url'], 'condition' => ['registration' => ['open']]])
+            // The helpers have no registration page
+            ->and($field)->not->toHaveKey('helpersPath')
+            ->and($field['description'])->toBe(['setting_register_help', 'setting_register_default'])
+            ->and(Catalog::MESSAGES['setting_register'])->toBe('Registration page');
+    });
+
+    test('is read with its way and written by it; closing the registration takes it off, opening it with a page gives that page', function () {
+        $machine = new W4OS\Engine\Testing\Machine();
+        $robust = $machine->grid . '/Robust.HG.ini';
+        $machine->write($robust, str_replace("[Const]\n", "[Const]\n    WebURL = \"https://play.example.org\"\n", (string) file_get_contents($robust)));
+        $settings = static fn(): GridSettings => new GridSettings(W4OS\Engine\Models\Grid::find($machine->environment, 'demo'));
+        $register = static fn(): ?string => W4OS\Engine\Config\ConfigReader::load($robust, expand: false)['GridInfoService']['register'] ?? null;
+
+        $none = $settings()->read('avatars')['registerPage'];
+        $page = $settings()->write('avatars', ['registerPage' => ['way' => 'page', 'url' => 'https://play.example.org/profile']])['registerPage'];
+        $written = $register();
+        $elsewhere = $settings()->write('avatars', ['registerPage' => ['way' => 'url', 'url' => 'https://other.example.org/join']])['registerPage'];
+        $settings()->write('avatars', ['registration' => 'closed']);
+        $closed = [$register(), $settings()->read('avatars')['registerPage']['way']];
+        $settings()->write('avatars', ['registration' => 'open', 'registerPage' => ['way' => 'page', 'url' => 'https://play.example.org/welcome-in']]);
+
+        expect($none)->toBe(['way' => '', 'url' => '', 'path' => '', 'base' => ''])
+            ->and($page)->toBe(['way' => 'page', 'url' => 'https://play.example.org/profile', 'path' => '', 'base' => ''])
+            ->and($written)->toBe('${Const|WebURL}/profile')
+            ->and($elsewhere)->toBe(['way' => 'url', 'url' => 'https://other.example.org/join', 'path' => '', 'base' => ''])
+            ->and($closed)->toBe([null, ''])
+            ->and($register())->toBe('${Const|WebURL}/welcome-in')
+            // The helpers have no registration page to provide
+            ->and(fn () => $settings()->write('avatars', ['registerPage' => ['way' => 'helpers']]))->toThrow(W4OS\Engine\Exceptions\InvalidValue::class);
     });
 });

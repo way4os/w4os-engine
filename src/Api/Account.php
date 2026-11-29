@@ -22,6 +22,10 @@ use W4OS\Engine\Models\Avatar;
  * - `from` (`query`): the value comes with the address of the page (the token of a link), never typed (`missing`, the text
  *   when the page is opened without it);
  * - `sends.link` (`form`): the address of the page of the site that shows that form, `{token}` in it;
+ * - `links`: the other forms its page leads to, each by its name (`form`: the site puts the address of the page that shows
+ *   it), the key of its text (`label`) and of what is said before it (`intro`); `guest` for one shown only when nobody is
+ *   signed in, `open` for one shown only while the grid takes new avatars. A page shows one form, never two;
+ * - `for` (`no-avatar`): the form is never shown to someone who has an avatar;
  * - `quiet`: the codes of the problems of the operation the visitor is never told (a forgotten password asked for a name
  *   nobody has): the site says what it says when the operation is done.
  */
@@ -57,6 +61,9 @@ final class Account
                 // The email is confirmed before the avatar is made: the link of the mail leads to the confirmation
                 'sends' => ['confirmEmail' => true, 'link' => ['form' => 'confirm']],
                 'done' => ['made' => 'registered', 'confirm' => 'registered_confirm', 'notSent' => 'registered_not_sent', 'test' => 'registered_test'],
+                // Never shown to someone who has an avatar; who is not signed in is led to the sign-in
+                'for' => 'no-avatar',
+                'links' => [['form' => 'signIn', 'label' => 'log_in', 'intro' => 'have_avatar', 'guest' => true]],
             ],
             'signIn' => self::operation('signIn') + [
                 'title' => 'login_title',
@@ -66,6 +73,8 @@ final class Account
                 ],
                 'submit' => 'log_in',
                 'failed' => 'sign_in_failed',
+                // The registration while the grid takes new avatars, and the forgotten password
+                'links' => [['form' => 'register', 'label' => 'register', 'open' => true], ['form' => 'forgot', 'label' => 'forgot_title']],
             ],
             'forgot' => self::operation('requestPasswordReset') + [
                 'title' => 'forgot_title',
@@ -76,6 +85,7 @@ final class Account
                 // The same whether an avatar has this name or this email, or none
                 'done' => ['sent' => 'forgot_sent', 'test' => 'forgot_test'],
                 'quiet' => ['not-found'],
+                'links' => [['form' => 'signIn', 'label' => 'log_in']],
             ],
             'reset' => self::operation('resetPassword') + [
                 'title' => 'reset_title',
@@ -83,6 +93,8 @@ final class Account
                 'fields' => [$token('reset_no_token'), $password('new_password'), $again],
                 'submit' => 'reset_button',
                 'done' => ['done' => 'reset_done'],
+                // Where to ask for a link, for a page opened without one
+                'links' => [['form' => 'forgot', 'label' => 'forgot_title']],
             ],
             // The link of a mail: its token alone, nothing typed; and the way to get another link
             'confirm' => self::operation('confirmEmail') + [

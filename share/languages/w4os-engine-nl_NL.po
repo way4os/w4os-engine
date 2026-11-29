@@ -3101,6 +3101,20 @@ msgctxt "setting_register_help"
 msgid "Link to the registration of an avatar."
 msgstr "Link naar de registratie van een avatar."
 
+msgctxt "setting_register_default"
+msgid "Left empty, the site shows the registration where its profiles are."
+msgstr ""
+
+msgctxt "site_login_page"
+msgid "Login page"
+msgstr ""
+
+msgctxt "site_login_page_help"
+msgid ""
+"The page of the site where a visitor signs in. Left empty, the page of the "
+"profiles."
+msgstr ""
+
 msgctxt "setting_help"
 msgid "Help"
 msgstr "Hulp"

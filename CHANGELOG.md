@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- new (account): the registration page of the grid is a setting of the avatars, in two ways (a page of the site, a custom URL); the login page a setting of the site
+- new (account): each account form says the forms its page leads to (links), the registration that it is never for someone who has an avatar
 - fix (diagnostics): a check asks the grid now what it says (get_grid_info), so a config changed since Robust started shows as a difference
 - new (admin): the notices every admin page shows (x-admin.notices, GET /grids/{grid}/notices): the grid to restart when get_grid_info differs from its config
 - change (splash): the splash page has its page of settings under Services; the helpers serve it at /helpers/splash by default

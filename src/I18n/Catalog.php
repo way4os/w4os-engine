@@ -60,6 +60,8 @@ final class Catalog
         'web_address_helpers', 'web_profile_tags_help',
         // What a manager is told on every page of an admin
         'notice_grid_info_differs',
+        // The pages of an account
+        'setting_register_default', 'site_login_page', 'site_login_page_help',
         // The splash page
         'settings_splash', 'setting_splash_blocks', 'setting_splash_blocks_help', 'splash_block_logo',
         // The names of the blocks of a site, as an editor lists them
@@ -871,6 +873,9 @@ final class Catalog
         'registration_open' => 'Open',
         'registration_closed' => 'Closed',
         'setting_register_help' => 'Link to the registration of an avatar.',
+        'setting_register_default' => 'Left empty, the site shows the registration where its profiles are.',
+        'site_login_page' => 'Login page',
+        'site_login_page_help' => 'The page of the site where a visitor signs in. Left empty, the page of the profiles.',
         'setting_help' => 'Help',
         'setting_help_help' => 'Link to a help page on your website.',
         'setting_password' => 'Password recovery',

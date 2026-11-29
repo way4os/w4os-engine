@@ -86,7 +86,7 @@ final class GridSettings
      * The settings that are the address of a page of the grid for people (a page of SitePages), set in three ways: a page of the
      * site, the helpers and a path under their base, the whole address of another server (`web-address`).
      */
-    private const WEB_PAGES = ['webProfileUrl' => 'profile', 'welcomePage' => 'welcome', 'webSearchUrl' => 'search'];
+    private const WEB_PAGES = ['webProfileUrl' => 'profile', 'welcomePage' => 'welcome', 'webSearchUrl' => 'search', 'registerPage' => 'register'];
 
     /** The label of each way of the address of a page. */
     private const WAYS = ['page' => 'web_address_page', 'helpers' => 'web_address_helpers', 'url' => 'web_address_url'];
@@ -114,6 +114,7 @@ final class GridSettings
         'economy' => ['economyModule', 'currencySymbol', 'moneyDatabase', 'moneyBanker', 'gloebitEnvironment', 'gloebitKey', 'gloebitSecret', 'gloebitOwnerName', 'gloebitOwnerEmail', 'gloebitDatabase', 'currencyRate', 'moneyScriptKey', 'podexMessage', 'podexUrl'],
         'search' => ['searchDatabase', 'webSearchUrl', 'eventsUrl'],
         'splash' => ['welcomePage', 'splashBlocks'],
+        'avatars' => ['registration', 'registerPage', 'allowMultipleAvatars', 'reservedNames'],
         'map' => ['mapImageModule', 'textureOnMapTile', 'drawPrimOnMapTile', 'texturePrims', 'renderMeshes', 'maptileRefresh'],
         'grid' => ['loginUri', 'gridName', 'gridNick', 'welcomeMessage', 'gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort', 'assetServerUri', 'profileServiceUrl', 'webProfileUrl', 'excludeFromStats', 'linkFormatBrowser', 'linkFormatViewer'],
     ];
@@ -123,6 +124,8 @@ final class GridSettings
      * what it requires, when it is shown), and the notes it shows (`note`: a text, no value), by page and field.
      */
     private const SHOWN_AS = [
+        // The registration page, while the grid takes new avatars: empty, the site shows the registration where its profiles are
+        'avatars' => ['registerPage' => ['condition' => ['registration' => ['open']], 'description' => ['setting_register_help', 'setting_register_default']]],
         // What the splash page is is said by its page
         'splash' => ['welcomePage' => ['description' => []]],
         'grid' => [
@@ -259,7 +262,9 @@ final class GridSettings
         $page = self::WEB_PAGES[$field['name']];
         $suffix = SitePages::PAGES[$page]['suffix'] ?? null;
 
-        return ['type' => 'web-address', 'ways' => array_intersect_key(self::WAYS, array_flip(SitePages::ways($page))), 'helpersPath' => SitePages::helpersPath($page)]
+        // A page the helpers have none of (the registration) has no path of theirs
+        return ['type' => 'web-address', 'ways' => array_intersect_key(self::WAYS, array_flip(SitePages::ways($page)))]
+            + (SitePages::helpersPath($page) === '' ? [] : ['helpersPath' => SitePages::helpersPath($page)])
             + ($suffix === null ? [] : ['suffix' => $suffix, 'tags' => [$suffix]]) + $field;
     }
 
@@ -546,9 +551,11 @@ final class GridSettings
             in_array($values['registration'], ['open', 'closed'], true) || throw InvalidValue::because('invalid-request', "registration is 'open' or 'closed'");
             $kept = trim((string) $this->config()->find('Avatars', 'RegisterPage'), " \t\"");
             $site = trim(ConfigReader::replaceConstants((string) $this->config()->find('Const', 'WebURL'), $this->config()->section('Const')), " \t\"/");
+            // Open again with a page given in the same change: that one
+            $given = trim((string) ($values['registerPage'] ?? ''));
             $values['registerPage'] = $values['registration'] === 'closed'
                 ? ''
-                : ($kept !== '' ? $kept : ($site !== '' && !str_contains($site, '${') ? "$site/register" : ''));
+                : ($given !== '' ? $given : ($kept !== '' ? $kept : ($site !== '' && !str_contains($site, '${') ? "$site/register" : '')));
             $values['registerPageKept'] = $values['registration'] === 'closed' ? trim((string) $this->config()->find('GridInfoService', 'register'), " \t\"") : '';
             $entries['registerPage'] = Settings::named('registerPage');
             $entries['registerPageKept'] = Settings::named('registerPageKept');
