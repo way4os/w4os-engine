@@ -116,7 +116,7 @@ describe('What a grid has, and what an operation needs', function () {
 
         expect($read->status)->toBe(200)
             // Read in the config the site gives
-            ->and($read->document['data']['attributes']['assetsUrl'])->toBe('https://assets.example.org/a')
+            ->and($read->document['data']['attributes']['assetsUrl']['url'])->toBe('https://assets.example.org/a')
             ->and([$write->status, $write->document['code'] ?? null, $repair->status, $repair->document['code'] ?? null])
             ->toBe([503, 'channel-unavailable', 503, 'channel-unavailable'])
             ->and($write->document['detail'])->toContain('no files')

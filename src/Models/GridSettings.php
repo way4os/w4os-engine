@@ -71,15 +71,17 @@ final class GridSettings
      * helpers it is), its label and help, the block a page of the site shows when the site handles it, and whether the address is
      * a prefix (`prefix`: the economy, currency.php and landtool.php fixed under it), what the path is under (`base`: the site, or
      * the helpers for what the viewers and the simulators call) and the setting that keeps the address of another server
-     * (`external`), so that it is not lost when Provide is switched.
+     * (`external`), so that it is not lost when Provide is switched. `ways`: the address is given as the one of a page for
+     * people is (a `web-address` field in place of Provide and its path: the destination guide, the web assets): the helpers at a
+     * path under their base, a page of the site where it has one, the whole address of another server.
      */
     private const PROVIDE = [
         'economy' => ['setting' => 'economyUrl', 'service' => 'currency', 'label' => 'provide_economy', 'prefix' => true, 'url' => 'economy_helper_uri', 'help' => ['economy_helper_uri_help']],
         'search' => ['setting' => 'searchUrl', 'service' => 'query', 'base' => 'helpers', 'external' => 'searchExternalUrl', 'label' => 'provide_search', 'after' => 'searchDatabase', 'url' => 'search_engine_url', 'help' => ['search_url_help_viewer', 'search_url_help_one']],
-        'guide' => ['setting' => 'destinationGuide', 'service' => 'guide', 'label' => 'provide_guide', 'block' => 'destination_guide', 'after' => 'guideSource', 'url' => 'guide_url'],
+        'guide' => ['setting' => 'destinationGuide', 'service' => 'guide', 'label' => 'provide_guide', 'block' => 'destination_guide', 'after' => 'guideSource', 'url' => 'guide_url', 'ways' => ['helpers', 'page', 'url']],
         'offline' => ['setting' => 'offlineMessageUrl', 'service' => 'offline', 'base' => 'helpers', 'label' => 'provide_offline', 'after' => 'offlineModule', 'url' => 'offline_helper', 'help' => ['offline_helper_help']],
         // A tool of its own, not a page of the site: anywhere under the site, routed apart to the engine
-        'assets' => ['setting' => 'assetsUrl', 'service' => 'assets', 'label' => 'provide_assets', 'url' => 'assets_url', 'help' => ['assets_path_help'], 'urlHelp' => ['assets_external_help'], 'example' => 'https://example.org/assets', 'required' => true],
+        'assets' => ['setting' => 'assetsUrl', 'service' => 'assets', 'label' => 'provide_assets', 'url' => 'assets_url', 'help' => ['assets_path_help'], 'urlHelp' => ['assets_external_help'], 'example' => 'https://example.org/assets', 'required' => true, 'ways' => ['helpers', 'url']],
     ];
 
     /**
@@ -310,7 +312,7 @@ final class GridSettings
 
     /**
      * The settings of a page, as the grid says them, else their defaults; a secret masked. The address of a page for people is its
-     * way, its address and its path (SitePages::way()).
+     * way, its address and its path (SitePages::way()); so is the one of a service given in ways (serviceWay()).
      *
      * @return array<string,mixed>
      */
@@ -319,6 +321,11 @@ final class GridSettings
         $values = $this->values($page, $provide);
         foreach (self::WEB_PAGES as $name => $sitePage) {
             array_key_exists($name, $values) && ($values[$name] = SitePages::way($this->grid, $sitePage, is_string($values[$name]) ? $values[$name] : null));
+        }
+        // The address of a service given in ways: its way, its address and its path, as the one of a page
+        if ($provide && isset(self::PROVIDE[$page]['ways'])) {
+            $setting = self::PROVIDE[$page]['setting'];
+            $values[$setting] = $this->serviceWay($page, is_string($values[$setting] ?? null) ? $values[$setting] : null);
         }
 
         return $values;
@@ -529,6 +536,15 @@ final class GridSettings
     /** @return array<string,mixed> see write() */
     private function written(string $page, array $values): array
     {
+        // The address of a service given in ways: the one its way gives; what is read of one the grid has none of, sent back, is
+        // no change
+        if (isset(self::PROVIDE[$page]['ways']) && is_array($values[$setting = self::PROVIDE[$page]['setting']] ?? null)) {
+            if ((string) ($values[$setting]['way'] ?? '') === '' && trim((string) ($values[$setting]['url'] ?? '')) === '') {
+                unset($values[$setting]);
+            } else {
+                $values[$setting] = $this->serviceAddress($page, $values[$setting]);
+            }
+        }
         // The address of a page for people, from the way it is given in
         foreach (self::WEB_PAGES as $name => $sitePage) {
             array_key_exists($name, $values) && $values[$name] !== null && ($values[$name] = SitePages::address($this->grid, $sitePage, $values[$name]));
@@ -981,6 +997,9 @@ final class GridSettings
     private static function provided(string $page, array $fields): array
     {
         $provide = self::PROVIDE[$page];
+        if (isset($provide['ways'])) {
+            return self::providedInWays($page, $fields);
+        }
         $on = ['provide' => [true]];
         $shownAs = self::SHOWN_AS[$page] ?? [];
         $words = ['label' => $provide['url']] + (isset($provide['help']) ? ['description' => $provide['help']] : []);
@@ -1034,6 +1053,96 @@ final class GridSettings
                 + (isset($provide['description']) ? ['description' => $provide['description']] : []),
             ...$others,
         ];
+    }
+
+    /**
+     * The fields of a page of a service whose address is given in ways (PROVIDE `ways`): the address first, a `web-address` field
+     * under the name of its setting, the helpers first and the way a form offers; then the others, shown while the grid serves it
+     * itself (its helpers, a page of its site), not for the address of another server.
+     *
+     * @param list<array<string,mixed>> $fields
+     * @return list<array<string,mixed>>
+     */
+    private static function providedInWays(string $page, array $fields): array
+    {
+        $provide = self::PROVIDE[$page];
+        $shownAs = self::SHOWN_AS[$page] ?? [];
+        $on = [$provide['setting'] . '.way' => array_values(array_diff($provide['ways'], ['url']))];
+        $address = [];
+        $others = [];
+        foreach ($fields as $field) {
+            if ($field['name'] === $provide['setting']) {
+                $address[] = ['type' => 'web-address', 'ways' => array_intersect_key(array_replace(array_flip($provide['ways']), self::WAYS), array_flip($provide['ways'])),
+                    'helpersPath' => self::servicePath($page), 'defaultWay' => 'helpers', 'label' => $provide['url']]
+                    + (isset($provide['help']) ? ['description' => $provide['help']] : []) + array_diff_key($field, ['description' => 1]);
+
+                continue;
+            }
+            $more = array_diff_key($shownAs[$field['name']] ?? [], ['condition' => 1, 'always' => 1]);
+            $condition = ($shownAs[$field['name']]['condition'] ?? []) + ($field['condition'] ?? []);
+            $shown = ($shownAs[$field['name']]['always'] ?? false) ? $condition : $on + $condition;
+            $others[] = ($shown === [] ? [] : ['condition' => $shown]) + $more + $field;
+        }
+        $order = array_flip(self::ORDER[$page] ?? []);
+        usort($others, static fn(array $one, array $two): int => ($order[$one['name']] ?? PHP_INT_MAX) <=> ($order[$two['name']] ?? PHP_INT_MAX));
+
+        return [...$address, ...$others];
+    }
+
+    /** The path the helpers serve the service of a page at, under their base (`guide`, `assets`). */
+    private static function servicePath(string $page): string
+    {
+        return (string) (Service::defaultPage(self::PROVIDE[$page]['service']) ?? self::PROVIDE[$page]['service']);
+    }
+
+    /**
+     * The address of a service given in ways, as whoever sets it reads it (as SitePages::way() for a page): its `way` (`helpers`
+     * under their base, `page` elsewhere on the site of the grid where the service has a page, `url` on another server; empty
+     * when the grid has none), its `url`, its `path` under the base of the helpers, and that `base`.
+     *
+     * @return array{way:string,url:string,path:string,base:string}
+     */
+    private function serviceWay(string $page, ?string $url): array
+    {
+        $url = trim((string) $url);
+        $path = self::servicePath($page);
+        $helpers = $this->grid->helpersUrl();
+        $base = $helpers === null ? '' : rtrim($helpers, '/') . '/';
+        if ($url === '') {
+            return ['way' => '', 'url' => '', 'path' => $path, 'base' => $base];
+        }
+        if ($base !== '' && \W4OS\Engine\Provisioning\Web\Services::isUnder($url, $base) && rtrim($url, '/') . '/' !== $base) {
+            return ['way' => 'helpers', 'url' => $url, 'path' => ltrim(substr($url, strlen($base) - 1), '/'), 'base' => $base];
+        }
+        $site = $this->grid->site();
+        $onSite = in_array('page', self::PROVIDE[$page]['ways'], true) && $site !== null && \W4OS\Engine\Provisioning\Web\Services::isUnder($url, $site);
+
+        return ['way' => $onSite ? 'page' : 'url', 'url' => $url, 'path' => $path, 'base' => $base];
+    }
+
+    /**
+     * The address a way gives a service (serviceWay()): the helpers and a `path` under their base (theirs for the service without
+     * one), a page of the site or another server and its `url`.
+     *
+     * @param array<string,mixed> $given
+     * @throws InvalidValue for a way that is not one of the service, a path that is not one, a grid without helpers, no address
+     */
+    private function serviceAddress(string $page, array $given): string
+    {
+        $ways = self::PROVIDE[$page]['ways'];
+        $way = (string) ($given['way'] ?? '') ?: 'url';
+        in_array($way, $ways, true) || throw InvalidValue::because('invalid-request', "'$way' is not a way to give the address of $page: " . implode(', ', $ways));
+        if ($way === 'helpers') {
+            $base = $this->grid->helpersUrl() ?? throw InvalidValue::because('invalid-request', "the grid has no helpers to provide $page.\nGive the whole address of the service");
+            $path = trim((string) ($given['path'] ?? ''), "/ \t") ?: self::servicePath($page);
+            preg_match('#^[^\s"<>:]+$#', $path) === 1 || throw InvalidValue::because('invalid-request', "'$path' is not a path under the helpers");
+
+            return rtrim($base, '/') . '/' . $path;
+        }
+        $url = trim((string) ($given['url'] ?? ''));
+        $url !== '' || throw InvalidValue::because('invalid-request', "the address of $page is needed: the one of " . ($way === 'page' ? 'a page of the site' : 'another server'));
+
+        return $url;
     }
 
     /**

@@ -36,9 +36,9 @@ describe('The pages of the services, as w4os-wp', function () {
     test('have its fields in its order', function () {
         expect(page_fields('economy'))->toBe(['provide', 'path', 'economyUrl', 'economyModule', 'moneyServerWarning', 'currencySymbol', 'moneyDatabase', 'moneyBanker', 'gloebitEnvironment', 'gloebitKey', 'gloebitSecret', 'gloebitOwnerName', 'gloebitOwnerEmail', 'gloebitDatabase', 'currencyRate', 'gloebitConfiguration', 'moneyScriptKey', 'podexMessage', 'podexUrl'])
             ->and(page_fields('search'))->toBe(['provide', 'searchDatabase', 'path', 'searchExternalUrl', 'registerPath', 'include2do', 'registers', 'webSearchUrl', 'eventsUrl'])
-            ->and(page_fields('guide'))->toBe(['provide', 'guideSource', 'path', 'destinationGuide'])
+            ->and(page_fields('guide'))->toBe(['destinationGuide', 'guideSource'])
             ->and(page_fields('offline'))->toBe(['provide', 'offlineModule', 'path', 'offlineDatabase', 'mailSender'])
-            ->and(page_fields('assets'))->toBe(['provide', 'path', 'assetsUrl']);
+            ->and(page_fields('assets'))->toBe(['assetsUrl']);
     });
 
     test('in its words: the labels, the help in points, the sidebar as the help of the page', function () {
@@ -47,7 +47,7 @@ describe('The pages of the services, as w4os-wp', function () {
         $guide = page_field('guide');
         $offline = page_field('offline');
 
-        expect(english([$economy['path']['label'], $economy['moneyScriptKey']['label'], $economy['gloebitConfiguration']['label'], $search['path']['label'], $search['registerPath']['label'], $guide['path']['label'], $offline['path']['label']]))
+        expect(english([$economy['path']['label'], $economy['moneyScriptKey']['label'], $economy['gloebitConfiguration']['label'], $search['path']['label'], $search['registerPath']['label'], $guide['destinationGuide']['label'], $offline['path']['label']]))
             ->toBe(['Economy Helper URI', 'Money Script Access Key', 'Gloebit Configuration', 'Search Engine URL', 'Search Register URL', 'Destinations Guide URL', 'Offline Messages Helper'])
             ->and(english($economy['path']['description']))->toBe(['The URL must be set in Robust configuration.'])
             ->and(english($search['path']['description'])[0])->toBe('URL of the search engine used by the viewer to provide search results (without arguments).')
@@ -85,7 +85,9 @@ describe('The pages of the services, as w4os-wp', function () {
             ->and($search['webSearchUrl'])->not->toHaveKey('condition')
             ->and($search['webSearchUrl']['example'])->toBe('https://2do.directory/charm/search')
             ->and($search['eventsUrl']['condition'])->toBe(['provide' => [true]])
-            ->and(page_field('assets')['assetsUrl'])->toMatchArray(['required' => true, 'condition' => ['provide' => [false]]]);
+            // The web assets: their address in ways, the helpers offered first; nothing to require, the helpers have them
+            ->and(page_field('assets')['assetsUrl'])->toMatchArray(['type' => 'web-address', 'defaultWay' => 'helpers', 'example' => 'https://example.org/assets'])
+            ->and(page_field('assets')['assetsUrl'])->not->toHaveKey('condition');
     });
 });
 

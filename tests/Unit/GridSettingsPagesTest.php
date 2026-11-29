@@ -44,9 +44,9 @@ describe('The settings pages of the services', function () {
                 // In the order of w4os-wp (GridSettingsW4osTest)
                 ['provide', 'path', 'economyUrl', 'economyModule', 'moneyServerWarning', 'currencySymbol', 'moneyDatabase', 'moneyBanker', 'gloebitEnvironment', 'gloebitKey', 'gloebitSecret', 'gloebitOwnerName', 'gloebitOwnerEmail', 'gloebitDatabase', 'currencyRate', 'gloebitConfiguration', 'moneyScriptKey', 'podexMessage', 'podexUrl'],
                 ['provide', 'searchDatabase', 'path', 'searchExternalUrl', 'registerPath', 'include2do', 'registers', 'webSearchUrl', 'eventsUrl'],
-                ['provide', 'guideSource', 'path', 'destinationGuide'],
+                ['destinationGuide', 'guideSource'],
                 ['provide', 'offlineModule', 'path', 'offlineDatabase', 'mailSender'],
-                ['provide', 'path', 'assetsUrl'],
+                ['assetsUrl'],
             ])
             ->and(array_map(static fn(array $field): ?string => $en($field['label']), GridSettings::form('economy')['fields']))
             ->toBe(['Provide Economy Helper', 'Economy Helper URI', 'Economy Helper URI', 'Economy Module', 'Security', 'Currency Symbol', 'Economy Database', 'Banker Avatar', 'Gloebit Environment', 'Gloebit App Key', 'Gloebit App Secret', 'Banker Name', 'Banker Email', 'Economy Database', 'Currency Conversion Rate', 'Gloebit Configuration', 'Money Script Access Key', 'Podex Redirect Message', 'Exchange Teleport URL'])

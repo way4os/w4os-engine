@@ -45,14 +45,16 @@ describe('A settings page of a service of the helpers', function () {
         $offline = array_column(GridSettings::form('offline')['fields'], null, 'name');
         expect(GridSettings::form('offline')['fields'][0])->toMatchArray(['name' => 'provide', 'type' => 'boolean', 'widget' => 'switch', 'default' => true])
             ->and($offline['path']['condition'])->toBe(['provide' => [true], 'offlineModule' => ['OfflineMessageModule']]);
+        // The guide and the web assets: their address in ways, no Provide (ProvideAddressesTest)
+        $pages = ['economy', 'search', 'offline'];
         foreach (array_diff($pages, ['offline']) as $page) {
             [$provide, $path, $url] = $first($page);
             expect($provide)->toMatchArray(['name' => 'provide', 'type' => 'boolean', 'widget' => 'switch'])
-                ->and($path)->toMatchArray(['name' => 'path', 'type' => 'path', 'base' => in_array($page, ['economy', 'guide', 'assets'], true) ? 'site' : 'helpers', 'condition' => ['provide' => [true]]])
+                ->and($path)->toMatchArray(['name' => 'path', 'type' => 'path', 'base' => $page === 'economy' ? 'site' : 'helpers', 'condition' => ['provide' => [true]]])
                 ->and($url['condition']['provide'])->toBe([false]);
         }
         expect(array_map(static fn(string $page): string => Catalog::MESSAGES[$first($page)[0]['label']], $pages))
-            ->toBe(['Provide Economy Helper', 'Provide Search', 'Provide Destinations Guide Service', 'Provide Offline Messages Service', 'Provide Web Assets Server'])
+            ->toBe(['Provide Economy Helper', 'Provide Search', 'Provide Offline Messages Service'])
             ->and(Catalog::messages('fr_FR')[$first('economy')[0]['label']])->toBe("Fournir le helper d'économie")
             // What the helpers need is asked only when they provide it, the rest hidden when they do not
             ->and($economy['currencyRate']['condition'])->toMatchArray(['provide' => [true]])

@@ -14,9 +14,10 @@ describe('The address of the web assets', function () {
         $default = $router->get('/grids/demo/settings/assets')->document;
         $moved = address_patch($router, 'assets', ['provide' => true, 'path' => 'assets/']);
 
-        expect(provided_fields('assets')['path']['base'])->toBe('site')
+        // Its address in ways (ProvideAddressesTest); a path given as before is still taken
+        expect(provided_fields('assets'))->not->toHaveKey('path')
             // Its help says the engine answers wherever the path is
-            ->and(provided_fields('assets')['path']['description'])->toBe(['assets_path_help'])
+            ->and(provided_fields('assets')['assetsUrl']['description'])->toBe(['assets_path_help'])
             ->and(W4OS\Engine\I18n\Catalog::MESSAGES['assets_path_help'])->toBe('Any path under the site: the engine serves the pictures there, whatever the helpers.')
             ->and($default['data']['attributes']['path'])->toBe('helpers/assets')
             ->and($moved->status)->toBe(200)

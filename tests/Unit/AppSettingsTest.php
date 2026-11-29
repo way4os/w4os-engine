@@ -54,7 +54,7 @@ describe('The settings an application keeps', function () {
 
         expect([$write->status, $key->status])->toBe([200, 200])
             ->and($kept->all())->toBe(['Helpers' => ['AssetsURL' => 'https://assets.example.org/a'], 'MoneyServer' => ['MoneyScriptAccessKey' => 'k3y']])
-            ->and($read->document['data']['attributes']['assetsUrl'])->toBe('https://assets.example.org/a')
+            ->and($read->document['data']['attributes']['assetsUrl']['url'])->toBe('https://assets.example.org/a')
             ->and($key->document['data']['attributes']['moneyScriptKey'])->toBe(W4OS\Engine\Config\Settings::MASK)
             ->and([...glob("$site/*.ini"), ...glob("$site/*/*.ini"), ...glob("$site/*/*/*.ini")])->toBe([]);
     });
