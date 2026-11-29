@@ -16,8 +16,10 @@ namespace W4OS\Engine\Api;
  * children show (a submenu, tabs, a list of choices) is the client's own. A part is one thing the contract has, by its kind
  * (KINDS): the dashboard (its `notices` and its `cards`, CARDS, the same for every client); a list (`type`: the list of that type, its `x-list`); the form of a group of settings (`group`: its
  * `x-form` of /grids/{grid}/settings/<group>; `sections`: these sections of it only, in this order); a section of the settings
- * of the site (`section`: the fields of that group of `site`); the health report; the shortcodes. The labels are keys of the
- * catalog. Who may see a part is said by what it shows (`x-access` of its operation, `x-site` for the site's own).
+ * of the site (`section`: the fields of that group of `site`); the health report; the shortcodes. A part of settings may have a
+ * `label`: the name of its section on that page, in place of the one its form gives it, where a page shows the sections of
+ * several forms under one name (the settings of the avatars: the grid's are Grid, the site's are Site). The labels are keys
+ * of the catalog. Who may see a part is said by what it shows (`x-access` of its operation, `x-site` for the site's own).
  *
  * The layout is the one of the Grav plugin, with what was set right for every client: the Robust of the grid with the connection,
  * the address of the helpers with the services, all that is set about the avatars with the avatars.
@@ -71,7 +73,7 @@ final class Admin
         ['name' => 'avatars', 'label' => 'manage_title', 'parts' => [['kind' => 'list', 'type' => 'avatars']], 'children' => [
             ['name' => 'models', 'label' => 'settings_models', 'parts' => [['kind' => 'settings', 'group' => 'models']]],
             ['name' => 'posts', 'label' => 'flux_menu', 'parts' => [['kind' => 'list', 'type' => 'posts']]],
-            ['name' => 'settings', 'label' => 'admin_settings', 'parts' => [['kind' => 'settings', 'group' => 'avatars'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']], ['kind' => 'site', 'section' => 'avatars']]],
+            ['name' => 'settings', 'label' => 'admin_settings', 'parts' => [['kind' => 'settings', 'group' => 'avatars'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars'], 'label' => 'settings_menu_grid'], ['kind' => 'site', 'section' => 'avatars', 'label' => 'admin_site']]],
         ]],
         // The services: the address of the helpers and the services of the grid first, then each service of the helpers
         ['name' => 'services', 'label' => 'group_services', 'children' => [

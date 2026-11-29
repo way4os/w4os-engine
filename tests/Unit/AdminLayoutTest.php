@@ -71,7 +71,9 @@ describe('The admin of a site', function () {
             // The address of the helpers with the services, apart
             ->and($under('services')['helpers'])->toBe([['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]])
             // All that is set about the avatars with the avatars: none of it left in the grid
-            ->and($under('avatars')['settings'])->toBe([['kind' => 'settings', 'group' => 'avatars'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']], ['kind' => 'site', 'section' => 'avatars']])
+            ->and($under('avatars')['settings'])->toBe([['kind' => 'settings', 'group' => 'avatars'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars'], 'label' => 'settings_menu_grid'], ['kind' => 'site', 'section' => 'avatars', 'label' => 'admin_site']])
+            // Two forms have a section named Avatars: on that page each is named for whose settings they are
+            ->and(array_map(static fn(string $key): string => W4OS\Engine\I18n\Catalog::MESSAGES[$key], array_column($under('avatars')['settings'], 'label')))->toBe(['Grid', 'Site'])
             ->and($pages['regions']['parts'])->toBe([['kind' => 'list', 'type' => 'regions']])
             ->and($under('regions'))->toBe(['map' => [['kind' => 'settings', 'group' => 'map']]])
             ->and($pages['avatars']['parts'])->toBe([['kind' => 'list', 'type' => 'avatars']]);
