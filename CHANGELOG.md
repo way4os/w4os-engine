@@ -4,6 +4,11 @@
 
 - new (client): the engine a site bundles, used as a library, the same for every bridge (W4OS\Engine\Client\Bundled)
 - fix (client): a grid described from its login address knows the base of the helpers its site serves
+- fix (avatars): the search of the list of the avatars finds them by email
+- fix (lifecycle): an instance that ended is stopped, also where nothing takes its end (a container with no init)
+- new (lifecycle): the simulators of a grid started, stopped or restarted alone, its Robust left as it is
+- new (lists): a list names the page of one of its items (item of x-list: Profile, Region, Simulator)
+- change (notices): a restart is said by what restarts (robust, grid, simulators, simulator), why, and the command for it
 - new (account): the registration page of the grid is a setting of the avatars, in two ways (a page of the site, a custom URL); the login page a setting of the site
 - new (account): each account form says the forms its page leads to (links), the registration that it is never for someone who has an avatar
 - fix (diagnostics): a check asks the grid now what it says (get_grid_info), so a config changed since Robust started shows as a difference

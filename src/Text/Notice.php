@@ -37,10 +37,12 @@ final class Notice
         'import-module-found' => ['section', 'key', 'module', 'folder', 'name', 'file'],
         'import-enable-start' => ['enable', 'start'],
         // What a change of the settings leaves to do (GridSettings::reminders())
-        'restart-grid' => ['restart'],
-        'restart-simulators' => ['restart'],
-        // What a manager is told on every page of an admin (Health::notices()): Robust does not say what its config says
-        'grid-info-differs' => ['settings', 'restart'],
+        // What must restart for changes of the config to apply (restart()): after a change of the settings, and on every page of
+        // an admin while Robust does not say what its config says (Health::notices())
+        'restart-robust' => ['settings', 'restart'],
+        'restart-grid' => ['settings', 'restart'],
+        'restart-simulators' => ['settings', 'restart'],
+        'restart-simulator' => ['name', 'settings', 'restart'],
         // Why the simulators cannot draw the 3D map (GridSettings, the page of the map)
         'map-package' => ['package'],
         'map-core' => [],
@@ -83,6 +85,26 @@ final class Notice
         isset(self::CODES[$code]) || throw new \InvalidArgumentException("'$code' is not a notice");
 
         return ['code' => $code, 'params' => $params, 'detail' => Catalog::notice(Catalog::SOURCE, $code, $params)];
+    }
+
+    /**
+     * What must restart for changes of the config to apply, said the same wherever it is said: who (`robust`: the Robust of the
+     * grid alone, `grid`: Robust and the simulators, `simulators`: the simulators of the grid, `simulator`: the one named), why
+     * (the settings changed), and the command that restarts just that.
+     *
+     * @param string $target the nick of the grid, or the name of the simulator
+     * @param list<string> $settings the settings changed, as their config names them
+     * @return array{code:string,params:array<string,string|int>,detail:string}
+     */
+    public static function restart(string $scope, string $target, array $settings): array
+    {
+        $option = ['robust' => ' --robust', 'grid' => ' --full', 'simulators' => ' --simulators', 'simulator' => ''][$scope]
+            ?? throw new \InvalidArgumentException("'$scope' is not what a restart is of");
+
+        return self::of("restart-$scope", ($scope === 'simulator' ? ['name' => $target] : []) + [
+            'settings' => implode(', ', array_values(array_unique($settings))),
+            'restart' => "opensim restart $target$option",
+        ]);
     }
 
     /** The key of its text in the catalog. */

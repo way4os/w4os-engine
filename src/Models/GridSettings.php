@@ -631,7 +631,7 @@ final class GridSettings
             $changed = array_key_exists($entry['name'], $before)
                 ? $value != $before[$entry['name']]
                 : trim((string) json_encode($value), '"') !== trim((string) json_encode(self::value($entry, $this->config()) ?? ''), '"');
-            $changed && isset($where['file']) && $this->restartFor((string) $where['file']);
+            $changed && isset($where['file']) && $this->restartFor((string) $where['file'], (string) $entry['key']);
             // false: the key commented out, as w4os-wp leaves the register the grid does not use
             if ($value === false) {
                 ($where['store'] ?? false) && $this->grid->environment()->settings->set($entry['section'], $entry['key'], '');
@@ -670,36 +670,36 @@ final class GridSettings
         return $this->read($page);
     }
 
-    /** @var array<string,true> what the changes written leave to restart: `grid` (Robust), `simulators` */
+    /** @var array<string,list<string>> what the changes written leave to restart (`robust`, `simulators`), each the keys changed */
     private array $restarts = [];
 
-    /** Who restarts for a file written: Robust for its config and the money server's, the simulators for theirs, nobody for the helpers'. */
-    private function restartFor(string $file): void
+    /** Who restarts for a key written in a file: Robust for its config and the money server's, the simulators for theirs, nobody for the helpers'. */
+    private function restartFor(string $file, string $key): void
     {
         $robust = (string) $this->grid->robustIni();
         if (basename($file) === Settings::INSTANCES['helpers']['file']) {
             return;
         }
         $grid = !$this->grid->isStandalone() && ($file === $robust || basename($file) === Settings::INSTANCES['moneyserver']['file']);
-        $this->restarts[$grid ? 'grid' : 'simulators'] = true;
+        $this->restarts[$grid ? 'robust' : 'simulators'][] = $key;
     }
 
     /**
-     * What the changes written leave to do: the notices of the restarts they need (`restart-grid`, `restart-simulators`, with the
-     * command), none when nothing that an instance reads changed.
+     * What the changes written leave to do: the one notice of the restart they need (Notice::restart(): Robust alone, the
+     * simulators alone, or the whole grid when both read a change), none when nothing that an instance reads changed.
      *
-     * @return list<array{code:string,params:array<string,string>,detail:string}>
+     * @return list<array{code:string,params:array<string,string|int>,detail:string}>
      */
     public function reminders(): array
     {
-        $reminders = [];
-        isset($this->restarts['grid']) && ($reminders[] = Notice::of('restart-grid', ['restart' => 'opensim restart ' . $this->grid->nick()]));
-        if (isset($this->restarts['simulators'])) {
-            $names = array_map(static fn($simulator): string => $simulator->name(), $this->grid->simulators());
-            $reminders[] = Notice::of('restart-simulators', ['restart' => 'opensim restart ' . ($names === [] ? $this->grid->nick() . ' --simulators' : implode(' ', $names))]);
+        $robust = $this->restarts['robust'] ?? [];
+        $simulators = $this->restarts['simulators'] ?? [];
+        if ($robust === [] && $simulators === []) {
+            return [];
         }
+        $scope = $robust === [] ? 'simulators' : ($simulators === [] ? 'robust' : 'grid');
 
-        return $reminders;
+        return [Notice::restart($scope, $this->grid->nick(), [...$robust, ...$simulators])];
     }
 
     /**

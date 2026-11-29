@@ -717,9 +717,9 @@ class Health
 
     /**
      * What a manager of the grid must be told on every page of an admin, from a report of its health (the last one kept, never a
-     * new check): the grid to restart when it does not say what its config says (the settings of `[GridInfoService]` that differ
-     * from `get_grid_info`: a config changed since Robust started). Each a notice (its code, its values, its English text) with
-     * its `kind` (`restart`: an instance must restart) and its `level`.
+     * new check): Robust to restart when the grid does not say what its config says (the settings of `[GridInfoService]` that
+     * differ from `get_grid_info`: a config changed since Robust started; Notice::restart()). Each a notice (its code, its values,
+     * its English text) with its `kind` (`restart`: an instance must restart) and its `level`.
      *
      * @param array{groups?:list<array<string,mixed>>} $report
      * @param string $nick the nick of the grid, for the command that restarts it
@@ -736,7 +736,7 @@ class Health
         $differ = array_values(array_unique(array_filter($differ, 'strlen')));
 
         return $differ === [] ? [] : [
-            ['kind' => 'restart', 'level' => 'warning'] + Notice::of('grid-info-differs', ['settings' => implode(', ', $differ), 'restart' => "opensim restart $nick"]),
+            ['kind' => 'restart', 'level' => 'warning'] + Notice::restart('robust', $nick, $differ),
         ];
     }
 

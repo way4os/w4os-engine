@@ -123,7 +123,7 @@ describe('The registration of the grid', function () {
         expect($form)->toMatchArray(['type' => 'select', 'options' => ['open' => 'registration_open', 'closed' => 'registration_closed']])
             ->and($open)->toBe('open')
             ->and($closed)->toBe(['closed', null])
-            ->and(array_column($closing->reminders(), 'code'))->toContain('restart-grid')
+            ->and(array_column($closing->reminders(), 'code'))->toContain('restart-robust')
             // Written with the constant of the site, as the engine writes its addresses
             ->and(trim((string) $reopened, '"'))->toBe('${Const|WebURL}/join')
             ->and(trim((string) $register(), '"'))->toBe('${Const|WebURL}/register');

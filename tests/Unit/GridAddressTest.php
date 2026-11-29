@@ -76,7 +76,8 @@ describe('The address of a grid', function () {
 
         expect($done->status)->toBe(200)
             ->and($done->document['data']['attributes']['applied'])->toBeTrue()
-            ->and(array_column($done->document['meta']['reminders'], 'code'))->toBe(['restart-grid', 'restart-simulators'])
+            ->and(array_column($done->document['meta']['reminders'], 'code'))->toBe(['restart-grid'])
+            ->and($done->document['meta']['reminders'][0]['params']['restart'])->toBe('opensim restart demo --full')
             ->and($files['Robust.HG.ini'])
             ->toContain('BaseHostname = "dev.example.org"', 'BaseURL = "http://dev.example.org"', 'PublicPort = 8012', 'WebURL = "http://site.example.org:8830"', 'ConsoleHost = "dev.example.org"')
             ->toContain('register = ${Const|WebURL}/register', 'password = "${Const|WebURL}/forgot_password"', 'about = "https://elsewhere.example.org/about"')

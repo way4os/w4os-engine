@@ -220,7 +220,7 @@ describe('The pages a site declares', function () {
 
         expect($status)->toBe(200)
             ->and($page)->toMatchArray(['url' => 'https://demo.example.org/opensim/profile/[AGENT_NAME]', 'declared' => true, 'servedBy' => 'site'])
-            ->and(array_column($meta['reminders'] ?? [], 'code'))->toBe(['restart-grid'])
+            ->and(array_column($meta['reminders'] ?? [], 'code'))->toBe(['restart-robust'])
             // Written from the web site of the grid, which it follows
             ->and(IniEditor::load($machine->grid . '/Robust.HG.ini')->get('GridInfoService', 'web_profile_url'))->toBe('${Const|WebURL}/site/profile/[AGENT_NAME]')
             ->and([$again[0], $again[2]['previous'] ?? null])->toBe([200, 'https://demo.example.org/opensim/profile/[AGENT_NAME]'])

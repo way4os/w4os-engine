@@ -46,8 +46,8 @@ final class Catalog
         'error_token_refused', 'notice_import_enable_start', 'notice_import_module_found', 'notice_import_module_missing',
         'notice_import_module_package', 'notice_import_no_region', 'notice_import_read_access', 'notice_import_switch',
         'notice_in_place_enable', 'notice_install_account', 'notice_map_package', 'notice_plan_reserves_nothing',
-        'notice_region_removed', 'notice_region_roles_later', 'notice_registered_mail_failed', 'notice_restart_grid',
-        'notice_restart_simulators', 'notice_restore_estate_missing', 'notice_restore_estate_unchecked', 'notice_restore_start',
+        'notice_region_removed', 'notice_region_roles_later', 'notice_registered_mail_failed',
+        'notice_restore_estate_missing', 'notice_restore_estate_unchecked', 'notice_restore_start',
         'notice_robust_config_elsewhere', 'notice_robust_config_line', 'notice_robust_config_remove',
         'notice_robust_restart_roles', 'notice_setting_file_unwritable', 'notice_setting_file_unwritable_unkept',
         'notice_setting_no_files', 'notice_start_simulator', 'notice_start_simulator_regions', 'registered_not_sent',
@@ -58,8 +58,8 @@ final class Catalog
         'admin_health_issues_one', 'admin_health_issues_other',
         // The address of a page of the grid, in three ways
         'web_address_helpers', 'web_profile_tags_help',
-        // What a manager is told on every page of an admin
-        'notice_grid_info_differs',
+        // What must restart for changes of the config to apply
+        'notice_restart_robust', 'notice_restart_grid', 'notice_restart_simulators', 'notice_restart_simulator',
         // The pages of an account
         'setting_register_default', 'site_login_page', 'site_login_page_help',
         // The splash page
@@ -1312,9 +1312,10 @@ final class Catalog
         'notice_import_module_missing' => "The module {module} ({key} of [{section}]) is in neither the core nor the modules of this install: the simulator would not load it.\nPut a build of it for this core in {folder}\nsudo opensim module enable {name}\nOr leave the setting out",
         'notice_import_module_found' => "The module {module} ({key} of [{section}]) is in neither the core nor the modules of this install: the simulator would not load it. The older install has it in {file}: a module is built for a version of OpenSimulator, so that file only if both cores are the same version.\nPut a build of it for this core in {folder}\nsudo opensim module enable {name}\nOr leave the setting out",
         'notice_import_enable_start' => "Then:\n{enable}\n{start}",
-        'notice_restart_grid' => "Grid restart is required.\n{restart}",
-        'notice_grid_info_differs' => "The grid does not say what its config says: {settings}.\nRestart it to apply the config.\n{restart}",
-        'notice_restart_simulators' => "Simulator(s) restart is required.\n{restart}",
+        'notice_restart_robust' => "robust service needs to be restarted to apply config changes ({settings}).\n{restart}",
+        'notice_restart_grid' => "a full grid restart is required to apply config changes ({settings}).\n{restart}",
+        'notice_restart_simulators' => "simulators need to be restarted to apply config changes ({settings}).\n{restart}",
+        'notice_restart_simulator' => "{name} simulator needs to be restarted to apply config changes ({settings}).\n{restart}",
         'notice_import_stop_grid' => 'The old Robust of {grid} keeps running until it is stopped: stop it and keep it from starting again (its service, its cron, its screen), its ports {ports} are the ones of the grid here, its database the same.',
         'notice_in_place_enable' => "The grid is registered in place, disabled. Stop its own start and its running instances first: kickstart.sh --in-place does it; by hand, set its cron or its service aside and stop its instances with kill -TERM.\n{enable}\n{start}",
         'notice_in_place_unwritable' => 'Its instances run as the account {account}, which cannot write in {folders} (folders of {owner}). The install is left as it is: they cannot run until {account} can write there.',

@@ -478,7 +478,7 @@ final class Api
             }
             // A simulator reads its own file at its start
             if ($model instanceof \W4OS\Engine\Models\Simulator && $attributes !== []) {
-                $meta['reminders'] = [Notice::of('restart-simulators', ['restart' => 'opensim restart ' . $model->name()])];
+                $meta['reminders'] = [Notice::restart('simulator', $model->name(), array_keys($attributes))];
             }
             if ($email !== null) {
                 $send = !Result::isFalse($options['send'] ?? true);
@@ -1132,7 +1132,11 @@ final class Api
                 in_array('files', $found->access(), true) || throw ChannelUnavailable::because("declare a page of $grid", 'options-no-files');
                 $set = SitePages::declare($found, $page, $url);
                 // The grid tells its viewers at its next start
-                $set['restart'] === null || ($meta['reminders'] = [Notice::of($set['restart'] === 'Robust' ? 'restart-grid' : 'restart-simulators', ['restart' => 'opensim restart ' . $found->nick()])]);
+                $set['restart'] === null || ($meta['reminders'] = [Notice::restart(
+                    $set['restart'] === 'Robust' ? 'robust' : 'simulators',
+                    $found->nick(),
+                    array_map(static fn(string $key): string => trim((string) preg_replace('/^\[[^\]]*\]/', '', $key)), $set['keys']),
+                )]);
                 $set['previous'] === null || ($meta['previous'] = $set['previous']);
             }
             $url = SitePages::current($found, $page);
@@ -1205,9 +1209,9 @@ final class Api
         } catch (\Throwable $error) {
             return Response::problem(Problem::from($error, $instance));
         }
+        // The address of a grid is in the config of Robust and in the files of its simulators: both restart
         $meta = $change['applied'] && $to !== [] && $change['changes'] !== [] ? ['reminders' => [
-            Notice::of('restart-grid', ['restart' => 'opensim restart ' . $found->nick()]),
-            Notice::of('restart-simulators', ['restart' => 'opensim restart ' . $found->nick() . ' --simulators']),
+            Notice::restart('grid', $found->nick(), array_map(static fn(array $line): string => trim(explode('=', (string) $line['after'])[0]), $change['changes'])),
         ]] : [];
 
         return Response::document([

@@ -194,12 +194,12 @@ describe('What a manager is told on every page of an admin', function () {
     $report = static fn(array $rows): array => ['groups' => [['file' => 'Robust.HG.ini', 'title' => '[GridInfoService]', 'rows' => $rows]]];
     $differs = static fn(string $key): array => ['label' => $key, 'level' => 'error', 'texts' => ['status' => ['key' => 'health_differs_grid_info', 'params' => [$key]]]];
 
-    test('is that the grid must restart, when it does not say what its config says: the settings that differ, and the command', function () use ($report, $differs) {
+    test('is that Robust needs to be restarted, when the grid does not say what its config says: the settings that differ, and the command for Robust alone', function () use ($report, $differs) {
         $notices = W4OS\Engine\Health\Health::notices($report([$differs('gridname'), ['label' => 'login', 'level' => 'ok', 'texts' => ['status' => ['key' => 'health_matches_grid_info', 'params' => ['login']]]], $differs('welcome')]), 'demo');
 
         expect($notices)->toHaveCount(1)
-            ->and($notices[0])->toMatchArray(['kind' => 'restart', 'level' => 'warning', 'code' => 'grid-info-differs', 'params' => ['settings' => 'gridname, welcome', 'restart' => 'opensim restart demo']])
-            ->and($notices[0]['detail'])->toBe("The grid does not say what its config says: gridname, welcome.\nRestart it to apply the config.\nopensim restart demo")
+            ->and($notices[0])->toMatchArray(['kind' => 'restart', 'level' => 'warning', 'code' => 'restart-robust', 'params' => ['settings' => 'gridname, welcome', 'restart' => 'opensim restart demo --robust']])
+            ->and($notices[0]['detail'])->toBe("robust service needs to be restarted to apply config changes (gridname, welcome).\nopensim restart demo --robust")
             // Nothing differs, or a grid never checked: nothing to tell
             ->and(W4OS\Engine\Health\Health::notices($report([['label' => 'login', 'level' => 'ok']]), 'demo'))->toBe([])
             ->and(W4OS\Engine\Health\Health::notices([], 'demo'))->toBe([]);
@@ -219,9 +219,9 @@ describe('What a manager is told on every page of an admin', function () {
 
         expect($before)->toBe([])
             ->and($after)->toHaveCount(1)
-            ->and($after[0]['attributes'])->toMatchArray(['kind' => 'restart', 'level' => 'warning', 'code' => 'grid-info-differs'])
+            ->and($after[0]['attributes'])->toMatchArray(['kind' => 'restart', 'level' => 'warning', 'code' => 'restart-robust'])
             ->and($after[0]['attributes']['params']['settings'])->toContain('gridname')
-            ->and($after[0]['attributes']['params']['restart'])->toBe('opensim restart demo');
+            ->and($after[0]['attributes']['params']['restart'])->toBe('opensim restart demo --robust');
     });
 
     test('is given by an operation the admin names once, read from the last check kept, never a new check', function () {
