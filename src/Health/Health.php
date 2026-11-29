@@ -82,6 +82,178 @@ class Health
         return array_diff_key($check, $all) + $all;
     }
 
+    /** The columns of the report, the same for every row whatever its kind: their name, and the key of the catalog of their head. */
+    public const COLUMNS = ['what' => 'admin_health_setting', 'value' => 'admin_health_value', 'expected' => 'admin_health_expected', 'answer' => 'admin_health_answer'];
+
+    /** What the first column of a group lists, by the kind of its rows, when it is not settings: the key of the catalog of its head. */
+    private const WHAT = [
+        'requirement' => 'admin_health_extension', 'folder' => 'admin_health_path', 'file' => 'admin_health_path',
+        'option' => 'admin_health_instance', 'module' => 'admin_health_instance', 'runtime' => 'admin_health_instance',
+    ];
+
+    /**
+     * A report with what each of its rows shows, said once for every client (a site, the command line): `columns`, the columns
+     * of the report; on each group `what`, the head of its first column when it lists something else than settings (extensions,
+     * paths, instances); and on each row `cells`, by column a list of lines (cells()). A client draws the lines by one rule
+     * (lineText()); it adds only where a row leads (its `part`).
+     *
+     * @param array{groups?:list<array<string,mixed>>} $check
+     * @return array<string,mixed>
+     */
+    public static function shown(array $check): array
+    {
+        foreach ((array) ($check['groups'] ?? []) as $g => $group) {
+            foreach ((array) ($group['rows'] ?? []) as $r => $row) {
+                $check['groups'][$g]['rows'][$r] = array_diff_key((array) $row, ['cells' => 1]) + ['cells' => self::cells((array) $row)];
+            }
+            // Said last, a report read again as one made now
+            $check['groups'][$g] = array_diff_key($check['groups'][$g], ['what' => 1]) + ['what' => self::WHAT[(string) ($group['rows'][0]['kind'] ?? '')] ?? self::COLUMNS['what']];
+        }
+        $columns = array_map(static fn(string $name, string $label): array => ['name' => $name, 'label' => $label], array_keys(self::COLUMNS), self::COLUMNS);
+
+        return array_diff_key($check, ['columns' => 1]) + ['columns' => $columns];
+    }
+
+    /**
+     * What a row shows, by column (COLUMNS): each cell a list of lines. A line has `text` (said as it is: an address, a status
+     * in English, a version), or `key` and `params` (a text of the catalog, said in the language of whoever reads; `text` is
+     * then its English), or both; `label`, the key of what a yes or a no is about; `url` when it is a link; `code` for what is
+     * written as it is (a key of a file, lines of a file, a command); `tag` for a mark beside the name; `secondary` for what
+     * says more on the line before it.
+     *
+     * @param array<string,mixed> $row
+     * @return array<string,list<array<string,mixed>>>
+     */
+    public static function cells(array $row): array
+    {
+        $kind = (string) ($row['kind'] ?? (isset($row['text']) ? 'value' : 'address'));
+        $has = static fn(string $field): bool => isset($row[$field]) && $row[$field] !== '' && $row[$field] !== false;
+        // A field of the row, with its text of the catalog when it has one
+        $said = static fn(string $field, array $more = []): array => ['text' => (string) $row[$field]]
+            + (isset($row['texts'][$field]['key']) ? ['key' => (string) $row['texts'][$field]['key'], 'params' => array_values((array) ($row['texts'][$field]['params'] ?? []))] : [])
+            + $more;
+        $yes = static fn(string $label, string $field): array => ['label' => $label, 'key' => !empty($row[$field]) ? 'yes' : 'no'];
+        $reason = $has('reason') ? [['key' => (string) $row['reason'], 'secondary' => true]] : [];
+
+        $what = [['text' => (string) ($row['label'] ?? ''), 'code' => true]];
+        $has('tag') && ($what[] = $said('tag', ['tag' => true]));
+        $has('name') && ($what[] = ['key' => (string) $row['name'], 'secondary' => true]);
+        in_array($kind, ['folder', 'file'], true) && $has('path') && ($what[] = ['text' => (string) $row['path'], 'code' => true, 'secondary' => true]);
+
+        $value = [];
+        $expected = [];
+        $answer = [];
+        switch ($kind) {
+            case 'address':
+                $value = $has('url') ? [['text' => (string) ($row['display'] ?? $row['url']), 'url' => (string) $row['url']]] : $reason;
+                $has('expectedStatus') && ($expected[] = ['text' => (string) $row['expectedStatus']]);
+                $has('expectedLocation') && ($expected[] = ['text' => (string) $row['expectedLocation'], 'secondary' => true]);
+                $has('expected') && ($expected[] = ['text' => (string) $row['expected']]);
+                $has('snippet') && ($expected[] = ['text' => (string) $row['snippet'], 'code' => true]);
+                $has('status') && ($answer[] = $said('status'));
+                $has('location') && ($answer[] = ['text' => (string) $row['location'], 'secondary' => true]);
+                $has('thirdParty') && ($answer[] = ['key' => 'health_third_party', 'secondary' => true]);
+                $has('detail') && ($answer[] = $said('detail', ['secondary' => true]));
+                break;
+            case 'value':
+                $value = $has('text') ? [$said('text')] : $reason;
+                $has('expected') && ($expected[] = ['text' => (string) $row['expected']]);
+                $has('snippet') && ($expected[] = ['text' => (string) $row['snippet'], 'code' => true]);
+                $has('status') && ($answer[] = $said('status'));
+                break;
+            case 'secret':
+                $value = [$yes('admin_health_set', 'set'), ...(empty($row['set']) ? $reason : [])];
+                break;
+            case 'requirement':
+                $has('version') && ($value[] = ['text' => (string) $row['version']]);
+                $answer[] = ['key' => !empty($row['installed']) ? 'admin_health_installed' : 'admin_health_missing'];
+                $has('detail') && ($answer[] = $said('detail', ['secondary' => true]));
+                break;
+            case 'folder':
+                $value = [$yes('admin_health_exists', 'exists')];
+                $answer[] = $yes('admin_health_writable', 'writable');
+                $has('status') && ($answer[] = $said('status', ['secondary' => true]));
+                break;
+            case 'file':
+                $answer[] = $yes('admin_health_readable', 'readable');
+                break;
+            default:
+                $has('status') && ($answer[] = $said('status'));
+                $has('fix') && ($answer[] = ['text' => (string) $row['fix'], 'code' => true]);
+        }
+
+        return ['what' => $what, 'value' => $value, 'expected' => $expected, 'answer' => $answer];
+    }
+
+    /**
+     * A line of a cell as text, the one rule every client says it by: its text of the catalog with its values, else its text
+     * as it is; what it is about before it ("Set: Yes").
+     *
+     * @param array<string,mixed> $line
+     * @param callable(string, array<int,mixed>): string $t the text of a key of the catalog with its values
+     */
+    public static function lineText(array $line, callable $t): string
+    {
+        $text = isset($line['key']) ? $t((string) $line['key'], (array) ($line['params'] ?? [])) : (string) ($line['text'] ?? '');
+
+        return isset($line['label']) ? $t((string) $line['label'], []) . ': ' . $text : $text;
+    }
+
+    /**
+     * A row as text, for a client that has only text: each of its cells on a line, in the order of the columns.
+     *
+     * @param array<string,mixed> $row a row with its cells (shown())
+     * @param callable(string, array<int,mixed>): string $t
+     * @return array<string,string> column => text
+     */
+    public static function rowText(array $row, callable $t): array
+    {
+        $cells = (array) ($row['cells'] ?? self::cells($row));
+
+        return array_map(static fn(array $lines): string => implode(', ', array_map(static fn(array $line): string => self::lineText($line, $t), $lines)), array_intersect_key($cells, self::COLUMNS));
+    }
+
+    /**
+     * A report as text, for a client that has only text (the command line): how many errors and warnings, then each group
+     * under its title with its counts, each row its level, what it is, then its cells under the heads of the columns. The
+     * same cells a site shows (shown()), said by the same rule (lineText()).
+     *
+     * @param array<string,mixed> $check a report (HealthCheck)
+     * @param ?callable(string, array<int,mixed>): string $t the text of a key of the catalog with its values; English when not given
+     */
+    public static function text(array $check, ?callable $t = null): string
+    {
+        $t ??= static fn(string $key, array $params = []): string => vsprintf(Catalog::MESSAGES[$key] ?? $key, $params);
+        $check = self::shown(self::counted($check));
+        $counts = static function (array $of) use ($t): string {
+            $parts = [];
+            ($of['errors'] ?? 0) > 0 && ($parts[] = $t($of['errors'] === 1 ? 'admin_health_errors_one' : 'admin_health_errors_other', [$of['errors']]));
+            ($of['warnings'] ?? 0) > 0 && ($parts[] = $t($of['warnings'] === 1 ? 'admin_health_warnings_one' : 'admin_health_warnings_other', [$of['warnings']]));
+
+            return implode(', ', $parts);
+        };
+        $lines = [$t('admin_health', []) . ': ' . ($counts($check) ?: $t('admin_health_none', []))];
+        foreach ((array) $check['groups'] as $group) {
+            if (($group['rows'] ?? []) === []) {
+                continue;
+            }
+            $group = self::titled($group);
+            $title = strtr($t((string) $group['label'], []), array_combine(array_map(static fn(string $name): string => '{' . $name . '}', array_keys((array) $group['params'])), array_map('strval', (array) $group['params'])) ?: []);
+            $lines[] = '';
+            $lines[] = $title . (($said = $counts($group)) === '' ? '' : " ($said)");
+            foreach ($group['rows'] as $row) {
+                $cells = self::rowText($row, $t);
+                $lines[] = '  ' . str_pad((string) ($row['level'] ?? ''), 8) . $cells['what'];
+                foreach (array_diff_key(self::COLUMNS, ['what' => 1]) as $column => $label) {
+                    // Lines of a file under their head, each on a line of its own
+                    $cells[$column] === '' || ($lines[] = '          ' . $t($label, []) . ': ' . str_replace("\n", "\n            ", $cells[$column]));
+                }
+            }
+        }
+
+        return implode("\n", $lines) . "\n";
+    }
+
     /** How long an address has to answer, in seconds. */
     const TIMEOUT = 5;
 

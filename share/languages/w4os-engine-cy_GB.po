@@ -1665,6 +1665,62 @@ msgctxt "admin_health_none"
 msgid "No problem"
 msgstr "Dim problemau"
 
+msgctxt "admin_health_setting"
+msgid "Setting"
+msgstr "Gosodiad"
+
+msgctxt "admin_health_value"
+msgid "Value"
+msgstr "Gwerth"
+
+msgctxt "admin_health_expected"
+msgid "Expected"
+msgstr "Disgwyliedig"
+
+msgctxt "admin_health_answer"
+msgid "Answer"
+msgstr "Ateb"
+
+msgctxt "admin_health_time"
+msgid "Time"
+msgstr "Amser"
+
+msgctxt "admin_health_set"
+msgid "Set"
+msgstr "Wedi’i osod"
+
+msgctxt "admin_health_exists"
+msgid "Exists"
+msgstr "Yn bodoli"
+
+msgctxt "admin_health_writable"
+msgid "Writable"
+msgstr "Ysgrifenadwy"
+
+msgctxt "admin_health_readable"
+msgid "Readable"
+msgstr "Darllenadwy"
+
+msgctxt "admin_health_installed"
+msgid "Installed"
+msgstr "Wedi’i gosod"
+
+msgctxt "admin_health_missing"
+msgid "Missing"
+msgstr "Ar goll"
+
+msgctxt "admin_health_extension"
+msgid "Extension"
+msgstr "Estyniad"
+
+msgctxt "admin_health_path"
+msgid "Path"
+msgstr "Llwybr"
+
+msgctxt "admin_health_instance"
+msgid "Instance"
+msgstr "Enghraifft"
+
 #, php-format
 msgctxt "admin_health_issues_one"
 msgid "%1$d configuration issue detected, see %2$s."

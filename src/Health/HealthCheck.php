@@ -46,7 +46,7 @@ final class HealthCheck
             }
         }
 
-        return Health::counted(['level' => Health::level($groups), 'groups' => $groups, 'checkedAt' => $now]);
+        return Health::shown(Health::counted(['level' => Health::level($groups), 'groups' => $groups, 'checkedAt' => $now]));
     }
 
     /**
@@ -63,6 +63,8 @@ final class HealthCheck
                 }
                 $line = self::finish(Health::answers([['rows' => [$row]] + $group]), $grid, $config)[0]['rows'][0];
                 $line['checkedAt'] = (int) $environment->clock->time();
+                // What it shows, as every row of a report
+                $line['cells'] = Health::cells($line);
                 // The last check keeps it, the level of all of it again
                 $last = self::last($environment, $grid, $config);
                 if ($last !== null) {
@@ -264,7 +266,7 @@ final class HealthCheck
         // A report kept before its groups had titles; its counts as its rows are now (one checked again alone changed them)
         $last['groups'] = array_map(Health::titled(...), (array) $last['groups']);
 
-        return Health::counted($last);
+        return Health::shown(Health::counted($last));
     }
 
     /**

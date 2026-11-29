@@ -171,6 +171,8 @@ describe('the catalog of the texts of the sites', function () {
             'motd_avatar_visitor',
             // The units of a duration, the same symbols
             'unit_hours', 'unit_hours_minutes', 'unit_minutes',
+            // The report of the health: the same words in this language
+            'admin_health_extension', 'admin_health_instance',
             'actions', 'asset_animation', 'asset_image_jpeg', 'asset_image_tga', 'asset_mesh', 'asset_script', 'asset_texture',
             'asset_texture_tga', 'avatars_count', 'avatars_menu', 'avatars_title', 'column_avatars', 'column_date', 'column_port',
             'column_presence_short', 'column_prims', 'column_scripts', 'column_scripts_short', 'column_service', 'column_type',

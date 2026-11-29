@@ -1798,7 +1798,7 @@ final class Api
      * and not given, told), the PHP extensions it needs, the files it reads (HealthCheck). The last check is given again with its time
      * (`checked`, `cached`), kept by the task of the grid that checks it in the background; `refresh` checks it now.
      */
-    public function health(string $grid, bool $refresh = false): Response
+    public function health(string $grid, bool $refresh = false, string $format = 'json'): Response
     {
         $instance = self::path('health', null, $grid);
         try {
@@ -1809,6 +1809,10 @@ final class Api
             $check = $last === null ? HealthCheck::refresh($this->environment, $found, $config, $tasks) : $last;
         } catch (\Throwable $error) {
             return Response::problem(Problem::from($error, $instance));
+        }
+        // As text, for the command line: the same rows, the same cells
+        if ($format === 'text') {
+            return Response::binary(Health::text($check), 'text/plain; charset=utf-8');
         }
 
         return Response::document([

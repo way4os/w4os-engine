@@ -1675,6 +1675,62 @@ msgctxt "admin_health_none"
 msgid "No problem"
 msgstr "Aucun problème"
 
+msgctxt "admin_health_setting"
+msgid "Setting"
+msgstr "Réglage"
+
+msgctxt "admin_health_value"
+msgid "Value"
+msgstr "Valeur"
+
+msgctxt "admin_health_expected"
+msgid "Expected"
+msgstr "Attendu"
+
+msgctxt "admin_health_answer"
+msgid "Answer"
+msgstr "Réponse"
+
+msgctxt "admin_health_time"
+msgid "Time"
+msgstr "Temps"
+
+msgctxt "admin_health_set"
+msgid "Set"
+msgstr "Défini"
+
+msgctxt "admin_health_exists"
+msgid "Exists"
+msgstr "Existe"
+
+msgctxt "admin_health_writable"
+msgid "Writable"
+msgstr "Inscriptible"
+
+msgctxt "admin_health_readable"
+msgid "Readable"
+msgstr "Lisible"
+
+msgctxt "admin_health_installed"
+msgid "Installed"
+msgstr "Installée"
+
+msgctxt "admin_health_missing"
+msgid "Missing"
+msgstr "Manquante"
+
+msgctxt "admin_health_extension"
+msgid "Extension"
+msgstr "Extension"
+
+msgctxt "admin_health_path"
+msgid "Path"
+msgstr "Chemin"
+
+msgctxt "admin_health_instance"
+msgid "Instance"
+msgstr "Instance"
+
 #, php-format
 msgctxt "admin_health_issues_one"
 msgid "%1$d configuration issue detected, see %2$s."

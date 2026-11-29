@@ -17,7 +17,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "OpenSim engine",
-        "version": "2a7b2e4",
+        "version": "706d6ec",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -15428,6 +15428,10 @@
                                                             "type": "string",
                                                             "description": "The line to write in the file of the group (`file`) for it, its section first, as the options of the grid write it (its constants as references)"
                                                         },
+                                                        "cells": {
+                                                            "type": "object",
+                                                            "description": "What the row shows, by column of the report (`columns`: what, value, expected, answer), the same whatever the client: each cell a list of lines. A line has `text` (said as it is), or `key` and `params` (a text of the catalog, `text` its English), `label` (the key of what a yes or a no is about, said before it), `url` (a link), `code` (written as it is: a key, lines of a file, a command), `tag` (a mark beside the name), `secondary` (more on the line before)"
+                                                        },
                                                         "part": {
                                                             "type": "object",
                                                             "description": "Where the setting is changed, when a form of the admin has it: a part as `x-admin` has them (`kind` settings, `group`, and for the form of the grid the `sections` it is in), which says the page that shows it"
@@ -15501,6 +15505,20 @@
                         }
                     },
                     {
+                        "name": "format",
+                        "in": "query",
+                        "required": false,
+                        "description": "The form of the answer: `text` gives the report as text (the command line: `opensim api GET /grids/<grid>/health format=text`), the same rows and the same cells a site shows",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "json",
+                                "text"
+                            ],
+                            "default": "json"
+                        }
+                    },
+                    {
                         "name": "refresh",
                         "in": "query",
                         "required": false,
@@ -15538,6 +15556,13 @@
                                                             "type": "boolean",
                                                             "description": "The last check kept, not one made for this request"
                                                         },
+                                                        "columns": {
+                                                            "type": "array",
+                                                            "description": "The columns of the report, the same for every row: `name` (what, value, expected, answer: the `cells` of a row) and `label`, a key of the catalog",
+                                                            "items": {
+                                                                "type": "object"
+                                                            }
+                                                        },
                                                         "errors": {
                                                             "type": "integer",
                                                             "description": "How many rows of the report are errors"
@@ -15568,6 +15593,10 @@
                                                                     "params": {
                                                                         "type": "object",
                                                                         "description": "The values the title takes: `file` and `section` of a group of settings, `name` of a group without a title of its own"
+                                                                    },
+                                                                    "what": {
+                                                                        "type": "string",
+                                                                        "description": "The head of the first column for this group, a key of the catalog: what it lists (settings, extensions, paths, instances)"
                                                                     },
                                                                     "errors": {
                                                                         "type": "integer",
@@ -15737,6 +15766,10 @@
                                                                                 "snippet": {
                                                                                     "type": "string",
                                                                                     "description": "The line to write in the file of the group (`file`) for it, its section first, as the options of the grid write it (its constants as references)"
+                                                                                },
+                                                                                "cells": {
+                                                                                    "type": "object",
+                                                                                    "description": "What the row shows, by column of the report (`columns`: what, value, expected, answer), the same whatever the client: each cell a list of lines. A line has `text` (said as it is), or `key` and `params` (a text of the catalog, `text` its English), `label` (the key of what a yes or a no is about, said before it), `url` (a link), `code` (written as it is: a key, lines of a file, a command), `tag` (a mark beside the name), `secondary` (more on the line before)"
                                                                                 },
                                                                                 "part": {
                                                                                     "type": "object",

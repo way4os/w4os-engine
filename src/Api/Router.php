@@ -293,7 +293,7 @@ final class Router
             $routes = ['GET' => fn() => $this->api->monitor($grid, $query)];
         } elseif ($grid !== null && $tail === ['health']) {
             $template = '/grids/{grid}/health';
-            $routes = ['GET' => fn() => $this->api->health($grid, \W4OS\Engine\Result::isTrue($query['refresh'] ?? false))];
+            $routes = ['GET' => fn() => $this->api->health($grid, \W4OS\Engine\Result::isTrue($query['refresh'] ?? false), (string) ($query['format'] ?? 'json'))];
         } elseif ($grid !== null && count($tail) === 2 && $tail[0] === 'health') {
             $template = '/grids/{grid}/health/{check}';
             $routes = ['GET' => fn() => $this->api->healthCheck($grid, $tail[1])];

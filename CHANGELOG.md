@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- new (health): what a row shows is said once, for every client: the columns of the report, the cells of each row (cells, columns)
+- new (health): the report as text, the same rows and cells (GET /grids/{grid}/health format=text)
 - new (texts): the health notice of a dashboard is one sentence, how many issues and the link (admin_health_issues_one, _other)
 - update (settings): a page of a service says what it is in one sentence (intro); the offline module says each choice (optionDescriptions)
 - update (settings): the web search page is set whatever Provide, the one of 2do.directory when the search is not provided

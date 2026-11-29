@@ -762,6 +762,7 @@ final class Endpoints
                 'The addresses the config of the grid gives (the services of Robust, the web services, the pages), what the grid says of itself at `get_grid_info`, and the ones that are expected and not given, asked now: a service that must refuse a call without data refuses it, and answers one that makes sense. The pages for people (each answers, the base of the helpers answers, the helpers claim no page of the site), the PHP extensions the engine needs, the folders it writes (`cache`: `assets`, the pictures; `tasks`, the state of the tasks, `TasksRoot`: without it no task runs and the search index never fills) and the files it reads come with them. `level` is `error` when something does not answer as it should, `ok` when all that is asked does, `none` when there is nothing to ask. The groups are the sections of the files of the grid; each row has the address, the status (the HTTP code, or the error), the time in milliseconds and its own level. A check takes the time of the slowest address: the last one is given again with its time (`checkedAt`, `cached` true), kept by the task of the grid that checks it every 15 minutes (`health`); `refresh` checks it now. Each line has its `id`: a site shows them at once, then checks them one by one (`getHealthCheck`), a few at a time.',
             'parameters' => [
                 Contract::gridParameter(),
+                ['name' => 'format', 'in' => 'query', 'required' => false, 'description' => 'The form of the answer: `text` gives the report as text (the command line: `opensim api GET /grids/<grid>/health format=text`), the same rows and the same cells a site shows', 'schema' => ['type' => 'string', 'enum' => ['json', 'text'], 'default' => 'json']],
                 ['name' => 'refresh', 'in' => 'query', 'required' => false, 'description' => 'Check everything now (1, true), never the last check kept: every address asked again, two at a time, which takes the time of the slowest; `cached` false and `checkedAt` now say it was. Without it, the last check kept is given at once (`cached` true)', 'schema' => ['type' => 'string']],
             ],
             'responses' => [
@@ -782,6 +783,7 @@ final class Endpoints
                                                 'properties' => [
                                                     'checkedAt' => ['type' => 'integer', 'description' => 'When it was checked, all of it (Unix time); each line has its own (`checkedAt` of a line), a line checked alone later'],
                                                     'cached' => ['type' => 'boolean', 'description' => 'The last check kept, not one made for this request'],
+                                                    'columns' => ['type' => 'array', 'description' => 'The columns of the report, the same for every row: `name` (what, value, expected, answer: the `cells` of a row) and `label`, a key of the catalog', 'items' => ['type' => 'object']],
                                                     'errors' => ['type' => 'integer', 'description' => 'How many rows of the report are errors'],
                                                     'warnings' => ['type' => 'integer', 'description' => 'How many rows of the report are warnings, an answer that was slow among them'],
                                                     'level' => [
@@ -802,6 +804,7 @@ final class Endpoints
                                                                     'type' => 'object',
                                                                     'description' => 'The values the title takes: `file` and `section` of a group of settings, `name` of a group without a title of its own',
                                                                 ],
+                                                                'what' => ['type' => 'string', 'description' => 'The head of the first column for this group, a key of the catalog: what it lists (settings, extensions, paths, instances)'],
                                                                 'errors' => ['type' => 'integer', 'description' => 'How many rows of the group are errors'],
                                                                 'warnings' => ['type' => 'integer', 'description' => 'How many rows of the group are warnings, an answer that was slow among them'],
                                                                 'file' => [
