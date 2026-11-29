@@ -230,6 +230,8 @@ final class Api
                 );
             }
             $options = self::options($query);
+            // Who lists the avatars sees their emails: the search finds them there, as the list says it does
+            $class === Avatar::class && ($options['searchEmail'] = true);
             $collection = match (true) {
                 isset(self::RESOURCES[$type]) => $class::all($this->environment, $options),
                 // A result of the search on its grid: its picture read through it (SearchResult::realPicture())

@@ -243,6 +243,20 @@ describe('The API', function () {
 });
 
 describe('The API, for the resources of a grid', function () {
+    test('finds an avatar by its email, as its list says it searches: who lists the avatars sees their emails', function () {
+        Connections::using(static fn() => avatar_creation_database());
+        $api = machine_api(avatar_grid());
+        $emails = fn(array $query) => array_column(array_column($api->list('avatars', $query, grid: 'demo')->document['data'], 'attributes'), 'email');
+        $all = array_values(array_filter($emails([])));
+        [$name, $host] = explode('@', $all[0]);
+
+        expect(\W4OS\Engine\Models\Avatar::listing()->search)->toContain('email')
+            ->and($emails(['search' => $all[0]]))->toContain($all[0])
+            ->and($emails(['search' => "$name@"]))->toContain($all[0])
+            ->and($emails(['search' => $host]))->toContain($all[0])
+            ->and($emails(['search' => 'nobody@nowhere.example']))->toBe([]);
+    });
+
     test('lists and reads the avatars of a grid, in the database of its services', function () {
         Connections::using(static fn() => avatar_creation_database());
         $api = machine_api(avatar_grid());
