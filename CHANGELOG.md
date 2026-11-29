@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (diagnostics): a check asks the grid now what it says (get_grid_info), so a config changed since Robust started shows as a difference
 - new (admin): the notices every admin page shows (x-admin.notices, GET /grids/{grid}/notices): the grid to restart when get_grid_info differs from its config
 - change (splash): the splash page has its page of settings under Services; the helpers serve it at /helpers/splash by default
 - new (splash): the blocks the splash page of the helpers shows are chosen (SplashBlocks of [Helpers])

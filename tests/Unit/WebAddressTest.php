@@ -205,6 +205,25 @@ describe('What a manager is told on every page of an admin', function () {
             ->and(W4OS\Engine\Health\Health::notices([], 'demo'))->toBe([]);
     });
 
+    test('is found by a check of the health, which asks the grid now what it says: a config changed since Robust started differs', function () {
+        $machine = new Machine();
+        $machine->write($machine->grid . '/Robust.HG.ini', file_get_contents($machine->grid . '/Robust.HG.ini')
+            . "\n[GridInfoService]\n    gridname = \"New name\"\n    login = \"http://localhost:8002/\"\n");
+        // The running Robust still says what its config said when it started
+        $machine->http['http://localhost:8002/get_grid_info'] = '<?xml version="1.0"?><gridinfo><gridname>Old name</gridname><login>http://localhost:8002/</login></gridinfo>';
+        $router = new W4OS\Engine\Api\Router(new W4OS\Engine\Api\Api($machine->environment));
+
+        $before = $router->get('/grids/demo/notices')->document['data'];
+        $router->get('/grids/demo/health', ['refresh' => '1']);
+        $after = $router->get('/grids/demo/notices')->document['data'];
+
+        expect($before)->toBe([])
+            ->and($after)->toHaveCount(1)
+            ->and($after[0]['attributes'])->toMatchArray(['kind' => 'restart', 'level' => 'warning', 'code' => 'grid-info-differs'])
+            ->and($after[0]['attributes']['params']['settings'])->toContain('gridname')
+            ->and($after[0]['attributes']['params']['restart'])->toBe('opensim restart demo');
+    });
+
     test('is given by an operation the admin names once, read from the last check kept, never a new check', function () {
         [, $router] = provided_grid();
         $admin = W4OS\Engine\Api\Admin::document();

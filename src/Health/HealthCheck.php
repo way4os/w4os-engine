@@ -37,6 +37,12 @@ final class HealthCheck
      */
     public static function run(Environment $environment, Grid $grid, ?GridConfig $config, string $tasks): array
     {
+        // What the grid says of itself is asked now (get_grid_info): a check compares its config with what it says, never with
+        // what it said when it started, nor with the config itself. A grid that does not answer keeps what it said before
+        try {
+            $grid->refreshInfo();
+        } catch (\Throwable) {
+        }
         $groups = self::finish(Health::answers(self::lines($grid, $config, $tasks)), $grid, $config);
         $now = (int) $environment->clock->time();
         // Each line says when it was checked: all of them now
