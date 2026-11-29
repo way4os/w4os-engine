@@ -741,9 +741,12 @@ final class GridSettings
             array_map(static fn($constant): string => trim((string) $constant, " \t\""), $this->config()->tree()[Settings::INSTANCES[$entry['instance']]['role']]['Const'] ?? []),
             static fn(string $constant): bool => preg_match('#^https?://#i', $constant) === 1,
         );
-        // The constant the line uses, then the longest one the address is under
+        // The constant the line uses, then the longest one the address is under; of two that say the same, the one of the web
+        // (WebURL) for an address of the site of the grid, which follows the site when it moves
         $used = preg_match('/^"?\$\{Const\|([^}]+)\}/', (string) $current, $m) === 1 ? $m[1] : null;
-        uksort($constants, static fn(string $one, string $two): int => [$two === $used, strlen($constants[$two] ?? '')] <=> [$one === $used, strlen($constants[$one] ?? '')]);
+        $site = $this->grid->site();
+        $web = static fn(string $name): bool => $site !== null && strcasecmp($name, 'WebURL') === 0 && \W4OS\Engine\Provisioning\Web\Services::isUnder($value, $site);
+        uksort($constants, static fn(string $one, string $two): int => [$two === $used, strlen($constants[$two] ?? ''), $web($two)] <=> [$one === $used, strlen($constants[$one] ?? ''), $web($one)]);
         foreach ($constants as $name => $constant) {
             $rest = substr($value, strlen(rtrim($constant, '/')));
             if (str_starts_with($value, rtrim($constant, '/')) && ($rest === '' || in_array($rest[0], ['/', ':', '?'], true))) {

@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (settings): an address of the site is written under WebURL, also when BaseURL says the same
 - fix (upgrade): the page of a profile on another server is never replaced, a script or not
 - new (account): a form says the problems its visitor is never told (quiet: a forgotten password for a name nobody has)
 - new (client): the client of the API every bridge shares, in the package of the engine (W4OS\Engine\Client)

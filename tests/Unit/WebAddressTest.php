@@ -14,6 +14,7 @@ use W4OS\Engine\I18n\Catalog;
 use W4OS\Engine\Models\Grid;
 use W4OS\Engine\Models\GridSettings;
 use W4OS\Engine\Provisioning\Web\SitePages;
+use W4OS\Engine\Testing\Machine;
 
 describe('The address of a page of the grid', function () {
     test('is a field of its own type, which says its three ways, the path the helpers have for it, and the tag of a profile', function () {
@@ -117,6 +118,27 @@ describe('The address of a page of the grid', function () {
         expect($saved->status)->toBe(200)
             ->and(ConfigReader::load($machine->grid . '/Robust.HG.ini', expand: false)['GridInfoService']['search'] ?? null)->toBe('${Const|WebURL}/find')
             ->and($saved->document['data']['attributes']['webSearchUrl'])->toBe(['way' => 'page', 'url' => 'https://play.example.org/find', 'path' => 'search', 'base' => 'https://play.example.org/helpers/']);
+    });
+});
+
+describe('An address of the site of the grid', function () {
+    test('is written under the constant of the web, also when the address of the grid says the same: it follows the site when it moves', function () {
+        $machine = new Machine();
+        $robust = $machine->grid . '/Robust.HG.ini';
+        // The grid and its site at the same address
+        $machine->write($robust, str_replace("[Const]\n", "[Const]\n    BaseURL = \"https://play.example.org\"\n    WebURL = \"https://play.example.org\"\n", (string) file_get_contents($robust)));
+        $machine->write($machine->grid . '/Helpers.ini', "[Helpers]\n    HelpersURL = \"https://play.example.org/helpers\"\n");
+        $router = new W4OS\Engine\Api\Router(new W4OS\Engine\Api\Api($machine->environment));
+        $said = static fn(): ?string => ConfigReader::load($robust, expand: false)['GridInfoService']['web_profile_url'] ?? null;
+
+        // After an address of another server: no constant on the line to keep
+        address_patch($router, 'grid', ['webProfileUrl' => 'https://other.example.org/people']);
+        address_patch($router, 'grid', ['webProfileUrl' => ['way' => 'page', 'url' => 'https://play.example.org/people']]);
+        $page = $said();
+        address_patch($router, 'grid', ['webProfileUrl' => ['way' => 'helpers']]);
+
+        expect($page)->toBe('${Const|WebURL}/people/[AGENT_NAME]')
+            ->and($said())->toBe('${Const|WebURL}/helpers/profile/[AGENT_NAME]');
     });
 });
 
