@@ -2309,6 +2309,63 @@ msgctxt "shortcode_option_include_landsales"
 msgid "Include Land for Sale"
 msgstr "Inclusief Land te Koop"
 
+msgctxt "block_grid_info"
+msgid "Grid info"
+msgstr ""
+
+msgctxt "block_grid_status"
+msgid "Grid status"
+msgstr ""
+
+msgctxt "block_profile"
+msgid "Avatar profile"
+msgstr ""
+
+msgctxt "block_popular_places"
+msgid "Popular places"
+msgstr ""
+
+msgctxt "block_search"
+msgid "Web search"
+msgstr ""
+
+msgctxt "block_destination_guide"
+msgid "Destinations guide"
+msgstr ""
+
+msgctxt "block_new_avatars"
+msgid "New avatars"
+msgstr ""
+
+msgctxt "block_directory_info"
+msgid "Directory info"
+msgstr ""
+
+msgctxt "block_motd"
+msgid "Message of the day"
+msgstr ""
+
+msgctxt "block_map"
+msgid "Grid map"
+msgstr ""
+
+msgctxt "shortcode_base_url"
+msgid "Site address"
+msgstr ""
+
+msgctxt "shortcode_option_add_grid"
+msgid ""
+"With the button that adds the grid to a viewer, and the login URI to copy"
+msgstr "Met de knop die het grid aan de viewer toevoegt, en de login-URI om te kopiëren"
+
+msgctxt "shortcode_grid_name_help"
+msgid "The name of the grid"
+msgstr "De naam van het grid"
+
+msgctxt "shortcode_base_url_help"
+msgid "The address of the site"
+msgstr "Het adres van de site"
+
 msgctxt "block_grid_info_help"
 msgid "General information (grid name and login uri)"
 msgstr "Algemene informatie (gridnaam en login-uri)"

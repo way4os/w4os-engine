@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: 706d6ec
+  version: cfeb1c9
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -21,6 +21,8 @@ info:
     The API is closed: what manages the machine and the grids (the resources, the tasks, the health) needs an API key, sent as `Authorization: Bearer <key>`. A key is made on the machine and shown once: `opensim api-key create <label>`; `opensim api-key list` lists them without what opens them, `opensim api-key revoke <label>` (or its id) closes one. A key opens everything for now. To try the API from this documentation, open the [test page](try.html), enter the address of the API and click Authorize.
 
     What the viewers, the simulators and the visitors of a site call needs none (the message of the day, the guide, the pictures, the status of the grid, the pages): the operations marked as open. The calls in a format of OpenSimulator and the viewers (search, registration, offline messages, currency, land tools) are protected by what the protocol has: the secure session of an avatar, the secret of a region, the key of the money server.
+
+    The shortcodes a site offers are said once (`x-shortcodes`, at the root): each its `name`, the `block` of the helpers or the `value` it shows, its `title` and `description` (keys of the catalog), its `parameters` (`name` as it is written, `type`, `label`, `options`, `default`, and `argument`, the name the block takes it by when it is another; a boolean written alone is on), the other names it was written by (`aliases`) and the arguments of a short `preview`. A site registers and renders them its own way.
 
     Every answer says the version of the engine in its `X-Engine-Version` header, the `info.version` of this contract as the engine serves it: a client that keeps the contract reads it again when the header changes.
 
@@ -12613,6 +12615,286 @@ x-site:
   settings:
     level: 200
     self: false
+x-shortcodes:
+  -
+    name: grid-info
+    aliases:
+      - gridinfo
+    block: grid-info
+    title: block_grid_info
+    description: block_grid_info_help
+    parameters:
+      -
+        name: title
+        type: string
+        label: shortcode_option_title
+      -
+        name: level
+        type: select
+        label: shortcode_option_level
+        options:
+          - h1
+          - h2
+          - h3
+          - h4
+          - h5
+          - h6
+        default: h3
+    preview:
+      level: h3
+  -
+    name: grid-status
+    aliases:
+      - gridstatus
+    block: grid-status
+    title: block_grid_status
+    description: block_grid_status_help
+    parameters:
+      -
+        name: title
+        type: string
+        label: shortcode_option_title
+      -
+        name: level
+        type: select
+        label: shortcode_option_level
+        options:
+          - h1
+          - h2
+          - h3
+          - h4
+          - h5
+          - h6
+        default: h3
+    preview:
+      level: h3
+  -
+    name: avatar-profile
+    aliases:
+      - w4os_profile
+      - gridprofile
+    block: profile
+    title: block_profile
+    description: block_profile_help
+    parameters:
+      -
+        name: title
+        type: string
+        label: shortcode_option_title
+      -
+        name: level
+        type: select
+        label: shortcode_option_level
+        options:
+          - h1
+          - h2
+          - h3
+          - h4
+          - h5
+          - h6
+        default: h3
+      -
+        name: name
+        type: string
+        label: shortcode_option_name
+  -
+    name: popular-places
+    block: popular_places
+    title: block_popular_places
+    description: block_popular_places_help
+    parameters:
+      -
+        name: title
+        type: string
+        label: shortcode_option_title
+      -
+        name: level
+        type: select
+        label: shortcode_option_level
+        options:
+          - h1
+          - h2
+          - h3
+          - h4
+          - h5
+          - h6
+        default: h3
+      -
+        name: max
+        type: integer
+        label: shortcode_option_count
+        argument: count
+        default: 5
+      -
+        name: include-hypergrid
+        type: boolean
+        label: shortcode_option_include_hypergrid
+        argument: include_hypergrid
+      -
+        name: include-landsales
+        type: boolean
+        label: shortcode_option_include_landsales
+        argument: include_landsales
+    preview:
+      level: h3
+      count: 3
+  -
+    name: web-search
+    block: search
+    title: block_search
+    description: block_search_help
+    parameters:
+      -
+        name: title
+        type: string
+        label: shortcode_option_title
+      -
+        name: level
+        type: select
+        label: shortcode_option_level
+        options:
+          - h1
+          - h2
+          - h3
+          - h4
+          - h5
+          - h6
+        default: h3
+  -
+    name: destination-guide
+    block: destination_guide
+    title: block_destination_guide
+    description: block_destination_guide_help
+    parameters:
+      -
+        name: title
+        type: string
+        label: shortcode_option_title
+      -
+        name: level
+        type: select
+        label: shortcode_option_level
+        options:
+          - h1
+          - h2
+          - h3
+          - h4
+          - h5
+          - h6
+        default: h3
+  -
+    name: new-avatars
+    block: new_users
+    title: block_new_avatars
+    description: block_new_avatars_help
+    parameters:
+      -
+        name: title
+        type: string
+        label: shortcode_option_title
+      -
+        name: level
+        type: select
+        label: shortcode_option_level
+        options:
+          - h1
+          - h2
+          - h3
+          - h4
+          - h5
+          - h6
+        default: h3
+    preview:
+      level: h3
+  -
+    name: directory-info
+    block: directory_info
+    title: block_directory_info
+    description: block_directory_info_help
+    parameters:
+      -
+        name: title
+        type: string
+        label: shortcode_option_title
+      -
+        name: level
+        type: select
+        label: shortcode_option_level
+        options:
+          - h1
+          - h2
+          - h3
+          - h4
+          - h5
+          - h6
+        default: h3
+    preview:
+      level: h3
+  -
+    name: motd
+    block: motd
+    title: block_motd
+    description: block_motd_help
+    parameters:
+      -
+        name: level
+        type: select
+        label: shortcode_option_level
+        options:
+          - h1
+          - h2
+          - h3
+          - h4
+          - h5
+          - h6
+        default: h3
+    preview:
+      level: h3
+  -
+    name: grid-map
+    block: map
+    title: block_map
+    description: block_map_help
+    parameters:
+      -
+        name: title
+        type: string
+        label: shortcode_option_title
+      -
+        name: level
+        type: select
+        label: shortcode_option_level
+        options:
+          - h1
+          - h2
+          - h3
+          - h4
+          - h5
+          - h6
+        default: h3
+  -
+    name: login-uri
+    value: loginUri
+    title: setting_login
+    description: shortcode_uri_help
+    parameters:
+      -
+        name: add-grid
+        type: boolean
+        label: shortcode_option_add_grid
+        argument: add_grid
+  -
+    name: grid-name
+    value: gridName
+    title: setting_grid_name
+    description: shortcode_grid_name_help
+    parameters: []
+  -
+    name: base_url
+    value: siteUrl
+    title: shortcode_base_url
+    description: shortcode_base_url_help
+    parameters: []
 x-admin:
   pages:
     -
