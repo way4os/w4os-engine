@@ -188,6 +188,29 @@ describe('processes', function () {
             ->toBeFalse();
     });
 
+    test('are alive while they run, never once they ended and nobody took their end (a zombie, as in a container with no init)', function () {
+        // A shell whose child ends at once, replaced by a program that never waits for it: the child stays, ended
+        $parent = proc_open(['sh', '-c', 'true & exec sleep 5'], [], $pipes);
+        $pid = proc_get_status($parent)['pid'];
+        $child = 0;
+        for ($tries = 0; $tries < 50 && $child === 0; $tries++) {
+            usleep(20000);
+            $child = (int) trim((string) shell_exec("ps ax -o pid=,ppid= | awk '\$2 == $pid { print \$1; exit }'"));
+        }
+        $table = new SystemProcessTable();
+        $state = trim((string) shell_exec("ps -p $child -o stat="));
+
+        expect($child)->toBeGreaterThan(0)
+            ->and($state)->toStartWith('Z')
+            ->and($table->alive($child))->toBeFalse()
+            ->and($table->alive($pid))->toBeTrue()
+            ->and($table->alive(getmypid()))->toBeTrue();
+
+        proc_terminate($parent);
+        proc_close($parent);
+        expect($table->alive($pid))->toBeFalse();
+    });
+
     test('are listed without cutting their command line, whatever width the environment says', function () {
         expect(SystemProcessTable::command())->toContain(' axww ')->toContain('args=');
     });

@@ -64,7 +64,11 @@ final class SystemProcessTable implements ProcessTableInterface
 
     public function alive(int $pid): bool
     {
-        return trim((string) @shell_exec('ps -p ' . $pid . ' -o pid= 2>/dev/null')) !== '';
+        // Its state: none for a process that is gone, Z for one that ended and whose end nobody took (a zombie, which stays where
+        // no init takes it, as in a container): neither runs
+        $state = trim((string) @shell_exec('ps -p ' . $pid . ' -o stat= 2>/dev/null'));
+
+        return $state !== '' && $state[0] !== 'Z';
     }
 
     public function controls(int $pid): bool
