@@ -226,6 +226,44 @@ final class GridSettings
     }
 
     /**
+     * Where a setting of the registry is changed in the admin: the part that shows it, as `x-admin` has them (the form of its
+     * page, and for the form of the grid its section), and its field there when it has one; null for a setting no form has.
+     *
+     * @param array<string,mixed> $entry a setting of the registry (Settings::entries())
+     * @return ?array{part: array<string,mixed>, field?: string}
+     */
+    public static function place(array $entry): ?array
+    {
+        $page = $entry['admin'] ?? null;
+        // No page of its own: the one of the setting of the same service (the search the viewers get at login, with the search)
+        if ($page === null && is_string($entry['service'] ?? null)) {
+            foreach (Settings::entries() as $other) {
+                if (($other['service'] ?? null) === $entry['service'] && isset($other['admin'])) {
+                    $page = $other['admin'];
+                    break;
+                }
+            }
+        }
+        if (!is_string($page) || !isset(self::PAGES[$page])) {
+            return null;
+        }
+        $fields = array_column((self::$forms[$page] ??= self::form($page))['fields'], null, 'name');
+        $name = (string) ($entry['name'] ?? '');
+        // Its own field, else the path the page gives the address it provides
+        $field = match (true) {
+            isset($fields[$name]) => $name,
+            (self::PROVIDE[$page]['setting'] ?? null) === $name && isset($fields['path']) => 'path',
+            default => null,
+        };
+
+        return ['part' => ['kind' => 'settings', 'group' => $page] + ($field !== null && isset($fields[$field]['group']) ? ['sections' => [$fields[$field]['group']]] : [])]
+            + ($field === null ? [] : ['field' => $field]);
+    }
+
+    /** @var array<string,array<string,mixed>> the forms of the pages, made once */
+    private static array $forms = [];
+
+    /**
      * The settings of a page, as the grid says them, else their defaults; a secret masked.
      *
      * @return array<string,mixed>

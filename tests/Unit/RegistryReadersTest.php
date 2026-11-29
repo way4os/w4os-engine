@@ -14,9 +14,18 @@ describe('The readers of the settings', function () {
     test('give the addresses of the services and the health of the settings as they did', function () {
         $now = registry_readers();
         $was = json_decode((string) file_get_contents(dirname(__DIR__) . '/fixtures/registry-readers.json'), true);
+        // Where a row is changed (`part`, `field`) came after: the rest of a row is what it was
+        $placed = 0;
+        $before = static function (array $value) use (&$before, &$placed): array {
+            $placed += isset($value['part'], $value['label']) ? 1 : 0;
+            isset($value['label']) && ($value = array_diff_key($value, ['part' => 1, 'field' => 1]));
+
+            return array_map(static fn(mixed $item): mixed => is_array($item) ? $before($item) : $item, $value);
+        };
 
         expect($now['services'])->toBe($was['services'])
-            ->and($now['health'])->toBe($was['health'])
+            ->and($before($now['health']))->toBe($was['health'])
+            ->and($placed)->toBeGreaterThan(3)
             ->and($now['names'])->toBe($was['names']);
     });
 

@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "OpenSim engine",
-        "version": "0f8693d",
+        "version": "855f3d8",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -15422,6 +15422,14 @@
                                                             "type": "string",
                                                             "description": "The line to write in the file of the group (`file`) for it, its section first, as the options of the grid write it (its constants as references)"
                                                         },
+                                                        "part": {
+                                                            "type": "object",
+                                                            "description": "Where the setting is changed, when a form of the admin has it: a part as `x-admin` has them (`kind` settings, `group`, and for the form of the grid the `sections` it is in), which says the page that shows it"
+                                                        },
+                                                        "field": {
+                                                            "type": "string",
+                                                            "description": "Its field in that form (`part`), when it has one of its own there"
+                                                        },
                                                         "name": {
                                                             "type": "string",
                                                             "description": "What the setting or the page is, a key of the catalog (`setting_<name>`): a site shows it, with the key of the row in small"
@@ -15707,6 +15715,14 @@
                                                                                 "snippet": {
                                                                                     "type": "string",
                                                                                     "description": "The line to write in the file of the group (`file`) for it, its section first, as the options of the grid write it (its constants as references)"
+                                                                                },
+                                                                                "part": {
+                                                                                    "type": "object",
+                                                                                    "description": "Where the setting is changed, when a form of the admin has it: a part as `x-admin` has them (`kind` settings, `group`, and for the form of the grid the `sections` it is in), which says the page that shows it"
+                                                                                },
+                                                                                "field": {
+                                                                                    "type": "string",
+                                                                                    "description": "Its field in that form (`part`), when it has one of its own there"
                                                                                 },
                                                                                 "name": {
                                                                                     "type": "string",

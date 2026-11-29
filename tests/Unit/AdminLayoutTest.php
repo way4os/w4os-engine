@@ -211,6 +211,52 @@ describe('The admin of a site', function () {
         }
     });
 
+    test('says on a row of the health where its setting is changed: a part of the admin, and its field there, for a setting a form has', function () {
+        $groups = Health::describe([
+            ['file' => 'Robust.HG.ini', 'title' => '[GridInfoService]', 'rows' => [['label' => 'gridname'], ['label' => 'web_profile_url'], ['label' => 'welcome'], ['label' => 'search']]],
+            ['file' => 'Robust.HG.ini', 'title' => '[LoginService]', 'rows' => [['label' => 'SearchURL'], ['label' => 'DestinationGuide']]],
+            ['file' => 'OpenSim.ini', 'title' => '[Search]', 'rows' => [['label' => 'SearchURL']]],
+            ['file' => 'OpenSim.ini', 'title' => '[Messaging]', 'rows' => [['label' => 'OfflineMessageURL']]],
+            ['file' => 'OpenSim.ini', 'title' => '[DataSnapshot]', 'rows' => [['label' => 'DATA_SRV_2do'], ['label' => 'DATA_SRV_*']]],
+            ['file' => 'MoneyServer.ini', 'title' => '[MoneyServer]', 'rows' => [['label' => 'MoneyScriptAccessKey']]],
+            ['file' => 'get_grid_info', 'title' => '', 'rows' => [['label' => 'gridname']]],
+            ['file' => 'PHP', 'title' => '', 'rows' => [['label' => 'imagick']]],
+        ]);
+        $place = static fn(int $group, int $row): array => array_intersect_key($groups[$group]['rows'][$row], ['part' => 1, 'field' => 1]);
+        $parts = admin_parts(Admin::document()['pages']);
+        // A part a page of the admin shows: the same kind and group, one of its sections
+        $shown = static function (array $part) use ($parts): bool {
+            foreach ($parts as $has) {
+                if (($has['kind'] ?? null) === $part['kind'] && ($has['group'] ?? null) === ($part['group'] ?? null) && (!isset($part['sections']) || array_intersect($part['sections'], $has['sections'] ?? []) !== [])) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+        $placed = array_merge(...array_map(static fn(array $group): array => array_values(array_filter($group['rows'], static fn(array $row): bool => isset($row['part']))), $groups));
+
+        expect($place(0, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']], 'field' => 'gridName'])
+            ->and($place(0, 1))->toBe(['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']], 'field' => 'webProfileUrl'])
+            // A page of the site, which no form sets: nothing
+            ->and($place(0, 2))->toBe([])
+            ->and($place(0, 3))->toBe(['part' => ['kind' => 'settings', 'group' => 'search'], 'field' => 'webSearchUrl'])
+            // What follows the search without a field of its own: the page alone
+            ->and($place(1, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'search']])
+            ->and($place(1, 1))->toBe(['part' => ['kind' => 'settings', 'group' => 'guide'], 'field' => 'destinationGuide'])
+            // An address the page gives as a path under the site
+            ->and($place(2, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'search'], 'field' => 'path'])
+            ->and($place(3, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'offline'], 'field' => 'path'])
+            ->and($place(4, 0))->toBe($place(4, 1))
+            ->and($place(5, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'economy'], 'field' => 'moneyScriptKey'])
+            // What the grid says of a setting: the same place
+            ->and($place(6, 0))->toBe($place(0, 0))
+            ->and($place(7, 0))->toBe([])
+            ->and(count($placed))->toBeGreaterThan(8)
+            ->and(array_filter($placed, static fn(array $row): bool => !$shown($row['part'])))->toBe([])
+            ->and(array_keys(Contract::healthRow()))->toContain('part', 'field');
+    });
+
     test('gives a report kept before the groups had titles its titles when it is read', function () {
         $machine = new W4OS\Engine\Testing\Machine();
         $grid = W4OS\Engine\Models\Grid::find($machine->environment, 'demo');

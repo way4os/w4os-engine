@@ -1283,6 +1283,9 @@ class Health
                 };
                 if ($instance !== null && isset($row['label'])) {
                     $row['context'] = ['instance' => $instance, 'file' => $file] + ($instance === 'grid_info' ? [] : ['section' => $section]) + ['key' => (string) $row['label']];
+                    // Where it is changed, when a form of the admin has it (what the grid says: where its config is set)
+                    $entry = Settings::entry($instance === 'grid_info' ? 'robust' : $instance, $section, rtrim((string) $row['label'], '*'));
+                    $entry === null || ($row += \W4OS\Engine\Models\GridSettings::place($entry) ?? []);
                     $groups[$g]['rows'][$r] = $row;
                 }
                 $name = self::settingName($section, (string) ($row['label'] ?? ''));
