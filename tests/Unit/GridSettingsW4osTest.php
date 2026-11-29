@@ -53,11 +53,18 @@ describe('The pages of the services, as w4os-wp', function () {
             ->and(english($search['path']['description'])[0])->toBe('URL of the search engine used by the viewer to provide search results (without arguments).')
             ->and(english($search['registerPath']['description']))->toBe(['Data service, used to register regions, objects or land for sale.'])
             ->and(english($search['registers']['description'])[0])->toBe('You can register to several search engines.')
-            ->and(count($guide['guideSource']['description']) + count(GridSettings::form('guide')['description']))->toBe(9)
+            ->and(count($guide['guideSource']['description']) + count(GridSettings::form('guide')['description']))->toBe(3)
             ->and(english(GridSettings::form('offline')['description']))->toBe(['Honor "Email me IMs when I\'m offline" viewer option.', 'OpenSimulator core offline messages module doesn\'t handle e-mail forwarding option available in the viewer settings.'])
-            ->and(english(GridSettings::form('economy')['description'])[0])->toBe('Economy helpers are additional scripts needed if you implement economy on your grid (with real or fake currency).')
-            ->and(count(GridSettings::form('search')['description']))->toBe(4)
-            ->and(english(GridSettings::form('guide')['description'])[0])->toBe('Destinations guide is a Viewer 3 feature, providing a window with places suggestions.')
+            // Each page of a service says what it is in one sentence, at its top; the points of its help are apart
+            ->and(english([GridSettings::form('economy')['intro']]))->toBe(['Economy helpers are additional scripts needed if you implement economy on your grid (with real or fake currency).'])
+            ->and(english([GridSettings::form('guide')['intro']]))->toBe(['Destinations guide is a Viewer 3 feature, providing a window with places suggestions.'])
+            ->and(english([GridSettings::form('offline')['intro']]))->toBe(['Handling of Instant Messages sent to an offline avatar.'])
+            ->and(array_map(static fn(string $page): bool => isset(GridSettings::form($page)['intro']), ['economy', 'search', 'guide', 'offline', 'assets']))->toBe([true, true, true, true, true])
+            ->and(GridSettings::form('economy')['description'])->not->toContain(GridSettings::form('economy')['intro'])
+            ->and(GridSettings::form('assets'))->not->toHaveKey('description')
+            // The search: providing it is not only for a grid alone, registering elsewhere goes with it
+            ->and(GridSettings::form('search')['description'])->toBe(['search_help_local', 'search_help_external', 'search_help_both', 'search_help_module', 'search_help_binary'])
+            ->and(implode(' ', english(GridSettings::form('search')['description'])))->not->toContain('only local')->not->toContain('private grids')
             ->and($offline['provide'])->not->toHaveKey('description');
     });
 
@@ -74,6 +81,10 @@ describe('The pages of the services, as w4os-wp', function () {
             ->and($guide['guideSource'])->not->toHaveKey('required')
             ->and($offline['mailSender'])->toMatchArray(['type' => 'email', 'required' => true, 'example' => 'no-reply@example.org'])
             ->and($search['eventsUrl']['default'])->toBe('https://2do.directory/events')
+            // The web search page is set whatever Provide: the one of 2do.directory as its example
+            ->and($search['webSearchUrl'])->not->toHaveKey('condition')
+            ->and($search['webSearchUrl']['example'])->toBe('https://2do.directory/charm/search')
+            ->and($search['eventsUrl']['condition'])->toBe(['provide' => [true]])
             ->and(page_field('assets')['assetsUrl'])->toMatchArray(['required' => true, 'condition' => ['provide' => [false]]]);
     });
 });

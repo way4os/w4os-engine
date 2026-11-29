@@ -107,6 +107,23 @@ describe('The address of a service', function () {
             ->and($robust)->toContain('[LoginService]')->toContain('SearchURL = "${Const|WebURL}/search/"')->toContain('search = "${Const|WebURL}/search/"');
     });
 
+    test('of the web search is set whatever Provide: the search not provided, saved without one, gets the page of 2do.directory', function () {
+        [, $router] = provided_grid();
+        $web = static fn(): string => (string) ($router->get('/grids/demo/settings/search')->document['data']['attributes']['webSearchUrl'] ?? '');
+
+        // Provided: an empty web search stays empty, the viewers keep their own
+        address_patch($router, 'search', ['provide' => true, 'webSearchUrl' => '']);
+        $provided = $web();
+        address_patch($router, 'search', ['provide' => false]);
+        $shared = $web();
+        // One typed is kept, provided or not
+        address_patch($router, 'search', ['webSearchUrl' => 'https://play.example.org/find']);
+
+        expect($provided)->toBe('')
+            ->and($shared)->toBe(W4OS\Engine\Models\Grid::SHARED_WEB_SEARCH)
+            ->and($web())->toBe('https://play.example.org/find');
+    });
+
     test('shows the lines of the files for what is chosen, once', function () {
         [, $router] = provided_grid();
 

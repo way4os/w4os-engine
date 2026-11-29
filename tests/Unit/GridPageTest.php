@@ -45,7 +45,7 @@ describe('The page of the grid', function () {
             ['webProfileUrl', 'avatars'], ['excludeFromStats', 'avatars'],
             ['linkFormatBrowser', 'links'], ['linkFormatViewer', 'links'],
         ])
-            ->and(array_map(static fn(array $group): string => $en($group['label']), $form['groups']))->toBe(['Grid Info', 'Robust', 'Services', 'Avatars', 'Links to the places'])
+            ->and(array_map(static fn(array $group): string => $en($group['label']), $form['groups']))->toBe(['Grid Info', 'Robust', 'Services', 'Avatars', 'Teleport links'])
             ->and(array_map(static fn(array $field): string => $en($field['label']), $form['fields']))->toBe([
                 'Login URI', 'Grid Name', 'Grid Nickname', 'Welcome Message', 'Robust URI', 'ROBUST Database', 'Console User', 'Console Password', 'Console Port',
                 'Assets Service URI', 'Profile Service URI', 'Profile Page', 'Exclude from stats',
@@ -63,7 +63,8 @@ describe('The page of the grid', function () {
             ->and(array_map($en, $fields['excludeFromStats']['options']))->toBe(['models' => 'Models', 'nomail' => 'Accounts without mail address', 'hypergrid' => 'Hypergrid visitors'])
             ->and(Catalog::MESSAGES[$form['title']])->toBe('Grid Settings');
         foreach (Catalog::LOCALES as $locale) {
-            expect(Catalog::messages($locale, false))->toHaveKeys([$form['title'], $form['menu'], ...array_column($form['groups'], 'label'), ...array_column($form['fields'], 'label'), 'uri_default_robust', 'uri_default_login', ...array_values($fields['excludeFromStats']['options'])]);
+            // A text whose English changed is in English until it is translated (Catalog::PENDING)
+            expect(Catalog::messages($locale, false))->toHaveKeys(array_values(array_diff([$form['title'], $form['menu'], ...array_column($form['groups'], 'label'), ...array_column($form['fields'], 'label'), 'uri_default_robust', 'uri_default_login', ...array_values($fields['excludeFromStats']['options'])], Catalog::PENDING)));
         }
     });
 

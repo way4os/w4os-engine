@@ -21,7 +21,10 @@ describe('The page of the guide', function () {
         expect($read['data']['attributes']['guideSource'])->toBe('https://2do.directory/destinations/guide')
             ->and($source['default'])->toBe('https://2do.directory/destinations/guide')->and($source)->not->toHaveKey('placeholder')
             ->and($source['description'])->toBe(['guide_source_help_where', 'guide_source_help_name'])
-            ->and(GridSettings::form('guide')['description'])->toContain('guide_source_help_pipe')->toContain('guide_source_help_categories')
+            // What the guide is in one sentence at its top; its format is told with its example, not in its description
+            ->and(GridSettings::form('guide')['intro'])->toBe('guide_help_feature')
+            ->and(GridSettings::form('guide')['description'])->toBe(['guide_help_places'])
+            ->and($read['meta']['examples'][0]['description'] ?? [])->toBe(['guide_source_help_file', 'guide_source_help_pipe', 'guide_source_help_categories', 'guide_source_help_comments', 'guide_source_help_board'])
             // The example of a list, apart; the lines of a file, named
             ->and($read['meta']['examples'] ?? [])->toHaveCount(1)
             ->and($read['meta']['examples'][0]['label'])->toBe('guide_example')

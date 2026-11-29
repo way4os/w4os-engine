@@ -37,9 +37,9 @@ final class Admin
     private const PAGES = [
         ['name' => 'dashboard', 'label' => 'dashboard_title', 'parts' => [[
             'kind' => 'dashboard',
-            // What needs the manager, above the cards: the problems the last health report found (how many errors and warnings,
-            // the first ones as a list, each its name and what it answered), with a link to the page of the health
-            'notices' => [['kind' => 'health', 'rows' => 5, 'link' => 'admin_health_link']],
+            // What needs the manager, above the cards: how many errors and how many warnings the last health report found, with
+            // a link to its page, which has each of them
+            'notices' => [['kind' => 'health', 'link' => 'admin_health_link']],
             // The cards, in their order: a block of the helpers; how many of a list its filter keeps, of all it has (`text`: both
             // numbers); the counts of a list, one by filter, each named as the value of its filter; the first rows of a list as
             // it sorts them
@@ -52,8 +52,8 @@ final class Admin
                 ['kind' => 'rows', 'type' => 'avatars', 'title' => 'recent_avatars', 'rows' => 5],
             ],
         ]]],
-        // The grid, the first page of settings: what it is called and how its links are written
-        ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'links']]], 'children' => [
+        // The grid, the first page of settings: what it is called
+        ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']]], 'children' => [
             // The connection, and nothing else: the one of the site to the grid, and the Robust of the grid
             ['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
         ]],
@@ -65,7 +65,7 @@ final class Admin
         ['name' => 'avatars', 'label' => 'manage_title', 'parts' => [['kind' => 'list', 'type' => 'avatars']], 'children' => [
             ['name' => 'models', 'label' => 'settings_models', 'parts' => [['kind' => 'settings', 'group' => 'models']]],
             ['name' => 'posts', 'label' => 'flux_menu', 'parts' => [['kind' => 'list', 'type' => 'posts']]],
-            ['name' => 'settings', 'label' => 'settings_avatars', 'parts' => [['kind' => 'settings', 'group' => 'avatars'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']], ['kind' => 'site', 'section' => 'avatars']]],
+            ['name' => 'settings', 'label' => 'admin_settings', 'parts' => [['kind' => 'settings', 'group' => 'avatars'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']], ['kind' => 'site', 'section' => 'avatars']]],
         ]],
         // The services: the address of the helpers and the services of the grid first, then each service of the helpers
         ['name' => 'services', 'label' => 'group_services', 'children' => [
@@ -78,6 +78,8 @@ final class Admin
         ]],
         // What belongs to the site itself: a client adds its own pages here (its appearance, its pages)
         ['name' => 'site', 'label' => 'admin_site', 'children' => [
+            // How the links to the places of the grid are written on the site: a setting of the site, kept with the ones of the grid
+            ['name' => 'links', 'label' => 'group_links', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]]],
             ['name' => 'shortcodes', 'label' => 'admin_shortcodes', 'parts' => [['kind' => 'shortcodes']]],
         ]],
         ['name' => 'health', 'label' => 'admin_health', 'parts' => [['kind' => 'health']]],

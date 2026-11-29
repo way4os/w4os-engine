@@ -53,6 +53,8 @@ final class Catalog
         'notice_setting_no_files', 'notice_start_simulator', 'notice_start_simulator_regions', 'registered_not_sent',
         // The admin of a site, new
         'setting_reserved_names_help', 'admin_settings', 'admin_connection', 'admin_site', 'admin_shortcodes', 'site_helpers', 'action_show', 'action_hide',
+        // The pages of the services, after their review
+        'group_links', 'search_intro', 'search_help_local', 'search_help_external', 'search_help_both', 'offline_intro', 'offline_module_label',
         'site_engine', 'site_engine_bundled', 'site_engine_bundled_help', 'site_engine_remote', 'site_engine_remote_help',
         'site_database', 'site_api_url', 'site_api_url_help', 'site_api_key', 'site_api_key_help', 'site_grid',
         'site_grid_help', 'site_helpers_url', 'site_helpers_url_help', 'site_admin_level', 'site_admin_level_help',
@@ -292,8 +294,10 @@ final class Catalog
         'search_register_help_several' => 'You can register to several search engines.',
         'search_register_help_prefix' => 'Each line must have a unique identifier beginning with "DATA_SRV_"',
         'events_help_fetch' => 'HYPEvents Server URL, used to fetch upcoming events and make them available in search.',
-        'search_help_local' => 'Enable to use a local search engine, allowing only local results (recommended for private grids).',
-        'search_help_external' => 'Disable to use an external search engine like 2do Directory, allowing results from both your grid and other public grids.',
+        'search_intro' => 'Search of the places, the events and the classifieds of the grid, from the search window of the viewers.',
+        'search_help_local' => 'Enable to have this site answer the searches of the viewers, for the regions that register here.',
+        'search_help_external' => 'Disable to use the search engine of another server, like 2do Directory.',
+        'search_help_both' => 'Either way, the regions can register on other search engines too, to be found from other grids.',
         'search_help_module' => 'Search features require the installation of OpenSimSearch Module on OpenSimulator.',
         'search_help_binary' => 'Ready to use OpenSimSearch.Modules.dll binary can be found here: github.com/way4os/w4os-helpers',
         'guide_url' => 'Destinations Guide URL',
@@ -348,7 +352,6 @@ final class Catalog
         'tip_search_url' => 'Used directly by the simulators',
         'tip_guide_source' => 'A URL or a file of destinations',
         'tip_guide_url' => 'The page the viewers show',
-        'tip_offline_module' => 'V1 by the helpers, V2 by Robust',
         'tip_offline_url' => 'Called by the simulators',
         'tip_assets_url' => 'Where the pictures of the world are served',
         // The message of the day of a grid that sets none (Grid::motd()): the name of the grid, the name of the avatar or the word for a visitor
@@ -667,7 +670,7 @@ final class Catalog
         'setting_login_help' => 'The address the viewers log in at, and ask what the grid says of itself (get_grid_info).',
         'setting_gatekeeper' => 'Gatekeeper',
         // The link a page gives a destination, in a web browser and in the viewer, and the formats it can be
-        'group_links' => 'Links to the places',
+        'group_links' => 'Teleport links',
         'setting_link_format_browser' => 'Links in a web browser',
         'setting_link_format_browser_help' => 'hop:// is the format of OpenSimulator, secondlife:// may open a Second Life viewer.',
         'setting_link_format_viewer' => 'Links in the viewer',
@@ -889,6 +892,8 @@ final class Catalog
         'setting_podex_url' => 'Exchange Teleport URL',
         'setting_assets_url' => 'Web Assets Server URL',
         'setting_assets_url_help' => 'The web assets server of the grid when it is not the one of the helpers: it converts the pictures of the world (JPEG 2000) for the web.',
+        'offline_intro' => 'Handling of Instant Messages sent to an offline avatar.',
+        'offline_module_label' => 'Module',
         'offline_module_v1' => 'OfflineMessageModule (core v1) + helper',
         'offline_module_help_v1' => 'v1: allows mail relay when enabled by avatar, active at sim level (in OpenSim config)',
         'offline_module_v2' => 'Offline Message Module V2 (core)',

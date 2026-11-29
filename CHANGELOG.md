@@ -2,6 +2,9 @@
 
 ### Unreleased
 
+- update (settings): a page of a service says what it is in one sentence (intro); the offline module says each choice (optionDescriptions)
+- update (settings): the web search page is set whatever Provide, the one of 2do.directory when the search is not provided
+- update (contract): the health notice of the dashboard has the counts and the link, no list; Teleport links are under the site
 - new (health): the report and each of its groups count their errors and their warnings (errors, warnings)
 - new (health): a row says where its setting is changed, when a form of the admin has it (part, field)
 - update (contract): in x-admin the connection is a child of the grid, not a page of its own

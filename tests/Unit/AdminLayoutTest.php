@@ -47,7 +47,7 @@ describe('The admin of a site', function () {
         $admin = Contract::document()['x-admin'];
         $pages = $admin['pages'];
 
-        expect(admin_names($pages))->toBe('dashboard grid[connection] simulators regions[map] avatars[models posts settings] services[helpers search guide economy offline assets] site[shortcodes] health')
+        expect(admin_names($pages))->toBe('dashboard grid[connection] simulators regions[map] avatars[models posts settings] services[helpers search guide economy offline assets] site[links shortcodes] health')
             ->and($admin)->toBe(Admin::document())
             // A page shows parts, has pages under it, or both; a heading has pages only. Nothing says how a client draws them
             ->and(array_filter($pages, static fn(array $page): bool => !isset($page['parts']) && !isset($page['children'])))->toBe([])
@@ -59,7 +59,12 @@ describe('The admin of a site', function () {
         $pages = array_column(Admin::document()['pages'], null, 'name');
         $under = static fn(string $page): array => array_column($pages[$page]['children'], 'parts', 'name');
 
-        expect($pages['grid']['parts'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'links']]])
+        expect($pages['grid']['parts'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']]])
+            // How the links to the places are written is a setting of the site: under the site, named Teleport links
+            ->and($under('site')['links'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]])
+            ->and(Catalog::MESSAGES['group_links'])->toBe('Teleport links')
+            // On the page of the avatars, their settings are Settings
+            ->and(array_column($pages['avatars']['children'], 'label', 'name')['settings'])->toBe('admin_settings')
             // The connection, under the grid, and nothing else: the one of the site, the Robust of the grid
             ->and($pages)->not->toHaveKey('connection')
             ->and($under('grid')['connection'])->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
@@ -144,8 +149,8 @@ describe('The admin of a site', function () {
         $texts = [...array_column($cards, 'title'), ...array_column($cards, 'text'), ...array_column($dashboard['notices'], 'link')];
 
         expect($dashboard['kind'])->toBe('dashboard')
-            // The health: how many problems, the first ones as a list, a link to its page named as a page
-            ->and($dashboard['notices'])->toBe([['kind' => 'health', 'rows' => 5, 'link' => 'admin_health_link']])
+            // The health: how many errors and how many warnings, then a link to its page; never the list of each problem
+            ->and($dashboard['notices'])->toBe([['kind' => 'health', 'link' => 'admin_health_link']])
             ->and(array_column($dashboard['notices'], 'kind'))->each->toBeIn(Admin::NOTICES)
             ->and($cards)->toBe([
                 ['kind' => 'block', 'block' => 'grid-info', 'title' => 'dashboard_grid_info'],

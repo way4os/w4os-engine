@@ -47,8 +47,9 @@ describe('Provide', function () {
         foreach (array_diff(PROVIDED_PAGES, ['offline']) as $page) {
             $fields = provided_fields($page);
             $setting = array_values(array_filter($fields, static fn(array $field): bool => ($field['condition']['provide'] ?? null) === [false]));
-            // The registers of the search are shown whatever Provide: 2do.directory and the other search engines
-            $others = array_diff_key($fields, ['provide' => 1, 'registers' => 1, 'include2do' => 1], array_column($setting, null, 'name'));
+            // The registers of the search are shown whatever Provide: 2do.directory and the other search engines; the web search
+            // page of the viewers too, which is not the engine the simulators call
+            $others = array_diff_key($fields, ['provide' => 1, 'registers' => 1, 'include2do' => 1, 'webSearchUrl' => 1], array_column($setting, null, 'name'));
 
             expect($setting)->toHaveCount(1)
                 ->and(array_values(array_unique(array_column($setting, 'type'))))->toBe(['url'])

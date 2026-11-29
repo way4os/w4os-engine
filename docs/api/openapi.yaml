@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: 17f2249
+  version: c9d01f5
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -8271,8 +8271,8 @@ paths:
             required: true
         submit: action_save_changes
         saved: settings_saved
+        intro: economy_help_helpers
         description:
-          - economy_help_helpers
           - economy_help_scripts
           - economy_help_module
           - economy_help_modules
@@ -8446,12 +8446,10 @@ paths:
               - search_register_help_several
           -
             tip: tip_web_search
-            condition:
-              provide:
-                - true
             label: web_search_url
             description:
               - web_search_help
+            example: 'https://2do.directory/charm/search'
             name: webSearchUrl
             type: url
           -
@@ -8466,9 +8464,11 @@ paths:
             default: 'https://2do.directory/events'
         submit: action_save_changes
         saved: settings_saved
+        intro: search_intro
         description:
           - search_help_local
           - search_help_external
+          - search_help_both
           - search_help_module
           - search_help_binary
       responses:
@@ -8589,14 +8589,9 @@ paths:
             type: url
         submit: action_save_changes
         saved: settings_saved
+        intro: guide_help_feature
         description:
-          - guide_help_feature
           - guide_help_places
-          - guide_source_help_file
-          - guide_source_help_pipe
-          - guide_source_help_categories
-          - guide_source_help_comments
-          - guide_source_help_board
       responses:
         200:
           description: 'The settings, as the grid says them, else their defaults'
@@ -8686,19 +8681,18 @@ paths:
             type: boolean
             widget: switch
           -
-            tip: tip_offline_module
             options:
               OfflineMessageModule: offline_module_v1
               'Offline Message Module V2': offline_module_v2
-            description:
-              - offline_module_help_v1
-              - offline_module_help_v2
+            label: offline_module_label
+            optionDescriptions:
+              OfflineMessageModule: offline_module_help_v1
+              'Offline Message Module V2': offline_module_help_v2
             condition:
               provide:
                 - true
             name: offlineModule
             type: select
-            label: setting_offline_module
           -
             tip: tip_offline_url
             condition:
@@ -8760,6 +8754,7 @@ paths:
             description: setting_mail_sender_help
         submit: action_save_changes
         saved: settings_saved
+        intro: offline_intro
         description:
           - provide_offline_help
           - provide_offline_help_core
@@ -8875,8 +8870,7 @@ paths:
             type: url
         submit: action_save_changes
         saved: settings_saved
-        description:
-          - provide_assets_help
+        intro: provide_assets_help
       responses:
         200:
           description: 'The settings, as the grid says them, else their defaults'
@@ -12619,7 +12613,6 @@ x-admin:
           notices:
             -
               kind: health
-              rows: 5
               link: admin_health_link
           cards:
             -
@@ -12671,7 +12664,6 @@ x-admin:
           group: grid
           sections:
             - grid
-            - links
       children:
         -
           name: connection
@@ -12731,7 +12723,7 @@ x-admin:
               type: posts
         -
           name: settings
-          label: settings_avatars
+          label: admin_settings
           parts:
             -
               kind: settings
@@ -12799,6 +12791,15 @@ x-admin:
       name: site
       label: admin_site
       children:
+        -
+          name: links
+          label: group_links
+          parts:
+            -
+              kind: settings
+              group: grid
+              sections:
+                - links
         -
           name: shortcodes
           label: admin_shortcodes

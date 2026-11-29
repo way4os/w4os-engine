@@ -17,7 +17,11 @@ describe('The offline messages', function () {
 
         expect(array_keys($fields))->toBe(['provide', 'offlineModule', 'path', 'offlineDatabase', 'mailSender'])
             ->and($fields['provide'])->toMatchArray(['type' => 'boolean', 'widget' => 'switch', 'default' => true, 'label' => 'provide_offline'])
-            ->and($fields['offlineModule'])->toMatchArray(['type' => 'select', 'condition' => ['provide' => [true]], 'description' => ['offline_module_help_v1', 'offline_module_help_v2']])
+            // The module: its label, what each of its choices is by choice, nothing said twice (no tip, no paragraph)
+            ->and($fields['offlineModule'])->toMatchArray(['type' => 'select', 'label' => 'offline_module_label', 'condition' => ['provide' => [true]],
+                'optionDescriptions' => ['OfflineMessageModule' => 'offline_module_help_v1', 'Offline Message Module V2' => 'offline_module_help_v2']])
+            ->and($fields['offlineModule'])->not->toHaveKey('description')->not->toHaveKey('tip')
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['offline_module_label'])->toBe('Module')
             // No default: the page reads V2 when the grid says none, a default would be an empty choice of a select (its placeholder)
             ->and($fields['offlineModule'])->not->toHaveKey('default')
             ->and($fields['offlineModule']['options'])->toBe(['OfflineMessageModule' => 'offline_module_v1', 'Offline Message Module V2' => 'offline_module_v2'])

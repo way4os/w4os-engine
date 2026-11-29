@@ -51,11 +51,14 @@ final class GridSettings
             'preview' => ['label' => 'models_preview', 'empty' => 'models_none', 'path' => '/grids/{grid}/avatar-models', 'filters' => ['match', 'pattern', 'list']],
         ],
         'avatars' => ['title' => 'settings_avatars', 'menu' => 'settings_avatars'],
-        'economy' => ['title' => 'settings_economy', 'menu' => 'settings_menu_economy', 'description' => ['economy_help_helpers', 'economy_help_scripts', 'economy_help_module', 'economy_help_modules', 'economy_help_binaries']],
-        'search' => ['title' => 'settings_search', 'menu' => 'settings_menu_search', 'description' => ['search_help_local', 'search_help_external', 'search_help_module', 'search_help_binary']],
-        'guide' => ['title' => 'settings_guide', 'menu' => 'settings_menu_guide', 'description' => ['guide_help_feature', 'guide_help_places', 'guide_source_help_file', 'guide_source_help_pipe', 'guide_source_help_categories', 'guide_source_help_comments', 'guide_source_help_board']],
-        'offline' => ['title' => 'settings_offline', 'menu' => 'settings_menu_offline', 'description' => ['provide_offline_help', 'provide_offline_help_core']],
-        'assets' => ['title' => 'settings_assets', 'menu' => 'settings_menu_assets', 'description' => ['provide_assets_help']],
+        // A page of a service says what it is in one sentence (`intro`, at its top); the points of its help (`description`) are
+        // for the side of the page
+        'economy' => ['title' => 'settings_economy', 'menu' => 'settings_menu_economy', 'intro' => 'economy_help_helpers', 'description' => ['economy_help_scripts', 'economy_help_module', 'economy_help_modules', 'economy_help_binaries']],
+        'search' => ['title' => 'settings_search', 'menu' => 'settings_menu_search', 'intro' => 'search_intro', 'description' => ['search_help_local', 'search_help_external', 'search_help_both', 'search_help_module', 'search_help_binary']],
+        // The format of its source is told with its example (examples())
+        'guide' => ['title' => 'settings_guide', 'menu' => 'settings_menu_guide', 'intro' => 'guide_help_feature', 'description' => ['guide_help_places']],
+        'offline' => ['title' => 'settings_offline', 'menu' => 'settings_menu_offline', 'intro' => 'offline_intro', 'description' => ['provide_offline_help', 'provide_offline_help_core']],
+        'assets' => ['title' => 'settings_assets', 'menu' => 'settings_menu_assets', 'intro' => 'provide_assets_help'],
         // How the simulators draw the map, in the menu of the regions of a site (`parent`)
         'map' => ['title' => 'settings_map', 'menu' => 'settings_menu_map', 'parent' => 'regions'],
     ];
@@ -90,10 +93,7 @@ final class GridSettings
             'webSearchUrl' => 'tip_web_search',
         ],
         'guide' => ['guideSource' => 'tip_guide_source', 'path' => 'tip_guide_url', 'destinationGuide' => 'tip_guide_url'],
-        'offline' => [
-            'offlineModule' => 'tip_offline_module',
-            'path' => 'tip_offline_url', 'offlineMessageUrl' => 'tip_offline_url',
-        ],
+        'offline' => ['path' => 'tip_offline_url', 'offlineMessageUrl' => 'tip_offline_url'],
         'assets' => ['path' => 'tip_assets_url', 'assetsUrl' => 'tip_assets_url'],
     ];
 
@@ -141,7 +141,9 @@ final class GridSettings
             'gloebitDatabase' => ['description' => ['db_default_simulator']],
         ],
         'search' => [
-            'webSearchUrl' => ['label' => 'web_search_url', 'description' => ['web_search_help']],
+            // Whatever Provide: the page the viewers open is not the engine the simulators call. The one of 2do.directory is
+            // suggested, and written when the page is saved without one while the search is not provided (written())
+            'webSearchUrl' => ['label' => 'web_search_url', 'description' => ['web_search_help'], 'always' => true, 'example' => Grid::SHARED_WEB_SEARCH],
             'searchDatabase' => ['description' => ['db_default_main']],
             'eventsUrl' => ['description' => ['events_help_fetch']],
         ],
@@ -222,7 +224,7 @@ final class GridSettings
         $fields = array_map(static fn(array $field): array => isset(self::TIPS[$page][$field['name']]) ? ['tip' => self::TIPS[$page][$field['name']]] + $field : $field, $fields);
 
         return ['title' => self::PAGES[$page]['title'], 'menu' => self::PAGES[$page]['menu'], 'fields' => $fields, 'submit' => 'action_save_changes', 'saved' => 'settings_saved']
-            + array_intersect_key(self::PAGES[$page], ['description' => 1, 'preview' => 1, 'groups' => 1, 'parent' => 1]);
+            + array_intersect_key(self::PAGES[$page], ['intro' => 1, 'description' => 1, 'preview' => 1, 'groups' => 1, 'parent' => 1]);
     }
 
     /**
@@ -471,6 +473,8 @@ final class GridSettings
         $entries = array_column(self::entries($page), null, 'name');
         // Provide switched on, before it becomes the address
         $switchedOn = filter_var($values['provide'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        // What was asked, before Provide becomes an address
+        $asked = $values;
         // Whether the helpers serve the economy is said, for whoever reads it (its routes, the helpers), whatever its address
         $provided = $page === 'economy' && array_key_exists('provide', $values) ? filter_var($values['provide'], FILTER_VALIDATE_BOOLEAN) : null;
         isset(self::PROVIDE[$page]) && ($values = $this->addressOf($page, $values));
@@ -506,6 +510,11 @@ final class GridSettings
             $values['currencyProvider'] = $values['economyModule'] === 'Podex' ? 'podex' : '';
             $values['economyModule'] === 'Podex' && ($values['economyModule'] = 'DTLNSLMoneyModule');
             $entries['currencyProvider'] = Settings::named('currencyProvider');
+        }
+        // The search not provided, saved without a web search page while the grid has none: the one of 2do.directory
+        if ($page === 'search' && Grid::SHARED_WEB_SEARCH !== '' && !filter_var($asked['provide'] ?? $now['provide'] ?? true, FILTER_VALIDATE_BOOLEAN)
+            && trim((string) ($asked['webSearchUrl'] ?? $now['webSearchUrl'] ?? '')) === '' && (array_key_exists('webSearchUrl', $asked) || array_key_exists('provide', $asked))) {
+            $values['webSearchUrl'] = Grid::SHARED_WEB_SEARCH;
         }
         // The web search: given to the viewers at login and by get_grid_info
         if ($page === 'search' && array_key_exists('webSearchUrl', $values)) {
@@ -860,8 +869,8 @@ final class GridSettings
     /**
      * The page of the offline messages: Provide, whether the grid keeps them (on by default, a service of the core), then the
      * module, V2 kept by Robust, or V1 kept by the helpers, which forward them by mail; for V1, the address of the helper
-     * under the helpers, its database and the sender of its mails. The module tells its variants in points of its description, one
-     * for each choice (a third one to come: W4OS V2).
+     * under the helpers, its database and the sender of its mails. The module tells what each of its choices is
+     * (`optionDescriptions`: a third one to come, W4OS V2).
      *
      * @param list<array<string,mixed>> $fields provided()
      * @return list<array<string,mixed>>
@@ -880,8 +889,10 @@ final class GridSettings
                 // Each by the name its config has; None is Provide off, never a choice; no default: read() gives V2 when the grid
                 // says none (a default would be the empty choice of a select)
                 'options' => array_diff_key($options, ['None' => 1]),
-                'description' => ['offline_module_help_v1', 'offline_module_help_v2'],
-            ] + $condition($byName['offlineModule'], $on),
+                // What each choice is, by choice: a site shows the one chosen, or all of them as a list
+                'label' => 'offline_module_label',
+                'optionDescriptions' => ['OfflineMessageModule' => 'offline_module_help_v1', self::OFFLINE_V2 => 'offline_module_help_v2'],
+            ] + array_diff_key($condition($byName['offlineModule'], $on), ['description' => 1]),
             $condition($byName['path'], $v1),
             $condition($byName['offlineDatabase'], $v1),
             $condition($byName['mailSender'], $v1),
@@ -910,7 +921,7 @@ final class GridSettings
         $others = [];
         $register = [];
         foreach ($fields as $field) {
-            $more = array_diff_key($shownAs[$field['name']] ?? [], ['condition' => 1]);
+            $more = array_diff_key($shownAs[$field['name']] ?? [], ['condition' => 1, 'always' => 1]);
             $condition = ($shownAs[$field['name']]['condition'] ?? []) + ($field['condition'] ?? []);
             // The address of the grid is kept apart from the one of another server: only the latter is a field
             if ($field['name'] === $provide['setting'] && isset($provide['external'])) {
@@ -923,7 +934,9 @@ final class GridSettings
                 $address[1]['description'] === [] && ($address[1] = array_diff_key($address[1], ['description' => 1]));
                 continue;
             }
-            $others[] = ['condition' => isset($condition['provide']) ? $condition : $on + $condition] + $more + $field;
+            // Shown when the helpers provide the service, but what is set whatever they do (`always`)
+            $shown = ($shownAs[$field['name']]['always'] ?? false) ? $condition : (isset($condition['provide']) ? $condition : $on + $condition);
+            $others[] = ($shown === [] ? [] : ['condition' => $shown]) + $more + $field;
         }
         $order = array_flip(self::ORDER[$page] ?? []);
         usort($others, static fn(array $one, array $two): int => ($order[$one['name']] ?? PHP_INT_MAX) <=> ($order[$two['name']] ?? PHP_INT_MAX));
@@ -1093,11 +1106,14 @@ final class GridSettings
     /**
      * The examples a page shows at its bottom, apart from its settings: an example of a list of destinations for the guide.
      *
-     * @return array{examples?:list<array{label:string,text:string}>}
+     * @return array{examples?:list<array{label:string,description:list<string>,text:string}>}
      */
     private static function examples(string $page): array
     {
-        return $page !== 'guide' ? [] : ['examples' => [['label' => 'guide_example', 'text' => implode("\n", [
+        return $page !== 'guide' ? [] : ['examples' => [['label' => 'guide_example',
+            // What the format is, with the example of it
+            'description' => ['guide_source_help_file', 'guide_source_help_pipe', 'guide_source_help_categories', 'guide_source_help_comments', 'guide_source_help_board'],
+            'text' => implode("\n", [
             'Section 1', 'Display Name|yourgrid.org:8002/Region Name', 'Display Name|yourgrid.org:8002/Region Name/128/128/22',
             'Section 2', 'Display Name|othergrid.org:8002', 'Display Name|othergrid.org:8002/Region Name/128/128/22',
         ])]]];
