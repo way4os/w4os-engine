@@ -39,6 +39,8 @@ final class Access
     /** What a visitor may do for their own account; others need the level of the operation. */
     private const SELF = [
         'createAvatar', 'updateAvatar', 'getAvatar', 'listAvatarPicks', 'listAvatarClassifieds', 'listAvatarGroups',
+        // The avatars of an email: one's own is an email the site has verified as the person's
+        'listAvatarsByEmail',
         // The stream of the avatar: its posts, written and deleted by the avatar itself
         'listAvatarPosts', 'createAvatarPost', 'deleteAvatarPost',
     ];
@@ -93,7 +95,7 @@ final class Access
 
     /** What of a grid the engine must reach for an operation (`access` of the grid), by the first part of its path under the grid. */
     private const NEEDS = [
-        'avatars' => 'databases', 'avatar-models' => 'databases', 'regions' => 'databases', 'parcels' => 'databases',
+        'avatars' => 'databases', 'avatars-by-email' => 'databases', 'avatar-models' => 'databases', 'regions' => 'databases', 'parcels' => 'databases',
         'estates' => 'databases', 'posts' => 'databases', 'sign-ins' => 'databases', 'password-resets' => 'databases',
         'email-confirmations' => 'databases', 'options' => 'files', 'site-description' => 'files', 'site-pages' => 'files', 'search' => 'databases',
         'address' => 'files',

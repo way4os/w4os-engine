@@ -369,6 +369,9 @@ final class Router
                 'POST' => fn() => $this->check($body, $parsed, $path, $type) ??
                     $this->api->$call($grid, $this->attributes($body, $parsed)),
             ];
+        } elseif ($grid !== null && $tail === ['avatars-by-email']) {
+            $template = '/grids/{grid}/avatars-by-email';
+            $routes = ['GET' => fn() => $this->api->avatarsByEmail($grid, is_scalar($query['email'] ?? null) ? (string) $query['email'] : '')];
         } elseif ($grid !== null && count($tail) === 3 && $tail[0] === 'avatars' && $tail[2] === 'profile') {
             $template = '/grids/{grid}/avatars/{id}/profile';
             $routes = ['GET' => fn() => $this->api->profile($grid, $tail[1], $query)];

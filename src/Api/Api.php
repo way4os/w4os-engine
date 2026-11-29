@@ -304,6 +304,28 @@ final class Api
     }
 
     /**
+     * The avatars of an email, that very one (never a part of it, never a pattern), as their list gives them: what ties a person
+     * a site knows by an email it has verified to their avatars, several when the grid allows it. An email is required.
+     */
+    public function avatarsByEmail(string $grid, string $email): Response
+    {
+        $instance = self::path('avatars-by-email', null, $grid);
+        $email = trim($email);
+        try {
+            $email !== '' || throw InvalidValue::because('invalid-request', 'email: the email whose avatars are asked');
+            $collection = Avatar::all($this->gridConfig($grid), ['email' => $email, 'sort' => 'created']);
+        } catch (\Throwable $error) {
+            return Response::problem(Problem::from($error, $instance));
+        }
+
+        return Response::document([
+            'data' => array_map(fn(ModelInterface $model): array => self::resource('avatars', $model, $grid), $collection->items()),
+            'meta' => ['total' => $collection->total()],
+            'links' => ['self' => $instance],
+        ]);
+    }
+
+    /**
      * What the profile of an avatar lists (Api::AVATAR_ITEMS): the picks it shows, the classifieds that have not expired, the
      * groups it shows. The picture of each is the UUID of its asset (`/grids/{grid}/assets/{id}.{format}` shows it), null without
      * one.

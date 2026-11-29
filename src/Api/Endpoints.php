@@ -513,6 +513,28 @@ final class Endpoints
                 '404' => Contract::problem('The grid or the avatar is not known here'),
             ],
         ];
+        $paths['/grids/{grid}/avatars-by-email']['get'] = [
+            'operationId' => 'listAvatarsByEmail',
+            'tags' => ['Avatars'],
+            'summary' => 'Avatars of an email',
+            'description' =>
+                'The avatars whose email is the one given: that very email, whatever its case, never a part of it nor a pattern (the search of the list of the avatars is for that). Each as the list of the avatars gives it, the oldest first; several when the grid allows several avatars for an email, none when nobody has it. It ties a person a site knows by an email to their avatars. Who may ask (`x-access`): a manager, for any email; a person, for an email the site has verified as theirs (the one of their account on the site, confirmed): the site answers for that, the engine cannot.',
+            'parameters' => [
+                Contract::gridParameter(),
+                ['name' => 'email', 'in' => 'query', 'required' => true, 'description' => 'The email, whole', 'schema' => ['type' => 'string', 'format' => 'email']],
+            ],
+            'responses' => [
+                '200' => [
+                    'description' => 'The avatars of the email',
+                    'content' => [Response::JSON_API => ['schema' => ['type' => 'object', 'properties' => [
+                        'data' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/Avatars']],
+                        'meta' => ['type' => 'object', 'properties' => ['total' => ['type' => 'integer']]],
+                    ]]]],
+                ],
+                '400' => Contract::problem('No email given'),
+                '404' => Contract::problem('The grid is not known here'),
+            ],
+        ];
         $paths['/grids/{grid}/avatars/{id}/groups']['get'] = [
             'operationId' => 'listAvatarGroups',
             'tags' => ['Avatars'],

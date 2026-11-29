@@ -243,6 +243,30 @@ describe('The API', function () {
 });
 
 describe('The API, for the resources of a grid', function () {
+    test('gives the avatars of an email, that very one and no other: for the person a site has verified it of, or a manager', function () {
+        Connections::using(static fn() => avatar_creation_database());
+        $router = new W4OS\Engine\Api\Router(machine_api(avatar_grid()));
+        $of = fn(array $query) => $router->get('/grids/demo/avatars-by-email', $query);
+        $names = fn(array $query): array => array_column(array_column($of($query)->document['data'] ?? [], 'attributes'), 'name');
+        $access = Contract::document()['paths']['/grids/{grid}/avatars-by-email']['get']['x-access'];
+
+        expect($of(['email' => 'ada@example.org'])->status)->toBe(200)
+            ->and($names(['email' => 'ada@example.org']))->toBe(['Ada Love'])
+            // Whatever its case, with spaces around; never a part of it, never a pattern
+            ->and($names(['email' => ' ADA@Example.ORG ']))->toBe(['Ada Love'])
+            ->and($names(['email' => 'example.org']))->toBe([])
+            ->and($names(['email' => 'ada@']))->toBe([])
+            ->and($names(['email' => '%@example.org']))->toBe([])
+            ->and($of(['email' => 'nobody@nowhere.example'])->document)->toMatchArray(['data' => [], 'meta' => ['total' => 0]])
+            // No email: a request that says nothing, never every avatar without one
+            ->and($of([])->status)->toBe(400)
+            ->and($of(['email' => ''])->status)->toBe(400)
+            // Each is the avatar as its list gives it
+            ->and($of(['email' => 'ada@example.org'])->document['data'][0])->toMatchArray(['type' => 'avatars', 'id' => '11111111-1111-1111-1111-111111111111'])
+            // Who may ask: a manager, or a person for the email a site has verified as theirs
+            ->and($access)->toMatchArray(['level' => W4OS\Engine\Models\Avatar::GOD_CUSTOMER_SERVICE, 'self' => true, 'needs' => ['databases']]);
+    });
+
     test('finds an avatar by its email, as its list says it searches: who lists the avatars sees their emails', function () {
         Connections::using(static fn() => avatar_creation_database());
         $api = machine_api(avatar_grid());

@@ -1672,7 +1672,7 @@ final class Avatar extends Model
      *
      * Options: `search` (words, each of them in the first name or the last name, and in the email with `searchEmail`: the emails are
      * not found by whoever asks, unless the caller says so), `sort` ("name", "lastSeen desc"...), `filters` (`active`, `status`, `online`, `god`,
-     * `technical`: yes or no), `page` and `perPage`.
+     * `technical`: yes or no), `email` (the avatars of that very email, whatever its case), `page` and `perPage`.
      *
      * @throws ChannelUnavailable when the database of the accounts cannot be reached
      */
@@ -2147,6 +2147,11 @@ final class Avatar extends Model
                 ($options['searchEmail'] ?? false ? " OR u.Email LIKE :w$i ESCAPE '!'" : '') .
                 ')';
             $params["w$i"] = self::contains($word);
+        }
+        // The avatars of an email, that very one, whatever its case
+        if (($email = strtolower(trim((string) ($options['email'] ?? '')))) !== '') {
+            $where[] = 'LOWER(u.Email) = :email';
+            $params['email'] = $email;
         }
         $filters = self::filterConditions($joined, $model);
         foreach ((array) ($options['filters'] ?? []) as $name => $value) {
