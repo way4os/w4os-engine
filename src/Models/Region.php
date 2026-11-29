@@ -1567,7 +1567,7 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
             moreSorts: ['size'],
             // The views: the status, then the size (the ones the grid has, meta.available.size)
             views: ['status', 'size'],
-            texts: ['title' => 'regions_title', 'menu' => 'regions_menu', 'placeholder' => 'regions_search', 'empty' => 'list_empty', 'count' => 'regions_count'],
+            texts: ['title' => 'regions_title', 'menu' => 'regions_menu', 'placeholder' => 'regions_search', 'empty' => 'list_empty', 'count' => 'regions_count', 'item' => 'column_region'],
             // The presence, the prims and the scripts on the widest screens only, the type in place of them on the others
             priorities: ['ownerName' => 2, 'type' => 2, 'serverName' => 3, 'avatars' => 4, 'prims' => 4, 'scripts' => 4, 'place' => 3, 'lastSeen' => 3, 'flagNames' => 4],
         );

@@ -120,8 +120,11 @@ final class Listing
      */
     public const BARE = ['email', 'role', 'status', 'size', 'picture', 'map', 'boolean', 'hop', 'indicators', 'area', 'dimensions'];
 
-    /** The texts of a list, keys of the catalog: its title, its label in a menu, the placeholder of its search, when it is empty, its count. */
-    public const TEXTS = ['title', 'menu', 'placeholder', 'empty', 'count'];
+    /**
+     * The texts of a list, keys of the catalog: its title, its label in a menu, the placeholder of its search, when it is empty,
+     * its count, and the name of the page of one of its items (`item`: the tab of the form of an avatar is "Profile").
+     */
+    public const TEXTS = ['title', 'menu', 'placeholder', 'empty', 'count', 'item'];
 
     /** The values of a yes or no filter, with the keys of their texts. */
     public const YES_NO = ['yes' => 'yes', 'no' => 'no'];

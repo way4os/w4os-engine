@@ -30,6 +30,15 @@ describe('The texts of a list', function () {
             ->and(Catalog::messages('fr_FR')[list_of('posts')['placeholder']])->toBe('Rechercher les publications Flux');
     });
 
+    test('name the page of one item of the list: a profile, a region, a simulator', function () {
+        $simulators = Contract::document()['paths']['/simulators']['get']['x-list'];
+
+        expect(Catalog::MESSAGES[list_of('avatars')['item']])->toBe('Profile')
+            ->and(Catalog::MESSAGES[list_of('regions')['item']])->toBe('Region')
+            ->and(Catalog::MESSAGES[$simulators['item']])->toBe('Simulator')
+            ->and(Catalog::messages('fr_FR')[list_of('avatars')['item']])->toBe('Profil');
+    });
+
     test('count the rows in the form of their number, in every language', function () {
         $count = static fn(string $type, string $locale, int $n): string => Catalog::plural($locale, list_of($type)['count'], $n);
 

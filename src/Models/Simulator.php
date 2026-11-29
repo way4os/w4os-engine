@@ -556,6 +556,7 @@ final class Simulator extends InstalledModel
             // The port, on the page of a simulator, still sorts the list
             moreSorts: ['port'],
             priorities: ['avatars' => 3, 'prims' => 3, 'regions' => 2, 'cpu' => 2, 'memory' => 2, 'grid' => 3, 'server' => 3, 'area' => 3],
+            texts: ['item' => 'group_simulator'],
         );
     }
 
