@@ -140,6 +140,7 @@ final class Listing
      * @param array<string,string> $create the action of the list itself that makes an item (`label`, `method`, `path`, `operation`
      *        the operation whose `x-form` is its form), not one of a row
      * @param array<string,string> $texts its texts, keys of the catalog (TEXTS)
+     * @param array<string,array<string,mixed>> $pages the pages of one of its items, made by page(): `edit`, `mine`
      */
     public function __construct(
         public readonly array $columns,
@@ -152,6 +153,7 @@ final class Listing
         public readonly array $create = [],
         public readonly array $texts = [],
         public readonly array $priorities = [],
+        public readonly array $pages = [],
     ) {
         // The views: filters of the list, the row of links a site shows above it, in their order
         foreach ($views as $view) {
@@ -405,7 +407,22 @@ final class Listing
             'filters' => $this->filters,
             'actions' => $this->actions,
         ] + ($this->views === [] ? [] : ['views' => $this->views]) + ($this->create === [] ? [] : ['create' => $this->create])
+            + ($this->pages === [] ? [] : ['pages' => $this->pages])
             + array_intersect_key($this->texts, array_flip(self::TEXTS));
+    }
+
+    /**
+     * A page of one item of a list, where its form is filled (the `x-form` of its operation, which says who reaches the page:
+     * its `x-access`): the label of its entry (the action of a row, a link under one's own item), its title when it has one of
+     * its own, where a save leads (`after`: `stay` on the page, `list`, `profile` the page of the item for people), and the way
+     * back (`back`: where to, and the label of its button). `own`: a page of one's own item only, never another's.
+     *
+     * @return array<string,mixed>
+     */
+    public static function page(string $label, string $method, string $path, string $operation, string $after, string $backTo, string $backLabel, ?string $title = null, bool $own = false): array
+    {
+        return ['label' => $label] + ($title === null ? [] : ['title' => $title]) + ['method' => $method, 'path' => $path, 'operation' => $operation]
+            + ($own ? ['own' => true] : []) + ['after' => $after, 'back' => ['to' => $backTo, 'label' => $backLabel]];
     }
 
     /**

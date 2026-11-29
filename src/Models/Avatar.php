@@ -1879,6 +1879,11 @@ final class Avatar extends Model
             'title' => 'avatars_title', 'menu' => 'avatars_menu', 'placeholder' => 'avatars_search', 'empty' => 'list_empty', 'count' => 'avatars_count', 'item' => 'profile_title',
         ],
             priorities: ['shownRole' => 2, 'lastSeen' => 2, 'email' => 3, 'type' => 3, 'created' => 3, 'estates' => 4, 'regions' => 4, 'parcels' => 4],
+            // Its pages: the one a manager changes an avatar on, from its row, and the one an avatar changes its own on, from its profile
+            pages: [
+                'edit' => Listing::page('action_edit', $method, $path, 'updateAvatar', 'stay', 'list', 'avatars_menu', 'profile_title'),
+                'mine' => Listing::page('edit_profile', $method, $path, 'updateAvatar', 'profile', 'profile', 'profile_title', own: true),
+            ],
         );
     }
 

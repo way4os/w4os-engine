@@ -39,6 +39,33 @@ describe('The texts of a list', function () {
             ->and(Catalog::messages('fr_FR')[list_of('avatars')['item']])->toBe('Profil');
     });
 
+    test('says the pages of one of its items: the one a manager changes it on, the one an avatar changes its own on', function () {
+        $paths = Contract::document()['paths'];
+        $avatars = list_of('avatars')['pages'];
+        $en = static fn(string $key): string => Catalog::MESSAGES[$key];
+
+        // Each: the label of its entry, the operation that says who reaches it and has its form, where a save leads, the way back
+        expect($avatars['edit'])->toBe([
+            'label' => 'action_edit', 'title' => 'profile_title', 'method' => 'PATCH', 'path' => '/grids/{grid}/avatars/{id}', 'operation' => 'updateAvatar',
+            'after' => 'stay', 'back' => ['to' => 'list', 'label' => 'avatars_menu'],
+        ])
+            ->and($avatars['mine'])->toBe([
+                'label' => 'edit_profile', 'method' => 'PATCH', 'path' => '/grids/{grid}/avatars/{id}', 'operation' => 'updateAvatar', 'own' => true,
+                'after' => 'profile', 'back' => ['to' => 'profile', 'label' => 'profile_title'],
+            ])
+            ->and([$en($avatars['edit']['label']), $en($avatars['edit']['back']['label']), $en($avatars['mine']['label']), $en($avatars['mine']['back']['label'])])
+                ->toBe(['Edit', 'Avatars', 'Edit profile', 'Profile'])
+            // The operation is one of the contract, the one of its path, whose access a visitor has on their own item for a page of their own
+            ->and($paths['/grids/{grid}/avatars/{id}']['patch'])->toMatchArray(['operationId' => 'updateAvatar'])
+            ->and($paths['/grids/{grid}/avatars/{id}']['patch']['x-access']['self'])->toBeTrue()
+            // A region and a simulator: the page a manager changes them on, none of one's own
+            ->and(array_keys(list_of('regions')['pages']))->toBe(['edit'])
+            ->and(list_of('regions')['pages']['edit'])->toMatchArray(['operation' => 'updateRegion', 'title' => 'column_region', 'back' => ['to' => 'list', 'label' => 'regions_menu']])
+            ->and($paths['/simulators']['get']['x-list']['pages']['edit'])->toMatchArray(['operation' => 'updateSimulator', 'path' => '/simulators/{id}', 'back' => ['to' => 'list', 'label' => 'simulators_title']])
+            // A list whose items are not changed has none
+            ->and(list_of('posts'))->not->toHaveKey('pages');
+    });
+
     test('count the rows in the form of their number, in every language', function () {
         $count = static fn(string $type, string $locale, int $n): string => Catalog::plural($locale, list_of($type)['count'], $n);
 

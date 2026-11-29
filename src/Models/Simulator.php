@@ -557,6 +557,7 @@ final class Simulator extends InstalledModel
             moreSorts: ['port'],
             priorities: ['avatars' => 3, 'prims' => 3, 'regions' => 2, 'cpu' => 2, 'memory' => 2, 'grid' => 3, 'server' => 3, 'area' => 3],
             texts: ['item' => 'group_simulator'],
+            pages: ['edit' => Listing::page('action_edit', $method, $path, 'updateSimulator', 'stay', 'list', 'simulators_title', 'group_simulator')],
         );
     }
 
