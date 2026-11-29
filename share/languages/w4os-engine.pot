@@ -1403,6 +1403,58 @@ msgctxt "dashboard_title"
 msgid "Dashboard"
 msgstr ""
 
+msgctxt "action_filter"
+msgid "Filter"
+msgstr ""
+
+msgctxt "admin_menu_list"
+msgid "List"
+msgstr ""
+
+msgctxt "list_not_described"
+msgid "The engine does not describe this list."
+msgstr ""
+
+msgctxt "settings_not_described"
+msgid "The engine does not describe these settings."
+msgstr ""
+
+msgctxt "settings_need_api"
+msgid ""
+"Not available with a database connection: these settings are in the .ini files of the grid.\n"
+"Switch to an Engine API connection to edit them here."
+msgstr ""
+
+msgctxt "admin_connection_settings"
+msgid "Connection settings"
+msgstr ""
+
+#, php-format
+msgctxt "site_connected"
+msgid "Connected to %1$s (%2$s)."
+msgstr ""
+
+msgctxt "site_not_connected"
+msgid "The site is not connected to a grid yet."
+msgstr ""
+
+msgctxt "site_connect"
+msgid "Connect it"
+msgstr ""
+
+msgctxt "site_needs_pdo_mysql"
+msgid "A database connection requires the PHP extension pdo_mysql, missing on this server."
+msgstr ""
+
+msgctxt "admin_health_check"
+msgid "Check again"
+msgstr ""
+
+#, php-format
+msgctxt "admin_health_checked"
+msgid "checked %s"
+msgstr ""
+
 msgctxt "admin_settings"
 msgid "Settings"
 msgstr ""

@@ -1622,6 +1622,61 @@ msgctxt "dashboard_title"
 msgid "Dashboard"
 msgstr "Bacheca"
 
+msgctxt "action_filter"
+msgid "Filter"
+msgstr ""
+
+msgctxt "admin_menu_list"
+msgid "List"
+msgstr "Lista"
+
+msgctxt "list_not_described"
+msgid "The engine does not describe this list."
+msgstr ""
+
+msgctxt "settings_not_described"
+msgid "The engine does not describe these settings."
+msgstr ""
+
+msgctxt "settings_need_api"
+msgid ""
+"Not available with a database connection: these settings are in the .ini "
+"files of the grid.\n"
+"Switch to an Engine API connection to edit them here."
+msgstr ""
+
+msgctxt "admin_connection_settings"
+msgid "Connection settings"
+msgstr ""
+
+#, php-format
+msgctxt "site_connected"
+msgid "Connected to %1$s (%2$s)."
+msgstr ""
+
+msgctxt "site_not_connected"
+msgid "The site is not connected to a grid yet."
+msgstr ""
+
+msgctxt "site_connect"
+msgid "Connect it"
+msgstr ""
+
+msgctxt "site_needs_pdo_mysql"
+msgid ""
+"A database connection requires the PHP extension pdo_mysql, missing on this "
+"server."
+msgstr ""
+
+msgctxt "admin_health_check"
+msgid "Check again"
+msgstr "Controlla di nuovo"
+
+#, php-format
+msgctxt "admin_health_checked"
+msgid "checked %s"
+msgstr "controllato %s"
+
 msgctxt "admin_settings"
 msgid "Settings"
 msgstr ""
@@ -2363,7 +2418,9 @@ msgstr ""
 msgctxt "shortcode_option_add_grid"
 msgid ""
 "With the button that adds the grid to a viewer, and the login URI to copy"
-msgstr "Con il pulsante che aggiunge la griglia al viewer, e l’URI di accesso da copiare"
+msgstr ""
+"Con il pulsante che aggiunge la griglia al viewer, e l’URI di accesso da "
+"copiare"
 
 msgctxt "shortcode_grid_name_help"
 msgid "The name of the grid"
