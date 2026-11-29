@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: 9701ef2
+  version: 3be4199
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -21,6 +21,8 @@ info:
     The API is closed: what manages the machine and the grids (the resources, the tasks, the health) needs an API key, sent as `Authorization: Bearer <key>`. A key is made on the machine and shown once: `opensim api-key create <label>`; `opensim api-key list` lists them without what opens them, `opensim api-key revoke <label>` (or its id) closes one. A key opens everything for now. To try the API from this documentation, open the [test page](try.html), enter the address of the API and click Authorize.
 
     What the viewers, the simulators and the visitors of a site call needs none (the message of the day, the guide, the pictures, the status of the grid, the pages): the operations marked as open. The calls in a format of OpenSimulator and the viewers (search, registration, offline messages, currency, land tools) are protected by what the protocol has: the secure session of an avatar, the secret of a region, the key of the money server.
+
+    The forms a visitor fills for their own account are said once (`x-account`, at the root): `register`, `signIn`, `forgot`, `reset` and `confirm` (with `resend`, the way to another link), each for an operation of this contract (`operation`, `method`, `path`), with its `title`, `description`, `fields` in their order (as any form here: `name`, `type`, `label`, `required`, `pattern`, `maxLength`, `description`, `autocomplete`), `submit`, what the site adds to what it sends (`sends`: `link` is the address of the page of the site that shows the form it names, `{token}` in it), and the texts it says after, by outcome (`done`). The site's part is said on the field: `confirms` (typed to check another field, never sent; `mismatch` when they differ), `site` (about a page of the site, `terms`: shown when the site has it, never sent; `refused` when not agreed), `from` (`query`: the value comes with the address of the page, never typed; `missing` without it).
 
     The shortcodes a site offers are said once (`x-shortcodes`, at the root): each its `name`, the `block` of the helpers or the `value` it shows, its `title` and `description` (keys of the catalog), its `parameters` (`name` as it is written, `type`, `label`, `options`, `default`, and `argument`, the name the block takes it by when it is another; a boolean written alone is on), the other names it was written by (`aliases`) and the arguments of a short `preview`. A site registers and renders them its own way.
 
@@ -12957,6 +12959,190 @@ x-shortcodes:
     title: shortcode_base_url
     description: shortcode_base_url_help
     parameters: []
+x-account:
+  register:
+    operation: createAvatar
+    method: POST
+    path: '/grids/{grid}/avatars'
+    title: register_title
+    description:
+      - register_text
+    fields:
+      -
+        name: firstName
+        label: first_name
+        type: string
+        required: true
+        pattern: '[A-Za-z][A-Za-z0-9]*'
+        maxLength: 32
+        description: first_name_help
+        autocomplete: given-name
+      -
+        name: lastName
+        label: last_name
+        type: string
+        required: true
+        pattern: '[A-Za-z][A-Za-z0-9]*'
+        maxLength: 32
+        description: last_name_help
+        autocomplete: family-name
+      -
+        required: true
+        autocomplete: email
+        name: email
+        label: email
+        type: email
+      -
+        autocomplete: new-password
+        name: password
+        label: password
+        type: secret
+        required: true
+        description: password_help
+      -
+        name: passwordConfirm
+        type: secret
+        label: password_confirm
+        required: true
+        autocomplete: new-password
+        confirms: password
+        mismatch: error_password_match
+      -
+        name: model
+        label: model
+        type: select
+        widget: radio
+        description: model_help
+        source:
+          path: '/grids/{grid}/avatar-models'
+          value: uuid
+          label: label
+          picture: picture
+          empty: models_none
+      -
+        name: terms
+        type: boolean
+        label: terms_agree
+        required: true
+        site: terms
+        refused: error_terms
+    submit: register_button
+    sends:
+      confirmEmail: true
+      link:
+        form: confirm
+    done:
+      made: registered
+      confirm: registered_confirm
+      notSent: registered_not_sent
+      test: registered_test
+  signIn:
+    operation: signIn
+    method: POST
+    path: '/grids/{grid}/sign-ins'
+    title: login_title
+    fields:
+      -
+        name: name
+        type: string
+        label: login
+        required: true
+        autocomplete: username
+      -
+        name: password
+        type: secret
+        label: password
+        required: true
+        autocomplete: current-password
+    submit: log_in
+    failed: sign_in_failed
+  forgot:
+    operation: requestPasswordReset
+    method: POST
+    path: '/grids/{grid}/password-resets'
+    title: forgot_title
+    description:
+      - forgot_text
+    fields:
+      -
+        name: name
+        type: string
+        label: login
+        required: true
+        autocomplete: username
+    submit: forgot_button
+    sends:
+      link:
+        form: reset
+    done:
+      sent: forgot_sent
+      test: forgot_test
+  reset:
+    operation: resetPassword
+    method: POST
+    path: '/grids/{grid}/password-resets/complete'
+    title: reset_title
+    description:
+      - reset_text
+    fields:
+      -
+        name: token
+        type: hidden
+        from: query
+        required: true
+        missing: reset_no_token
+      -
+        name: password
+        type: secret
+        label: new_password
+        required: true
+        description: password_help
+        autocomplete: new-password
+      -
+        name: passwordConfirm
+        type: secret
+        label: password_confirm
+        required: true
+        autocomplete: new-password
+        confirms: password
+        mismatch: error_password_match
+    submit: reset_button
+    done:
+      done: reset_done
+  confirm:
+    operation: confirmEmail
+    method: POST
+    path: '/grids/{grid}/email-confirmations/complete'
+    title: confirm_title
+    description:
+      - confirm_text
+    fields:
+      -
+        name: token
+        type: hidden
+        from: query
+        required: true
+    done:
+      done: confirmed
+    resend:
+      operation: requestEmailConfirmation
+      method: POST
+      path: '/grids/{grid}/email-confirmations'
+      title: resend_title
+      fields:
+        -
+          name: avatar
+          type: string
+          label: avatar_name
+          required: true
+          autocomplete: username
+      submit: resend_button
+      sends:
+        link:
+          form: confirm
+      done:
+        sent: confirm_resent
+        test: confirm_resent_test
 x-admin:
   pages:
     -

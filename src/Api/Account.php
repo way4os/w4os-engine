@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace W4OS\Engine\Api;
+
+use W4OS\Engine\Models\Avatar;
+
+/**
+ * The forms a visitor fills for their own account, said once for every site (`x-account` of the contract): the registration, the
+ * sign-in, the forgotten password, the new password, the confirmation of an email. Each is for an operation of the contract
+ * (`operation`, `method`, `path`) and says its fields in their order, with their rules and their help, as any form of the
+ * contract; its `title`, `description`, `submit`; what the site adds to what it sends (`sends`); and the texts it says after,
+ * by outcome (`done`). A site draws them with its one form renderer, and decides none of this.
+ *
+ *     Account::document()['register']['fields'];   // firstName, lastName, email, password, passwordConfirm, model, terms
+ *
+ * What is the site's part is said on the field or the form:
+ * - `confirms`: the field is typed to check another one (`mismatch`, the text when they differ); it is never sent;
+ * - `site` (`terms`): the field is about a page of the site, shown when the site has it, its link in the label; never sent
+ *   (`refused`, the text when it is not agreed);
+ * - `from` (`query`): the value comes with the address of the page (the token of a link), never typed (`missing`, the text
+ *   when the page is opened without it);
+ * - `sends.link` (`form`): the address of the page of the site that shows that form, `{token}` in it.
+ */
+final class Account
+{
+    /**
+     * The forms, by name.
+     *
+     * @return array<string,array<string,mixed>>
+     */
+    public static function document(): array
+    {
+        $creation = array_column(Avatar::creationForm()['fields'], null, 'name');
+        $password = static fn(string $label): array => ['name' => 'password', 'type' => 'secret', 'label' => $label, 'required' => true, 'description' => 'password_help', 'autocomplete' => 'new-password'];
+        $again = ['name' => 'passwordConfirm', 'type' => 'secret', 'label' => 'password_confirm', 'required' => true, 'autocomplete' => 'new-password', 'confirms' => 'password', 'mismatch' => 'error_password_match'];
+        $token = static fn(?string $missing): array => ['name' => 'token', 'type' => 'hidden', 'from' => 'query', 'required' => true] + ($missing === null ? [] : ['missing' => $missing]);
+
+        return [
+            // A new avatar, by whoever it is for: the fields a manager's form has, its email required, its password twice
+            'register' => self::operation('createAvatar') + [
+                'title' => 'register_title',
+                'description' => ['register_text'],
+                'fields' => [
+                    $creation['firstName'] + ['autocomplete' => 'given-name'],
+                    $creation['lastName'] + ['autocomplete' => 'family-name'],
+                    ['required' => true, 'autocomplete' => 'email'] + $creation['email'],
+                    ['autocomplete' => 'new-password'] + $creation['password'],
+                    $again,
+                    $creation['model'],
+                    ['name' => 'terms', 'type' => 'boolean', 'label' => 'terms_agree', 'required' => true, 'site' => 'terms', 'refused' => 'error_terms'],
+                ],
+                'submit' => 'register_button',
+                // The email is confirmed before the avatar is made: the link of the mail leads to the confirmation
+                'sends' => ['confirmEmail' => true, 'link' => ['form' => 'confirm']],
+                'done' => ['made' => 'registered', 'confirm' => 'registered_confirm', 'notSent' => 'registered_not_sent', 'test' => 'registered_test'],
+            ],
+            'signIn' => self::operation('signIn') + [
+                'title' => 'login_title',
+                'fields' => [
+                    ['name' => 'name', 'type' => 'string', 'label' => 'login', 'required' => true, 'autocomplete' => 'username'],
+                    ['name' => 'password', 'type' => 'secret', 'label' => 'password', 'required' => true, 'autocomplete' => 'current-password'],
+                ],
+                'submit' => 'log_in',
+                'failed' => 'sign_in_failed',
+            ],
+            'forgot' => self::operation('requestPasswordReset') + [
+                'title' => 'forgot_title',
+                'description' => ['forgot_text'],
+                'fields' => [['name' => 'name', 'type' => 'string', 'label' => 'login', 'required' => true, 'autocomplete' => 'username']],
+                'submit' => 'forgot_button',
+                'sends' => ['link' => ['form' => 'reset']],
+                // The same whether an avatar has this name or this email, or none
+                'done' => ['sent' => 'forgot_sent', 'test' => 'forgot_test'],
+            ],
+            'reset' => self::operation('resetPassword') + [
+                'title' => 'reset_title',
+                'description' => ['reset_text'],
+                'fields' => [$token('reset_no_token'), $password('new_password'), $again],
+                'submit' => 'reset_button',
+                'done' => ['done' => 'reset_done'],
+            ],
+            // The link of a mail: its token alone, nothing typed; and the way to get another link
+            'confirm' => self::operation('confirmEmail') + [
+                'title' => 'confirm_title',
+                'description' => ['confirm_text'],
+                'fields' => [$token(null)],
+                'done' => ['done' => 'confirmed'],
+                'resend' => self::operation('requestEmailConfirmation') + [
+                    'title' => 'resend_title',
+                    'fields' => [['name' => 'avatar', 'type' => 'string', 'label' => 'avatar_name', 'required' => true, 'autocomplete' => 'username']],
+                    'submit' => 'resend_button',
+                    'sends' => ['link' => ['form' => 'confirm']],
+                    'done' => ['sent' => 'confirm_resent', 'test' => 'confirm_resent_test'],
+                ],
+            ],
+        ];
+    }
+
+    /** The operations of the forms, where each is asked. */
+    private const OPERATIONS = [
+        'createAvatar' => ['POST', '/grids/{grid}/avatars'],
+        'signIn' => ['POST', '/grids/{grid}/sign-ins'],
+        'requestPasswordReset' => ['POST', '/grids/{grid}/password-resets'],
+        'resetPassword' => ['POST', '/grids/{grid}/password-resets/complete'],
+        'confirmEmail' => ['POST', '/grids/{grid}/email-confirmations/complete'],
+        'requestEmailConfirmation' => ['POST', '/grids/{grid}/email-confirmations'],
+    ];
+
+    /** @return array{operation:string,method:string,path:string} */
+    private static function operation(string $id): array
+    {
+        return ['operation' => $id, 'method' => self::OPERATIONS[$id][0], 'path' => self::OPERATIONS[$id][1]];
+    }
+}

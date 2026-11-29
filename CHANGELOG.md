@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (contract): the forms of an account are said once (x-account): registration, sign-in, forgotten and new password, confirmation
 - new (texts): what a site says of its connection, of a list or settings the engine does not describe, Filter, List, Check again
 - new (profile): the page of a profile as data, its banner and its sections with what each shows (GET /grids/{grid}/avatars/{id}/profile)
 - new (contract): the shortcodes a site offers are said once (x-shortcodes): names, block or value, parameters, aliases
