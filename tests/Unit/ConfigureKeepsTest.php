@@ -55,7 +55,7 @@ describe('A grid that is made', function () {
                 ->toContain('search = "${Const|WebURL}/helpers/search"')
                 ->toContain('SearchURL = "${Const|WebURL}/helpers/search"')
                 ->toContain('economy = "${Const|WebURL}/helpers"')
-                ->toContain('welcome = "${Const|WebURL}/helpers/welcome"')
+                ->toContain('welcome = "${Const|WebURL}/helpers/splash"')
                 ->toContain('DestinationGuide = "${Const|WebURL}/helpers/guide"')
                 ->toContain('MessageUrl = "${Const|WebURL}/helpers/motd.php"')
                 ->toContain('web_profile_url = "${Const|WebURL}/helpers/profile/[AGENT_NAME]"');
@@ -87,7 +87,7 @@ describe('A grid that is made', function () {
 
         expect((string) file_get_contents($plan->robustIni()))
             ->toContain('web_profile_url = "${Const|WebURL}/opensim/profile/[AGENT_NAME]"')
-            ->toContain('welcome = "${Const|WebURL}/helpers/welcome"');
+            ->toContain('welcome = "${Const|WebURL}/helpers/splash"');
     });
 
     test('tells the gatekeeper of a hypergrid in the grid info, and nothing of it when it is not one', function () use (

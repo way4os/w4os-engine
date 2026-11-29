@@ -549,6 +549,22 @@ msgctxt "settings_guide"
 msgid "Destinations Guide Settings"
 msgstr "Impostazioni della Guida delle Destinazioni"
 
+msgctxt "settings_splash"
+msgid "Splash page"
+msgstr ""
+
+msgctxt "setting_splash_blocks"
+msgid "Blocks"
+msgstr ""
+
+msgctxt "setting_splash_blocks_help"
+msgid "What the splash page shows when the helpers provide it."
+msgstr ""
+
+msgctxt "splash_block_logo"
+msgid "Logo"
+msgstr ""
+
 msgctxt "settings_offline"
 msgid "Offline Messages Settings"
 msgstr "Impostazioni dei messaggi offline"
@@ -5020,6 +5036,13 @@ msgstr ""
 msgctxt "notice_restart_grid"
 msgid ""
 "Grid restart is required.\n"
+"{restart}"
+msgstr ""
+
+msgctxt "notice_grid_info_differs"
+msgid ""
+"The grid does not say what its config says: {settings}.\n"
+"Restart it to apply the config.\n"
 "{restart}"
 msgstr ""
 

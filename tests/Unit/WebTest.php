@@ -134,7 +134,7 @@ describe('Pages', function () {
         expect((new Services())->path('home'))
             ->toBe('/helpers')
             ->and((new Services())->path('welcome'))
-            ->toBe('/helpers/welcome')
+            ->toBe('/helpers/splash')
             ->and((new Services())->path('health'))
             ->toBe('/helpers/health')
             ->and((new Services('/'))->path('home'))

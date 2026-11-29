@@ -81,7 +81,7 @@ final class Settings
                 'uas' => ['name' => 'userAgentService', 'type' => 'url', 'label' => 'setting_uas', 'info' => 'uas', 'hypergrid' => true, 'names' => ['user-agent']],
                 'gridname' => ['name' => 'gridName', 'type' => 'text', 'label' => 'setting_grid_name', 'info' => 'gridname', 'admin' => 'grid'],
                 'gridnick' => ['name' => 'gridNick', 'type' => 'text', 'label' => 'setting_grid_nick', 'info' => 'gridnick', 'admin' => 'grid'],
-                'welcome' => ['name' => 'welcomePage', 'type' => 'url', 'label' => 'setting_welcome', 'info' => 'welcome', 'service' => 'welcome', 'health' => 'address', 'admin' => 'grid'],
+                'welcome' => ['name' => 'welcomePage', 'type' => 'url', 'label' => 'setting_welcome', 'info' => 'welcome', 'service' => 'welcome', 'health' => 'address', 'admin' => 'splash'],
                 'economy' => ['name' => 'economyUrl', 'type' => 'url', 'label' => 'setting_economy', 'info' => 'economy', 'service' => ['currency', 'landtool'], 'labels' => ['currency' => 'service_currency', 'landtool' => 'service_landtool'], 'admin' => 'economy', 'health' => 'address'],
                 'about' => ['name' => 'aboutPage', 'type' => 'url', 'label' => 'setting_about', 'info' => 'about', 'health' => 'address'],
                 'register' => ['name' => 'registerPage', 'type' => 'url', 'label' => 'setting_register', 'info' => 'register', 'health' => 'address'],
@@ -188,6 +188,8 @@ final class Settings
                 // The search engine of another server, kept for when the helpers do not provide the search
                 'ExternalSearchURL' => ['name' => 'searchExternalUrl', 'type' => 'url', 'label' => 'search_engine_url', 'default' => 'http://2do.directory/helpers/query.php', 'admin' => 'search'],
                 'LogoURL' => ['name' => 'logoUrl', 'type' => 'url', 'label' => 'setting_logo_url'],
+                // What the splash page of the helpers shows: each of its blocks, all of them by default
+                'SplashBlocks' => ['name' => 'splashBlocks', 'type' => 'checkboxes', 'label' => 'setting_splash_blocks', 'multiple' => true, 'options' => \W4OS\Engine\Provisioning\Web\SitePages::SPLASH_BLOCKS, 'default' => ['logo', 'grid-status', 'grid-info', 'popular-places', 'motd'], 'admin' => 'splash'],
                 // The link a page gives a destination (Destination::AUTO), in a web browser and in the viewer
                 'LinkFormatBrowser' => ['name' => 'linkFormatBrowser', 'type' => 'select', 'label' => 'setting_link_format_browser', 'options' => ['HOP' => 'link_format_hop', 'GRID' => 'link_format_grid', 'APPTP' => 'link_format_apptp', 'LOCAL' => 'link_format_local'], 'default' => 'HOP', 'admin' => 'grid'],
                 'LinkFormatViewer' => ['name' => 'linkFormatViewer', 'type' => 'select', 'label' => 'setting_link_format_viewer', 'options' => ['GRID' => 'link_format_grid', 'HOP' => 'link_format_hop', 'APPTP' => 'link_format_apptp', 'LOCAL' => 'link_format_local'], 'default' => 'GRID', 'admin' => 'grid'],

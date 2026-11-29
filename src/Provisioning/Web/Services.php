@@ -32,7 +32,8 @@ final class Services
      */
     public const PAGES = [
         'home' => '/',
-        'welcome' => '/welcome',
+        // The splash page: the page a viewer shows with its login form (`welcome` of [GridInfoService])
+        'welcome' => '/splash',
         'profile' => '/profile',
         'search' => '/search',
         'guide' => '/guide',

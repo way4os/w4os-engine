@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: 376c02a
+  version: 7d316c0
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -28,7 +28,7 @@ info:
 
     Every answer says the version of the engine in its `X-Engine-Version` header, the `info.version` of this contract as the engine serves it: a client that keeps the contract reads it again when the header changes.
 
-    The admin of a site is said once, for every site (`x-admin`, at the root): `pages`, the pages of its menu in their order, each showing `parts`, having pages under it (`children`), or both (one without parts is a heading; how the children show is the client's own); a part is by its `kind` the dashboard, a list (`type`), the form of a group of settings (`group`, and the `sections` of it to show there), a section of the settings of the site (`section`), the health report or the shortcodes. The dashboard says its `notices` (`health`: the problems of the last report as a list of `rows` at most, with a `link` to its page) and its `cards`, in their order: a block of the helpers (`block`), how many of a list a `filter` keeps of all it has (`count`, said by `text`), the counts of a list by `filters` (`counts`), its first `rows`; each with its `title`. `site` is the form of the settings a site has of its own (its connection to the grid, the address of its helpers, who manages), as any `x-form`: the site only stores the values. The labels are keys of the catalog.
+    The admin of a site is said once, for every site (`x-admin`, at the root): `notices`, the operation that gives what every page of the admin shows above its content, in the place the site has for its notices (the grid to restart when it does not say what its config says); `pages`, the pages of its menu in their order, each showing `parts`, having pages under it (`children`), or both (one without parts is a heading; how the children show is the client's own); a part is by its `kind` the dashboard, a list (`type`), the form of a group of settings (`group`, and the `sections` of it to show there), a section of the settings of the site (`section`), the health report or the shortcodes. The dashboard says its `notices` (`health`: the problems of the last report as a list of `rows` at most, with a `link` to its page) and its `cards`, in their order: a block of the helpers (`block`), how many of a list a `filter` keeps of all it has (`count`, said by `text`), the counts of a list by `filters` (`counts`), its first `rows`; each with its `title`. `site` is the form of the settings a site has of its own (its connection to the grid, the address of its helpers, who manages), as any `x-form`: the site only stores the values. The labels are keys of the catalog.
 servers:
   -
     url: /
@@ -7563,17 +7563,6 @@ paths:
             label: setting_welcome_message
             description: setting_welcome_message_help
           -
-            type: web-address
-            ways:
-              page: web_address_page
-              helpers: web_address_helpers
-              url: web_address_url
-            helpersPath: welcome
-            group: grid
-            name: welcomePage
-            label: setting_welcome
-            description: setting_welcome_help
-          -
             group: robust
             label: setting_robust_uri
             description: setting_robust_uri_help
@@ -7751,7 +7740,7 @@ paths:
                       const: grid
                     attributes:
                       type: object
-                      properties: { loginUri: { type: string }, gridName: { type: string }, gridNick: { type: string }, welcomeMessage: { type: string }, welcomePage: { type: object, description: 'The address of a page of the grid for people, by the way it is given in. A plain address is taken too, as one of another server.', properties: { way: { type: string, enum: [page, helpers, url], description: '`page` a page of the site, `helpers` the page of the helpers, `url` the address of another server; empty when the grid has none' }, url: { type: string, description: 'The address, as it is typed: without the tag the engine adds at its end (`suffix` of the field)' }, path: { type: string, description: 'The path under the base of the helpers, for the way `helpers`' }, base: { type: string, readOnly: true, description: 'The base of the helpers the path is under, ending with its slash; empty for a grid without helpers' } } }, gridServerUri: { type: string }, database: { type: object, properties: { host: { type: string }, port: { type: integer }, database: { type: string }, user: { type: string }, password: { type: string } }, nullable: true }, consoleUser: { type: string }, consolePass: { type: string }, consolePort: { type: integer }, assetServerUri: { type: string }, profileServiceUrl: { type: string }, webProfileUrl: { type: object, description: 'The address of a page of the grid for people, by the way it is given in. A plain address is taken too, as one of another server.', properties: { way: { type: string, enum: [page, helpers, url], description: '`page` a page of the site, `helpers` the page of the helpers, `url` the address of another server; empty when the grid has none' }, url: { type: string, description: 'The address, as it is typed: without the tag the engine adds at its end (`suffix` of the field)' }, path: { type: string, description: 'The path under the base of the helpers, for the way `helpers`' }, base: { type: string, readOnly: true, description: 'The base of the helpers the path is under, ending with its slash; empty for a grid without helpers' } } }, excludeFromStats: { type: array, items: { type: string } }, linkFormatBrowser: { type: string, enum: [HOP, GRID, APPTP, LOCAL] }, linkFormatViewer: { type: string, enum: [GRID, HOP, APPTP, LOCAL] } }
+                      properties: { loginUri: { type: string }, gridName: { type: string }, gridNick: { type: string }, welcomeMessage: { type: string }, gridServerUri: { type: string }, database: { type: object, properties: { host: { type: string }, port: { type: integer }, database: { type: string }, user: { type: string }, password: { type: string } }, nullable: true }, consoleUser: { type: string }, consolePass: { type: string }, consolePort: { type: integer }, assetServerUri: { type: string }, profileServiceUrl: { type: string }, webProfileUrl: { type: object, description: 'The address of a page of the grid for people, by the way it is given in. A plain address is taken too, as one of another server.', properties: { way: { type: string, enum: [page, helpers, url], description: '`page` a page of the site, `helpers` the page of the helpers, `url` the address of another server; empty when the grid has none' }, url: { type: string, description: 'The address, as it is typed: without the tag the engine adds at its end (`suffix` of the field)' }, path: { type: string, description: 'The path under the base of the helpers, for the way `helpers`' }, base: { type: string, readOnly: true, description: 'The base of the helpers the path is under, ending with its slash; empty for a grid without helpers' } } }, excludeFromStats: { type: array, items: { type: string } }, linkFormatBrowser: { type: string, enum: [HOP, GRID, APPTP, LOCAL] }, linkFormatViewer: { type: string, enum: [GRID, HOP, APPTP, LOCAL] } }
       responses:
         200:
           description: 'The settings now'
@@ -8964,6 +8953,118 @@ paths:
         self: false
         needs:
           - settings
+  '/grids/{grid}/settings/splash':
+    get:
+      operationId: getSplashSettings
+      tags:
+        - Settings
+      summary: 'The settings of the grid: splash'
+      description: 'The splash page of the grid, the one a viewer shows with its login form: its address (`welcome` of `[GridInfoService]`), given as a page of the site, the page of the helpers or the address of another server; and the blocks the page of the helpers shows (`SplashBlocks` of `[Helpers]`: logo, grid-status, grid-info, popular-places, motd; all of them by default).'
+      parameters:
+        -
+          name: grid
+          in: path
+          required: true
+          description: 'The nick of the grid'
+          schema:
+            type: string
+      x-form:
+        title: settings_splash
+        menu: settings_splash
+        fields:
+          -
+            type: web-address
+            ways:
+              page: web_address_page
+              helpers: web_address_helpers
+              url: web_address_url
+            helpersPath: splash
+            name: welcomePage
+            label: setting_welcome
+          -
+            name: splashBlocks
+            type: checkboxes
+            label: setting_splash_blocks
+            multiple: true
+            options:
+              logo: splash_block_logo
+              grid-status: block_grid_status
+              grid-info: block_grid_info
+              popular-places: block_popular_places
+              motd: block_motd
+            default:
+              - logo
+              - grid-status
+              - grid-info
+              - popular-places
+              - motd
+            description: setting_splash_blocks_help
+        submit: action_save_changes
+        saved: settings_saved
+        intro: setting_welcome_help
+      responses:
+        200:
+          description: 'The settings, as the grid says them, else their defaults'
+        404:
+          description: 'The grid is not known here'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-access:
+        level: 100
+        self: false
+    patch:
+      operationId: updateSplashSettings
+      tags:
+        - Settings
+      summary: 'Change the settings of the grid: splash'
+      description: 'The settings given, checked against their field (`invalid-request`): each is written in the file of the grid that says it already (Robust, OpenSim.ini, Helpers.ini, MoneyServer.ini), else in the file of its instance (the registry of the settings, `W4OS\Engine\Config\Settings`). A value null is no change; a field `readOnly` is set by the options of the grid, refused here unless it is the value it has; a secret is given back as `********` when it is set, and `********` sent back keeps it. The answer is the settings now.'
+      parameters:
+        -
+          name: grid
+          in: path
+          required: true
+          description: 'The nick of the grid'
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/vnd.api+json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: object
+                  properties:
+                    type:
+                      const: settings
+                    id:
+                      const: splash
+                    attributes:
+                      type: object
+                      properties: { welcomePage: { type: object, description: 'The address of a page of the grid for people, by the way it is given in. A plain address is taken too, as one of another server.', properties: { way: { type: string, enum: [page, helpers, url], description: '`page` a page of the site, `helpers` the page of the helpers, `url` the address of another server; empty when the grid has none' }, url: { type: string, description: 'The address, as it is typed: without the tag the engine adds at its end (`suffix` of the field)' }, path: { type: string, description: 'The path under the base of the helpers, for the way `helpers`' }, base: { type: string, readOnly: true, description: 'The base of the helpers the path is under, ending with its slash; empty for a grid without helpers' } } }, splashBlocks: { type: array, items: { type: string } } }
+      responses:
+        200:
+          description: 'The settings now'
+        400:
+          description: 'A value its field does not take, or a setting the group does not have (`invalid-request`)'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        404:
+          description: 'The grid is not known here'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-access:
+        level: 200
+        self: false
+        needs:
+          - settings
   '/grids/{grid}/settings/map':
     get:
       operationId: getMapSettings
@@ -10103,6 +10204,33 @@ paths:
                       attributes: { type: object, properties: { id: { type: string, description: 'The id of the line, to check it again alone (`getHealthCheck`)' }, label: { type: string, description: 'The setting as the ini file writes it (its key), the page, or what an install needs' }, kind: { type: string, description: 'What the line is, which says its fields: `address` (asked: `url`, `expectedStatus`, `status`, `ms`...), `value` (a setting that is not an address, shown: `text`), `secret` (never shown, only whether it is `set`), `requirement` (an extension of PHP: `installed`, `version`), `folder` (`path`, `exists`, `writable`), `file` (`path`, `readable`), `option` (the options of the grid a simulator has: `missing`, `fix`), `module` (a module enabled for the install that a simulator does not set up, kept off at its start: `module`, `missing`, `fix`), `runtime` (an instance running on a .NET major other than the one its core targets, its asset cache broken: `running`, `target`, `fix`)', enum: [address, value, secret, requirement, folder, file, option, module, runtime] }, reason: { type: string, description: 'Why a line is not asked, a key of the catalog: `health_unset`, not set, so neither served nor tested' }, url: { type: string, description: 'The address asked (an address)' }, text: { type: string, description: 'A value that is not an address, shown as it is' }, set: { type: boolean, description: 'Whether a secret is set (a secret)' }, installed: { type: boolean, description: 'Whether an extension is installed (a requirement)' }, version: { type: [string, 'null'], description: 'Its version, null for a polyfill (a requirement)' }, path: { type: string, description: 'Where it is (a folder, a file)' }, exists: { type: boolean, description: 'Whether the folder is there (a folder)' }, writable: { type: boolean, description: 'Whether this user writes in it, or can make it (a folder)' }, readable: { type: boolean, description: 'Whether this user reads it (a file)' }, missing: { type: array, description: 'The options of the grid the simulator misses (an option), the settings it misses ("[Gloebit] GLBKey", a module)' }, module: { type: string, description: 'The module (a module): gloebit' }, running: { type: integer, description: 'The .NET major the instance runs on (a runtime)' }, target: { type: integer, description: 'The .NET major its core targets (a runtime)' }, fix: { type: string, description: 'The operation that repairs it: `POST /grids/{grid}/options/repair` (an option), `PATCH /grids/{grid}/settings/economy` (Gloebit), `sudo opensim install-dotnet 8` then a restart of the instance (a runtime: a command of the machine)' }, display: { type: string, description: 'The address as the config writes it, when the one asked differs (a profile with [AGENT_NAME], asked with the name of an avatar)' }, tag: { type: string, description: 'How it was asked or what it is, in English (without data, with valid post data, Web search): its key in `texts`' }, texts: { type: object, description: 'The texts of the line that are sentences of the catalog, by field (`status`, `tag`, `detail`, `text`): their `key` (`health_*`) and their `params`, the values of its placeholders, for a site to say them in its language (`W4OS\Engine\Health\Health::translate()`); a field it has not is shown as it is' }, level: { type: string, description: 'ok: it is as it should (an address answers as it should, a folder is writable...); slow: an address took longer than the timeout (3 s) and answered as it should when asked again, longer (10 s), a page made after a deploy; error: it is not; unset: not set, so neither served nor tested (`reason`); none: nothing to check (a value shown)', enum: [ok, slow, error, unset, none] }, status: { type: string, description: 'What was found, in English (its key in `texts`): the HTTP code or the error of curl (an address), installed 8.3 (a requirement), writable, readable, set, as the grid says, missing...' }, ms: { type: [integer, 'null'], description: 'How long it took to answer, in milliseconds (an address)' }, detail: { type: string, description: 'More on it: the error of curl, what get_grid_info says when it differs, the file or folder a row is about' }, expectedStatus: { type: string, description: 'What the address must answer: `2xx` for a page, the codes expected of it (`400, 405` for a service asked without data, `418` for an address that is not a page), `3xx` for one that must send elsewhere' }, expectedLocation: { type: string, description: 'Where an address that must send elsewhere must send to: the registration page, for the profile of a site asked signed out, as the check is' }, location: { type: string, description: 'Where the address led (its redirections followed), or where it sends to (one that must send elsewhere), when it is not the address asked' }, context: { type: object, description: 'The full context of a setting, which says what it is (the same key is several things: SearchURL of [LoginService] is the web search of the viewers, of [Search] the search the simulators ask): `instance` (robust, opensim, moneyserver; grid_info for what the grid says), `file` (the file of the grid it was read in), `section`, `key`' }, expected: { type: string, description: 'What a wrong or missing address should be, as the options of the grid write it (its constants read): a site says should be this, is that' }, snippet: { type: string, description: 'The line to write in the file of the group (`file`) for it, its section first, as the options of the grid write it (its constants as references)' }, cells: { type: object, description: 'What the row shows, by column of the report (`columns`: what, value, expected, answer), the same whatever the client: each cell a list of lines. A line has `text` (said as it is), or `key` and `params` (a text of the catalog, `text` its English), `label` (the key of what a yes or a no is about, said before it), `url` (a link), `code` (written as it is: a key, lines of a file, a command), `tag` (a mark beside the name), `secondary` (more on the line before)' }, part: { type: object, description: 'Where the setting is changed, when a form of the admin has it: a part as `x-admin` has them (`kind` settings, `group`, and for the form of the grid the `sections` it is in), which says the page that shows it' }, field: { type: string, description: 'Its field in that form (`part`), when it has one of its own there' }, name: { type: string, description: 'What the setting or the page is, a key of the catalog (`setting_<name>`): a site shows it, with the key of the row in small' }, description: { type: string, description: 'What it is for, a key of the catalog (`setting_<name>_help`)' }, thirdParty: { type: boolean, description: 'A service that does not answer and that an application of its own serves (the helpers of the engine, or another one), not the helpers of the grid: `health_third_party` says it' }, checkedAt: { type: integer, description: 'When this line was checked (Unix time): with all of them (`checkedAt` of the health), or alone later (`getHealthCheck`, which always checks it now)' }, cert: { type: boolean, description: 'The certificate of the address is one this server does not trust (expired, self-signed, another name): told apart, it does not change the level, what counts is what the address answers' } } }
         404:
           description: 'The grid, or a line of its health with this id, is not known here'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-access:
+        level: 100
+        self: false
+  '/grids/{grid}/notices':
+    get:
+      operationId: listNotices
+      tags:
+        - Health
+      summary: 'What a manager of the grid must be told now'
+      description: 'The notices every page of an admin shows (`x-admin.notices`), read from the last check of the health of the grid as it was kept, never a new check: none for a grid never checked. Each is a notice (`code`, `params`, `detail` in English; its text in a language is `notice_<code>` of the catalog) with its `kind` and its `level` (`warning`). Today: `restart`, code `grid-info-differs`, when the grid does not say at `get_grid_info` what its config says (`settings`, the keys of `[GridInfoService]` that differ): it must restart to apply its config (`restart`, the command).'
+      parameters:
+        -
+          name: grid
+          in: path
+          required: true
+          description: 'The nick of the grid'
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'The notices, none when there is nothing to tell'
+        404:
+          description: 'The grid is not known here'
           content:
             application/problem+json:
               schema:
@@ -11844,13 +11972,13 @@ paths:
       x-access:
         level: null
         self: false
-  /welcome:
+  /splash:
     get:
       operationId: pageWelcome
       tags:
         - Pages
-      summary: Welcome
-      description: 'The page the viewers show at login. The address is `welcome` of `[GridInfoService]`.'
+      summary: 'Splash page'
+      description: 'The splash page: the one the viewers show with their login form. The address is `welcome` of `[GridInfoService]`; a grid that set it under the helpers at another path (`/welcome`, the default of before) is served there.'
       security: []
       parameters: []
       responses:
@@ -13336,6 +13464,13 @@ x-admin:
               kind: settings
               group: guide
         -
+          name: splash
+          label: settings_splash
+          parts:
+            -
+              kind: settings
+              group: splash
+        -
           name: economy
           label: settings_menu_economy
           parts:
@@ -13498,6 +13633,10 @@ x-admin:
         label: site_send_mail
         description: site_send_mail_help
         default: true
+  notices:
+    operation: listNotices
+    method: GET
+    path: '/grids/{grid}/notices'
 components:
   securitySchemes:
     ApiKey:

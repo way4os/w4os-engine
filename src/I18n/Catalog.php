@@ -58,6 +58,10 @@ final class Catalog
         'admin_health_issues_one', 'admin_health_issues_other',
         // The address of a page of the grid, in three ways
         'web_address_helpers', 'web_profile_tags_help',
+        // What a manager is told on every page of an admin
+        'notice_grid_info_differs',
+        // The splash page
+        'settings_splash', 'setting_splash_blocks', 'setting_splash_blocks_help', 'splash_block_logo',
         // The names of the blocks of a site, as an editor lists them
         'block_grid_info', 'block_grid_status', 'block_profile', 'block_popular_places', 'block_search', 'block_destination_guide',
         'block_new_avatars', 'block_directory_info', 'block_motd', 'block_map', 'shortcode_base_url',
@@ -240,6 +244,10 @@ final class Catalog
         'settings_economy' => 'Economy Settings',
         'settings_search' => 'Search Engine Settings',
         'settings_guide' => 'Destinations Guide Settings',
+        'settings_splash' => 'Splash page',
+        'setting_splash_blocks' => 'Blocks',
+        'setting_splash_blocks_help' => 'What the splash page shows when the helpers provide it.',
+        'splash_block_logo' => 'Logo',
         'settings_offline' => 'Offline Messages Settings',
         'settings_assets' => 'Web Assets Server',
         'settings_map' => 'Map Settings',
@@ -1300,6 +1308,7 @@ final class Catalog
         'notice_import_module_found' => "The module {module} ({key} of [{section}]) is in neither the core nor the modules of this install: the simulator would not load it. The older install has it in {file}: a module is built for a version of OpenSimulator, so that file only if both cores are the same version.\nPut a build of it for this core in {folder}\nsudo opensim module enable {name}\nOr leave the setting out",
         'notice_import_enable_start' => "Then:\n{enable}\n{start}",
         'notice_restart_grid' => "Grid restart is required.\n{restart}",
+        'notice_grid_info_differs' => "The grid does not say what its config says: {settings}.\nRestart it to apply the config.\n{restart}",
         'notice_restart_simulators' => "Simulator(s) restart is required.\n{restart}",
         'notice_import_stop_grid' => 'The old Robust of {grid} keeps running until it is stopped: stop it and keep it from starting again (its service, its cron, its screen), its ports {ports} are the ones of the grid here, its database the same.',
         'notice_in_place_enable' => "The grid is registered in place, disabled. Stop its own start and its running instances first: kickstart.sh --in-place does it; by hand, set its cron or its service aside and stop its instances with kill -TERM.\n{enable}\n{start}",

@@ -20,16 +20,20 @@ describe('The address of a page of the grid', function () {
     test('is a field of its own type, which says its three ways, the path the helpers have for it, and the tag of a profile', function () {
         $grid = array_column(GridSettings::form('grid')['fields'], null, 'name');
         $search = array_column(GridSettings::form('search')['fields'], null, 'name');
+        $splash = array_column(GridSettings::form('splash')['fields'], null, 'name');
         $ways = ['page' => 'web_address_page', 'helpers' => 'web_address_helpers', 'url' => 'web_address_url'];
 
         expect($grid['webProfileUrl'])->toMatchArray(['type' => 'web-address', 'ways' => $ways, 'helpersPath' => 'profile', 'suffix' => '[AGENT_NAME]', 'tags' => ['[AGENT_NAME]'], 'group' => 'avatars'])
             // Its help names the tags an address may have
             ->and($grid['webProfileUrl']['description'])->toBe(['setting_web_profile_help', 'web_profile_tags_help'])
             ->and(Catalog::MESSAGES['web_profile_tags_help'])->toContain('[AGENT_NAME]')
-            // The splash, with what the grid is
-            ->and($grid['welcomePage'])->toMatchArray(['type' => 'web-address', 'ways' => $ways, 'helpersPath' => 'welcome', 'group' => 'grid', 'label' => 'setting_welcome'])
-            ->and($grid['welcomePage'])->not->toHaveKey('suffix')
-            ->and(array_search('welcomePage', array_keys($grid), true))->toBe(array_search('welcomeMessage', array_keys($grid), true) + 1)
+            // The splash page, on a page of its own with the services: the helpers serve it at /splash
+            ->and($grid)->not->toHaveKey('welcomePage')
+            ->and($splash['welcomePage'])->toMatchArray(['type' => 'web-address', 'ways' => $ways, 'helpersPath' => 'splash', 'label' => 'setting_welcome'])
+            ->and($splash['welcomePage'])->not->toHaveKey('suffix')
+            // What the page is is said once, by the page
+            ->and($splash['welcomePage'])->not->toHaveKey('description')
+            ->and(GridSettings::form('splash'))->toMatchArray(['title' => 'settings_splash', 'intro' => 'setting_welcome_help'])
             ->and($search['webSearchUrl'])->toMatchArray(['type' => 'web-address', 'ways' => $ways, 'helpersPath' => 'search'])
             // Every text is in the catalog
             ->and(array_diff(array_values($ways), array_keys(Catalog::MESSAGES)))->toBe([]);
@@ -46,7 +50,7 @@ describe('The address of a page of the grid', function () {
 
     test('is read with the way it is given in: under the helpers, on the site, elsewhere, or not at all', function () {
         [$machine, $router] = provided_grid();
-        $read = static fn(): array => $router->get('/grids/demo/settings/grid')->document['data']['attributes'];
+        $read = static fn(): array => $router->get('/grids/demo/settings/grid')->document['data']['attributes'] + $router->get('/grids/demo/settings/splash')->document['data']['attributes'];
         $robust = $machine->grid . '/Robust.HG.ini';
         $with = static function (string $lines) use ($machine, $robust): void {
             static $base = null;
@@ -64,12 +68,12 @@ describe('The address of a page of the grid', function () {
 
         // Nothing set: no way, the path the helpers would serve it at
         expect($none['webProfileUrl'])->toBe(['way' => '', 'url' => '', 'path' => 'profile', 'base' => 'https://play.example.org/helpers/'])
-            ->and($none['welcomePage'])->toBe(['way' => '', 'url' => '', 'path' => 'welcome', 'base' => 'https://play.example.org/helpers/'])
+            ->and($none['welcomePage'])->toBe(['way' => '', 'url' => '', 'path' => 'splash', 'base' => 'https://play.example.org/helpers/'])
             // Under the helpers: its path, without the tag the engine adds
             ->and($helpers['webProfileUrl'])->toBe(['way' => 'helpers', 'url' => 'https://play.example.org/helpers/profile', 'path' => 'profile', 'base' => 'https://play.example.org/helpers/'])
-            ->and($helpers['welcomePage'])->toBe(['way' => 'page', 'url' => 'https://play.example.org/splash', 'path' => 'welcome', 'base' => 'https://play.example.org/helpers/'])
+            ->and($helpers['welcomePage'])->toBe(['way' => 'page', 'url' => 'https://play.example.org/splash', 'path' => 'splash', 'base' => 'https://play.example.org/helpers/'])
             ->and($site['webProfileUrl'])->toBe(['way' => 'page', 'url' => 'https://play.example.org/people', 'path' => 'profile', 'base' => 'https://play.example.org/helpers/'])
-            ->and($site['welcomePage'])->toBe(['way' => 'url', 'url' => 'https://other.example.org/splash.php', 'path' => 'welcome', 'base' => 'https://play.example.org/helpers/'])
+            ->and($site['welcomePage'])->toBe(['way' => 'url', 'url' => 'https://other.example.org/splash.php', 'path' => 'splash', 'base' => 'https://play.example.org/helpers/'])
             // A tag elsewhere than at its end: the address as it is
             ->and($elsewhere['webProfileUrl'])->toBe(['way' => 'url', 'url' => 'https://other.example.org/profile.php?avatar=[AGENT_NAME]&grid=yourgrid.org:8002', 'path' => 'profile', 'base' => 'https://play.example.org/helpers/']);
     });
@@ -78,17 +82,19 @@ describe('The address of a page of the grid', function () {
         [$machine, $router] = provided_grid();
         $said = static fn(string $key): ?string => ConfigReader::load($machine->grid . '/Robust.HG.ini', expand: false)['GridInfoService'][$key] ?? null;
 
-        $page = address_patch($router, 'grid', ['webProfileUrl' => ['way' => 'page', 'url' => 'https://play.example.org/people/'], 'welcomePage' => ['way' => 'helpers']]);
+        $page = address_patch($router, 'grid', ['webProfileUrl' => ['way' => 'page', 'url' => 'https://play.example.org/people/']]);
+        $splash = address_patch($router, 'splash', ['welcomePage' => ['way' => 'helpers']]);
         $first = [$said('web_profile_url'), $said('welcome')];
-        $helpers = address_patch($router, 'grid', ['webProfileUrl' => ['way' => 'helpers', 'path' => 'who'], 'welcomePage' => ['way' => 'url', 'url' => 'https://other.example.org/splash.php']]);
+        $helpers = address_patch($router, 'grid', ['webProfileUrl' => ['way' => 'helpers', 'path' => 'who']]);
+        address_patch($router, 'splash', ['welcomePage' => ['way' => 'url', 'url' => 'https://other.example.org/splash.php']]);
         $second = [$said('web_profile_url'), $said('welcome')];
         $custom = address_patch($router, 'grid', ['webProfileUrl' => 'https://other.example.org/profile.php?avatar=']);
         $third = $said('web_profile_url');
 
         expect($page->status)->toBe(200)
-            ->and($first)->toBe(['${Const|WebURL}/people/[AGENT_NAME]', '${Const|WebURL}/helpers/welcome'])
+            ->and($first)->toBe(['${Const|WebURL}/people/[AGENT_NAME]', '${Const|WebURL}/helpers/splash'])
             ->and($page->document['data']['attributes']['webProfileUrl'])->toBe(['way' => 'page', 'url' => 'https://play.example.org/people', 'path' => 'profile', 'base' => 'https://play.example.org/helpers/'])
-            ->and($page->document['data']['attributes']['welcomePage'])->toBe(['way' => 'helpers', 'url' => 'https://play.example.org/helpers/welcome', 'path' => 'welcome', 'base' => 'https://play.example.org/helpers/'])
+            ->and($splash->document['data']['attributes']['welcomePage'])->toBe(['way' => 'helpers', 'url' => 'https://play.example.org/helpers/splash', 'path' => 'splash', 'base' => 'https://play.example.org/helpers/'])
             ->and($helpers->status)->toBe(200)
             ->and($second)->toBe(['${Const|WebURL}/helpers/who/[AGENT_NAME]', 'https://other.example.org/splash.php'])
             ->and($helpers->document['data']['attributes']['webProfileUrl'])->toBe(['way' => 'helpers', 'url' => 'https://play.example.org/helpers/who', 'path' => 'who', 'base' => 'https://play.example.org/helpers/'])
@@ -104,7 +110,7 @@ describe('The address of a page of the grid', function () {
         // What is read of a page the grid has none of, sent back by a form: taken, nothing set
         $read = $router->get('/grids/demo/settings/grid')->document['data']['attributes'];
 
-        expect(address_patch($router, 'grid', ['webProfileUrl' => $read['webProfileUrl'], 'welcomePage' => $read['welcomePage']])->document['data']['attributes']['webProfileUrl']['way'] ?? null)->toBe('')
+        expect(address_patch($router, 'grid', ['webProfileUrl' => $read['webProfileUrl']])->document['data']['attributes']['webProfileUrl']['way'] ?? null)->toBe('')
             ->and(address_patch($router, 'grid', ['webProfileUrl' => ['way' => 'somewhere', 'url' => 'https://play.example.org/people']])->status)->toBe(400)
             ->and(address_patch($router, 'grid', ['webProfileUrl' => ['way' => 'url', 'url' => 'people']])->status)->toBe(400)
             ->and(address_patch($router, 'grid', ['webProfileUrl' => ['way' => 'helpers', 'path' => 'https://other.example.org/x']])->status)->toBe(400);
@@ -148,5 +154,69 @@ describe('The tag of the address of a profile', function () {
             ->and(SitePages::tagged('https://example.com/profile', '[AGENT_NAME]'))->toBe('https://example.com/profile/[AGENT_NAME]')
             ->and(SitePages::tagged('https://example.com/profile.php?avatar=', '[AGENT_NAME]'))->toBe('https://example.com/profile.php?avatar=[AGENT_NAME]')
             ->and(SitePages::tagged('https://example.com/profile.php?avatar=[AGENT_NAME]&grid=yourgrid.org:8002', '[AGENT_NAME]'))->toBe('https://example.com/profile.php?avatar=[AGENT_NAME]&grid=yourgrid.org:8002');
+    });
+});
+
+describe('The splash page', function () {
+    test('is a page of the services in the admin, beside the search and the guide', function () {
+        $services = array_column(W4OS\Engine\Api\Admin::document()['pages'], null, 'name')['services']['children'];
+
+        expect(array_column($services, 'name'))->toBe(['helpers', 'search', 'guide', 'splash', 'economy', 'offline', 'assets'])
+            ->and(array_column($services, null, 'name')['splash'])->toBe(['name' => 'splash', 'label' => 'settings_splash', 'parts' => [['kind' => 'settings', 'group' => 'splash']]])
+            ->and(GridSettings::groups())->toContain('splash');
+    });
+
+    test('of the helpers shows the blocks the grid chooses: all of them by default, the ones it says, none when it says none', function () {
+        [$machine, $router] = provided_grid();
+        $fields = array_column(GridSettings::form('splash')['fields'], null, 'name');
+        $grid = static fn(): Grid => Grid::at($machine->environment, $machine->grid);
+
+        $default = $router->get('/grids/demo/settings/splash')->document['data']['attributes']['splashBlocks'];
+        $all = SitePages::splashBlocks($grid());
+        $saved = address_patch($router, 'splash', ['splashBlocks' => ['motd', 'logo']]);
+        $some = SitePages::splashBlocks($grid());
+        address_patch($router, 'splash', ['splashBlocks' => []]);
+
+        expect($fields['splashBlocks'])->toMatchArray(['type' => 'checkboxes', 'label' => 'setting_splash_blocks', 'options' => SitePages::SPLASH_BLOCKS, 'description' => 'setting_splash_blocks_help'])
+            ->and(array_keys(SitePages::SPLASH_BLOCKS))->toBe(['logo', 'grid-status', 'grid-info', 'popular-places', 'motd'])
+            ->and(array_diff(array_values(SitePages::SPLASH_BLOCKS), array_keys(Catalog::MESSAGES)))->toBe([])
+            ->and($default)->toBe(['logo', 'grid-status', 'grid-info', 'popular-places', 'motd'])
+            ->and($all)->toBe(['logo', 'grid-status', 'grid-info', 'popular-places', 'motd'])
+            ->and($saved->status)->toBe(200)
+            // In their own order, whatever the order they are given in
+            ->and($some)->toBe(['logo', 'motd'])
+            ->and(SitePages::splashBlocks($grid()))->toBe([])
+            ->and(address_patch($router, 'splash', ['splashBlocks' => ['nothing']])->status)->toBe(400);
+    });
+});
+
+describe('What a manager is told on every page of an admin', function () {
+    $report = static fn(array $rows): array => ['groups' => [['file' => 'Robust.HG.ini', 'title' => '[GridInfoService]', 'rows' => $rows]]];
+    $differs = static fn(string $key): array => ['label' => $key, 'level' => 'error', 'texts' => ['status' => ['key' => 'health_differs_grid_info', 'params' => [$key]]]];
+
+    test('is that the grid must restart, when it does not say what its config says: the settings that differ, and the command', function () use ($report, $differs) {
+        $notices = W4OS\Engine\Health\Health::notices($report([$differs('gridname'), ['label' => 'login', 'level' => 'ok', 'texts' => ['status' => ['key' => 'health_matches_grid_info', 'params' => ['login']]]], $differs('welcome')]), 'demo');
+
+        expect($notices)->toHaveCount(1)
+            ->and($notices[0])->toMatchArray(['kind' => 'restart', 'level' => 'warning', 'code' => 'grid-info-differs', 'params' => ['settings' => 'gridname, welcome', 'restart' => 'opensim restart demo']])
+            ->and($notices[0]['detail'])->toBe("The grid does not say what its config says: gridname, welcome.\nRestart it to apply the config.\nopensim restart demo")
+            // Nothing differs, or a grid never checked: nothing to tell
+            ->and(W4OS\Engine\Health\Health::notices($report([['label' => 'login', 'level' => 'ok']]), 'demo'))->toBe([])
+            ->and(W4OS\Engine\Health\Health::notices([], 'demo'))->toBe([]);
+    });
+
+    test('is given by an operation the admin names once, read from the last check kept, never a new check', function () {
+        [, $router] = provided_grid();
+        $admin = W4OS\Engine\Api\Admin::document();
+        $operation = Contract::document()['paths']['/grids/{grid}/notices']['get'] ?? [];
+
+        $never = $router->get('/grids/demo/notices');
+
+        expect($admin['notices'])->toBe(['operation' => 'listNotices', 'method' => 'GET', 'path' => '/grids/{grid}/notices'])
+            ->and($operation['operationId'] ?? null)->toBe('listNotices')
+            // A grid never checked: nothing, and no check made for it
+            ->and($never->status)->toBe(200)
+            ->and($never->document['data'])->toBe([])
+            ->and($router->get('/grids/nowhere/notices')->status)->toBe(404);
     });
 });

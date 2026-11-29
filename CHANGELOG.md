@@ -2,6 +2,9 @@
 
 ### Unreleased
 
+- new (admin): the notices every admin page shows (x-admin.notices, GET /grids/{grid}/notices): the grid to restart when get_grid_info differs from its config
+- change (splash): the splash page has its page of settings under Services; the helpers serve it at /helpers/splash by default
+- new (splash): the blocks the splash page of the helpers shows are chosen (SplashBlocks of [Helpers])
 - fix (settings): an address of the site is written under WebURL, also when BaseURL says the same
 - fix (upgrade): the page of a profile on another server is never replaced, a script or not
 - new (account): a form says the problems its visitor is never told (quiet: a forgotten password for a name nobody has)

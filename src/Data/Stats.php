@@ -35,7 +35,9 @@ final class Stats
     /** What the numbers of a grid leave out, as it says it (`Exclude` of `[Stats]`): the models and the accounts without email by default. */
     public static function excluded(GridConfig $config): array
     {
-        $said = $config->find('Stats', 'Exclude');
+        // The setting there and empty is a choice: nothing left out
+        $section = $config->section('Stats');
+        $said = array_key_exists('Exclude', $section) ? (string) $section['Exclude'] : null;
 
         return $said === null ? self::EXCLUDED : array_values(array_intersect(preg_split('/[\s,;"]+/', strtolower($said), -1, PREG_SPLIT_NO_EMPTY) ?: [], ['models', 'nomail', 'hypergrid']));
     }

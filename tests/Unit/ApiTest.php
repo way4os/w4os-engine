@@ -1029,7 +1029,7 @@ describe('The endpoints of a fixed format', function () {
         // The services of the catalog whose address is a page or a feed have a page of their own in the contract
         expect(array_keys($paths))->toContain(
             '/search',
-            '/welcome',
+            '/splash',
             '/guide',
             '/profile/{name}',
             '/grid_status',

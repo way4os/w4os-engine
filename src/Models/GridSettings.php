@@ -60,6 +60,8 @@ final class GridSettings
         'guide' => ['title' => 'settings_guide', 'menu' => 'settings_menu_guide', 'intro' => 'guide_help_feature', 'description' => ['guide_help_places']],
         'offline' => ['title' => 'settings_offline', 'menu' => 'settings_menu_offline', 'intro' => 'offline_intro', 'description' => ['provide_offline_help', 'provide_offline_help_core']],
         'assets' => ['title' => 'settings_assets', 'menu' => 'settings_menu_assets', 'intro' => 'provide_assets_help'],
+        // The splash page: the one a viewer shows with its login form, a page for people as the search and the guide
+        'splash' => ['title' => 'settings_splash', 'menu' => 'settings_splash', 'intro' => 'setting_welcome_help'],
         // How the simulators draw the map, in the menu of the regions of a site (`parent`)
         'map' => ['title' => 'settings_map', 'menu' => 'settings_menu_map', 'parent' => 'regions'],
     ];
@@ -111,8 +113,9 @@ final class GridSettings
     private const ORDER = [
         'economy' => ['economyModule', 'currencySymbol', 'moneyDatabase', 'moneyBanker', 'gloebitEnvironment', 'gloebitKey', 'gloebitSecret', 'gloebitOwnerName', 'gloebitOwnerEmail', 'gloebitDatabase', 'currencyRate', 'moneyScriptKey', 'podexMessage', 'podexUrl'],
         'search' => ['searchDatabase', 'webSearchUrl', 'eventsUrl'],
+        'splash' => ['welcomePage', 'splashBlocks'],
         'map' => ['mapImageModule', 'textureOnMapTile', 'drawPrimOnMapTile', 'texturePrims', 'renderMeshes', 'maptileRefresh'],
-        'grid' => ['loginUri', 'gridName', 'gridNick', 'welcomeMessage', 'welcomePage', 'gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort', 'assetServerUri', 'profileServiceUrl', 'webProfileUrl', 'excludeFromStats', 'linkFormatBrowser', 'linkFormatViewer'],
+        'grid' => ['loginUri', 'gridName', 'gridNick', 'welcomeMessage', 'gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort', 'assetServerUri', 'profileServiceUrl', 'webProfileUrl', 'excludeFromStats', 'linkFormatBrowser', 'linkFormatViewer'],
     ];
 
     /**
@@ -120,12 +123,13 @@ final class GridSettings
      * what it requires, when it is shown), and the notes it shows (`note`: a text, no value), by page and field.
      */
     private const SHOWN_AS = [
+        // What the splash page is is said by its page
+        'splash' => ['welcomePage' => ['description' => []]],
         'grid' => [
             'loginUri' => ['group' => 'grid'],
             'gridName' => ['group' => 'grid'],
             'gridNick' => ['group' => 'grid'],
             'welcomeMessage' => ['group' => 'grid'],
-            'welcomePage' => ['group' => 'grid'],
             'gridServerUri' => ['group' => 'robust', 'label' => 'setting_robust_uri', 'description' => 'setting_robust_uri_help'],
             'database' => ['group' => 'robust', 'label' => 'setting_robust_database'],
             'consoleUser' => ['group' => 'robust'],
@@ -197,6 +201,7 @@ final class GridSettings
             'guide' => 'The destinations guide of the grid, as w4os-wp has it: its address (`DestinationGuide` of `[LoginService]`) and its source (`GuideSource` of `[Helpers]`).',
             'offline' => 'The offline messages of the grid: kept or not (`offline`, on by default: none is the module None), then the version, V2 kept by Robust (the default), or V1 kept by the helpers, which forward them by mail; for V1, provided (the helpers of the site serve it and keep the messages in their database, the sender of their mails) or the address of another service.',
             'assets' => 'The web assets server of the grid (`AssetsURL` of `[Helpers]`): set when it is not the one of the helpers, as when this machine does not read JPEG 2000.',
+            'splash' => 'The splash page of the grid, the one a viewer shows with its login form: its address (`welcome` of `[GridInfoService]`), given as a page of the site, the page of the helpers or the address of another server; and the blocks the page of the helpers shows (`SplashBlocks` of `[Helpers]`: logo, grid-status, grid-info, popular-places, motd; all of them by default).',
             'map' => 'How the simulators draw the tiles of the map (`[Map]` of the OpenSim.ini of the grid): the simple map (MapImageModule, the default), or the regions in 3D (Warp3DImageModule) with the textures of their terrain, their objects, the textures of the objects and the meshes; how often a running region draws its tile again (`maptileRefresh`, seconds, 0: at its start). The 3D map is only taken where the simulators can write its tiles (their core reads MapTilesDirectory, written with it, or they run from a folder of their own); `meta.notices` says why it cannot (`map-package`: the package of the core, `map-core`: a newer OpenSimulator, `map-folder`: the folder of the tiles), and choosing it there is refused.',
             default => '',
         };
@@ -228,6 +233,8 @@ final class GridSettings
         } else {
             // What the page shows of them, in its order
             $fields = array_map(static fn(array $field): array => (self::SHOWN_AS[$page][$field['name']] ?? []) + $field, $fields);
+            // A help its page says already: none on the field
+            $fields = array_map(static fn(array $field): array => ($field['description'] ?? null) === [] ? array_diff_key($field, ['description' => 1]) : $field, $fields);
             $order = array_flip(self::ORDER[$page] ?? []);
             usort($fields, static fn(array $one, array $two): int => ($order[$one['name']] ?? PHP_INT_MAX) <=> ($order[$two['name']] ?? PHP_INT_MAX));
         }
@@ -1257,11 +1264,11 @@ final class GridSettings
             return $said === null ? '' : Settings::MASK;
         }
         if ($entry['multiple'] ?? false) {
-            // Boxes all unchecked are a choice: none
+            // Boxes all unchecked are a choice: none (the setting is there, empty), where no setting is its default
             if ($entry['type'] === 'checkboxes') {
-                $raw = $config->find($entry['section'], $entry['key']);
+                $section = $config->section($entry['section']);
 
-                return $raw === null ? ($entry['default'] ?? []) : self::list($raw);
+                return array_key_exists($entry['key'], $section) ? self::list($section[$entry['key']]) : ($entry['default'] ?? []);
             }
 
             return $said === null ? ($entry['default'] ?? []) : ($entry['type'] === 'avatar' ? array_map('strtolower', self::list($said)) : self::list($said));

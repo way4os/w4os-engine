@@ -39,6 +39,8 @@ final class Notice
         // What a change of the settings leaves to do (GridSettings::reminders())
         'restart-grid' => ['restart'],
         'restart-simulators' => ['restart'],
+        // What a manager is told on every page of an admin (Health::notices()): Robust does not say what its config says
+        'grid-info-differs' => ['settings', 'restart'],
         // Why the simulators cannot draw the 3D map (GridSettings, the page of the map)
         'map-package' => ['package'],
         'map-core' => [],

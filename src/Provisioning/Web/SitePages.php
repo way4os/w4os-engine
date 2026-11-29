@@ -33,6 +33,37 @@ final class SitePages
         'help' => ['keys' => [['GridInfoService', 'help']]],
     ];
 
+    /**
+     * The blocks of the splash page the helpers make, each the key of its name: the logo of the grid, its status, what it says of
+     * itself, its popular places, its message of the day. A grid shows all of them unless it says which (`SplashBlocks` of
+     * `[Helpers]`).
+     */
+    public const SPLASH_BLOCKS = [
+        'logo' => 'splash_block_logo',
+        'grid-status' => 'block_grid_status',
+        'grid-info' => 'block_grid_info',
+        'popular-places' => 'block_popular_places',
+        'motd' => 'block_motd',
+    ];
+
+    /**
+     * The blocks the splash page of the helpers shows for a grid: the ones it says (`SplashBlocks` of `[Helpers]`, names and
+     * commas), all of them when it says nothing; none when it says none.
+     *
+     * @return list<string>
+     */
+    public static function splashBlocks(Grid $grid): array
+    {
+        // The setting there and empty is a choice: none
+        $section = $grid->config()?->section('Helpers') ?? [];
+        if (!array_key_exists('SplashBlocks', $section)) {
+            return array_keys(self::SPLASH_BLOCKS);
+        }
+        $names = array_map('trim', explode(',', trim((string) $section['SplashBlocks'], " \t\"")));
+
+        return array_values(array_intersect(array_keys(self::SPLASH_BLOCKS), $names));
+    }
+
     /** The pages the site declared, in the folder of the grid: page => the address it gave, as the grid reads it. */
     public const DECLARED = 'site-pages.json';
 
@@ -182,7 +213,9 @@ final class SitePages
     /** The path the helpers serve a page at, under their base (`profile`); empty for a page they have none of. */
     public static function helpersPath(string $page): string
     {
-        return (string) (self::PAGES[$page]['default'] ?? '');
+        $default = self::PAGES[$page]['default'] ?? null;
+
+        return $default === null ? '' : ltrim((string) (Services::PAGES[$default] ?? ''), '/');
     }
 
     /**

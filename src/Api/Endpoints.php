@@ -787,6 +787,17 @@ final class Endpoints
                 '404' => Contract::problem('The grid, or a line of its health with this id, is not known here'),
             ],
         ];
+        $paths['/grids/{grid}/notices']['get'] = [
+            'operationId' => 'listNotices',
+            'tags' => ['Health'],
+            'summary' => 'What a manager of the grid must be told now',
+            'description' => 'The notices every page of an admin shows (`x-admin.notices`), read from the last check of the health of the grid as it was kept, never a new check: none for a grid never checked. Each is a notice (`code`, `params`, `detail` in English; its text in a language is `notice_<code>` of the catalog) with its `kind` and its `level` (`warning`). Today: `restart`, code `grid-info-differs`, when the grid does not say at `get_grid_info` what its config says (`settings`, the keys of `[GridInfoService]` that differ): it must restart to apply its config (`restart`, the command).',
+            'parameters' => [Contract::gridParameter()],
+            'responses' => [
+                '200' => ['description' => 'The notices, none when there is nothing to tell'],
+                '404' => Contract::problem('The grid is not known here'),
+            ],
+        ];
         $paths['/grids/{grid}/health']['get'] = [
             'operationId' => 'getHealth',
             'tags' => ['Health'],
@@ -960,10 +971,10 @@ final class Endpoints
             'Web search',
             'The page the viewers open for the search. The address is `search` of `[GridInfoService]` and `SearchURL` of `[LoginService]`, which the setup keeps equal.',
         );
-        $paths['/welcome']['get'] = $page(
+        $paths['/splash']['get'] = $page(
             'pageWelcome',
-            'Welcome',
-            'The page the viewers show at login. The address is `welcome` of `[GridInfoService]`.',
+            'Splash page',
+            'The splash page: the one the viewers show with their login form. The address is `welcome` of `[GridInfoService]`; a grid that set it under the helpers at another path (`/welcome`, the default of before) is served there.',
         );
         $paths['/guide']['get'] = $page(
             'pageGuide',

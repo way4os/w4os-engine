@@ -212,6 +212,7 @@ final class Router
                         'currency.php',
                         'landtool.php',
                         'health',
+                        'notices',
                         'addresses',
                         'info',
                         'place',
@@ -297,6 +298,9 @@ final class Router
         } elseif ($grid !== null && count($tail) === 2 && $tail[0] === 'health') {
             $template = '/grids/{grid}/health/{check}';
             $routes = ['GET' => fn() => $this->api->healthCheck($grid, $tail[1])];
+        } elseif ($grid !== null && $tail === ['notices']) {
+            $template = '/grids/{grid}/notices';
+            $routes = ['GET' => fn() => $this->api->notices($grid)];
         } elseif ($grid !== null && $tail === ['motd']) {
             $template = '/grids/{grid}/motd';
             $routes = ['GET' => fn() => $this->api->motd($grid, (string) ($query['username'] ?? ''))];

@@ -3,6 +3,7 @@
 namespace W4OS\Engine\Health;
 
 use W4OS\Engine\I18n\Catalog;
+use W4OS\Engine\Text\Notice;
 
 use W4OS\Engine\Config\Settings;
 use W4OS\Engine\Models\Avatar;
@@ -712,6 +713,31 @@ class Health
         self::$said[$text] = ['key' => $key, 'params' => $params];
 
         return $text;
+    }
+
+    /**
+     * What a manager of the grid must be told on every page of an admin, from a report of its health (the last one kept, never a
+     * new check): the grid to restart when it does not say what its config says (the settings of `[GridInfoService]` that differ
+     * from `get_grid_info`: a config changed since Robust started). Each a notice (its code, its values, its English text) with
+     * its `kind` (`restart`: an instance must restart) and its `level`.
+     *
+     * @param array{groups?:list<array<string,mixed>>} $report
+     * @param string $nick the nick of the grid, for the command that restarts it
+     * @return list<array{kind:string,level:string,code:string,params:array<string,string|int>,detail:string}>
+     */
+    public static function notices(array $report, string $nick): array
+    {
+        $differ = [];
+        foreach ((array) ($report['groups'] ?? []) as $group) {
+            foreach ((array) ($group['rows'] ?? []) as $row) {
+                ($row['texts']['status']['key'] ?? null) === 'health_differs_grid_info' && $differ[] = (string) ($row['label'] ?? '');
+            }
+        }
+        $differ = array_values(array_unique(array_filter($differ, 'strlen')));
+
+        return $differ === [] ? [] : [
+            ['kind' => 'restart', 'level' => 'warning'] + Notice::of('grid-info-differs', ['settings' => implode(', ', $differ), 'restart' => "opensim restart $nick"]),
+        ];
     }
 
     /**

@@ -1870,6 +1870,29 @@ final class Api
         ]);
     }
 
+    /**
+     * What a manager of a grid must be told now, on every page of an admin (Health::notices()): read from the last check of its
+     * health as it was kept, never a new check; none for a grid never checked.
+     */
+    public function notices(string $grid): Response
+    {
+        $instance = self::path('grids', $grid, null) . '/notices';
+        try {
+            $found = $this->grid($grid) ?? throw NotFound::for("grid called '$grid'", 'grids');
+            $last = HealthCheck::last($this->environment, $found, ($this->config)($found));
+        } catch (\Throwable $error) {
+            return Response::problem(Problem::from($error, $instance));
+        }
+
+        return Response::document([
+            'data' => array_map(
+                static fn(array $notice): array => ['type' => 'notices', 'id' => $notice['code'], 'attributes' => $notice],
+                $last === null ? [] : Health::notices($last, $found->nick()),
+            ),
+            'links' => ['self' => $instance],
+        ]);
+    }
+
     /** One line of the health of a grid checked now (HealthCheck::one()), by its id: the last check keeps it. */
     public function healthCheck(string $grid, string $id): Response
     {

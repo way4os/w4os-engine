@@ -33,6 +33,12 @@ final class Admin
     /** What a notice of the dashboard is about. */
     public const NOTICES = ['health'];
 
+    /**
+     * What every page of the admin shows above its content, in the place the site has for its notices: the notices an operation
+     * gives now (each its `kind`, its `level`, and its text as any notice: `code`, `params`, `detail`).
+     */
+    public const NOTICES_OF_EVERY_PAGE = ['operation' => 'listNotices', 'method' => 'GET', 'path' => '/grids/{grid}/notices'];
+
     /** The pages, in the order of the menu. */
     private const PAGES = [
         ['name' => 'dashboard', 'label' => 'dashboard_title', 'parts' => [[
@@ -72,6 +78,7 @@ final class Admin
             ['name' => 'helpers', 'label' => 'site_helpers', 'parts' => [['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]]],
             ['name' => 'search', 'label' => 'settings_menu_search', 'parts' => [['kind' => 'settings', 'group' => 'search']]],
             ['name' => 'guide', 'label' => 'settings_menu_guide', 'parts' => [['kind' => 'settings', 'group' => 'guide']]],
+            ['name' => 'splash', 'label' => 'settings_splash', 'parts' => [['kind' => 'settings', 'group' => 'splash']]],
             ['name' => 'economy', 'label' => 'settings_menu_economy', 'parts' => [['kind' => 'settings', 'group' => 'economy']]],
             ['name' => 'offline', 'label' => 'settings_menu_offline', 'parts' => [['kind' => 'settings', 'group' => 'offline']]],
             ['name' => 'assets', 'label' => 'settings_menu_assets', 'parts' => [['kind' => 'settings', 'group' => 'assets']]],
@@ -132,6 +139,6 @@ final class Admin
      */
     public static function document(): array
     {
-        return ['pages' => self::PAGES, 'site' => self::SITE];
+        return ['pages' => self::PAGES, 'site' => self::SITE, 'notices' => self::NOTICES_OF_EVERY_PAGE];
     }
 }
