@@ -7,6 +7,9 @@
 - fix (avatars): the search of the list of the avatars finds them by email
 - fix (lifecycle): an instance that ended is stopped, also where nothing takes its end (a container with no init)
 - new (lifecycle): the simulators of a grid started, stopped or restarted alone, its Robust left as it is
+- new (avatars): the avatars of an email, that very one (GET /grids/{grid}/avatars-by-email)
+- change (settings): the address of a page is offered by the helpers first, their way the default; the splash field is Splash page, its blocks with the helpers' page only
+- fix (settings): a grid with no config of Robust here shows its settings, each with why it is not changed here
 - new (admin): a part of a page may name its section there (label): on the settings of the avatars, Grid and Site
 - new (lists): a list names the page of one of its items (item of x-list: Profile, Region, Simulator)
 - change (notices): a restart is said by what restarts (robust, grid, simulators, simulator), why, and the command for it

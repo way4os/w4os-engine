@@ -126,8 +126,8 @@ final class GridSettings
     private const SHOWN_AS = [
         // The registration page, while the grid takes new avatars: empty, the site shows the registration where its profiles are
         'avatars' => ['registerPage' => ['condition' => ['registration' => ['open']], 'description' => ['setting_register_help', 'setting_register_default']]],
-        // What the splash page is is said by its page
-        'splash' => ['welcomePage' => ['description' => []]],
+        // What the splash page is is said by its page, which names its field; its blocks are the ones of the page of the helpers
+        'splash' => ['welcomePage' => ['label' => 'settings_splash', 'description' => []], 'splashBlocks' => ['condition' => ['welcomePage.way' => ['helpers']]]],
         'grid' => [
             'loginUri' => ['group' => 'grid'],
             'gridName' => ['group' => 'grid'],
@@ -263,8 +263,10 @@ final class GridSettings
         $suffix = SitePages::PAGES[$page]['suffix'] ?? null;
 
         // A page the helpers have none of (the registration) has no path of theirs
-        return ['type' => 'web-address', 'ways' => array_intersect_key(self::WAYS, array_flip(SitePages::ways($page)))]
-            + (SitePages::helpersPath($page) === '' ? [] : ['helpersPath' => SitePages::helpersPath($page)])
+        // The ways in the order they are offered: the helpers first where they have the page, the way a form offers for an
+        // address the grid says nothing of (`defaultWay`); none of the others is a default
+        return ['type' => 'web-address', 'ways' => array_intersect_key(array_replace(array_flip(SitePages::ways($page)), self::WAYS), array_flip(SitePages::ways($page)))]
+            + (SitePages::helpersPath($page) === '' ? [] : ['helpersPath' => SitePages::helpersPath($page), 'defaultWay' => 'helpers'])
             + ($suffix === null ? [] : ['suffix' => $suffix, 'tags' => [$suffix]]) + $field;
     }
 

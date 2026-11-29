@@ -219,15 +219,15 @@ final class SitePages
     }
 
     /**
-     * The ways the address of a page is given in, for whoever sets it: `page` a page of the site, `helpers` the page of the helpers
-     * at a path under their base, `url` the whole address of another server. The helpers have no registration, password, about
-     * nor help page.
+     * The ways the address of a page is given in, for whoever sets it, in the order they are offered: `helpers` the page of the
+     * helpers at a path under their base, first where they have the page (the way a form offers for an address not set yet), `page` a page of
+     * the site, `url` the whole address of another server. The helpers have no registration, password, about nor help page.
      *
      * @return list<string>
      */
     public static function ways(string $page): array
     {
-        return self::helpersPath($page) === '' ? ['page', 'url'] : ['page', 'helpers', 'url'];
+        return self::helpersPath($page) === '' ? ['page', 'url'] : ['helpers', 'page', 'url'];
     }
 
     /**

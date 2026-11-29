@@ -21,7 +21,8 @@ describe('The address of a page of the grid', function () {
         $grid = array_column(GridSettings::form('grid')['fields'], null, 'name');
         $search = array_column(GridSettings::form('search')['fields'], null, 'name');
         $splash = array_column(GridSettings::form('splash')['fields'], null, 'name');
-        $ways = ['page' => 'web_address_page', 'helpers' => 'web_address_helpers', 'url' => 'web_address_url'];
+        $avatars = array_column(GridSettings::form('avatars')['fields'], null, 'name');
+        $ways = ['helpers' => 'web_address_helpers', 'page' => 'web_address_page', 'url' => 'web_address_url'];
 
         expect($grid['webProfileUrl'])->toMatchArray(['type' => 'web-address', 'ways' => $ways, 'helpersPath' => 'profile', 'suffix' => '[AGENT_NAME]', 'tags' => ['[AGENT_NAME]'], 'group' => 'avatars'])
             // Its help names the tags an address may have
@@ -29,7 +30,15 @@ describe('The address of a page of the grid', function () {
             ->and(Catalog::MESSAGES['web_profile_tags_help'])->toContain('[AGENT_NAME]')
             // The splash page, on a page of its own with the services: the helpers serve it at /splash
             ->and($grid)->not->toHaveKey('welcomePage')
-            ->and($splash['welcomePage'])->toMatchArray(['type' => 'web-address', 'ways' => $ways, 'helpersPath' => 'splash', 'label' => 'setting_welcome'])
+            ->and($splash['welcomePage'])->toMatchArray(['type' => 'web-address', 'ways' => $ways, 'helpersPath' => 'splash', 'label' => 'settings_splash'])
+            // The field is named as its page and its tab are; its blocks are the ones of the page of the helpers alone
+            ->and(Catalog::MESSAGES[$splash['welcomePage']['label']])->toBe('Splash page')
+            // The helpers first, and the way a form offers for an address not set yet; no such way for a page they have not
+            ->and(array_keys($splash['welcomePage']['ways']))->toBe(['helpers', 'page', 'url'])
+            ->and($splash['welcomePage']['defaultWay'])->toBe('helpers')
+            ->and(array_keys($avatars['registerPage']['ways']))->toBe(['page', 'url'])
+            ->and($avatars['registerPage'])->not->toHaveKey('defaultWay')
+            ->and($splash['splashBlocks']['condition'])->toBe(['welcomePage.way' => ['helpers']])
             ->and($splash['welcomePage'])->not->toHaveKey('suffix')
             // What the page is is said once, by the page
             ->and($splash['welcomePage'])->not->toHaveKey('description')
@@ -44,7 +53,7 @@ describe('The address of a page of the grid', function () {
         $profile = $schema['properties']['data']['properties']['attributes']['properties']['webProfileUrl'];
 
         expect($profile['type'])->toBe('object')
-            ->and($profile['properties']['way']['enum'])->toBe(['page', 'helpers', 'url'])
+            ->and($profile['properties']['way']['enum'])->toBe(['helpers', 'page', 'url'])
             ->and(array_keys($profile['properties']))->toBe(['way', 'url', 'path', 'base']);
     });
 
