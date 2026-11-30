@@ -115,7 +115,8 @@ describe('The registration of the grid', function () {
         $closed = [(new GridSettings($grid()))->read('avatars')['registration'], $register()];
         (new GridSettings($grid()))->write('avatars', ['registration' => 'open']);
         $reopened = $register();
-        // Closed again then opened with no page kept: the register page of the site
+        // Closed again then opened with no page kept: still no page, the site shows the registration where its profiles are, never
+        // an address no page of the site has
         (new GridSettings($grid()))->write('avatars', ['registration' => 'closed']);
         file_put_contents($machine->grid . '/Helpers.ini', preg_replace('/^\s*RegisterPage\s*=.*$/m', '', (string) file_get_contents($machine->grid . '/Helpers.ini')));
         (new GridSettings($grid()))->write('avatars', ['registration' => 'open']);
@@ -126,7 +127,8 @@ describe('The registration of the grid', function () {
             ->and(array_column($closing->reminders(), 'code'))->toContain('restart-robust')
             // Written with the constant of the site, as the engine writes its addresses
             ->and(trim((string) $reopened, '"'))->toBe('${Const|WebURL}/join')
-            ->and(trim((string) $register(), '"'))->toBe('${Const|WebURL}/register');
+            ->and($register())->toBeNull()
+            ->and((new GridSettings($grid()))->read('avatars')['registerPage']['way'])->toBe('');
     });
 });
 

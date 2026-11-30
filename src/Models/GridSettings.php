@@ -200,7 +200,7 @@ final class GridSettings
         return match ($page) {
             'models' => 'The rule the avatar models are picked by (`[Models]`, the keys of w4os): `match` first (the first name is the pattern), last (the last name), any (either), uuid (the list); `pattern`, the name; `list`, the UUIDs of the models for uuid. The models it picks are the list of `/grids/{grid}/avatar-models`.',
             'grid' => 'What the grid is (its login URI, its name, its nick), the ways to reach its Robust in one place (its address, the private one of the services, its database, its remote console: `[Network]` of Robust), the services that may be in Robust instances of their own (the assets, the profiles: null, Use default, the address of Robust, the login URI), the web page of a profile, and what the numbers of the grid leave out (`excludeFromStats`: models, nomail, the accounts without email, hypergrid, the visitors of other grids; the models and nomail by default, as w4os-wp).',
-            'avatars' => 'Whether the grid takes new avatars (`registration`: open, the default, or closed: the grid announces no registration page, `register` of `[GridInfoService]` taken off and kept, given back when it opens again; Robust restarts to say it), and what is checked when an avatar is made (`[Avatars]` of Helpers.ini): `allowMultipleAvatars`, more than one avatar for an email (true by default; false refuses a new avatar whose email an avatar has, `email-taken`); `reservedNames`, the names no new avatar may have as its first or last name (`name-reserved`): the list the grid set and no other, else Default, Test, Admin and each word of the name of the grid, which is then its value.',
+            'avatars' => 'Whether the grid takes new avatars (`registration`: open, the default, or closed: the grid announces no registration page, `register` of `[GridInfoService]` taken off and kept, given back when it opens again, none when it had none; Robust restarts to say it), and what is checked when an avatar is made (`[Avatars]` of Helpers.ini): `allowMultipleAvatars`, more than one avatar for an email (true by default; false refuses a new avatar whose email an avatar has, `email-taken`); `reservedNames`, the names no new avatar may have as its first or last name (`name-reserved`): the list the grid set and no other, else Default, Test, Admin and each word of the name of the grid, which is then its value.',
             'economy' => 'The economy of the grid, as w4os-wp has it: the address of its helpers (`economy` of `[GridInfoService]`), its module chosen as w4os-wp chooses its provider (the free economy, the generic money server, Gloebit and its settings, or Podex: the generic money server, `[Helpers] CurrencyProvider = podex`), its database, the key of the money server, the rate and the settings of Podex the helpers use.',
             'search' => 'The search of the grid, as w4os-wp has it: what the simulators call and where they register (set by the options of the grid), the database of the search, the calendar of the events.',
             'guide' => 'The destinations guide of the grid, as w4os-wp has it: its address (`DestinationGuide` of `[LoginService]`) and its source (`GuideSource` of `[Helpers]`).',
@@ -564,16 +564,14 @@ final class GridSettings
         }
         $now = $this->values($page);
         $before = $now;
-        // The registration closed: no registration page announced, the grid's kept; open again: the one kept, else the site's
+        // The registration closed: no registration page announced, the grid's kept; open again: the one kept, else none (the site
+        // shows the registration where its profiles are), never an address no page of the site has
         if ($page === 'avatars' && isset($values['registration']) && $values['registration'] !== $now['registration']) {
             in_array($values['registration'], ['open', 'closed'], true) || throw InvalidValue::because('invalid-request', "registration is 'open' or 'closed'");
             $kept = trim((string) $this->config()->find('Avatars', 'RegisterPage'), " \t\"");
-            $site = trim(ConfigReader::replaceConstants((string) $this->config()->find('Const', 'WebURL'), $this->config()->section('Const')), " \t\"/");
             // Open again with a page given in the same change: that one
             $given = trim((string) ($values['registerPage'] ?? ''));
-            $values['registerPage'] = $values['registration'] === 'closed'
-                ? ''
-                : ($given !== '' ? $given : ($kept !== '' ? $kept : ($site !== '' && !str_contains($site, '${') ? "$site/register" : '')));
+            $values['registerPage'] = $values['registration'] === 'closed' ? '' : ($given !== '' ? $given : $kept);
             $values['registerPageKept'] = $values['registration'] === 'closed' ? trim((string) $this->config()->find('GridInfoService', 'register'), " \t\"") : '';
             $entries['registerPage'] = Settings::named('registerPage');
             $entries['registerPageKept'] = Settings::named('registerPageKept');
