@@ -40,8 +40,8 @@ describe('The address of a service', function () {
         $search = address_patch($router, 'search', ['provide' => true, 'path' => 'search/query.php']);
         $economy = address_patch($router, 'economy', ['provide' => true, 'path' => '/money/']);
 
-        // The guide and the web assets have no path of their own: their address is given in ways
-        expect($bases)->toBe(['site', 'helpers', null, 'helpers', null])
+        // The web assets have no path of their own: their address is given in ways
+        expect($bases)->toBe(['site', 'helpers', 'helpers', null])
             ->and($search->document['data']['attributes']['path'])->toBe('search/query.php')
             ->and(file_get_contents($machine->grid . '/OpenSim.ini'))->toContain('SearchURL = "https://play.example.org/helpers/search/query.php"')
             ->and($economy->document['data']['attributes']['path'])->toBe('money/')
@@ -152,25 +152,28 @@ describe('The path of a service', function () {
 
         $paths = array_map(static fn(string $page): string => (string) $read($page)['data']['attributes']['path'], PROVIDED_PAGES);
         $prefixes = array_map(static fn(string $page): string => (string) ($read($page)['meta']['service']['prefix'] ?? ''), PROVIDED_PAGES);
-        $saved = address_patch($router, 'guide', ['provide' => true, 'path' => '/places/guide'])->document['data']['attributes']['path'];
+        $saved = address_patch($router, 'economy', ['provide' => true, 'path' => '/places/economy'])->document['data']['attributes']['path'];
 
         expect(array_filter($paths, static fn(string $path): bool => str_starts_with($path, '/')))->toBe([])
             ->and($paths[0])->toBe('helpers/')
-            ->and($prefixes)->toBe(['https://play.example.org/', 'https://play.example.org/helpers/', 'https://play.example.org/', 'https://play.example.org/helpers/', 'https://play.example.org/'])
-            ->and($saved)->toBe('places/guide');
+            ->and($prefixes)->toBe(['https://play.example.org/', 'https://play.example.org/helpers/', 'https://play.example.org/helpers/', 'https://play.example.org/'])
+            ->and($saved)->toBe('places/economy');
     });
 });
 
 describe('The address of the destination guide and of the web assets', function () {
     test('is a field given in ways, as the one of a page for people: the helpers first and offered, no Provide nor path', function () {
         $guide = provided_fields('guide');
+        $info = provided_fields('gridinfo');
         $assets = provided_fields('assets');
 
+        // The guide: chosen in the grid info, its page its value and its default source, no Provide (its way says who serves it)
         expect(array_keys($guide))->toBe(['destinationGuide', 'guideSource'])
-            ->and($guide['destinationGuide'])->toMatchArray(['type' => 'web-address', 'helpersPath' => 'guide', 'defaultWay' => 'helpers', 'label' => 'guide_url',
-                'ways' => ['helpers' => 'web_address_helpers', 'page' => 'web_address_page', 'url' => 'web_address_url']])
-            // Its source is for a guide the grid serves itself, its helpers or a page of its site, not for the one of another server
-            ->and($guide['guideSource']['condition'])->toBe(['destinationGuide.way' => ['helpers', 'page']])
+            ->and($info['destinationGuide'])->toMatchArray(['type' => 'web-address', 'helpersPath' => 'guide', 'defaultWay' => 'helpers',
+                'ways' => ['helpers' => 'web_address_helpers', 'page' => 'web_address_page', 'url' => 'web_address_url'], 'settings' => ['part' => ['kind' => 'settings', 'group' => 'guide'], 'title' => 'settings_guide']])
+            ->and($guide['destinationGuide'])->toMatchArray(['type' => 'value', 'readOnly' => true, 'place' => ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'destinationGuide', 'title' => 'group_grid_info']])
+            // Its source shown whatever the way: a block of the guide shows it on any page
+            ->and($guide['guideSource'])->not->toHaveKey('condition')
             // The web assets are no page of a site: the helpers, or the address of another server
             ->and(array_keys($assets))->toBe(['assetsUrl'])
             ->and($assets['assetsUrl'])->toMatchArray(['type' => 'web-address', 'helpersPath' => 'assets', 'defaultWay' => 'helpers', 'label' => 'assets_url',
@@ -185,19 +188,19 @@ describe('The address of the destination guide and of the web assets', function 
         $base = 'https://play.example.org/helpers/';
 
         // Not set: no way, the path the helpers have for it; sent back as it is read, nothing is set
-        $none = $read('guide', 'destinationGuide');
-        $back = address_patch($router, 'guide', ['destinationGuide' => $none]);
+        $none = $read('gridinfo', 'destinationGuide');
+        $back = address_patch($router, 'gridinfo', ['destinationGuide' => $none]);
         $unset = $robust();
 
         // The guide: the helpers at their path, at another one, a page of the site, another server
-        $own = address_patch($router, 'guide', ['destinationGuide' => ['way' => 'helpers', 'path' => '']]);
-        $first = [$read('guide', 'destinationGuide'), $robust()];
-        address_patch($router, 'guide', ['destinationGuide' => ['way' => 'helpers', 'path' => '/places/']]);
-        $second = [$read('guide', 'destinationGuide'), $robust()];
-        $page = address_patch($router, 'guide', ['destinationGuide' => ['way' => 'page', 'url' => 'https://play.example.org/visit/guide']]);
-        $third = [$read('guide', 'destinationGuide'), $robust()];
-        $custom = address_patch($router, 'guide', ['destinationGuide' => ['way' => 'url', 'url' => 'https://other.example.org/guide']]);
-        $fourth = [$read('guide', 'destinationGuide'), $robust()];
+        $own = address_patch($router, 'gridinfo', ['destinationGuide' => ['way' => 'helpers', 'path' => '']]);
+        $first = [$read('gridinfo', 'destinationGuide'), $robust()];
+        address_patch($router, 'gridinfo', ['destinationGuide' => ['way' => 'helpers', 'path' => '/places/']]);
+        $second = [$read('gridinfo', 'destinationGuide'), $robust()];
+        $page = address_patch($router, 'gridinfo', ['destinationGuide' => ['way' => 'page', 'url' => 'https://play.example.org/visit/guide']]);
+        $third = [$read('gridinfo', 'destinationGuide'), $robust()];
+        $custom = address_patch($router, 'gridinfo', ['destinationGuide' => ['way' => 'url', 'url' => 'https://other.example.org/guide']]);
+        $fourth = [$read('gridinfo', 'destinationGuide'), $robust()];
 
         expect($none)->toBe(['way' => '', 'url' => '', 'path' => 'guide', 'base' => $base])
             ->and($back->status)->toBe(200)
@@ -235,14 +238,17 @@ describe('The address of the destination guide and of the web assets', function 
         [$machine, $router] = provided_grid();
         $status = static fn(string $page, array $attributes): int => address_patch($router, $page, $attributes)->status;
 
-        // The web assets are no page; a way that is not one; a path that is not one; no address
+        // The web assets are no page; a way that is not one; a path that is not one
         expect($status('assets', ['assetsUrl' => ['way' => 'page', 'url' => 'https://play.example.org/assets']]))->toBe(400)
-            ->and($status('guide', ['destinationGuide' => ['way' => 'somewhere', 'url' => 'https://play.example.org/guide']]))->toBe(400)
-            ->and($status('guide', ['destinationGuide' => ['way' => 'helpers', 'path' => 'https://other.example.org/x']]))->toBe(400)
-            ->and($status('guide', ['destinationGuide' => ['way' => 'url', 'url' => '']]))->toBe(400)
-            ->and($status('guide', ['destinationGuide' => ['way' => 'page', 'url' => '']]))->toBe(400)
-            // As a site of before sends it: Provide and a path, or a plain address
-            ->and($status('guide', ['provide' => true, 'path' => '/places/guide']))->toBe(200)
+            ->and($status('gridinfo', ['destinationGuide' => ['way' => 'somewhere', 'url' => 'https://play.example.org/guide']]))->toBe(400)
+            ->and($status('gridinfo', ['destinationGuide' => ['way' => 'helpers', 'path' => 'https://other.example.org/x']]))->toBe(400)
+            // Empty, none: as every address of the grid info
+            ->and($status('gridinfo', ['destinationGuide' => ['way' => 'url', 'url' => '']]))->toBe(200)
+            // Chosen in the grid info only: its page has no Provide nor path, and refuses its address changed there
+            ->and($status('guide', ['provide' => true, 'path' => '/places/guide']))->toBe(400)
+            ->and($status('guide', ['destinationGuide' => ['way' => 'url', 'url' => 'https://other.example.org/guide']]))->toBe(400)
+            // As a site of before sends it: a plain address
+            ->and($status('gridinfo', ['destinationGuide' => 'https://play.example.org/places/guide']))->toBe(200)
             ->and($router->get('/grids/demo/settings/guide')->document['data']['attributes']['destinationGuide'])->toMatchArray(['way' => 'page', 'url' => 'https://play.example.org/places/guide'])
             ->and($status('assets', ['assetsUrl' => 'https://assets.example.org/a']))->toBe(200)
             ->and($router->get('/grids/demo/settings/assets')->document['data']['attributes']['assetsUrl'])->toMatchArray(['way' => 'url', 'url' => 'https://assets.example.org/a']);

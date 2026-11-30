@@ -91,7 +91,7 @@ final class GridSettings
      * site, the helpers and a path under their base, the whole address of another server (`web-address`).
      */
     private const WEB_PAGES = ['webProfileUrl' => 'profile', 'welcomePage' => 'welcome', 'webSearchUrl' => 'search', 'registerPage' => 'register',
-        'aboutPage' => 'about', 'helpPage' => 'help', 'passwordPage' => 'password', 'gridStatusPage' => 'status'];
+        'aboutPage' => 'about', 'helpPage' => 'help', 'passwordPage' => 'password', 'gridStatusPage' => 'status', 'destinationGuide' => 'guide'];
 
     /** The pages a site may also put in place of the ones of its platform (its registration, its lost password, its profiles). */
     public const OVERRIDABLE = ['register', 'password', 'profile'];
@@ -119,6 +119,7 @@ final class GridSettings
         'economy' => ['economyModule', 'currencySymbol', 'moneyDatabase', 'moneyBanker', 'gloebitEnvironment', 'gloebitKey', 'gloebitSecret', 'gloebitOwnerName', 'gloebitOwnerEmail', 'gloebitDatabase', 'currencyRate', 'moneyScriptKey', 'podexMessage', 'podexUrl'],
         'search' => ['searchDatabase', 'webSearchUrl', 'eventsUrl'],
         'splash' => ['welcomePage', 'splashBlocks'],
+        'guide' => ['destinationGuide', 'guideSource'],
         'avatars' => ['registration', 'registerPage', 'allowMultipleAvatars', 'reservedNames', 'excludeFromStats'],
         'map' => ['mapImageModule', 'textureOnMapTile', 'drawPrimOnMapTile', 'texturePrims', 'renderMeshes', 'maptileRefresh'],
         'grid' => ['gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort', 'assetServerUri', 'profileServiceUrl', 'linkFormatBrowser', 'linkFormatViewer'],
@@ -253,11 +254,12 @@ final class GridSettings
         // The address of a page for people: its ways, the path the helpers have for it, the tag that follows it
         $fields = array_map(static fn(array $field): array => isset(self::WEB_PAGES[$field['name']]) ? self::webAddress($field) : $field, $fields);
         $page === 'gridinfo' && ($fields = self::gridInfoFields($fields));
-        // The address its other settings are for, chosen in the grid info: read only, a link back there
+        // The address its other settings are for, chosen in the grid info: its value only (the whole address it gives); where it is
+        // set said in a sentence (the grid info is a page of everything, no page of its own)
         foreach (self::CHOSEN_IN_GRID_INFO[$page] ?? [] as $name) {
             $entry = (array) Settings::named($name);
-            $field = self::webAddress(['name' => $name, 'type' => 'url', 'label' => $entry['label'], 'readOnly' => true] + (isset(self::TIPS[$page][$name]) ? ['tip' => self::TIPS[$page][$name]] : [])
-                + array_diff_key(self::SHOWN_AS[$page][$name] ?? [], ['always' => 1]) + (($place = self::place($entry)) === null ? [] : ['place' => $place]));
+            $field = ['type' => 'value', 'description' => ['value_set_on']] + array_diff_key(self::webAddress(['name' => $name, 'type' => 'url', 'label' => $entry['label'], 'readOnly' => true] + (isset(self::TIPS[$page][$name]) ? ['tip' => self::TIPS[$page][$name]] : [])
+                + array_diff_key(self::SHOWN_AS[$page][$name] ?? [], ['always' => 1]) + (($place = self::place($entry)) === null ? [] : ['place' => $place])), array_flip(['type', 'ways', 'defaultWay', 'searchable', 'empty', 'override', 'purpose', 'tags']));
             // Where its page has it: before the field after it there, else after the one before it, else last
             $order = self::ORDER[$page] ?? [];
             $names = array_column($fields, 'name');
@@ -320,24 +322,24 @@ final class GridSettings
             $page = self::SETTINGS_OF[$name] ?? null;
             $fields[] = isset($own[$name])
                 ? $own[$name] + ($page === null ? [] : ['settings' => ['part' => ['kind' => 'settings', 'group' => $page], 'title' => self::PAGES[$page]['title']]])
-                : ['name' => $name, 'type' => 'url', 'label' => $entry['label'], 'readOnly' => true] + (($place = self::place($entry)) === null ? [] : ['place' => $place]);
+                : ['name' => $name, 'type' => 'value', 'label' => $entry['label'], 'readOnly' => true] + (($place = self::place($entry)) === null ? [] : ['place' => $place]);
         }
 
         return $fields;
     }
 
     /** The addresses chosen in the grid info whose service has more settings on a page of its own: that page. */
-    private const SETTINGS_OF = ['welcomePage' => 'splash', 'registerPage' => 'avatars', 'webSearchUrl' => 'search'];
+    private const SETTINGS_OF = ['welcomePage' => 'splash', 'registerPage' => 'avatars', 'webSearchUrl' => 'search', 'destinationGuide' => 'guide'];
 
     /**
      * The addresses a page of a service shows read only, chosen in the grid info (its link back there): the address its other
      * settings are for (the blocks of the splash page, the registration).
      */
-    private const CHOSEN_IN_GRID_INFO = ['splash' => ['welcomePage'], 'avatars' => ['registerPage'], 'search' => ['webSearchUrl']];
+    private const CHOSEN_IN_GRID_INFO = ['splash' => ['welcomePage'], 'avatars' => ['registerPage'], 'search' => ['webSearchUrl'], 'guide' => ['destinationGuide']];
 
     /**
-     * The settings the viewers, the friends and the other grids know a grid by: locked once it is in service (inService()), changed
-     * only by a request that unlocks them (`unlock`, their names).
+     * The settings the viewers, the friends and the other grids know a grid by: locked as soon as they have a value, changed only by a
+     * request that unlocks them (`unlock`, their names); empty, plain fields.
      */
     public const LOCKED = ['gridinfo' => ['loginUri', 'gridName', 'gridNick']];
 
@@ -420,7 +422,7 @@ final class GridSettings
             }
         }
         // The address of a service given in ways: its way, its address and its path, as the one of a page
-        if ($provide && isset(self::PROVIDE[$page]['ways'])) {
+        if ($provide && isset(self::PROVIDE[$page]['ways']) && !in_array(self::PROVIDE[$page]['setting'], self::CHOSEN_IN_GRID_INFO[$page] ?? [], true)) {
             $setting = self::PROVIDE[$page]['setting'];
             $values[$setting] = $this->serviceWay($page, is_string($values[$setting] ?? null) ? $values[$setting] : null);
         }
@@ -452,7 +454,8 @@ final class GridSettings
         isset($values['reservedNames']) && ($values['reservedNames'] = Avatar::reservedNames($config));
         // The map: the simple one, OpenSimulator's, when the grid says none
         $page === 'map' && trim((string) ($values['mapImageModule'] ?? '')) === '' && ($values['mapImageModule'] = MapRenderer::SIMPLE);
-        if (!$provide || !isset(self::PROVIDE[$page])) {
+        // Its address chosen in the grid info: no Provide, its way says who serves it
+        if (!$provide || !isset(self::PROVIDE[$page]) || in_array(self::PROVIDE[$page]['setting'], self::CHOSEN_IN_GRID_INFO[$page] ?? [], true)) {
             return $values;
         }
         // Provided: no address of its own, or one on the site of the grid
@@ -642,18 +645,28 @@ final class GridSettings
     /** @return array<string,mixed> see write() */
     private function written(string $page, array $values): array
     {
-        // A setting locked while the grid is in service: changed only by a request that unlocks it
+        // A setting locked once it has a value: changed only by a request that unlocks it
         $unlock = array_map('strval', (array) ($values['unlock'] ?? []));
         unset($values['unlock']);
         $known = isset(self::LOCKED[$page]) ? $this->values($page, false) : [];
         foreach ($this->locked($page) as $name => $reason) {
             $same = $name === 'loginUri' ? self::bare($values[$name] ?? null) === self::bare($known[$name] ?? '') : trim((string) json_encode($values[$name] ?? null), '"') === trim((string) json_encode($known[$name] ?? ''), '"');
             array_key_exists($name, $values) && $values[$name] !== null && !$same && !in_array($name, $unlock, true)
-                && throw InvalidValue::because('invalid-request', "'$name' is locked while the grid is in service: send unlock [\"$name\"] to change it");
+                && throw InvalidValue::because('invalid-request', "'$name' is locked once set: send unlock [\"$name\"] to change it");
         }
         // A login URI changed: the old one kept as an alias, said to the manager
         if (array_key_exists('loginUri', $known) && is_string($values['loginUri'] ?? null) && self::bare($values['loginUri']) !== self::bare($known['loginUri'] ?? '') && self::bare($known['loginUri'] ?? '') !== '') {
             $this->alias = self::bare($known['loginUri']);
+        }
+        // The web search page of the helpers needs their search engine: neither switched off under it, nor chosen without it
+        $helpersSearch = fn(mixed $address): bool => is_string($address) && $address !== '' && SitePages::way($this->grid, 'search', $address)['way'] === 'helpers';
+        if ($page === 'search' && array_key_exists('provide', $values) && !filter_var($values['provide'], FILTER_VALIDATE_BOOLEAN)
+            && $helpersSearch(self::value((array) Settings::named('webSearchUrl'), $this->config()))) {
+            throw InvalidValue::because('invalid-request', "the web search page of the helpers needs their search engine: choose another web search page in the grid info first");
+        }
+        if ($page === 'gridinfo' && ($values['webSearchUrl'] ?? null) !== null
+            && $helpersSearch(SitePages::address($this->grid, 'search', $values['webSearchUrl'])) && !($this->values('search')['provide'] ?? true)) {
+            throw InvalidValue::because('invalid-request', "the web search page of the helpers needs their search engine: provide it on the search page first");
         }
         // An address chosen in the grid info, shown read only here: sent back as it is, no change; changed, refused
         foreach (self::CHOSEN_IN_GRID_INFO[$page] ?? [] as $name) {
@@ -878,40 +891,19 @@ final class GridSettings
     }
 
     /**
-     * The settings of a page locked now (LOCKED, the grid in service): the reason of each, said once.
+     * The settings of a page locked now (LOCKED, the ones that have a value): the reason of each, said once.
      *
      * @return array<string,array{reason:array{code:string,params:array<string,string|int>,detail:string}}>
      */
     public function locked(string $page): array
     {
-        if (!isset(self::LOCKED[$page]) || !$this->inService()) {
+        if (!isset(self::LOCKED[$page])) {
             return [];
         }
+        $values = $this->values($page, false);
+        $set = array_filter(self::LOCKED[$page], static fn(string $name): bool => trim((string) ($values[$name] ?? '')) !== '');
 
-        return array_fill_keys(self::LOCKED[$page], ['reason' => Notice::of('locked-in-service')]);
-    }
-
-    /** @var ?bool see inService() */
-    private ?bool $inService = null;
-
-    /**
-     * Whether the grid is in service: an avatar has logged in to it once (a login kept in GridUser, a visitor of another grid as
-     * well). Not known (its database not reached): not in service.
-     */
-    public function inService(): bool
-    {
-        if ($this->inService !== null) {
-            return $this->inService;
-        }
-        try {
-            $pdo = \W4OS\Engine\Data\Connections::pdo($this->config(), 'GridUserService');
-            $found = $pdo?->query("SELECT 1 FROM GridUser WHERE Login <> '0' AND Login <> '' LIMIT 1");
-            $this->inService = $found !== null && $found !== false && $found->fetchColumn() !== false;
-        } catch (\Throwable) {
-            $this->inService = false;
-        }
-
-        return $this->inService;
+        return array_fill_keys(array_values($set), ['reason' => Notice::of('locked-setting')]);
     }
 
     /** An address as an alias is written: its host and its port, in lower case. */
@@ -1099,6 +1091,10 @@ final class GridSettings
         }
         $provide = self::PROVIDE[$page];
         $setting = $provide['setting'];
+        // Its address chosen in the grid info: no Provide nor path here, its way says who serves it
+        if (in_array($setting, self::CHOSEN_IN_GRID_INFO[$page] ?? [], true)) {
+            return $values;
+        }
         $external = $provide['external'] ?? null;
         $register = $page === 'search' ? array_intersect_key($values, ['registerPath' => 1, 'registers' => 1, 'include2do' => 1]) : [];
         $given = array_key_exists('provide', $values) || array_key_exists('path', $values) || ($external !== null && array_key_exists($external, $values)) || $register !== [];
@@ -1250,7 +1246,9 @@ final class GridSettings
 
         return [
             ['name' => 'provide', 'label' => $provide['label'], 'type' => 'boolean', 'widget' => 'switch']
-                + (isset($provide['description']) ? ['description' => $provide['description']] : []),
+                + (isset($provide['description']) ? ['description' => $provide['description']] : [])
+                // The search engine: its own choice, whatever the web search page, but needed by the one of the helpers
+                + ($page === 'search' ? ['forcedOn' => ['condition' => ['webSearchUrl.way' => ['helpers']], 'reason' => 'search_engine_required']] : []),
             ...$others,
         ];
     }
@@ -1267,7 +1265,8 @@ final class GridSettings
     {
         $provide = self::PROVIDE[$page];
         $shownAs = self::SHOWN_AS[$page] ?? [];
-        $on = [$provide['setting'] . '.way' => array_values(array_diff($provide['ways'], ['url']))];
+        // Its address chosen in the grid info: the others shown whatever it is (a block of the service works on any page)
+        $on = in_array($provide['setting'], self::CHOSEN_IN_GRID_INFO[$page] ?? [], true) ? [] : [$provide['setting'] . '.way' => array_values(array_diff($provide['ways'], ['url']))];
         $address = [];
         $others = [];
         foreach ($fields as $field) {
@@ -1516,7 +1515,7 @@ final class GridSettings
     /** The address of the service of a page: the one the grid sets, else where its helpers answer it on its site; null for none. */
     private function address(string $page): ?string
     {
-        $said = $this->values($page, false)[self::PROVIDE[$page]['setting']] ?? null;
+        $said = self::value((array) Settings::named(self::PROVIDE[$page]['setting']), $this->config());
         if (is_string($said) && $said !== '') {
             return $said;
         }

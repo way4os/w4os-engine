@@ -51,6 +51,6 @@ describe('The fields of the settings pages', function () {
             ->and(array_filter(array_keys(Catalog::MESSAGES), static fn(string $key): bool => str_starts_with($key, 'tip_') && str_ends_with($key, '_database')))->toBe([])
             // What the default is, in a few words, the switch saying Use default already
             ->and(array_map($default, ['db_default_main', 'db_default_simulator', 'uri_default_robust', 'uri_default_login']))
-            ->toBe(['Default: the main database of the grid.', 'Default: the database of the simulator.', 'Default: the address of Robust.', 'Default: the login URI.']);
+            ->toBe(['Default: the main database of the grid.', 'Default: the simulator database.', 'Default: the address of Robust.', 'Default: the login URI.']);
     });
 });

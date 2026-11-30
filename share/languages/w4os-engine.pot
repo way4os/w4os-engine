@@ -112,7 +112,7 @@ msgstr ""
 
 #, php-format
 msgctxt "registered_confirm"
-msgid "Almost there: click the link of the mail sent to your address to create %s."
+msgid "Almost there: click the link in the email sent to you to create %s."
 msgstr ""
 
 #, php-format
@@ -133,7 +133,7 @@ msgid "Confirm your email"
 msgstr ""
 
 msgctxt "confirm_text"
-msgid "Your avatar is created once you click the link of the mail we sent you. Nothing within a few minutes? Have a look in the spam folder."
+msgid "Your avatar is created once you click the link in the email we sent you. Nothing within a few minutes? Check your spam folder."
 msgstr ""
 
 #, php-format
@@ -211,7 +211,7 @@ msgid "Choose the new password of your avatar."
 msgstr ""
 
 msgctxt "reset_no_token"
-msgid "This page opens from the link of the mail you received."
+msgid "This page opens from the link in the email you received."
 msgstr ""
 
 msgctxt "reset_button"
@@ -399,7 +399,7 @@ msgid "Simulator Database"
 msgstr ""
 
 msgctxt "db_default_opensim"
-msgid "Default: the database of the simulators of the grid, else its main database."
+msgid "Default: the grid's simulator database, else its main database."
 msgstr ""
 
 msgctxt "settings_grid"
@@ -431,7 +431,7 @@ msgid "Robust URI"
 msgstr ""
 
 msgctxt "setting_robust_uri_help"
-msgid "The private address of Robust, which the simulators call for the services of the grid."
+msgid "Robust's private address, which the simulators call for the grid services."
 msgstr ""
 
 msgctxt "setting_robust_database"
@@ -499,7 +499,7 @@ msgid "Forbidden names"
 msgstr ""
 
 msgctxt "setting_reserved_names_help"
-msgid "No new avatar may have one of them as its first or last name. Not set: Default, Test, Admin and each word of the name of the grid."
+msgid "No new avatar may use one of them as its first or last name. Leave empty to forbid Default, Test, Admin and each word of the grid name."
 msgstr ""
 
 msgctxt "settings_economy"
@@ -623,7 +623,11 @@ msgid "Provide Economy Helper"
 msgstr ""
 
 msgctxt "provide_search"
-msgid "Provide Search"
+msgid "Provide search engine"
+msgstr ""
+
+msgctxt "search_engine_required"
+msgid "The web search page of the helpers needs it."
 msgstr ""
 
 msgctxt "provide_guide"
@@ -735,7 +739,7 @@ msgid "Other Search Registers"
 msgstr ""
 
 msgctxt "search_register_help_2do"
-msgid "Registering on 2do.directory is recommended: the regions of the grid are then found in the search of the other grids too."
+msgid "Registering on 2do.directory is recommended: other grids' search then finds this grid's regions too."
 msgstr ""
 
 msgctxt "web_search_url"
@@ -759,11 +763,11 @@ msgid "HYPEvents Server URL, used to fetch upcoming events and make them availab
 msgstr ""
 
 msgctxt "search_intro"
-msgid "Search of the places, the events and the classifieds of the grid, from the search window of the viewers."
+msgid "Search for the grid's places, events and classifieds, from the viewer search window."
 msgstr ""
 
 msgctxt "search_help_local"
-msgid "Enable to have this site answer the searches of the viewers, for the regions that register here."
+msgid "Enable to have this site answer viewer searches for the regions that register here."
 msgstr ""
 
 msgctxt "search_help_external"
@@ -908,7 +912,7 @@ msgid "How a model is recognised"
 msgstr ""
 
 msgctxt "tip_models_pattern"
-msgid "Part of the name of the models"
+msgid "Part of the model names"
 msgstr ""
 
 msgctxt "tip_economy_url"
@@ -1444,7 +1448,7 @@ msgstr ""
 
 #, php-format
 msgctxt "site_not_connected_where"
-msgid "Set the address of the engine API and its key in %s, or from the server of the site:"
+msgid "Set the engine API address and its key in %s, or from the site's server:"
 msgstr ""
 
 msgctxt "site_connect"
@@ -1671,7 +1675,7 @@ msgid "Terms page"
 msgstr ""
 
 msgctxt "site_terms_page_help"
-msgid "A page of the site a visitor agrees to before registering; none: no terms to agree to"
+msgid "A site page a visitor agrees to before registering. Leave empty for no terms to agree to."
 msgstr ""
 
 msgctxt "site_hypergrid_examples"
@@ -1719,7 +1723,7 @@ msgid "The place: host:port:Region/x/y/z, hop://..., or a region of the grid"
 msgstr ""
 
 msgctxt "shortcode_option_label"
-msgid "Its text (the name of the place by default)"
+msgid "Its text (the place name by default)"
 msgstr ""
 
 msgctxt "site_confirm_email_help"
@@ -1954,15 +1958,15 @@ msgid "Restart this simulator? The avatars in its regions are disconnected when 
 msgstr ""
 
 msgctxt "ask_restart_robust"
-msgid "Restart Robust? Signing in and the services of the grid are unavailable while it restarts; the avatars in the regions stay in-world."
+msgid "Restart Robust? Signing in and the grid services are unavailable while it restarts; avatars in the regions stay in-world."
 msgstr ""
 
 msgctxt "ask_restart_grid"
-msgid "Restart the whole grid? Signing in and the services of the grid are unavailable while Robust restarts; the avatars are disconnected when their simulator stops."
+msgid "Restart the whole grid? Signing in and the grid services are unavailable while Robust restarts; avatars are disconnected when their simulator stops."
 msgstr ""
 
 msgctxt "ask_restart_simulators"
-msgid "Restart the simulators of the grid? The avatars in their regions are disconnected when they stop."
+msgid "Restart the grid's simulators? Avatars in their regions are disconnected when they stop."
 msgstr ""
 
 msgctxt "restart_choice_wait"
@@ -2152,7 +2156,7 @@ msgid "Internal Port"
 msgstr ""
 
 msgctxt "internal_port_help"
-msgid "Not a public port: it only needs to be unique on the machine of its simulator."
+msgid "Not a public port: it only needs to be unique on its simulator's machine."
 msgstr ""
 
 msgctxt "last_activity"
@@ -2304,7 +2308,7 @@ msgid "Most visited regions in your grid."
 msgstr ""
 
 msgctxt "block_motd_help"
-msgid "A welcome title, the message of the grid when it has its own, else the avatar signed in."
+msgid "A welcome title, the grid's message when it has one, else the signed-in avatar."
 msgstr ""
 
 msgctxt "block_destination_guide_help"
@@ -2344,7 +2348,7 @@ msgid "Shows its text only when the site has a registration page."
 msgstr ""
 
 msgctxt "shortcode_text_help"
-msgid "Shows a text of the site in the language of the page."
+msgid "Shows a site text in the page language."
 msgstr ""
 
 msgctxt "shortcode_uri_help"
@@ -2864,6 +2868,11 @@ msgctxt "setting_about"
 msgid "About page"
 msgstr ""
 
+#, php-format
+msgctxt "value_set_on"
+msgid "Set on the %s settings page."
+msgstr ""
+
 msgctxt "value_none"
 msgid "None"
 msgstr ""
@@ -2907,7 +2916,7 @@ msgid "Closed"
 msgstr ""
 
 msgctxt "setting_register_default"
-msgid "Left empty, the site shows the registration where its profiles are."
+msgid "Leave empty to show the registration on the profile page."
 msgstr ""
 
 msgctxt "site_login_page"
@@ -2915,7 +2924,7 @@ msgid "Login page"
 msgstr ""
 
 msgctxt "site_login_page_help"
-msgid "Left empty, the page of the profiles."
+msgid "Leave empty to use the profile page."
 msgstr ""
 
 msgctxt "setting_help"
@@ -2935,7 +2944,7 @@ msgid "Grid status feed"
 msgstr ""
 
 msgctxt "setting_grid_status_rss_help"
-msgid "The feed of the status of the grid the viewers read (RSS)."
+msgid "The grid status feed the viewers read (RSS)."
 msgstr ""
 
 msgctxt "setting_web_profile"
@@ -2943,7 +2952,7 @@ msgid "Avatar profile"
 msgstr ""
 
 msgctxt "web_profile_tags_help"
-msgid "The grid replaces [AGENT_NAME] with the name of the avatar. It is added at the end of the address when the address does not have it."
+msgid "The grid replaces [AGENT_NAME] with the avatar name. It is added at the end of the address when missing."
 msgstr ""
 
 msgctxt "web_address_page"
@@ -3011,7 +3020,7 @@ msgid "Offline messages module"
 msgstr ""
 
 msgctxt "setting_offline_module_help"
-msgid "The module of the simulators that keeps the messages of the avatars who are away: V2 by Robust, V1 by the helpers."
+msgid "The simulator module that keeps messages for avatars who are away: V2 by Robust, V1 by the helpers."
 msgstr ""
 
 msgctxt "setting_money_script_key"
@@ -3027,7 +3036,7 @@ msgid "Helpers base"
 msgstr ""
 
 msgctxt "setting_helpers_help"
-msgid "The base of the pages and services of the helpers."
+msgid "The base address of the helpers' pages and services."
 msgstr ""
 
 msgctxt "setting_directory"
@@ -3035,7 +3044,7 @@ msgid "Directory"
 msgstr ""
 
 msgctxt "setting_directory_help"
-msgid "The page of the grid in the shared directory of the regions."
+msgid "The grid's page in the shared region directory."
 msgstr ""
 
 msgctxt "setting_cache_assets"
@@ -3051,7 +3060,7 @@ msgid "Task state"
 msgstr ""
 
 msgctxt "setting_cache_tasks_help"
-msgid "The folder of the state of the tasks: without it, no task runs and the search index never fills."
+msgid "The task state folder: without it, no task runs and the search index never fills."
 msgstr ""
 
 msgctxt "setting_base_url"
@@ -3091,7 +3100,7 @@ msgid "Welcome Message"
 msgstr ""
 
 msgctxt "setting_welcome_message_help"
-msgid "<USERNAME> is replaced by the name of the avatar"
+msgid "<USERNAME> is replaced by the avatar name"
 msgstr ""
 
 msgctxt "setting_currency_symbol"
@@ -3111,7 +3120,7 @@ msgid "Economy Module"
 msgstr ""
 
 msgctxt "setting_economy_module_help"
-msgid "Changed with the options of the grid, which set the module and what it needs."
+msgid "Changed with the grid options, which set the module and what it needs."
 msgstr ""
 
 msgctxt "economy_module_free"
@@ -3179,7 +3188,7 @@ msgid "With the money server, the banker really owns the printing press: this av
 msgstr ""
 
 msgctxt "money_banker_podex_help"
-msgid "With Podex, the banker is the avatar agreed with Podex, the one of its office and its ATMs."
+msgid "With Podex, the banker is the avatar agreed with Podex, who runs its office and ATMs."
 msgstr ""
 
 msgctxt "money_server_warning_title"
@@ -3263,7 +3272,7 @@ msgid "Web Assets Server URL"
 msgstr ""
 
 msgctxt "setting_assets_url_help"
-msgid "The web assets server of the grid when it is not the one of the helpers: it converts the pictures of the world (JPEG 2000) for the web."
+msgid "The grid's web assets server when it is not the helpers' own: it converts world pictures (JPEG 2000) for the web."
 msgstr ""
 
 msgctxt "offline_intro"
@@ -3323,7 +3332,7 @@ msgid "Default: the main database of the grid."
 msgstr ""
 
 msgctxt "db_default_simulator"
-msgid "Default: the database of the simulator."
+msgid "Default: the simulator database."
 msgstr ""
 
 msgctxt "economy_database"
@@ -3455,7 +3464,7 @@ msgid "Map tiles service"
 msgstr ""
 
 msgctxt "service_map_image_help"
-msgid "The tiles of the map of the world: the simulators add them."
+msgid "The world map tiles: the simulators add them."
 msgstr ""
 
 msgctxt "service_mute_list"
@@ -3487,7 +3496,7 @@ msgid "Profiles service"
 msgstr ""
 
 msgctxt "service_profile_help"
-msgid "The profiles of the avatars, their picks and their classifieds."
+msgid "Avatar profiles, with their picks and classifieds."
 msgstr ""
 
 msgctxt "service_get_grid_info"
@@ -3567,7 +3576,7 @@ msgid "Events parser"
 msgstr ""
 
 msgctxt "service_events_parser_help"
-msgid "Reads the events of the calendar: a task of the grid."
+msgid "Reads the calendar events: a grid task."
 msgstr ""
 
 msgctxt "service_text_images"
@@ -3599,7 +3608,7 @@ msgid "Not set: neither served nor tested."
 msgstr ""
 
 msgctxt "health_options_all"
-msgid "all the options of the grid"
+msgid "all grid options"
 msgstr ""
 
 #, php-format
@@ -3781,7 +3790,7 @@ msgid "reads JPEG 2000"
 msgstr ""
 
 msgctxt "health_jp2_reads_detail"
-msgid "required by the web assets service: the pictures of the world (JPEG 2000)"
+msgid "required by the web assets service: world pictures (JPEG 2000)"
 msgstr ""
 
 msgctxt "health_jp2_external"
@@ -3790,7 +3799,7 @@ msgstr ""
 
 #, php-format
 msgctxt "health_jp2_external_detail"
-msgid "the pictures of the world are converted by the web assets service of the grid (%s)"
+msgid "world pictures are converted by the grid's web assets service (%s)"
 msgstr ""
 
 msgctxt "health_jp2_missing"
@@ -3799,7 +3808,7 @@ msgstr ""
 
 #, php-format
 msgctxt "health_jp2_missing_detail"
-msgid "required by the web assets service, for the pictures of the world (imagick built with OpenJPEG): without it, set an external web assets service (%s)"
+msgid "required by the web assets service, for world pictures (imagick built with OpenJPEG): without it, set an external web assets service (%s)"
 msgstr ""
 
 #, php-format
@@ -3892,7 +3901,7 @@ msgid "Avatars cannot log in to it directly by its name."
 msgstr ""
 
 msgctxt "region_flag_persistent_help"
-msgid "Kept in the list of the grid when it leaves."
+msgid "Kept in the grid list when it leaves."
 msgstr ""
 
 msgctxt "region_flag_locked_out_help"
@@ -4389,7 +4398,7 @@ msgid "The name or the password is wrong."
 msgstr ""
 
 msgctxt "error_account_disabled"
-msgid "This avatar is disabled. Contact the managers of the grid."
+msgid "This avatar is disabled. Contact the grid managers."
 msgstr ""
 
 msgctxt "error_account_banned"
@@ -4467,7 +4476,7 @@ msgid "This avatar does not exist."
 msgstr ""
 
 msgctxt "error_config_not_writable"
-msgid "This cannot be changed from here: the files of the grid belong to its server."
+msgid "This cannot be changed from here: the grid files belong to its server."
 msgstr ""
 
 msgctxt "error_instance_user_required"
@@ -4490,8 +4499,8 @@ msgstr ""
 
 msgctxt "error_estate_shared"
 msgid ""
-"The owner of this region is the owner of its estate, which has other regions.\n"
-"Change the owner of the estate"
+"This region's owner owns its estate, which has other regions.\n"
+"Change the estate owner"
 msgstr ""
 
 msgctxt "error_filter_unknown"
@@ -4521,7 +4530,7 @@ msgid ""
 msgstr ""
 
 msgctxt "error_no_confirmation_pending"
-msgid "This avatar does not wait for the confirmation of its email."
+msgid "This avatar is not waiting for its email to be confirmed."
 msgstr ""
 
 msgctxt "error_mail_failed"
@@ -4642,8 +4651,8 @@ msgid ""
 "{start}"
 msgstr ""
 
-msgctxt "notice_locked_in_service"
-msgid "The grid is in service: viewers, friends and other grids know it by this. Change it only if you must."
+msgctxt "notice_locked_setting"
+msgid "Viewers, friends and other grids know the grid by this. Change it only if you must."
 msgstr ""
 
 msgctxt "notice_login_uri_alias"
@@ -4678,7 +4687,7 @@ msgid ""
 msgstr ""
 
 msgctxt "notice_import_stop_grid"
-msgid "The old Robust of {grid} keeps running until it is stopped: stop it and keep it from starting again (its service, its cron, its screen), its ports {ports} are the ones of the grid here, its database the same."
+msgid "{grid}'s old Robust keeps running until it is stopped: stop it and keep it from starting again (its service, its cron, its screen); its ports {ports} are the grid's ports here, its database the same."
 msgstr ""
 
 msgctxt "notice_in_place_enable"

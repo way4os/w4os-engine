@@ -32,7 +32,8 @@ describe('The address of a page of the grid', function () {
             // The splash page, chosen in the grid info, its blocks on a page of its own with the services: the helpers serve it at /splash
             ->and($grid)->not->toHaveKey('welcomePage')->not->toHaveKey('webProfileUrl')
             ->and($info['welcomePage'])->toMatchArray(['type' => 'web-address', 'ways' => $ways, 'helpersPath' => 'splash', 'label' => 'settings_splash'])
-            ->and($splash['welcomePage'])->toMatchArray(['type' => 'web-address', 'ways' => $ways, 'helpersPath' => 'splash', 'readOnly' => true])
+            // On the page of its blocks, its value only: the whole address it gives, no way to choose there
+            ->and($splash['welcomePage'])->toMatchArray(['type' => 'value', 'helpersPath' => 'splash', 'readOnly' => true])->not->toHaveKey('ways')
             // The field is named as its page and its tab are; its blocks are the ones of the page of the helpers alone
             ->and(Catalog::MESSAGES[$info['welcomePage']['label']])->toBe('Splash page')
             // The helpers first, and the way a form offers for an address not set yet; no such way for a page they have not
@@ -42,11 +43,12 @@ describe('The address of a page of the grid', function () {
             ->and($info['registerPage'])->not->toHaveKey('defaultWay')
             ->and($splash['splashBlocks']['condition'])->toBe(['welcomePage.way' => ['helpers']])
             ->and($info['welcomePage'])->not->toHaveKey('suffix')
-            // What the page is is said once on the page of the splash, by the page
-            ->and($splash['welcomePage']['description'] ?? [])->toBe([])
+            // What the page is is said once on the page of the splash, by the page; the field says where it is set, in a sentence
+            ->and($splash['welcomePage']['description'] ?? [])->toBe(['value_set_on'])
+            ->and(sprintf(Catalog::MESSAGES['value_set_on'], 'Grid Info'))->toBe('Set on the Grid Info settings page.')
             ->and(GridSettings::form('splash'))->toMatchArray(['title' => 'settings_splash', 'intro' => 'setting_welcome_help'])
             ->and($info['webSearchUrl'])->toMatchArray(['type' => 'web-address', 'ways' => $ways, 'helpersPath' => 'search'])
-            ->and($search['webSearchUrl'])->toMatchArray(['type' => 'web-address', 'ways' => $ways, 'helpersPath' => 'search', 'readOnly' => true])
+            ->and($search['webSearchUrl'])->toMatchArray(['type' => 'value', 'helpersPath' => 'search', 'readOnly' => true])
             // Every text is in the catalog
             ->and(array_diff(array_values($ways), array_keys(Catalog::MESSAGES)))->toBe([]);
     });

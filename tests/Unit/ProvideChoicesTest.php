@@ -13,10 +13,10 @@ use W4OS\Engine\Config\Settings;
 use W4OS\Engine\Models\GridSettings;
 use W4OS\Engine\Testing\Machine;
 
-const PROVIDED_PAGES = ['economy', 'search', 'guide', 'offline', 'assets'];
+const PROVIDED_PAGES = ['economy', 'search', 'offline', 'assets'];
 
 /** The ones whose address is given in ways, as the one of a page for people: no Provide nor path in their form. */
-const WAYS_PAGES = ['guide', 'assets'];
+const WAYS_PAGES = ['assets'];
 
 /** @return array{0:Machine,1:Router} the demo grid with a site, its money server in its own file */
 function provided_grid(string $opensim = '', string $money = ''): array
@@ -42,7 +42,7 @@ describe('Provide', function () {
 
         $provide = array_map(static fn(string $page): mixed => $router->get("/grids/demo/settings/$page")->document['data']['attributes']['provide'] ?? null, PROVIDED_PAGES);
 
-        expect($provide)->toBe(array_fill(0, 5, true));
+        expect($provide)->toBe(array_fill(0, 4, true));
     });
 
     test('off, shows the whole address of the service and hides the rest of its settings', function () {
@@ -64,12 +64,12 @@ describe('Provide', function () {
     test('on, shows the site read-only and the path under it, the one that is changed', function () {
         [$machine, $router] = provided_grid();
 
-        $done = $router->patch('/grids/demo/settings/guide', ['data' => ['type' => 'settings', 'id' => 'guide', 'attributes' => ['provide' => true, 'path' => '/places/guide']]]);
+        $done = $router->patch('/grids/demo/settings/economy', ['data' => ['type' => 'settings', 'id' => 'economy', 'attributes' => ['provide' => true, 'path' => '/places/economy']]]);
 
         expect(provided_fields('economy')['path'])->toMatchArray(['type' => 'path', 'base' => 'site'])
             ->and(provided_fields('economy')['path'])->not->toHaveKey('readOnly')
-            ->and($done->document['data']['attributes']['path'])->toBe('places/guide')
+            ->and($done->document['data']['attributes']['path'])->toBe('places/economy')
             ->and($done->document['meta']['service']['base'])->toBe('https://play.example.org')
-            ->and(file_get_contents($machine->grid . '/Robust.HG.ini'))->toContain('${Const|WebURL}/places/guide');
+            ->and(file_get_contents($machine->grid . '/Robust.HG.ini'))->toContain('${Const|WebURL}/places/economy');
     });
 });

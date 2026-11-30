@@ -55,9 +55,9 @@ describe('A setting of a grid whose files this process cannot write', function (
     test('read by Robust or the simulators, is read-only here: why, and the lines to add by hand', function () {
         [$router, $store, $machine] = readonly_grid();
 
-        $refused = patch_page($router, 'demo', 'guide', ['provide' => false, 'destinationGuide' => 'https://elsewhere.example.org/guide']);
-        $same = patch_page($router, 'demo', 'guide', ['provide' => false, 'destinationGuide' => 'https://play.example.org/guide']);
-        $fixed = $router->get('/grids/demo/settings/guide')->document['meta']['fixed'] ?? [];
+        $refused = patch_page($router, 'demo', 'gridinfo', ['destinationGuide' => 'https://elsewhere.example.org/guide']);
+        $same = patch_page($router, 'demo', 'gridinfo', ['destinationGuide' => 'https://play.example.org/guide']);
+        $fixed = $router->get('/grids/demo/settings/gridinfo')->document['meta']['fixed'] ?? [];
         $economy = $router->get('/grids/demo/settings/economy')->document['meta']['fixed'] ?? [];
         chmod($machine->grid, 0o755);
 
@@ -66,7 +66,7 @@ describe('A setting of a grid whose files this process cannot write', function (
             // The reason, a notice: its code and its values, for a site to say it in its language
             ->and($refused->document['reason'])->toMatchArray(['code' => 'setting-file-unwritable', 'params' => ['file' => 'Robust.HG.ini']])
             ->and($store->all())->toBe([])
-            ->and(array_keys($fixed))->toBe(['path', 'destinationGuide'])
+            ->and(array_keys($fixed))->toContain('destinationGuide')
             ->and($fixed['destinationGuide'])->toMatchArray(['file' => 'Robust.HG.ini', 'text' => "[LoginService]\n    DestinationGuide = https://play.example.org/guide"])
             ->and($fixed['destinationGuide']['reason'])->toBe($refused->document['reason'])
             ->and($fixed['destinationGuide']['reason']['detail'])->toContain('cannot write')

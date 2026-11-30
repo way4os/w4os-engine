@@ -65,7 +65,7 @@ describe('The welcome message of the grid', function () {
         $entry = array_values(array_filter(W4OS\Engine\Config\Settings::entries(), static fn(array $e): bool => $e['key'] === 'WelcomeMessage'))[0];
 
         expect($entry)->toMatchArray(['section' => 'LoginService', 'name' => 'welcomeMessage', 'type' => 'text', 'admin' => 'gridinfo', 'description' => 'setting_welcome_message_help'])
-            ->and(Catalog::MESSAGES['setting_welcome_message_help'])->toBe('<USERNAME> is replaced by the name of the avatar')
-            ->and(Catalog::MESSAGES['block_motd_help'])->toBe('A welcome title, the message of the grid when it has its own, else the avatar signed in.');
+            ->and(Catalog::MESSAGES['setting_welcome_message_help'])->toBe('<USERNAME> is replaced by the avatar name')
+            ->and(Catalog::MESSAGES['block_motd_help'])->toBe("A welcome title, the grid's message when it has one, else the signed-in avatar.");
     });
 });

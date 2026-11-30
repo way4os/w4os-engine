@@ -48,7 +48,7 @@ describe('The pages of the services, as w4os-wp', function () {
         $offline = page_field('offline');
 
         expect(english([$economy['path']['label'], $economy['moneyScriptKey']['label'], $economy['gloebitConfiguration']['label'], $search['path']['label'], $search['registerPath']['label'], $guide['destinationGuide']['label'], $offline['path']['label']]))
-            ->toBe(['Economy Helper URI', 'Money Script Access Key', 'Gloebit Configuration', 'Search Engine URL', 'Search Register URL', 'Destinations Guide URL', 'Offline Messages Helper'])
+            ->toBe(['Economy Helper URI', 'Money Script Access Key', 'Gloebit Configuration', 'Search Engine URL', 'Search Register URL', 'Destinations Guide', 'Offline Messages Helper'])
             // The engine writes the address where it belongs: no description that tells to set it elsewhere
             ->and($economy['path'])->not->toHaveKey('description')
             ->and(english($search['path']['description'])[0])->toBe('URL of the search engine used by the viewer to provide search results (without arguments).')

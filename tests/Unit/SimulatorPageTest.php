@@ -45,7 +45,7 @@ describe('The page of a simulator', function () {
             ->and($fields['consolePass']['type'])->toBe('secret')
             ->and($fields['database'])->toMatchArray(['type' => 'connection-string', 'fallback' => 'db_use_default', 'description' => ['db_default_opensim']])
             ->and(array_column($fields['database']['fields'], 'name'))->toBe(['host', 'port', 'database', 'user', 'password'])
-            ->and($en('db_default_opensim'))->toBe('Default: the database of the simulators of the grid, else its main database.');
+            ->and($en('db_default_opensim'))->toBe("Default: the grid's simulator database, else its main database.");
         foreach (Catalog::LOCALES as $locale) {
             expect(Catalog::messages($locale, false))->toHaveKeys([...array_column($form['groups'], 'label'), ...array_column($form['fields'], 'label'), 'db_default_opensim']);
         }

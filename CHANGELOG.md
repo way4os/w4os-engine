@@ -2,7 +2,10 @@
 
 ### Unreleased
 
-- new (settings): login URI, grid name and nickname locked once the grid is in service; the old login URI kept as an alias
+- new (settings): the guide's address chosen in Grid Info; its page keeps the default source, its block may leave out the hypergrid
+- new (search): Provide search engine, its own choice, needed by the web search page of the helpers
+- change (admin): an address chosen in Grid Info shown on its service's page as its value only (type value)
+- new (settings): login URI, grid name and nickname locked once set; the old login URI kept as an alias
 - new (admin): a parent page names its own entry among its children (own): Grid Info on Grid, Settings on Site
 
 - fix (admin): Grid Info the page Grid, Connection (and its Robust) a page beside it, main tabs as before

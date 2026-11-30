@@ -78,8 +78,8 @@ describe('The events of a calendar', function () {
     test('ask the hosts all at once', function () {
         $dir = test_tmp() . '/gatekeepers-' . bin2hex(random_bytes(4));
         mkdir($dir);
-        // Each answer takes 400 ms
-        file_put_contents("$dir/router.php", '<?php usleep(400000); $body = file_get_contents("php://input"); preg_match("#<methodName>(.*?)</methodName>#", $body, $m);
+        // Each answer takes 400 ms, its start and its end noted
+        file_put_contents("$dir/router.php", '<?php file_put_contents(__DIR__ . "/log", "start " . microtime(true) . "\n", FILE_APPEND | LOCK_EX); usleep(400000); file_put_contents(__DIR__ . "/log", "end " . microtime(true) . "\n", FILE_APPEND | LOCK_EX); $body = file_get_contents("php://input"); preg_match("#<methodName>(.*?)</methodName>#", $body, $m);
             header("Content-Type: text/xml"); echo (new PhpXmlRpc\Response((new PhpXmlRpc\Encoder())->encode($m[1] === "link_region"
                 ? ["uuid" => "' . EVENT_WELCOME . '", "result" => "True"]
                 : ["uuid" => "' . EVENT_WELCOME . '", "region_name" => "Welcome", "x" => "256000", "y" => "256000", "result" => "True"])))->serialize();');
@@ -97,15 +97,22 @@ describe('The events of a calendar', function () {
         $places = array_map(static fn(int $i): string => "127.0.0.1:$port:Region$i", range(1, 6));
 
         Gatekeeper::forget();
-        $start = microtime(true);
         Gatekeeper::prefetch($places);
-        $took = microtime(true) - $start;
+        // At once: the most requests answered at the same time (a start before the end of another), whatever the load of the machine
+        $events = array_map(static fn(string $line): array => explode(' ', $line), array_filter(explode("\n", (string) @file_get_contents("$dir/log"))));
+        usort($events, static fn(array $a, array $b): int => (float) $a[1] <=> (float) $b[1]);
+        $now = 0;
+        $most = 0;
+        foreach ($events as [$what]) {
+            $now += $what === 'start' ? 1 : -1;
+            $most = max($most, $now);
+        }
         $online = array_map(static fn(string $place): bool => Gatekeeper::regionIsOnline($place), $places);
         proc_terminate($server);
         exec('pkill -f ' . escapeshellarg("$dir/boot.php") . ' 2>/dev/null');
 
-        // One after the other: 6 links and 6 regions, 4.8 s; at once, two rounds
+        // One after the other, never two at the same time; at once, the six links together
         expect($online)->toBe(array_fill(0, 6, true))
-            ->and($took)->toBeLessThan(2.5);
+            ->and($most)->toBeGreaterThan(1);
     });
 })->skip(fn() => test_pdo() === null, 'TEST_DATABASE is not set in tests/.env');

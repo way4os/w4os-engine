@@ -1356,17 +1356,24 @@ final class Grid extends InstalledModel implements \W4OS\Engine\Hypergrid\Reacha
     /**
      * The guide of the grid with its pictures, the engine's to find (DestinationPictures): each section with the picture of its first
      * destination that has one, each destination with the picture of its parcel; the image of its title where none is known
-     * (TitleImage).
+     * (TitleImage). `local`: this grid's destinations alone (a block without the hypergrid ones, on the splash page: they do not work
+     * from the login screen), a category without any left out.
      *
      * @return array<string,array{picture:string,destinations:list<array{name:string,url:string,picture:string}>}>
      */
-    public function guide(?GridConfig $config = null): array
+    public function guide(?GridConfig $config = null, bool $local = false): array
     {
         $config ??= $this->config();
         $guide = [];
+        $login = $this->loginUrl();
         // What the card of each destination shows: its title, its label, the name of its grid; its picture, its model's
         // (Place::realPicture()), else the image of its title; a section the first of its destinations that has one
         foreach ($this->destinations($config) as $name => $destinations) {
+            // This grid's own alone, a category left without any left out
+            $local && ($destinations = array_values(array_filter($destinations, static fn(array $d): bool => Destination::isHere((string) $d['url'], $login))));
+            if ($destinations === []) {
+                continue;
+            }
             $first = null;
             $cards = [];
             foreach ($destinations as $destination) {

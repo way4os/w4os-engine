@@ -20,12 +20,11 @@ describe('An address written in a file of the grid', function () {
         $router = new Router(new Api($machine->environment));
         $patch = static fn(string $page, array $attributes) => $router->patch("/grids/demo/settings/$page", ['data' => ['type' => 'settings', 'id' => $page, 'attributes' => $attributes]]);
 
-        $guide = $patch('guide', ['provide' => true, 'path' => '/places/guide']);
+        $guide = $patch('gridinfo', ['destinationGuide' => ['way' => 'page', 'url' => 'http://studio.example.org:8830/places/guide']]);
         $economy = $patch('economy', ['provide' => false, 'economyUrl' => 'http://studio.example.org:8002/money/']);
         $ini = file_get_contents($robust);
 
         expect([$guide->status, $economy->status])->toBe([200, 200])
-            ->and($guide->document['data']['attributes']['path'])->toBe('places/guide')
             ->and($ini)->toContain('DestinationGuide = "${Const|WebURL}/places/guide"')
             ->and($ini)->toContain('economy = "${Const|BaseURL}:8002/money/"');
     });

@@ -78,7 +78,7 @@ describe('The settings of the avatars', function () {
             ->and(Avatar::reservedNames($unset))->toBe(['Default', 'Test', 'Admin', 'My', 'Grid'])
             // An empty list is no list
             ->and(Avatar::reservedNames(avatar_settings_grid("[Avatars]\nReservedNames = \"\"\n")))->toBe(['Default', 'Test', 'Admin', 'My', 'Grid'])
-            ->and(Catalog::MESSAGES['setting_reserved_names_help'])->toBe('No new avatar may have one of them as its first or last name. Not set: Default, Test, Admin and each word of the name of the grid.');
+            ->and(Catalog::MESSAGES['setting_reserved_names_help'])->toBe('No new avatar may use one of them as its first or last name. Leave empty to forbid Default, Test, Admin and each word of the grid name.');
     });
 });
 
@@ -193,7 +193,7 @@ describe('The grid info of the grid', function () {
             ->and($fields['registerPage']['settings'])->toBe(['part' => ['kind' => 'settings', 'group' => 'avatars'], 'title' => 'settings_avatars'])
             ->and($fields['webSearchUrl']['settings']['title'])->toBe('settings_search')
             // The economy and the guide: their address is what their page provides, shown here with where it is chosen
-            ->and($fields['economyUrl'])->toMatchArray(['readOnly' => true, 'place' => ['part' => ['kind' => 'settings', 'group' => 'economy'], 'field' => 'economyUrl', 'title' => 'settings_economy']])
+            ->and($fields['economyUrl'])->toMatchArray(['type' => 'value', 'readOnly' => true, 'place' => ['part' => ['kind' => 'settings', 'group' => 'economy'], 'field' => 'economyUrl', 'title' => 'settings_economy']])
             ->and($read['welcomePage']['url'])->toBe('https://play.example.org/splash')
             // Not set yet: the web site the grid gets all the same, shown as the value used
             ->and($read['aboutPage'])->toMatchArray(['way' => '', 'default' => 'https://play.example.org'])
@@ -202,7 +202,8 @@ describe('The grid info of the grid', function () {
             // The web site of the grid by default, written with the first change of the page
             ->and($said('about'))->toBe('https://play.example.org')
             // On the page of its service, the address read only, with a link back here
-            ->and($splashFields['welcomePage'])->toMatchArray(['type' => 'web-address', 'readOnly' => true, 'place' => ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'welcomePage', 'title' => 'group_grid_info']])
+            ->and($splashFields['welcomePage'])->not->toHaveKey('ways')
+            ->and($splashFields['welcomePage'])->toMatchArray(['type' => 'value', 'readOnly' => true, 'place' => ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'welcomePage', 'title' => 'group_grid_info']])
             ->and($splash['welcomePage']['url'])->toBe('https://other.example.org/splash')
             ->and(GridSettings::form('gridinfo')['title'])->toBe('group_grid_info')
             ->and(W4OS\Engine\I18n\Catalog::MESSAGES)->not->toHaveKey('setting_set_on_page');
@@ -213,11 +214,13 @@ describe('The registration page of the grid', function () {
     test('is shown with the avatars, chosen in the grid info as a page of the site or a custom URL, while the grid takes new avatars; empty, the site shows it where its profiles are', function () {
         $field = array_column(GridSettings::form('avatars')['fields'], null, 'name')['registerPage'];
 
-        expect($field)->toMatchArray(['type' => 'web-address', 'label' => 'setting_register', 'ways' => ['page' => 'web_address_page', 'url' => 'web_address_url'], 'condition' => ['registration' => ['open']]])
+        // Its value only: no way to choose here
+        expect($field)->toMatchArray(['type' => 'value', 'label' => 'setting_register', 'condition' => ['registration' => ['open']]])->not->toHaveKey('ways')
             ->and($field)->toMatchArray(['readOnly' => true, 'place' => ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'registerPage', 'title' => 'group_grid_info']])
             // The helpers have no registration page
             ->and($field)->not->toHaveKey('helpersPath')
-            ->and($field['description'])->toBe(['setting_register_default'])
+            // Its value only here: where it is set said in a sentence, the default said where it is chosen
+            ->and($field['description'])->toBe(['value_set_on'])
             ->and(Catalog::MESSAGES['setting_register'])->toBe('Registration page');
     });
 

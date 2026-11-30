@@ -54,7 +54,7 @@ describe('A settings page of a service of the helpers', function () {
                 ->and($url['condition']['provide'])->toBe([false]);
         }
         expect(array_map(static fn(string $page): string => Catalog::MESSAGES[$first($page)[0]['label']], $pages))
-            ->toBe(['Provide Economy Helper', 'Provide Search', 'Provide Offline Messages Service'])
+            ->toBe(['Provide Economy Helper', 'Provide search engine', 'Provide Offline Messages Service'])
             ->and(Catalog::messages('fr_FR')[$first('economy')[0]['label']])->toBe("Fournir le helper d'économie")
             // What the helpers need is asked only when they provide it, the rest hidden when they do not
             ->and($economy['currencyRate']['condition'])->toMatchArray(['provide' => [true]])
@@ -71,7 +71,8 @@ describe('A settings page of a service of the helpers', function () {
 
         expect($assets['data']['attributes'])->toMatchArray(['provide' => true, 'path' => 'helpers/assets'])
             ->and($assets['meta']['service'])->toMatchArray(['base' => 'https://play.example.org', 'helpers' => 'https://play.example.org/helpers', 'handledBy' => 'helpers', 'block' => null, 'endpoint' => 'GET /assets/{id}.{format}'])
-            ->and($guide['data']['attributes'])->toMatchArray(['provide' => true, 'path' => 'guide'])
+            // The guide: no Provide, its way says who serves it
+            ->and($guide['data']['attributes'])->not->toHaveKey('provide')
             ->and($guide['meta']['service'])->toMatchArray(['handledBy' => 'site', 'block' => 'destination_guide'])
             ->and($economy['data']['attributes'])->toMatchArray(['provide' => false, 'economyUrl' => 'https://shop.example.org/money/'])
             ->and($economy['meta']['service']['handledBy'])->toBe('elsewhere');
@@ -82,12 +83,12 @@ describe('A settings page of a service of the helpers', function () {
         $patch = static fn(string $page, array $attributes) => $router->patch("/grids/demo/settings/$page", ['data' => ['type' => 'settings', 'id' => $page, 'attributes' => $attributes]]);
         $robust = static fn(): array => ConfigReader::load($machine->grid . '/Robust.HG.ini', expand: false);
 
-        $on = $patch('guide', ['provide' => true, 'path' => 'destinations']);
+        $on = $patch('gridinfo', ['destinationGuide' => ['way' => 'page', 'url' => 'https://play.example.org/destinations']]);
         $off = $patch('economy', ['provide' => false, 'economyUrl' => 'https://shop.example.org/money/']);
 
         expect([$on->status, $off->status])->toBe([200, 200])
             ->and($robust()['LoginService']['DestinationGuide'] ?? null)->toBe('${Const|WebURL}/destinations')
-            ->and($on->document['meta']['service']['handledBy'])->toBe('site')
+            ->and($router->get('/grids/demo/settings/guide')->document['meta']['service']['handledBy'])->toBe('site')
             ->and($robust()['GridInfoService']['economy'] ?? null)->toBe('https://shop.example.org/money/')
             ->and($patch('economy', ['provide' => true, 'path' => '/helpers/'])->document['meta']['service']['handledBy'])->toBe('helpers')
             ->and($robust()['GridInfoService']['economy'] ?? null)->toBe('${Const|WebURL}/helpers/')
@@ -98,7 +99,7 @@ describe('A settings page of a service of the helpers', function () {
     test('cannot provide a service of a grid that has no web site: its whole address is asked', function () {
         $machine = new Machine();
         $router = new Router(new Api($machine->environment));
-        $patch = $router->patch('/grids/demo/settings/guide', ['data' => ['type' => 'settings', 'id' => 'guide', 'attributes' => ['provide' => true, 'path' => '/guide']]]);
+        $patch = $router->patch('/grids/demo/settings/economy', ['data' => ['type' => 'settings', 'id' => 'economy', 'attributes' => ['provide' => true, 'path' => '/money']]]);
 
         expect($patch->status)->toBe(400)
             ->and($patch->document['detail'])->toContain('WebURL');

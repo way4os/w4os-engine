@@ -46,7 +46,7 @@ final class Shortcodes
         ['name' => 'avatar-profile', 'aliases' => ['w4os_profile', 'gridprofile'], 'block' => 'profile', 'title' => 'block_profile', 'description' => 'block_profile_help', 'parameters' => ['title', 'level', 'name']],
         ['name' => 'popular-places', 'block' => 'popular_places', 'title' => 'block_popular_places', 'description' => 'block_popular_places_help', 'parameters' => ['title', 'level', 'max', 'include-hypergrid', 'include-landsales'], 'preview' => ['level' => 'h3', 'count' => 3]],
         ['name' => 'web-search', 'block' => 'search', 'title' => 'block_search', 'description' => 'block_search_help', 'parameters' => ['title', 'level']],
-        ['name' => 'destination-guide', 'block' => 'destination_guide', 'title' => 'block_destination_guide', 'description' => 'block_destination_guide_help', 'parameters' => ['title', 'level']],
+        ['name' => 'destination-guide', 'block' => 'destination_guide', 'title' => 'block_destination_guide', 'description' => 'block_destination_guide_help', 'parameters' => ['title', 'level', 'include-hypergrid'], 'defaults' => ['include-hypergrid' => true]],
         ['name' => 'new-avatars', 'block' => 'new_users', 'title' => 'block_new_avatars', 'description' => 'block_new_avatars_help', 'parameters' => ['title', 'level'], 'preview' => ['level' => 'h3']],
         ['name' => 'directory-info', 'block' => 'directory_info', 'title' => 'block_directory_info', 'description' => 'block_directory_info_help', 'parameters' => ['title', 'level'], 'preview' => ['level' => 'h3']],
         ['name' => 'motd', 'block' => 'motd', 'title' => 'block_motd', 'description' => 'block_motd_help', 'parameters' => ['level'], 'preview' => ['level' => 'h3']],

@@ -279,7 +279,7 @@ describe('The admin of a site', function () {
             ->and($place(0, 3))->toBe(['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'webSearchUrl'])
             // What follows the web search without a field of its own: the page where it is chosen, alone
             ->and($place(1, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'gridinfo']])
-            ->and($place(1, 1))->toBe(['part' => ['kind' => 'settings', 'group' => 'guide'], 'field' => 'destinationGuide'])
+            ->and($place(1, 1))->toBe(['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'destinationGuide'])
             // An address the page gives as a path under the site
             ->and($place(2, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'search'], 'field' => 'path'])
             ->and($place(3, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'offline'], 'field' => 'path'])

@@ -55,7 +55,7 @@ describe('The page of the grid', function () {
             ->and([$fields['linkFormatBrowser']['default'], $fields['linkFormatViewer']['default']])->toBe(['HOP', 'GRID'])
             ->and($fields['consolePass']['type'])->toBe('secret')
             // What Robust URI is, not the text of the grid service
-            ->and($en($fields['gridServerUri']['description']))->toBe('The private address of Robust, which the simulators call for the services of the grid.')
+            ->and($en($fields['gridServerUri']['description']))->toBe("Robust's private address, which the simulators call for the grid services.")
             // Use default: a field of its own label, the switch saying Use default only
             ->and([$fields['assetServerUri']['fallback'], $fields['profileServiceUrl']['fallback']])->toBe(['db_use_default', 'db_use_default'])
             ->and([$fields['assetServerUri']['description'], $fields['profileServiceUrl']['description']])->toBe([['uri_default_robust'], ['uri_default_login']])
@@ -128,10 +128,11 @@ describe('The login URI in the grid info', function () {
         $shown = $read();
         $written = [];
         foreach (['play.example.org:8012', 'http://play.example.org:8012/', 'hop://play.example.org:8012/Welcome/128/128/25'] as $given) {
-            $router->patch('/grids/demo/settings/gridinfo', ['data' => ['type' => 'settings', 'id' => 'gridinfo', 'attributes' => ['loginUri' => $given]]]);
+            // Set, it is locked: changed with its unlock (LockedSettingsTest)
+            $router->patch('/grids/demo/settings/gridinfo', ['data' => ['type' => 'settings', 'id' => 'gridinfo', 'attributes' => ['loginUri' => $given, 'unlock' => ['loginUri']]]]);
             $written[] = [ConfigReader::load($robust)['GridInfoService']['login'] ?? null, $read()];
         }
-        $wrong = $router->patch('/grids/demo/settings/gridinfo', ['data' => ['type' => 'settings', 'id' => 'gridinfo', 'attributes' => ['loginUri' => 'not an address']]]);
+        $wrong = $router->patch('/grids/demo/settings/gridinfo', ['data' => ['type' => 'settings', 'id' => 'gridinfo', 'attributes' => ['loginUri' => 'not an address', 'unlock' => ['loginUri']]]]);
 
         expect($shown)
             ->toBe('play.example.org:8002')

@@ -945,7 +945,7 @@ describe('What an install needs', function () {
         expect($row)
             ->toMatchArray(['kind' => 'requirement', 'installed' => $reads, 'level' => $reads ? 'ok' : 'error'])
             ->and($row['detail'] ?? '')
-            ->toContain('pictures of the world');
+            ->toContain('world pictures');
     });
 
     test('says a setting that is not given apart: not set, so neither served nor tested, which is not a wrong one', function () {
