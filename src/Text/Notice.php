@@ -72,6 +72,10 @@ final class Notice
         'options-no-files' => [],
         'database-unsaid' => [],
         'database-unreachable' => [],
+        // A setting the grid is known by, locked while it is in service (GridSettings::locked(), `meta.locked`), and its login URI
+        // changed: the old one kept as an alias
+        'locked-in-service' => [],
+        'login-uri-alias' => ['old', 'file', 'line', 'restart'],
     ];
 
     /**

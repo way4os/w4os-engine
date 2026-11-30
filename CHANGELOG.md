@@ -1,6 +1,8 @@
 ## Changelog
 
 ### Unreleased
+
+- new (settings): login URI, grid name and nickname locked once the grid is in service; the old login URI kept as an alias
 - new (admin): a parent page names its own entry among its children (own): Grid Info on Grid, Settings on Site
 
 - fix (admin): Grid Info the page Grid, Connection (and its Robust) a page beside it, main tabs as before

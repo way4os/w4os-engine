@@ -336,6 +336,12 @@ final class GridSettings
     private const CHOSEN_IN_GRID_INFO = ['splash' => ['welcomePage'], 'avatars' => ['registerPage'], 'search' => ['webSearchUrl']];
 
     /**
+     * The settings the viewers, the friends and the other grids know a grid by: locked once it is in service (inService()), changed
+     * only by a request that unlocks them (`unlock`, their names).
+     */
+    public const LOCKED = ['gridinfo' => ['loginUri', 'gridName', 'gridNick']];
+
+    /**
      * The addresses a grid announces to the viewers (the ones of [GridInfoService] that are addresses, its hypergrid services aside).
      *
      * @return list<array<string,mixed>>
@@ -636,6 +642,19 @@ final class GridSettings
     /** @return array<string,mixed> see write() */
     private function written(string $page, array $values): array
     {
+        // A setting locked while the grid is in service: changed only by a request that unlocks it
+        $unlock = array_map('strval', (array) ($values['unlock'] ?? []));
+        unset($values['unlock']);
+        $known = isset(self::LOCKED[$page]) ? $this->values($page, false) : [];
+        foreach ($this->locked($page) as $name => $reason) {
+            $same = $name === 'loginUri' ? self::bare($values[$name] ?? null) === self::bare($known[$name] ?? '') : trim((string) json_encode($values[$name] ?? null), '"') === trim((string) json_encode($known[$name] ?? ''), '"');
+            array_key_exists($name, $values) && $values[$name] !== null && !$same && !in_array($name, $unlock, true)
+                && throw InvalidValue::because('invalid-request', "'$name' is locked while the grid is in service: send unlock [\"$name\"] to change it");
+        }
+        // A login URI changed: the old one kept as an alias, said to the manager
+        if (array_key_exists('loginUri', $known) && is_string($values['loginUri'] ?? null) && self::bare($values['loginUri']) !== self::bare($known['loginUri'] ?? '') && self::bare($known['loginUri'] ?? '') !== '') {
+            $this->alias = self::bare($known['loginUri']);
+        }
         // An address chosen in the grid info, shown read only here: sent back as it is, no change; changed, refused
         foreach (self::CHOSEN_IN_GRID_INFO[$page] ?? [] as $name) {
             if (array_key_exists($name, $values)) {
@@ -827,12 +846,78 @@ final class GridSettings
     {
         $robust = $this->restarts['robust'] ?? [];
         $simulators = $this->restarts['simulators'] ?? [];
-        if ($robust === [] && $simulators === []) {
+        $scope = $robust === [] ? 'simulators' : ($simulators === [] ? 'robust' : 'grid');
+        $restart = $robust === [] && $simulators === [] ? [] : [Notice::restart($scope, $this->grid->nick(), [...$robust, ...$simulators])];
+
+        return $this->alias === null ? $restart : [...$restart, $this->aliasNotice($this->alias)];
+    }
+
+    /** @var ?string the login URI the grid had before this change, as an alias is written (host:port) */
+    private ?string $alias = null;
+
+    /**
+     * The lines that keep the old login URI of the grid as an alias of its gatekeeper and of the homes of its avatars ([Hypergrid]
+     * GatekeeperURIAlias, HomeURIAlias), the aliases it has already kept.
+     *
+     * @return array{code:string,params:array<string,string|int>,detail:string}
+     */
+    private function aliasNotice(string $old): array
+    {
+        $lines = [];
+        foreach (['GatekeeperURIAlias', 'HomeURIAlias'] as $key) {
+            $had = array_filter(array_map('trim', explode(',', (string) $this->config()->find('Hypergrid', $key))), 'strlen');
+            $lines[] = "$key = " . implode(', ', array_values(array_unique([...$had, $old])));
+        }
+
+        return Notice::of('login-uri-alias', [
+            'old' => $old,
+            'file' => Settings::file('robust', $this->config()),
+            'line' => implode("\n", $lines),
+            'restart' => 'opensim restart ' . $this->grid->nick() . ' --full',
+        ]);
+    }
+
+    /**
+     * The settings of a page locked now (LOCKED, the grid in service): the reason of each, said once.
+     *
+     * @return array<string,array{reason:array{code:string,params:array<string,string|int>,detail:string}}>
+     */
+    public function locked(string $page): array
+    {
+        if (!isset(self::LOCKED[$page]) || !$this->inService()) {
             return [];
         }
-        $scope = $robust === [] ? 'simulators' : ($simulators === [] ? 'robust' : 'grid');
 
-        return [Notice::restart($scope, $this->grid->nick(), [...$robust, ...$simulators])];
+        return array_fill_keys(self::LOCKED[$page], ['reason' => Notice::of('locked-in-service')]);
+    }
+
+    /** @var ?bool see inService() */
+    private ?bool $inService = null;
+
+    /**
+     * Whether the grid is in service: an avatar has logged in to it once (a login kept in GridUser, a visitor of another grid as
+     * well). Not known (its database not reached): not in service.
+     */
+    public function inService(): bool
+    {
+        if ($this->inService !== null) {
+            return $this->inService;
+        }
+        try {
+            $pdo = \W4OS\Engine\Data\Connections::pdo($this->config(), 'GridUserService');
+            $found = $pdo?->query("SELECT 1 FROM GridUser WHERE Login <> '0' AND Login <> '' LIMIT 1");
+            $this->inService = $found !== null && $found !== false && $found->fetchColumn() !== false;
+        } catch (\Throwable) {
+            $this->inService = false;
+        }
+
+        return $this->inService;
+    }
+
+    /** An address as an alias is written: its host and its port, in lower case. */
+    private static function bare(mixed $value): string
+    {
+        return is_string($value) ? strtolower((string) preg_replace(['#^[a-z][a-z0-9+.-]*://#i', '#/.*$#'], '', trim($value))) : '';
     }
 
     /**
@@ -1273,7 +1358,9 @@ final class GridSettings
         if (!isset(self::PROVIDE[$page])) {
             $notices = $page === 'map' && ($notice = $this->warp3dNotice()) !== null ? [$notice] : [];
 
-            return ($fixed === [] ? [] : ['fixed' => $fixed]) + ($notices === [] ? [] : ['notices' => $notices]);
+            $locked = $this->locked($page);
+
+            return ($fixed === [] ? [] : ['fixed' => $fixed]) + ($locked === [] ? [] : ['locked' => $locked]) + ($notices === [] ? [] : ['notices' => $notices]);
         }
         $provide = self::PROVIDE[$page];
         $url = $this->address($page);

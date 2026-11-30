@@ -4642,6 +4642,17 @@ msgid ""
 "{start}"
 msgstr ""
 
+msgctxt "notice_locked_in_service"
+msgid "The grid is in service: viewers, friends and other grids know it by this. Change it only if you must."
+msgstr ""
+
+msgctxt "notice_login_uri_alias"
+msgid ""
+"Viewers, friends and other grids that knew {old} still use it. Keep it as an alias in [Hypergrid] of {file} and of the simulators:\n"
+"{line}\n"
+"{restart}"
+msgstr ""
+
 msgctxt "notice_restart_robust"
 msgid ""
 "robust service needs to be restarted to apply config changes ({settings}).\n"

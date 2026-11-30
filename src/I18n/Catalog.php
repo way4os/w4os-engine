@@ -42,6 +42,7 @@ final class Catalog
      * @var list<string>
      */
     public const PENDING = [
+        'notice_locked_in_service', 'notice_login_uri_alias',
         'ask_restart_instance', 'restart_choice_wait', 'restart_choice_now',
         'site_confirm_email', 'site_confirm_email_help',
         'site_terms_page', 'site_terms_page_help',
@@ -1343,6 +1344,8 @@ final class Catalog
         'notice_import_module_missing' => "The module {module} ({key} of [{section}]) is in neither the core nor the modules of this install: the simulator would not load it.\nPut a build of it for this core in {folder}\nsudo opensim module enable {name}\nOr leave the setting out",
         'notice_import_module_found' => "The module {module} ({key} of [{section}]) is in neither the core nor the modules of this install: the simulator would not load it. The older install has it in {file}: a module is built for a version of OpenSimulator, so that file only if both cores are the same version.\nPut a build of it for this core in {folder}\nsudo opensim module enable {name}\nOr leave the setting out",
         'notice_import_enable_start' => "Then:\n{enable}\n{start}",
+        'notice_locked_in_service' => 'The grid is in service: viewers, friends and other grids know it by this. Change it only if you must.',
+        'notice_login_uri_alias' => "Viewers, friends and other grids that knew {old} still use it. Keep it as an alias in [Hypergrid] of {file} and of the simulators:\n{line}\n{restart}",
         'notice_restart_robust' => "robust service needs to be restarted to apply config changes ({settings}).\n{restart}",
         'notice_restart_grid' => "a full grid restart is required to apply config changes ({settings}).\n{restart}",
         'notice_restart_simulators' => "simulators need to be restarted to apply config changes ({settings}).\n{restart}",
