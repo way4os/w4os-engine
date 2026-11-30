@@ -23,8 +23,10 @@ namespace W4OS\Engine\Api;
  * one its form gives it. The labels are keys of the catalog. Who may see a part is said by what it shows (`x-access` of its
  * operation, `x-site` for the site's own).
  *
- * Every page of settings shows its sections the same way (`sections`: `tabs`): each section of its parts (the groups of their
- * forms) a tab under its title, in their order. A field `searchable` (the page of the site an address is) is chosen by typing a
+ * Every page of settings shows its sections the same way (`sections`: `headings`): each section of its parts (the groups of their
+ * forms) under a plain heading, in their order, all in the one page; a section named as the page itself (its label the page's,
+ * the first one most often) has no heading of its own. A page's `children` are tabs beside it, never tabs inside it. A page may
+ * instead list its sections as links under the line of its tabs (`sections`: `links` on the page); none does. A field `searchable` (the page of the site an address is) is chosen by typing a
  * part of the name of its choices, each choice shown with its address (pages may have one name), its empty choice said by the key
  * its `empty` names (value_none: None); a web address shows under it
  * the whole address it gives, as it is chosen, whatever its way.
@@ -96,9 +98,12 @@ final class Admin
             ['name' => 'offline', 'label' => 'settings_menu_offline', 'parts' => [['kind' => 'settings', 'group' => 'offline']]],
             ['name' => 'assets', 'label' => 'settings_menu_assets', 'parts' => [['kind' => 'settings', 'group' => 'assets']]],
         ]],
-        // What belongs to the site itself: its settings (its pages of the avatars, its emails), the bridge's own in the same form;
-        // a client adds its own pages under it (its appearance, its pages)
-        ['name' => 'site', 'label' => 'admin_site', 'own' => 'admin_settings', 'parts' => [['kind' => 'site', 'section' => 'avatars'], ['kind' => 'bridge']], 'children' => [
+        // What belongs to the site itself: its settings (its pages of the avatars, its emails); a client adds its own pages under it
+        // (its appearance, its pages)
+        // Its settings named as its own page (no section of their own: they are the site's, not the avatars'); the bridge's own (a
+        // WordPress plugin's accounts) a page beside them, which a client names after its platform
+        ['name' => 'site', 'label' => 'admin_site', 'own' => 'admin_settings', 'parts' => [['kind' => 'site', 'section' => 'avatars', 'label' => 'admin_settings']], 'children' => [
+            ['name' => 'platform', 'label' => 'admin_platform', 'parts' => [['kind' => 'bridge']]],
             // How the links to the places of the grid are written on the site: a setting of the site, kept with the ones of the grid
             ['name' => 'links', 'label' => 'group_links', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]]],
             ['name' => 'shortcodes', 'label' => 'admin_shortcodes', 'parts' => [['kind' => 'site', 'section' => 'shortcodes'], ['kind' => 'shortcodes']]],
@@ -167,6 +172,6 @@ final class Admin
      */
     public static function document(): array
     {
-        return ['pages' => self::PAGES, 'sections' => 'tabs', 'site' => self::SITE, 'notices' => self::NOTICES_OF_EVERY_PAGE];
+        return ['pages' => self::PAGES, 'sections' => 'headings', 'site' => self::SITE, 'notices' => self::NOTICES_OF_EVERY_PAGE];
     }
 }

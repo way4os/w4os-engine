@@ -1504,6 +1504,10 @@ msgctxt "admin_settings"
 msgid "Settings"
 msgstr ""
 
+msgctxt "admin_platform"
+msgid "Platform"
+msgstr ""
+
 msgctxt "admin_connection"
 msgid "Connection"
 msgstr ""

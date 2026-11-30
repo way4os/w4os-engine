@@ -42,7 +42,7 @@ final class Catalog
      * @var list<string>
      */
     public const PENDING = [
-        'notice_locked_setting', 'notice_login_uri_alias', 'account_menu', 'menu_when_signed_in', 'menu_signed_in', 'menu_signed_out', 'menu_when_avatar', 'menu_with_avatar', 'menu_without_avatar', 'menu_when_level', 'health_restart_removed', 'value_set_on', 'error_search_engine_needed', 'site_login_page_help', 'provide_search', 'search_engine_required',
+        'notice_locked_setting', 'notice_login_uri_alias', 'admin_platform', 'account_menu', 'menu_when_signed_in', 'menu_signed_in', 'menu_signed_out', 'menu_when_avatar', 'menu_with_avatar', 'menu_without_avatar', 'menu_when_level', 'health_restart_removed', 'value_set_on', 'error_search_engine_needed', 'site_login_page_help', 'provide_search', 'search_engine_required',
         'ask_restart_instance', 'restart_choice_wait', 'restart_choice_now',
         'site_confirm_email', 'site_confirm_email_help',
         'site_terms_page', 'site_terms_page_help',
@@ -538,6 +538,7 @@ final class Catalog
         'admin_health_checked' => 'checked %s',
         // The admin of a site (Api\Admin): its menu, the settings of the site, the titles of the groups of the health report
         'admin_settings' => 'Settings',
+        'admin_platform' => 'Platform',
         'admin_connection' => 'Connection',
         'admin_site' => 'Site',
         'admin_shortcodes' => 'Shortcodes',

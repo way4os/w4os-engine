@@ -36,6 +36,17 @@ function admin_labels(array $pages): array
     return $labels;
 }
 
+/** Every page of a tree, the pages under one after it. */
+function admin_tree(array $pages): array
+{
+    $all = [];
+    foreach ($pages as $page) {
+        $all = [...$all, $page, ...admin_tree($page['children'] ?? [])];
+    }
+
+    return $all;
+}
+
 /** The names of a tree, the pages under one after it between brackets: "avatars[models posts settings]". */
 function admin_names(array $pages): string
 {
@@ -47,13 +58,15 @@ describe('The admin of a site', function () {
         $admin = Contract::document()['x-admin'];
         $pages = $admin['pages'];
 
-        expect(admin_names($pages))->toBe('dashboard grid[connection] simulators regions[map] avatars[models posts settings] services[helpers search guide splash economy offline assets] site[links shortcodes] health')
+        expect(admin_names($pages))->toBe('dashboard grid[connection] simulators regions[map] avatars[models posts settings] services[helpers search guide splash economy offline assets] site[platform links shortcodes] health')
             ->and($admin)->toBe(Admin::document())
             // A page shows parts, has pages under it, or both; a heading has pages only. Nothing says how a client draws them
             ->and(array_filter($pages, static fn(array $page): bool => !isset($page['parts']) && !isset($page['children'])))->toBe([])
             ->and(array_column(array_filter($pages, static fn(array $page): bool => !isset($page['parts'])), 'name'))->toBe(['services'])
-            // One rule for every page of settings: its sections as tabs under its title
-            ->and($admin['sections'])->toBe('tabs')
+            // One rule for every page of settings: its sections under plain headings in the page, never smaller tabs; a page's
+            // children are tabs beside it. No page lists its sections as links
+            ->and($admin['sections'])->toBe('headings')
+            ->and(array_filter(admin_tree($pages), static fn(array $page): bool => isset($page['sections'])))->toBe([])
             ->and(json_encode($admin))->not->toContain('"pages":[{"name":"search"');
     });
 
@@ -67,8 +80,10 @@ describe('The admin of a site', function () {
             ->and($under('grid')['connection'])->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
             // Among the pages under it, the page itself named for what it shows; a list's own entry named by the client
             ->and(array_column($pages, 'own', 'name'))->toBe(['grid' => 'group_grid_info', 'site' => 'admin_settings'])
-            // The settings of the site in the site, then the bridge's own, one form with them
-            ->and($pages['site']['parts'])->toBe([['kind' => 'site', 'section' => 'avatars'], ['kind' => 'bridge']])
+            // The settings of the site named as its own page (no section Avatars: they are the site's); the bridge's own a tab beside
+            ->and($pages['site']['parts'])->toBe([['kind' => 'site', 'section' => 'avatars', 'label' => 'admin_settings']])
+            ->and($under('site')['platform'])->toBe([['kind' => 'bridge']])
+            ->and(array_keys($under('site')))->toBe(['platform', 'links', 'shortcodes'])
             // How the links to the places are written is a setting of the site: under the site, named Teleport links
             ->and($under('site')['links'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]])
             // The shortcodes with the settings of the site they read: the grids the visit from another grid names
