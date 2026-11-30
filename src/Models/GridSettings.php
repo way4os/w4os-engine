@@ -356,6 +356,8 @@ final class GridSettings
     public function read(string $page, bool $provide = true): array
     {
         $values = $this->values($page, $provide);
+        // The registration page the site declared, announced while none is set: not set (nobody chose it)
+        $page === 'avatars' && is_string($values['registerPage'] ?? null) && $values['registerPage'] !== '' && $values['registerPage'] === $this->registration() && ($values['registerPage'] = '');
         foreach (self::WEB_PAGES as $name => $sitePage) {
             array_key_exists($name, $values) && ($values[$name] = SitePages::way($this->grid, $sitePage, is_string($values[$name]) ? $values[$name] : null));
         }

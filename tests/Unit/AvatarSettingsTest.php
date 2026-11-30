@@ -152,7 +152,9 @@ describe('The registration page the grid announces', function () {
 
         expect($closed)->toBeNull()
             ->and($reopened)->toBe('https://play.example.org/profile?register=1')
-            ->and($register())->toBe('https://play.example.org/profile?register=1');
+            ->and($register())->toBe('https://play.example.org/profile?register=1')
+            // Read as not set: the grid announces the site's own, nobody chose it
+            ->and($settings()->read('avatars')['registerPage']['way'])->toBe('');
     });
 });
 

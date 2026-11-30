@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- fix (notices): a page the site declares, which Robust tells at its next start, has the health checked again
+- fix (avatars): the registration page the site declared reads as not set, nobody chose it
 - new (admin): a page of the site chosen by typing (searchable), a web address shown whole as it is chosen
 - fix (avatars): no registration page set: the grid announces where the site shows its registration, none while closed
 - fix (tests): every run of the suite makes its files in one folder of its own, removed when it ends

@@ -1099,6 +1099,18 @@ final class Api
         ]);
     }
 
+    /**
+     * The health of a grid checked again after a change of its config an instance reads (the notice every page shows true at once):
+     * once the answer is sent (finish()), else at the next look at it (HealthCheck::current()).
+     */
+    private function recheck(Grid $found, string $grid): void
+    {
+        HealthCheck::stale($this->environment, $found, ($this->config)($found));
+        $this->after[] = function () use ($grid): void {
+            ($again = $this->grid($grid)) !== null && HealthCheck::refresh($this->environment, $again, ($this->config)($again), $this->scheduler?->directory() ?? $this->environment->layout->tasksRoot());
+        };
+    }
+
     /** The settings of a grid, a group of them (GridSettings): the models... */
     public function settings(string $grid, string $group): Response
     {
@@ -1127,14 +1139,8 @@ final class Api
             $meta = $settings->meta($group);
             // What the change leaves to do: the restart of the instances that read what changed
             ($reminders = $settings->reminders()) !== [] && ($meta['reminders'] = $this->doable($reminders));
-            // The notice every page shows true at once: the health checked again once the answer is sent (finish()), else at the
-            // next look at it (HealthCheck::current())
-            if ($changes !== null && $reminders !== []) {
-                HealthCheck::stale($this->environment, $found, ($this->config)($found));
-                $this->after[] = function () use ($grid): void {
-                    ($again = $this->grid($grid)) !== null && HealthCheck::refresh($this->environment, $again, ($this->config)($again), $this->scheduler?->directory() ?? $this->environment->layout->tasksRoot());
-                };
-            }
+            // The notice every page shows true at once
+            $changes !== null && $reminders !== [] && $this->recheck($found, $grid);
         } catch (\Throwable $error) {
             return Response::problem(Problem::from($error, $instance));
         }
@@ -1178,6 +1184,8 @@ final class Api
                     array_map(static fn(string $key): string => trim((string) preg_replace('/^\[[^\]]*\]/', '', $key)), $set['keys']),
                 )]));
                 $set['previous'] === null || ($meta['previous'] = $set['previous']);
+                // The notice every page shows true at once, as after a save of the settings
+                $set['restart'] === null || $this->recheck($found, $grid);
             }
             $url = SitePages::current($found, $page);
             $declared = SitePages::declared($found)[$page] ?? null;

@@ -260,6 +260,21 @@ describe('What a manager is told on every page of an admin', function () {
             ->and(W4OS\Engine\Models\Grid::find($machine->environment, 'demo')->searchUrl())->toBe('https://other.example.org/search');
     });
 
+    test('is true within a page the site declares, which Robust tells at its next start: the health checked again', function () {
+        $machine = new Machine();
+        $machine->write($machine->grid . '/Robust.HG.ini', str_replace("[Const]\n", "[Const]\n    WebURL = \"https://play.example.org\"\n", (string) file_get_contents($machine->grid . '/Robust.HG.ini')));
+        $machine->http['http://localhost:8002/get_grid_info'] = '<?xml version="1.0"?><gridinfo><gridname>Demo</gridname><login>http://localhost:8002/</login></gridinfo>';
+        $router = new W4OS\Engine\Api\Router(new W4OS\Engine\Api\Api($machine->environment));
+        $router->get('/grids/demo/health', ['refresh' => '1']);
+
+        $declared = $router->put('/grids/demo/site-pages/register', ['data' => ['type' => 'site-pages', 'id' => 'register', 'attributes' => ['url' => 'https://play.example.org/profile?register=1']]]);
+        $notices = (new W4OS\Engine\Api\Router(new W4OS\Engine\Api\Api($machine->environment)))->get('/grids/demo/notices')->document['data'];
+
+        expect($declared->status)->toBe(200)
+            ->and(array_column(array_column($notices, 'attributes'), 'code'))->toBe(['restart-robust'])
+            ->and($notices[0]['attributes']['params']['settings'])->toContain('register');
+    });
+
     test('is given by an operation the admin names once, read from the last check kept, never a new check', function () {
         [, $router] = provided_grid();
         $admin = W4OS\Engine\Api\Admin::document();
