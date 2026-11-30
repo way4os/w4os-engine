@@ -49,6 +49,17 @@ describe('The addresses a grid advertised before', function () {
             ->and(json_decode((string) file_get_contents("{$machine->grid}/previous-addresses.json"), true))->toBe(array_map(static fn(array $pair): array => array_diff_key($pair, ['source' => 1]), $pairs));
     });
 
+    test('are recorded when one is removed (an empty address sent): the old one, no new one', function () {
+        [$machine, $router] = history_grid();
+        $machine->clock->now = 1_800_000_000;
+
+        $router->patch('/grids/demo/settings/gridinfo', ['data' => ['type' => 'settings', 'id' => 'gridinfo', 'attributes' => ['aboutPage' => ['way' => 'url', 'url' => '']]]]);
+
+        expect(array_values(array_filter(history_pairs($router), static fn(array $pair): bool => $pair['service'] === 'about')))
+            ->toBe([['service' => 'about', 'old' => 'https://elsewhere.example.org/about', 'new' => '', 'date' => '2027-01-15T08:00:00Z', 'source' => 'change']])
+            ->and((string) file_get_contents("{$machine->grid}/Robust.HG.ini"))->not->toMatch('/^\s*about\s*=/m');
+    });
+
     test('before it came to this install are the ones its import report kept or replaced, to the ones it advertises now', function () {
         [$machine, $router] = history_grid();
         $machine->write("{$machine->grid}/demo.import-report.txt", "Grid Demo (demo), imported from /old/install/Robust.HG.ini\n\n"

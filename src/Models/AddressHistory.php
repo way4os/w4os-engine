@@ -7,7 +7,7 @@ namespace W4OS\Engine\Models;
 /**
  * The addresses a grid advertised before (get_grid_info: login, about, register, help, password, web_profile_url, search...), for a
  * site to answer them still: the viewers keep the ones they read until they read the info of the grid again. Each pair of a service,
- * the old address and the new one, and when it changed:
+ * the old address and the new one (empty when it was removed: nothing to send it to), and when it changed:
  *
  *  - a change of the engine records the ones it makes (around(): the address of the grid, its settings, the repair of its options);
  *  - what it advertised before it came to this install is read from the report of its import (`<nick>.import-report.txt`, what
@@ -117,8 +117,9 @@ final class AddressHistory
         $date = gmdate('Y-m-d\TH:i:s\Z', (int) $grid->environment()->clock->time());
         $pairs = [];
         foreach ($before as $service => $old) {
-            $new = $after[$service] ?? null;
-            $new === null || $new === $old || ($pairs[] = ['service' => $service, 'old' => $old, 'new' => $new, 'date' => $date]);
+            // Removed: kept with no new address, for whoever reads the history (a site has nothing to send it to)
+            $new = $after[$service] ?? '';
+            $new === $old || ($pairs[] = ['service' => $service, 'old' => $old, 'new' => $new, 'date' => $date]);
         }
         if ($pairs === []) {
             return;

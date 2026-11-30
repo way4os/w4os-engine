@@ -392,6 +392,12 @@ class Health
             $rows = [];
             foreach (array_values(array_unique(array_merge(self::gridInfoKeys(), array_keys($given)))) as $key) {
                 $value = (string) ($given[$key] ?? '');
+                // The grid says one the config no longer has (removed since Robust started): a restart not done
+                if ($value === '' && $live && trim((string) ($live[$key] ?? '')) !== '' && $key !== 'login') {
+                    $rows[] = ['label' => $key, 'kind' => 'value', 'text' => '', 'level' => 'error', 'status' => self::say('health_differs_grid_info', [$key]),
+                        'detail' => "get_grid_info $key: " . $live[$key]];
+                    continue;
+                }
                 if ($value === '' || !$live) {
                     // Nothing to compare with when the grid does not answer: the addresses are asked from here, the profile
                     // with the name of an avatar too

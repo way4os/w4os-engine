@@ -689,7 +689,10 @@ describe('sections of a grid', function () {
                 // The config says it and the grid does not
                 ->and($rows['about'])
                 ->toMatchArray(['level' => 'error', 'status' => 'differs from about of get_grid_info', 'detail' => 'get_grid_info about: '])
-                // Nothing in the config: nothing to compare
+                // The grid says one the config no longer has (removed since Robust started): a restart not done
+                ->and($rows['welcome'])
+                ->toMatchArray(['level' => 'error', 'status' => 'differs from welcome of get_grid_info', 'detail' => 'get_grid_info welcome: https://play.example.org/welcome'])
+                // Nothing in the config nor said by the grid: nothing to compare
                 ->and($rows['help'])
                 ->toMatchArray(['level' => 'unset', 'reason' => 'health_unset']);
         },
