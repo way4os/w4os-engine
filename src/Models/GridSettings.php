@@ -93,6 +93,9 @@ final class GridSettings
     private const WEB_PAGES = ['webProfileUrl' => 'profile', 'welcomePage' => 'welcome', 'webSearchUrl' => 'search', 'registerPage' => 'register',
         'aboutPage' => 'about', 'helpPage' => 'help', 'passwordPage' => 'password', 'gridStatusPage' => 'status'];
 
+    /** The pages a site may also put in place of the ones of its platform (its registration, its lost password, its profiles). */
+    public const OVERRIDABLE = ['register', 'password', 'profile'];
+
     /** The label of each way of the address of a page. */
     private const WAYS = ['page' => 'web_address_page', 'helpers' => 'web_address_helpers', 'url' => 'web_address_url'];
 
@@ -145,6 +148,8 @@ final class GridSettings
         'gridinfo' => [
             'webProfileUrl' => ['label' => 'setting_profile_page', 'description' => ['web_profile_tags_help']],
             'registerPage' => ['description' => ['setting_register_default']],
+            // A feed a platform has of its own (its posts) offered as its source, as a page of its own is
+            'gridStatusRss' => ['purpose' => 'status_feed'],
             'webSearchUrl' => ['label' => 'web_search_url', 'description' => ['web_search_help'], 'example' => Grid::SHARED_WEB_SEARCH],
             'welcomePage' => ['label' => 'settings_splash'],
         ],
@@ -281,8 +286,12 @@ final class GridSettings
         // A page the helpers have none of (the registration) has no path of theirs
         // The ways in the order they are offered: the helpers first where they have the page, the way a form offers for an
         // address the grid says nothing of (`defaultWay`); none of the others is a default
-        // Its pages of the site chosen by typing a part of their name (`searchable`), its final address shown as it is chosen
-        return ['type' => 'web-address', 'searchable' => true, 'empty' => 'value_none', 'ways' => array_intersect_key(array_replace(array_flip(SitePages::ways($page)), self::WAYS), array_flip(SitePages::ways($page)))]
+        // Its pages of the site chosen by typing a part of their name (`searchable`), its final address shown as it is chosen; what it
+        // is for (`purpose`: a bridge offers its platform's own page of it, web_address_native); the pages a site may also put in
+        // place of its platform's own (`override`: a box beside, the site's, on by default)
+        return ['type' => 'web-address', 'searchable' => true, 'empty' => 'value_none', 'purpose' => $page]
+            + (in_array($page, self::OVERRIDABLE, true) ? ['override' => ['label' => 'web_address_override', 'default' => true]] : [])
+            + ['ways' => array_intersect_key(array_replace(array_flip(SitePages::ways($page)), self::WAYS), array_flip(SitePages::ways($page)))]
             + (SitePages::helpersPath($page) === '' ? [] : ['helpersPath' => SitePages::helpersPath($page), 'defaultWay' => 'helpers'])
             + ($suffix === null ? [] : ['suffix' => $suffix, 'tags' => [$suffix]]) + $field;
     }
@@ -392,6 +401,12 @@ final class GridSettings
         foreach (self::WEB_PAGES as $name => $sitePage) {
             array_key_exists($name, $values) && ($values[$name] = SitePages::way($this->grid, $sitePage, is_string($values[$name]) ? $values[$name] : null));
         }
+        // Not set, what is used all the same (`default`), shown as the value really used: the site's registration while it is open,
+        // the site as its web site
+        if (($values['registerPage']['way'] ?? null) === '' && ($this->values('avatars')['registration'] ?? 'open') === 'open' && ($said = $this->registration()) !== '') {
+            $values['registerPage']['default'] = $said;
+        }
+        ($values['aboutPage']['way'] ?? null) === '' && ($site = $this->grid->site()) !== null && ($values['aboutPage']['default'] = $site);
         // The grid info: the addresses set on a page of their own, as the grid announces them
         if ($page === 'gridinfo') {
             foreach (self::announced() as $entry) {

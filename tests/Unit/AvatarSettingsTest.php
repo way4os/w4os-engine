@@ -153,6 +153,7 @@ describe('The registration page the grid announces', function () {
 
         expect($closed)->toBeNull()
             ->and($reopened)->toBe('https://play.example.org/profile?register=1')
+            ->and($settings()->read('gridinfo')['registerPage'])->toMatchArray(['way' => '', 'default' => 'https://play.example.org/profile?register=1'])
             ->and($register())->toBe('https://play.example.org/profile?register=1')
             // Read as not set: the grid announces the site's own, nobody chose it
             ->and($settings()->read('avatars')['registerPage']['way'])->toBe('');
@@ -180,11 +181,22 @@ describe('The grid info of the grid', function () {
             ->and($fields['welcomePage'])->toMatchArray(['type' => 'web-address'])->not->toHaveKey('readOnly')
             // The settings of its service on a page of their own: a link there, named for it
             ->and($fields['welcomePage']['settings'])->toBe(['part' => ['kind' => 'settings', 'group' => 'splash'], 'title' => 'settings_splash'])
+            // What each address is for: a bridge offers its platform's own page of it as a way (web_address_native: "%s page")
+            ->and(array_column(array_filter($fields, static fn(array $field): bool => isset($field['purpose'])), 'purpose', 'name'))->toMatchArray(['welcomePage' => 'welcome', 'registerPage' => 'register', 'passwordPage' => 'password', 'webProfileUrl' => 'profile', 'helpPage' => 'help'])
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['web_address_native'])->toBe('%s page')
+            // The pages a site may also put in place of its platform's own: a box beside, the site's, on by default
+            ->and($fields['registerPage']['override'])->toBe(['label' => 'web_address_override', 'default' => true])
+            ->and($fields['passwordPage']['override'] ?? null)->not->toBeNull()
+            ->and($fields['webProfileUrl']['override'] ?? null)->not->toBeNull()
+            ->and($fields['helpPage'])->not->toHaveKey('override')
+            ->and(sprintf(W4OS\Engine\I18n\Catalog::MESSAGES['web_address_override'], 'WordPress'))->toBe('Override WordPress defaults')
             ->and($fields['registerPage']['settings'])->toBe(['part' => ['kind' => 'settings', 'group' => 'avatars'], 'title' => 'settings_avatars'])
             ->and($fields['webSearchUrl']['settings']['title'])->toBe('settings_search')
             // The economy and the guide: their address is what their page provides, shown here with where it is chosen
             ->and($fields['economyUrl'])->toMatchArray(['readOnly' => true, 'place' => ['part' => ['kind' => 'settings', 'group' => 'economy'], 'field' => 'economyUrl', 'title' => 'settings_economy']])
             ->and($read['welcomePage']['url'])->toBe('https://play.example.org/splash')
+            // Not set yet: the web site the grid gets all the same, shown as the value used
+            ->and($read['aboutPage'])->toMatchArray(['way' => '', 'default' => 'https://play.example.org'])
             ->and($said('help'))->toBe('https://play.example.org/help')
             ->and($said('welcome'))->toBe('https://other.example.org/splash')
             // The web site of the grid by default, written with the first change of the page

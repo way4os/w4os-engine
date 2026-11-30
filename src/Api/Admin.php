@@ -140,7 +140,7 @@ final class Admin
             ['group' => 'connection', 'name' => 'grid', 'type' => 'string', 'label' => 'site_grid', 'description' => 'site_grid_help'],
             ['group' => 'helpers', 'name' => 'helpersUrl', 'type' => 'url', 'label' => 'site_helpers_url', 'description' => 'site_helpers_url_help', 'example' => 'https://yourgrid.org/helpers'],
             // Where a visitor signs in: a page of the site, chosen with the chooser of the site; none chosen, the page of its profiles
-            ['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'searchable' => true, 'empty' => 'value_none', 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'],
+            ['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'searchable' => true, 'empty' => 'value_none', 'purpose' => 'login', 'override' => ['label' => 'web_address_override', 'default' => true], 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'],
             // A level of OpenSimulator, never one in between: the setting opens the admin, each page still asks its own level
             // The page a visitor agrees to before registering (the terms of the site, x-account register `site: terms`); none: no terms
             ['group' => 'avatars', 'name' => 'termsPage', 'type' => 'page', 'searchable' => true, 'empty' => 'value_none', 'label' => 'site_terms_page', 'description' => 'site_terms_page_help'],

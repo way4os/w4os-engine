@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: 355ed38
+  version: ad27d57
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -7950,6 +7950,10 @@ paths:
             type: web-address
             searchable: true
             empty: value_none
+            purpose: register
+            override:
+              label: web_address_override
+              default: true
             ways:
               page: web_address_page
               url: web_address_url
@@ -8513,6 +8517,7 @@ paths:
             type: web-address
             searchable: true
             empty: value_none
+            purpose: search
             ways:
               helpers: web_address_helpers
               page: web_address_page
@@ -9003,6 +9008,7 @@ paths:
             type: web-address
             searchable: true
             empty: value_none
+            purpose: welcome
             ways:
               helpers: web_address_helpers
               page: web_address_page
@@ -9147,6 +9153,7 @@ paths:
             type: web-address
             searchable: true
             empty: value_none
+            purpose: welcome
             ways:
               helpers: web_address_helpers
               page: web_address_page
@@ -9176,6 +9183,7 @@ paths:
             type: web-address
             searchable: true
             empty: value_none
+            purpose: about
             ways:
               page: web_address_page
               url: web_address_url
@@ -9185,6 +9193,10 @@ paths:
             type: web-address
             searchable: true
             empty: value_none
+            purpose: register
+            override:
+              label: web_address_override
+              default: true
             ways:
               page: web_address_page
               url: web_address_url
@@ -9201,6 +9213,7 @@ paths:
             type: web-address
             searchable: true
             empty: value_none
+            purpose: help
             ways:
               page: web_address_page
               url: web_address_url
@@ -9210,6 +9223,10 @@ paths:
             type: web-address
             searchable: true
             empty: value_none
+            purpose: password
+            override:
+              label: web_address_override
+              default: true
             ways:
               page: web_address_page
               url: web_address_url
@@ -9219,6 +9236,7 @@ paths:
             type: web-address
             searchable: true
             empty: value_none
+            purpose: status
             ways:
               helpers: web_address_helpers
               page: web_address_page
@@ -9228,6 +9246,7 @@ paths:
             name: gridStatusPage
             label: setting_grid_status
           -
+            purpose: status_feed
             name: gridStatusRss
             type: url
             label: setting_grid_status_rss
@@ -9236,6 +9255,10 @@ paths:
             type: web-address
             searchable: true
             empty: value_none
+            purpose: profile
+            override:
+              label: web_address_override
+              default: true
             ways:
               helpers: web_address_helpers
               page: web_address_page
@@ -9253,6 +9276,7 @@ paths:
             type: web-address
             searchable: true
             empty: value_none
+            purpose: search
             ways:
               helpers: web_address_helpers
               page: web_address_page
@@ -14107,6 +14131,10 @@ x-admin:
         type: page
         searchable: true
         empty: value_none
+        purpose: login
+        override:
+          label: web_address_override
+          default: true
         label: site_login_page
         description: site_login_page_help
         default: profile

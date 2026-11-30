@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (admin): an address's purpose (a platform's own page offered), a box to override the platform's default, the default used shown
 - change (settings): a description only when it says what the label does not; the labels of the pages said whole
 - new (admin): the empty choice of a page chooser said None (empty: value_none)
 - change (admin): Grid is Grid Info, Connection, Robust; every address chosen in Grid Info, its service's page linked

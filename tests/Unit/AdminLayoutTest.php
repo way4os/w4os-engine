@@ -132,7 +132,7 @@ describe('The admin of a site', function () {
             // Whether an email is confirmed (a registration, a new email of one's own): the one switch every site has
             ->and($fields['confirmEmail'])->toBe(['group' => 'avatars', 'name' => 'confirmEmail', 'type' => 'boolean', 'widget' => 'switch', 'label' => 'site_confirm_email', 'description' => 'site_confirm_email_help', 'default' => true])
             // Where a visitor signs in: a page of the site, chosen by the site's own chooser; none chosen, the page of its profiles
-            ->and($fields['loginPage'])->toBe(['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'searchable' => true, 'empty' => 'value_none', 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'])
+            ->and($fields['loginPage'])->toBe(['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'searchable' => true, 'empty' => 'value_none', 'purpose' => 'login', 'override' => ['label' => 'web_address_override', 'default' => true], 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'])
             ->and(array_column($form['groups'], 'name'))->toBe(['connection', 'helpers', 'avatars', 'shortcodes'])
             ->and($fields['engine'])->toMatchArray(['type' => 'select', 'widget' => 'radio', 'group' => 'connection', 'options' => ['bundled' => 'site_engine_bundled', 'remote' => 'site_engine_remote']])
             ->and($fields['engine']['optionDescriptions'])->toBe(['bundled' => 'site_engine_bundled_help', 'remote' => 'site_engine_remote_help'])

@@ -3170,6 +3170,16 @@ msgctxt "value_none"
 msgid "None"
 msgstr "Dim"
 
+#, php-format
+msgctxt "web_address_native"
+msgid "%s page"
+msgstr ""
+
+#, php-format
+msgctxt "web_address_override"
+msgid "Override %s defaults"
+msgstr ""
+
 msgctxt "grid_info_intro"
 msgid ""
 "What the grid is, and the pages it announces to the viewers, shown in their "
