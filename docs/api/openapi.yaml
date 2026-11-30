@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: acea6c36
+  version: 3864c442
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -24,7 +24,7 @@ info:
 
     The forms a visitor fills for their own account are said once (`x-account`, at the root): `register`, `signIn`, `forgot`, `reset` and `confirm` (with `resend`, the way to another link), each for an operation of this contract (`operation`, `method`, `path`), with its `title`, `description`, `fields` in their order (as any form here: `name`, `type`, `label`, `required`, `pattern`, `maxLength`, `description`, `autocomplete`), `submit`, what the site adds to what it sends (`sends`: `link` is the address of the page of the site that shows the form it names, `{token}` in it; `confirmEmail` asks the email to be confirmed first, where the site confirms emails, its setting `confirmEmail` of `x-admin.site`, else the avatar is active at once), and the texts it says after, by outcome (`done`); `links`, the other forms its page leads to (`form`, the key of its `label` and of the `intro` said before it; `guest`: only when nobody is signed in, `open`: only while the grid takes new avatars), a page showing one form, never two; `for` (`no-avatar`: never shown to someone who has an avatar); `quiet`, the codes of the problems its visitor is never told (a forgotten password for a name nobody has: the site says the same as when it is done). The site's part is said on the field: `confirms` (typed to check another field, never sent; `mismatch` when they differ), `site` (about a page of the site, `terms`: shown when the site has it, its `termsPage` of `x-admin.site`, never sent; `refused` when not agreed), `from` (`query`: the value comes with the address of the page, never typed; `missing` without it).
 
-    The menu of the visitor is said once (`x-menu`, at the root): its `items` in their order, each its `name`, its `label` (a key of the catalog, or `@avatar`: the name of the avatar signed in), the `page` it leads to (one of `pages`: `profile`, `edit`, `logout`, `login`, `register` while the grid takes new avatars, `forgot`; the site's own, the item left out, its children with it, when the site has none), `when` it is shown, all of it met (`signedIn` true or false, `avatar`: the account has one, `level`: the lowest user level), its `children`: signed in, the name of the avatar to its profile, Edit profile and Logout under it; not, Log in, Register and Forgotten password under it. A site draws it its own way (a block of a navigation, a classic menu, the top bar of a theme) with the shared views (UserMenu), and may add items of its own in the same shape, a `url` in place of a `page`.
+    The menu of the visitor is said once (`x-menu`, at the root): its `items` in their order, each its `name`, its `label` (a key of the catalog, or `@avatar`: the name of the avatar signed in), the `page` it leads to (one of `pages`: `profile`, `edit`, `logout`, `login`, `register` while the grid takes new avatars, `forgot`; the site's own, the item left out, its children with it, when the site has none), `when` it is shown, all of it met (`conditions`: each its `name`, its `label`, the `values` it takes with theirs: `signedIn` true or false, `avatar`: the account has one or not, `level`: the lowest user level, by the roles), its `children`: signed in, the name of the visitor (their avatar's, else their account's) to its profile, Create My Avatar for an account without one, Edit profile and Logout under it; not, Log in, Register and Forgotten password under it. A site draws it its own way (a block of a navigation, a classic menu, the top bar of a theme) with the shared views (UserMenu), and may add items of its own in the same shape, a `url` in place of a `page`.
 
     The shortcodes a site offers are said once (`x-shortcodes`, at the root): each its `name`, the `block` of the helpers, the `value` or the `part` of the site it shows (`start` the steps of a newcomer, `teleport` a teleport link, `hypergrid` the visit from another grid, its grids named by the `hypergridExamples` and `hypergridCount` of `x-admin.site`: each drawn by the site from the shared views), its `title` and `description` (keys of the catalog), its `parameters` (`name` as it is written, `type`, `label`, `options`, `default`, and `argument`, the name the block takes it by when it is another; a boolean written alone is on; the `title` of a block or a part: its `default` a key of the catalog, the name of the block, which an editor fills its field with when the block is added, in the language of the site; a title not written, or emptied, is none: no heading at all, never the default), the other names it was written by (`aliases`) and the arguments of a short `preview`. A site registers and renders them its own way.
 
@@ -13826,8 +13826,51 @@ x-menu:
     edit: 'the page where the avatar signed in edits its profile'
     logout: 'the address that signs the visitor out'
     login: 'the sign-in page'
-    register: 'the registration page, while the grid takes new avatars'
+    register: 'the registration page (the making of an avatar for an account without one), while the grid takes new avatars'
     forgot: 'the page of a forgotten password'
+  conditions:
+    -
+      name: signedIn
+      label: menu_when_signed_in
+      values:
+        -
+          value: true
+          label: menu_signed_in
+        -
+          value: false
+          label: menu_signed_out
+    -
+      name: avatar
+      label: menu_when_avatar
+      values:
+        -
+          value: true
+          label: menu_with_avatar
+        -
+          value: false
+          label: menu_without_avatar
+    -
+      name: level
+      label: menu_when_level
+      values:
+        -
+          value: 0
+          label: role_resident
+        -
+          value: 1
+          label: role_god_like
+        -
+          value: 100
+          label: role_customer_service
+        -
+          value: 150
+          label: role_liaison
+        -
+          value: 200
+          label: role_god
+        -
+          value: 250
+          label: role_maintenance
   items:
     -
       name: me
@@ -13836,6 +13879,12 @@ x-menu:
       when:
         signedIn: true
       children:
+        -
+          name: create
+          label: register_title
+          page: register
+          when:
+            avatar: false
         -
           name: edit
           label: edit_profile

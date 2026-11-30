@@ -28,7 +28,7 @@ describe('The menu of the visitor', function () {
         expect(array_keys($items))->toBe(['me', 'login'])
             ->and($items['me'])->toMatchArray(['label' => '@avatar', 'page' => 'profile', 'when' => ['signedIn' => true]])
             ->and(array_map(static fn(array $child): array => [$child['label'], $child['page'], $child['when'] ?? []], $items['me']['children']))
-            ->toBe([['edit_profile', 'edit', ['avatar' => true]], ['logout', 'logout', []]])
+            ->toBe([['register_title', 'register', ['avatar' => false]], ['edit_profile', 'edit', ['avatar' => true]], ['logout', 'logout', []]])
             ->and($items['login'])->toMatchArray(['label' => 'log_in', 'page' => 'login', 'when' => ['signedIn' => false]])
             ->and(array_map(static fn(array $child): array => [$child['label'], $child['page']], $items['login']['children']))
             ->toBe([['register', 'register'], ['forgot_title', 'forgot']]);
@@ -43,5 +43,15 @@ describe('The menu of the visitor', function () {
             ->and(array_diff($labels, array_keys(Catalog::MESSAGES)))->toBe([])
             ->and(array_diff(array_column($all, 'page'), array_keys($menu['pages'])))->toBe([])
             ->and(array_keys($menu['pages']))->toBe(['profile', 'edit', 'logout', 'login', 'register', 'forgot']);
+    });
+
+    test('lists the conditions an item may have, each with its label and the values it takes, for a site to offer them', function () {
+        $conditions = array_column(UserMenu::document()['conditions'], null, 'name');
+        $labels = [...array_column($conditions, 'label'), ...array_column(array_merge(...array_column($conditions, 'values')), 'label')];
+
+        expect(array_keys($conditions))->toBe(['signedIn', 'avatar', 'level'])
+            ->and(array_column($conditions['signedIn']['values'], 'value'))->toBe([true, false])
+            ->and(array_column($conditions['level']['values'], 'label', 'value'))->toBe([0 => 'role_resident', 1 => 'role_god_like', 100 => 'role_customer_service', 150 => 'role_liaison', 200 => 'role_god', 250 => 'role_maintenance'])
+            ->and(array_diff($labels, array_keys(Catalog::MESSAGES)))->toBe([]);
     });
 });

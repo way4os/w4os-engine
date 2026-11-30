@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (menu): the conditions of an item listed with their labels; Create My Avatar for an account without one
 - fix (health): an address removed that the grid still announces says restart Robust, nothing to write
 - new (menu): the menu of the visitor said once (x-menu): its items, their pages, when each is shown
 - change (shortcodes): a block's title default for the editor (its name); not written or emptied, no title

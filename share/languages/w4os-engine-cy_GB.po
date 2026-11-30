@@ -1621,6 +1621,34 @@ msgctxt "menu_account"
 msgid "My avatar"
 msgstr "Fy afatar"
 
+msgctxt "menu_when_signed_in"
+msgid "Sign-in"
+msgstr ""
+
+msgctxt "menu_signed_in"
+msgid "Signed in"
+msgstr ""
+
+msgctxt "menu_signed_out"
+msgid "Not signed in"
+msgstr ""
+
+msgctxt "menu_when_avatar"
+msgid "Avatar"
+msgstr ""
+
+msgctxt "menu_with_avatar"
+msgid "Has an avatar"
+msgstr ""
+
+msgctxt "menu_without_avatar"
+msgid "Has no avatar"
+msgstr ""
+
+msgctxt "menu_when_level"
+msgid "Lowest role"
+msgstr ""
+
 msgctxt "dashboard_title"
 msgid "Dashboard"
 msgstr "Bwrdd rheoli"
