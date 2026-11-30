@@ -299,7 +299,7 @@ final class Contract
                 'active' => ['boolean', 'The account can log in (the default); false: disabled'],
                 'confirmEmail' => [
                     'boolean',
-                    'Nothing is made yet: everything is checked, the registration is kept (name, email, model, the password hashed) and mailed a token to confirm its email, which makes the avatar, active (see Avatar access). The answer is 202, a `registrations` resource; `meta.emailConfirmation` says `sent`, `not sent` (the mail failed) or `given`. Only name, email, password, model and reservedName are taken',
+                    'Nothing is made yet: everything is checked, the registration is kept (name, email, model, the password hashed) and mailed a token to confirm its email, which makes the avatar, active (see Avatar access). The answer is 202, a `registrations` resource; `meta.emailConfirmation` says `sent`, `not sent` (the mail failed) or `given`. Only name, email, password, model and reservedName are taken (held is checked)',
                 ],
                 'link' => ['string', 'With confirmEmail: the page that takes the token, `{token}` in it'],
                 'send' => [
@@ -313,6 +313,10 @@ final class Contract
                 'reservedName' => [
                     'boolean',
                     'The name may have a part the grid forbids (`reservedNames` of its avatars settings): an avatar model, made on purpose. Without it such a name is refused (`name-reserved`)',
+                ],
+                'held' => [
+                    'object',
+                    'What the site knows of the name: `email`, the one of the account of the site that holds this name (its display name or its login, compared without case and with its spaces as one, which the site does). The name is refused (`name-held`) unless the email given is that one, whatever its case; a name of the grid already is `name-taken` first. Given by a site that keeps its accounts and avatars linked, with confirmEmail too',
                 ],
             ],
             'writable' => [

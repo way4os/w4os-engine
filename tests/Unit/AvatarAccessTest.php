@@ -410,6 +410,35 @@ describe('The API, for a new avatar whose email is to be confirmed', function ()
             ->toBe([]);
     });
 
+    test('refuses a name an account of the site holds (held: its email, the site says it), unless the email given is that account\'s', function () {
+        avatars_in(signin_database());
+        [$router] = access_api();
+        $new = ['name' => 'Marie Jeanne', 'email' => 'other@example.org', 'password' => 'secret'];
+        $ask = static fn(array $more) => $router->post('/grids/demo/avatars', access_body('avatars', $more + $new))->document;
+
+        expect($ask(['confirmEmail' => true, 'send' => false, 'held' => ['email' => 'marie@example.org']])['code'] ?? null)->toBe('name-held')
+            // The person of that account takes their own name, whatever the case of the email
+            ->and($ask(['confirmEmail' => true, 'send' => false, 'held' => ['email' => 'Other@Example.org']])['data']['type'] ?? null)->toBe('registrations')
+            // A name no account of the site holds: the site says nothing
+            ->and($ask(['confirmEmail' => true, 'send' => false])['data']['type'] ?? null)->toBe('registrations')
+            // Made at once (no confirmation): the same
+            ->and($ask(['held' => ['email' => 'marie@example.org']])['code'] ?? null)->toBe('name-held')
+            // A name of the grid already: taken, whoever holds it on the site
+            ->and($ask(['name' => 'Ada Love', 'held' => ['email' => 'other@example.org']])['code'] ?? null)->toBe('name-taken');
+    });
+
+    test('takes a password as it is typed: a quote, a double quote, a backslash and a space at its end', function () {
+        avatars_in(signin_database());
+        [$router] = access_api();
+        $password = 'It\'s "my" \\ pass ';
+        $made = $router->post('/grids/demo/avatars', access_body('avatars', ['name' => 'Quote Person', 'email' => 'quote@example.org', 'password' => $password]));
+
+        expect($made->status)->toBe(201)
+            ->and((new DatabaseAuthenticator(avatar_grid()))->authenticate('Quote Person', $password)->isGranted())->toBeTrue()
+            ->and((new DatabaseAuthenticator(avatar_grid()))->authenticate('Quote Person', rtrim($password))->isGranted())->toBeFalse()
+            ->and((new DatabaseAuthenticator(avatar_grid()))->authenticate('Quote Person', addslashes($password))->isGranted())->toBeFalse();
+    });
+
     test('gives the name its capitals before it checks it, as the avatar will have it', function () {
         avatars_in(signin_database());
         [$router] = access_api();

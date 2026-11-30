@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (avatars): a name an account of the site holds (held) refused with another email (name-held)
 - fix (addresses): a grid's addresses from its config, never from what its running Robust answers (only compared)
 - fix (notices): a save that leaves Robust to restart has the health checked again after its answer, else at the next look
 - new (client): Bundled::finish(), what the engine leaves for after the page of a site is sent

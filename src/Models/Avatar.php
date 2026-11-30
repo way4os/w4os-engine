@@ -1064,8 +1064,13 @@ final class Avatar extends Model
         ) {
             throw InvalidValue::because('name-taken', "an avatar called '$first $last' exists already");
         }
-        // One avatar for an email, when the grid allows no more (`AllowMultipleAvatars` of `[Avatars]`, true by default)
         $email = trim((string) ($values['email'] ?? ''));
+        // A name an account of the site holds (`held`: the email of that account, the site says it): that account's alone
+        $held = is_array($values['held'] ?? null) ? trim((string) ($values['held']['email'] ?? '')) : '';
+        if ($held !== '' && strtolower($held) !== strtolower($email)) {
+            throw InvalidValue::because('name-held', "the name '$first $last' is held by an account of the site with another email");
+        }
+        // One avatar for an email, when the grid allows no more (`AllowMultipleAvatars` of `[Avatars]`, true by default)
         if (
             $email !== '' &&
             in_array(strtolower(trim((string) $config->find('Avatars', 'AllowMultipleAvatars'), " \t\"")), ['false', '0', 'no', 'off'], true) &&

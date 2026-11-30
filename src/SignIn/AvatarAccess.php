@@ -36,7 +36,7 @@ final class AvatarAccess
     public const CONFIRMATION_TTL = 172800;
 
     /** What a registration takes of the values of a new avatar: the rest is the engine's (its UUID, its status). */
-    private const REGISTRATION = ['name', 'firstName', 'lastName', 'email', 'password', 'model', 'reservedName'];
+    private const REGISTRATION = ['name', 'firstName', 'lastName', 'email', 'password', 'model', 'reservedName', 'held'];
 
     private ?AvatarTokens $tokens = null;
 

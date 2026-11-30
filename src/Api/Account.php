@@ -22,6 +22,8 @@ use W4OS\Engine\Models\Avatar;
  * - `from` (`query`): the value comes with the address of the page (the token of a link), never typed (`missing`, the text
  *   when the page is opened without it);
  * - `sends.link` (`form`): the address of the page of the site that shows that form, `{token}` in it;
+ * - `sends.held`: a site that keeps its accounts and its avatars linked says which of its accounts holds the name asked: the
+ *   email of that account (`held` of createAvatar), the name taken by that email alone (`name-held`);
  * - `links`: the other forms its page leads to, each by its name (`form`: the site puts the address of the page that shows
  *   it), the key of its text (`label`) and of what is said before it (`intro`); `guest` for one shown only when nobody is
  *   signed in, `open` for one shown only while the grid takes new avatars. A page shows one form, never two;
@@ -61,7 +63,7 @@ final class Account
                 ],
                 'submit' => 'register_button',
                 // The email is confirmed before the avatar is made: the link of the mail leads to the confirmation
-                'sends' => ['confirmEmail' => true, 'link' => ['form' => 'confirm']],
+                'sends' => ['confirmEmail' => true, 'link' => ['form' => 'confirm'], 'held' => true],
                 'done' => ['made' => 'registered', 'confirm' => 'registered_confirm', 'notSent' => 'registered_not_sent', 'test' => 'registered_test'],
                 // Never shown to someone who has an avatar; who is not signed in is led to the sign-in
                 'for' => 'no-avatar',
@@ -81,6 +83,8 @@ final class Account
                     $creation['model'],
                 ],
                 'submit' => 'another_button',
+                // A name an account of the site holds: the one of who makes it passes, another's is refused
+                'sends' => ['held' => true],
                 'done' => ['made' => 'another_made'],
                 'for' => 'avatar',
                 'settings' => 'avatars',

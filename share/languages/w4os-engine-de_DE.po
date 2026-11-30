@@ -4952,6 +4952,12 @@ msgctxt "error_name_taken"
 msgid "An avatar already has this name, please choose another one."
 msgstr "Ein Avatar hat schon diesen Namen, bitte wähle einen anderen."
 
+msgctxt "error_name_held"
+msgid ""
+"This name belongs to an account of this site. Sign in with that account to "
+"take it, or choose another name."
+msgstr ""
+
 msgctxt "error_email_taken"
 msgid "An avatar already has this email address."
 msgstr "Ein Avatar hat diese E-Mail-Adresse bereits."

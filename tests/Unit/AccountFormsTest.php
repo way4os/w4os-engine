@@ -51,7 +51,8 @@ describe('The forms of an account', function () {
             // The terms: the site's own page, shown when it has one; its link in the label, never sent
             ->and($fields['terms'])->toBe(['name' => 'terms', 'type' => 'boolean', 'label' => 'terms_agree', 'required' => true, 'site' => 'terms', 'refused' => 'error_terms'])
             // What the site adds: the email to confirm, by the page of the site that takes the token
-            ->and($register['sends'])->toBe(['confirmEmail' => true, 'link' => ['form' => 'confirm']])
+            // and which account of the site holds the name asked, where it keeps its accounts and avatars linked
+            ->and($register['sends'])->toBe(['confirmEmail' => true, 'link' => ['form' => 'confirm'], 'held' => true])
             ->and($register['done'])->toBe(['made' => 'registered', 'confirm' => 'registered_confirm', 'notSent' => 'registered_not_sent', 'test' => 'registered_test']);
     });
 
@@ -66,7 +67,7 @@ describe('The forms of an account', function () {
             ->and($another['fields'][2])->toBe(['name' => 'email', 'type' => 'hidden', 'from' => 'account', 'required' => true])
             ->and($another['fields'][4])->toBe($register['fields'][4])
             // Its email is confirmed already: the avatar is made at once, no mail
-            ->and($another)->not->toHaveKey('sends')
+            ->and($another['sends'])->toBe(['held' => true])
             ->and($another['done'])->toBe(['made' => 'another_made'])
             // Shown while the grid takes new avatars and allows several for one email: the settings of the avatars say it
             ->and($another['settings'])->toBe('avatars')

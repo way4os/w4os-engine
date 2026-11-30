@@ -40,6 +40,7 @@ final class Problem
         'name-invalid' => 'The name is not a first and a last name of letters, digits and -',
         'name-reserved' => 'The first or the last name is one the grid forbids (`reservedNames` of its avatars settings)',
         'name-taken' => 'An avatar has this name already',
+        'name-held' => 'An account of the site holds this name (`held`), with another email than the one given',
         'email-taken' => 'An avatar has this email already, and the grid allows one avatar for an email',
         'password-required' => 'A password is needed',
         'password-invalid' => 'The password is missing',
