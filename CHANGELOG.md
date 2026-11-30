@@ -5,7 +5,7 @@
 - change (contract): the way a form offers for an address not set is only pre-selected, an untouched save writes nothing
 - fix (addresses): an address removed is kept in the previous addresses, with no new one
 - fix (health): an address the grid still announces that the config no longer has is a restart not done
-- fix (settings): an address of Grid Info set on its service page reads as that page does (the economy the helpers answer)
+- change (settings): an address of Grid Info set on its service page is the one written, none when none is (the service inactive)
 - new (settings): the guide's address chosen in Grid Info; its page keeps the default source, its block may leave out the hypergrid
 - new (search): Provide search engine, its own choice, needed by the web search page of the helpers
 - change (admin): an address chosen in Grid Info shown on its service's page as its value only (type value)

@@ -107,13 +107,13 @@ describe('A settings page of a service of the helpers', function () {
 });
 
 describe('An address of the grid info set on the page of its service', function () {
-    test('reads as that page does: the address the helpers answer, the one of another server, none when it is not provided', function () {
+    test('is the address the grid says: none while none is written (the service inactive, whatever its page pre-selects), the one of another server', function () {
         [$machine, $router] = provide_grid();
         $info = static fn(): mixed => $router->get('/grids/demo/settings/gridinfo')->document['data']['attributes']['economyUrl'] ?? null;
         $page = $router->get('/grids/demo/settings/economy')->document;
         $patch = static fn(array $attributes) => $router->patch('/grids/demo/settings/economy', ['data' => ['type' => 'settings', 'id' => 'economy', 'attributes' => $attributes]]);
 
-        // Provided by the helpers, never saved (the grid says no address): where they answer it, as its page shows it
+        // Never saved, its page pre-selecting the helpers: nothing written, none
         $helpers = $info();
         $patch(['provide' => false, 'economyUrl' => 'https://shop.example.org/money/']);
         $elsewhere = $info();
@@ -123,8 +123,8 @@ describe('An address of the grid info set on the page of its service', function 
         $none = $info();
 
         expect($page['data']['attributes']['provide'])->toBeTrue()
-            ->and($helpers)->toBe(rtrim((string) $page['meta']['service']['prefix'], '/') . '/' . ltrim((string) $page['data']['attributes']['path'], '/'))
+            ->and($helpers)->toBeNull()
             ->and($elsewhere)->toBe('https://shop.example.org/money/')
-            ->and($none)->toBe('');
+            ->and($none)->toBeNull();
     });
 });
