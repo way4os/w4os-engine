@@ -44,6 +44,7 @@ final class Catalog
     public const PENDING = [
         'ask_restart_instance', 'restart_choice_wait', 'restart_choice_now',
         'site_confirm_email', 'site_confirm_email_help',
+        'parcels_count', 'parcels_search',
         'site_hypergrid_examples', 'site_hypergrid_examples_help', 'site_hypergrid_count', 'site_hypergrid_count_help', 'shortcode_tp_link', 'shortcode_tp_link_help',
         'shortcode_getting_started_help', 'shortcode_hypergrid_visit_help', 'shortcode_option_content', 'shortcode_option_footer', 'shortcode_option_destination', 'shortcode_option_label',
         'detail_up', 'error_email_unconfirmed', 'error_estate_shared', 'error_page_set_elsewhere', 'error_source_not_readable',
@@ -104,6 +105,7 @@ final class Catalog
     public const SINGULARS = [
         'profile_age_days' => '%d day',
         'regions_count' => '%d region',
+        'parcels_count' => '%d parcel',
         'avatars_count' => '%d avatar',
         'posts_count' => '%d post',
         'simulators_count' => '%d simulator',
@@ -472,6 +474,8 @@ final class Catalog
         'regions_title' => 'Regions',
         'search_regions' => 'Region name',
         'regions_count' => '%d regions',
+        'parcels_count' => '%d parcels',
+        'parcels_search' => 'Search Parcels',
         'no_regions' => 'No region',
         'regions_online' => '%1$s online of %2$s',
 

@@ -30,7 +30,10 @@ describe('The texts of a list', function () {
             // The simulators of the machine, said as the others
             ->and(array_map(static fn(string $key): string => Catalog::MESSAGES[$key], array_intersect_key(Contract::document()['paths']['/simulators']['get']['x-list'], array_flip(['title', 'menu', 'placeholder', 'empty', 'count']))))
                 ->toBe(['title' => 'Simulators', 'menu' => 'Simulators', 'placeholder' => 'Search Simulators', 'empty' => 'No items found.', 'count' => '%d simulators'])
-            ->and(Catalog::messages('fr_FR')[list_of('posts')['placeholder']])->toBe('Rechercher les publications Flux');
+            ->and(Catalog::messages('fr_FR')[list_of('posts')['placeholder']])->toBe('Rechercher les publications Flux')
+            // The parcels, as a list of its own and the tab of a region
+            ->and($texts('parcels'))->toBe(['title' => 'Parcels', 'menu' => 'Parcels', 'placeholder' => 'Search Parcels', 'empty' => 'No items found.'])
+            ->and(Catalog::plural('en', list_of('parcels')['count'], 2))->toBe('%d parcels');
     });
 
     test('name the page of one item of the list: a profile, a region, a simulator', function () {
@@ -69,6 +72,10 @@ describe('The texts of a list', function () {
             ->and(array_keys(list_of('regions')['pages']))->toBe(['edit'])
             ->and(array_unique(array_column([list_of('regions')['pages']['edit'], $paths['/simulators']['get']['x-list']['pages']['edit']], 'after')))->toBe(['back'])
             ->and(list_of('regions')['pages']['edit'])->toMatchArray(['operation' => 'updateRegion', 'title' => 'column_region', 'back' => ['to' => 'list', 'label' => 'regions_menu']])
+            // The lists of its own the page of a region shows, as tabs: its parcels, the list of the parcels kept to the region
+            ->and(list_of('regions')['pages']['edit']['lists'])->toBe([['type' => 'parcels', 'filter' => 'region']])
+            ->and(array_column(list_of('parcels')['filters'], 'name'))->toContain('region')
+            ->and(list_of('avatars')['pages']['edit'])->not->toHaveKey('lists')
             ->and($paths['/simulators']['get']['x-list']['pages']['edit'])->toMatchArray(['operation' => 'updateSimulator', 'path' => '/simulators/{id}', 'back' => ['to' => 'list', 'label' => 'simulators_title']])
             // A list whose items are not changed has none
             ->and(list_of('posts'))->not->toHaveKey('pages');

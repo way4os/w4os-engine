@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (lists): the page of a region shows its parcels (pages.edit lists); the parcels have the texts of a list
 - new (shortcodes): getting-started, tp-link and hypergrid-visit for every site (x-shortcodes part); the grids the visit names, settings of the site
 - new (instances): a restart that stops simulators offers to wait for the avatars to leave or to go at once (choices)
 - fix (instances): each question before a restart says only what it does: Robust leaves the avatars in-world

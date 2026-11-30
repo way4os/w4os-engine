@@ -426,14 +426,16 @@ final class Listing
      * its own, where a save leads (`after`: `back` where one came from, the list with its filters, or `profile` the page of the
      * item for people), and the way
      * back (`back`: where to, and the label of its button). `own`: a page of one's own item only, never another's. `sends`: what
-     * the site adds to what it sends (a new email to confirm).
+     * the site adds to what it sends (a new email to confirm). `lists`: the lists of its own it shows (`type`, the list; `filter`,
+     * the filter of that list that keeps it to the item: the parcels of a region), named by their own texts.
      *
      * @return array<string,mixed>
      */
-    public static function page(string $label, string $method, string $path, string $operation, string $after, string $backTo, string $backLabel, ?string $title = null, bool $own = false, array $sends = []): array
+    public static function page(string $label, string $method, string $path, string $operation, string $after, string $backTo, string $backLabel, ?string $title = null, bool $own = false, array $sends = [], array $lists = []): array
     {
         return ['label' => $label] + ($title === null ? [] : ['title' => $title]) + ['method' => $method, 'path' => $path, 'operation' => $operation]
-            + ($own ? ['own' => true] : []) + ['after' => $after, 'back' => ['to' => $backTo, 'label' => $backLabel]] + ($sends === [] ? [] : ['sends' => $sends]);
+            + ($own ? ['own' => true] : []) + ['after' => $after, 'back' => ['to' => $backTo, 'label' => $backLabel]] + ($sends === [] ? [] : ['sends' => $sends])
+            + ($lists === [] ? [] : ['lists' => $lists]);
     }
 
     /**

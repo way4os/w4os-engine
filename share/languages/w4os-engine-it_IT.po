@@ -1511,6 +1511,17 @@ msgid_plural "%d regions"
 msgstr[0] "%d regione"
 msgstr[1] "%d regioni"
 
+#, php-format
+msgctxt "parcels_count"
+msgid "%d parcel"
+msgid_plural "%d parcels"
+msgstr[0] ""
+msgstr[1] ""
+
+msgctxt "parcels_search"
+msgid "Search Parcels"
+msgstr ""
+
 msgctxt "no_regions"
 msgid "No region"
 msgstr "Nessuna regione"

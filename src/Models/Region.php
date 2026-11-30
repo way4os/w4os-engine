@@ -1568,7 +1568,8 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
             // The views: the status, then the size (the ones the grid has, meta.available.size)
             views: ['status', 'size'],
             texts: ['title' => 'regions_title', 'menu' => 'regions_menu', 'placeholder' => 'regions_search', 'empty' => 'list_empty', 'count' => 'regions_count', 'item' => 'column_region'],
-            pages: ['edit' => Listing::page('action_edit', 'PATCH', '/grids/{grid}/regions/{id}', 'updateRegion', 'back', 'list', 'regions_menu', 'column_region')],
+            // Its page shows its parcels too, the list of the parcels kept to it
+            pages: ['edit' => Listing::page('action_edit', 'PATCH', '/grids/{grid}/regions/{id}', 'updateRegion', 'back', 'list', 'regions_menu', 'column_region', lists: [['type' => 'parcels', 'filter' => 'region']])],
             // The presence, the prims and the scripts on the widest screens only, the type in place of them on the others
             priorities: ['ownerName' => 2, 'type' => 2, 'serverName' => 3, 'avatars' => 4, 'prims' => 4, 'scripts' => 4, 'place' => 3, 'lastSeen' => 3, 'flagNames' => 4],
         );

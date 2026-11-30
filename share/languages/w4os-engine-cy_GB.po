@@ -1502,6 +1502,19 @@ msgstr[1] "%d ranbarth"
 msgstr[2] "%d rhanbarth"
 msgstr[3] "%d rhanbarth"
 
+#, php-format
+msgctxt "parcels_count"
+msgid "%d parcel"
+msgid_plural "%d parcels"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+msgctxt "parcels_search"
+msgid "Search Parcels"
+msgstr ""
+
 msgctxt "no_regions"
 msgid "No region"
 msgstr "Dim rhanbarth"
