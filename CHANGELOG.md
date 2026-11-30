@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (menu): the menu of the visitor said once (x-menu): its items, their pages, when each is shown
 - change (shortcodes): a block's title default for the editor (its name); not written or emptied, no title
 - fix (health): a check kept by another engine is checked again; an address not set is None, nothing expected of it
 - change (contract): the way a form offers for an address not set is only pre-selected, an untouched save writes nothing
