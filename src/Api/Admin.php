@@ -70,9 +70,11 @@ final class Admin
             ],
         ]]],
         // The grid, the first page of settings: what it is called
-        // The grid, the first page of settings: what it is and every address it announces (Grid Info, each chosen there), the
-        // connection of the site to it, its Robust
-        ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'gridinfo'], ['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
+        // The grid, the first page of settings: what it is and every address it announces (Grid Info, each chosen there); the
+        // connection of the site to it and its Robust, a page of their own beside it
+        ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'gridinfo']], 'children' => [
+            ['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
+        ]],
         ['name' => 'simulators', 'label' => 'simulators_title', 'parts' => [['kind' => 'list', 'type' => 'simulators']]],
         ['name' => 'regions', 'label' => 'regions_title', 'parts' => [['kind' => 'list', 'type' => 'regions']], 'children' => [
             ['name' => 'map', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'map']]],

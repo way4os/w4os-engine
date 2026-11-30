@@ -47,7 +47,7 @@ describe('The admin of a site', function () {
         $admin = Contract::document()['x-admin'];
         $pages = $admin['pages'];
 
-        expect(admin_names($pages))->toBe('dashboard grid simulators regions[map] avatars[models posts settings] services[helpers search guide splash economy offline assets] site[links shortcodes] health')
+        expect(admin_names($pages))->toBe('dashboard grid[connection] simulators regions[map] avatars[models posts settings] services[helpers search guide splash economy offline assets] site[links shortcodes] health')
             ->and($admin)->toBe(Admin::document())
             // A page shows parts, has pages under it, or both; a heading has pages only. Nothing says how a client draws them
             ->and(array_filter($pages, static fn(array $page): bool => !isset($page['parts']) && !isset($page['children'])))->toBe([])
@@ -62,7 +62,9 @@ describe('The admin of a site', function () {
         $under = static fn(string $page): array => array_column($pages[$page]['children'], 'parts', 'name');
 
         // The grid: its grid info (what it is, every address it announces), the connection of the site to it, its Robust
-        expect($pages['grid']['parts'])->toBe([['kind' => 'settings', 'group' => 'gridinfo'], ['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
+        // Grid Info the page itself; its connection and its Robust a page beside it, a main tab as before
+        expect($pages['grid']['parts'])->toBe([['kind' => 'settings', 'group' => 'gridinfo']])
+            ->and($under('grid')['connection'])->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
             // The settings of the site in the site, then the bridge's own, one form with them
             ->and($pages['site']['parts'])->toBe([['kind' => 'site', 'section' => 'avatars'], ['kind' => 'bridge']])
             // How the links to the places are written is a setting of the site: under the site, named Teleport links
@@ -74,7 +76,6 @@ describe('The admin of a site', function () {
             ->and(array_column($pages['avatars']['children'], 'label', 'name')['settings'])->toBe('admin_settings')
             // The connection on the page of the grid, no page of its own
             ->and($pages)->not->toHaveKey('connection')
-            ->and($pages['grid'])->not->toHaveKey('children')
             // The address of the helpers with the services, apart
             ->and($under('services')['helpers'])->toBe([['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]])
             // The settings of the avatars alone with the avatars: the registration, several avatars for an email, the names forbidden

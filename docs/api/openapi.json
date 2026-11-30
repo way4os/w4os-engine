@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "OpenSim engine",
-        "version": "ad27d57",
+        "version": "3a71736",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -20544,16 +20544,24 @@
                     {
                         "kind": "settings",
                         "group": "gridinfo"
-                    },
+                    }
+                ],
+                "children": [
                     {
-                        "kind": "site",
-                        "section": "connection"
-                    },
-                    {
-                        "kind": "settings",
-                        "group": "grid",
-                        "sections": [
-                            "robust"
+                        "name": "connection",
+                        "label": "admin_connection",
+                        "parts": [
+                            {
+                                "kind": "site",
+                                "section": "connection"
+                            },
+                            {
+                                "kind": "settings",
+                                "group": "grid",
+                                "sections": [
+                                    "robust"
+                                ]
+                            }
                         ]
                     }
                 ]

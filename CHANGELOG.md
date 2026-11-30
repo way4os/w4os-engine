@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (admin): Grid Info the page Grid, Connection (and its Robust) a page beside it, main tabs as before
 - new (admin): an address's purpose (a platform's own page offered), a box to override the platform's default, the default used shown
 - change (settings): a description only when it says what the label does not; the labels of the pages said whole
 - new (admin): the empty choice of a page chooser said None (empty: value_none)
