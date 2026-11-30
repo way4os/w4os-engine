@@ -10,6 +10,7 @@
 - new (lists): the list of the simulators has its texts (title, search, empty, count), as the others
 - new (account): another avatar, for someone signed in who has one, while the grid allows several (x-account another)
 - new (notices): a notice of a restart carries the operation that does it where the engine runs the instances (action)
+- fix (instances): a restart of Robust checks the health of its grid again once it answers, its restart notice gone with it
 - new (instances): the simulators of a grid restarted alone through the API (robust: false)
 - change (settings): the destination guide and the web assets have their address in ways, the helpers first, as a page for people
 - new (lists): the pages of one item of a list: the one a manager changes it on, the one an avatar changes its own on (pages of x-list)

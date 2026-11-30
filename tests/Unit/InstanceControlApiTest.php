@@ -150,3 +150,25 @@ describe('A notice of a restart', function () {
             ->and(array_column($done->document['data']['attributes']['results'], 'instance'))->toBe(['alpha', 'beta']);
     });
 });
+
+describe('A restart of Robust', function () {
+    test('has the health of its grid checked again: what it says of itself now, the notice of its restart gone', function () {
+        $machine = control_machine();
+        $machine->write($machine->grid . '/Robust.HG.ini', file_get_contents($machine->grid . '/Robust.HG.ini') . "\n[GridInfoService]\n    gridname = \"New name\"\n    login = \"http://localhost:8002/\"\n");
+        $router = new Router(new Api($machine->environment));
+        $router->post('/instances/demo/start', ['data' => ['type' => 'operations', 'attributes' => ['simulators' => true]]]);
+        // The running Robust says what its config said when it started
+        $machine->http['http://localhost:8002/get_grid_info'] = '<?xml version="1.0"?><gridinfo><gridname>Old name</gridname><login>http://localhost:8002/</login></gridinfo>';
+        $router->get('/grids/demo/health', ['refresh' => '1']);
+        $before = array_column($router->get('/grids/demo/notices')->document['data'], 'id');
+
+        // Restarted, it says what its config says
+        $machine->http['http://localhost:8002/get_grid_info'] = '<?xml version="1.0"?><gridinfo><gridname>New name</gridname><login>http://localhost:8002/</login></gridinfo>';
+        $done = $router->post('/instances/demo/restart', ['data' => ['type' => 'operations', 'attributes' => ['now' => true]]]);
+        $after = array_column($router->get('/grids/demo/notices')->document['data'], 'id');
+
+        expect($before)->toBe(['restart-robust'])
+            ->and($done->status)->toBe(200)
+            ->and($after)->toBe([]);
+    });
+});

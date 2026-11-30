@@ -2104,10 +2104,14 @@ final class Api
         } catch (\Throwable $error) {
             return Response::problem(Problem::from($error, $instance));
         }
-        // A Robust up again says what its config says now: the health of its grid checked again
+        // A Robust up again says what its config says now: the health of its grid checked again, once it answers what it says of
+        // itself (its services may be up a few seconds before get_grid_info)
         if ($action !== 'stop' && $robust && ($grid = $this->grid($name)) !== null && OpenSim::instance($this->environment, $name) instanceof \W4OS\Engine\Controllers\RobustController) {
             try {
-                HealthCheck::refresh($this->environment, $grid, ($this->config)($grid));
+                for ($tries = 0; !$grid->refreshInfo() && $tries < 20; $tries++) {
+                    $this->environment->clock->sleep(1);
+                }
+                HealthCheck::refresh($this->environment, $grid, ($this->config)($grid), $this->scheduler?->directory() ?? $this->environment->layout->tasksRoot());
             } catch (\Throwable) {
                 // The restart is done whatever the check says
             }
