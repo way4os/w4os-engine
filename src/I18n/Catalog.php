@@ -42,6 +42,7 @@ final class Catalog
      * @var list<string>
      */
     public const PENDING = [
+        'ask_restart_instance', 'restart_choice_wait', 'restart_choice_now',
         'site_confirm_email', 'site_confirm_email_help',
         'detail_up', 'error_email_unconfirmed', 'error_estate_shared', 'error_page_set_elsewhere', 'error_source_not_readable',
         'error_token_refused', 'notice_import_enable_start', 'notice_import_module_found', 'notice_import_module_missing',
@@ -642,10 +643,12 @@ final class Catalog
         'action_stop' => 'Stop',
         'action_restart' => 'Restart',
         'ask_stop_instance' => 'Stop this simulator? The avatars in its regions are sent away.',
-        'ask_restart_instance' => 'Restart this simulator? The avatars in its regions are sent away while it restarts.',
-        'ask_restart_robust' => 'Restart Robust? The avatars of the grid are logged out while it restarts.',
-        'ask_restart_grid' => 'Restart the whole grid? The avatars are sent away while it restarts.',
-        'ask_restart_simulators' => 'Restart the simulators of the grid? The avatars in their regions are sent away while they restart.',
+        'ask_restart_instance' => 'Restart this simulator? The avatars in its regions are disconnected when it stops.',
+        'ask_restart_robust' => 'Restart Robust? Signing in and the services of the grid are unavailable while it restarts; the avatars in the regions stay in-world.',
+        'ask_restart_grid' => 'Restart the whole grid? Signing in and the services of the grid are unavailable while Robust restarts; the avatars are disconnected when their simulator stops.',
+        'ask_restart_simulators' => 'Restart the simulators of the grid? The avatars in their regions are disconnected when they stop.',
+        'restart_choice_wait' => 'When the avatars have left (they are warned, two minutes at most)',
+        'restart_choice_now' => 'At once, without warning the avatars',
         'action_restart_now' => 'Restart now',
         'action_reset' => 'Send a password reset link',
         'action_view' => 'View profile',

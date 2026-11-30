@@ -412,11 +412,21 @@ final class Listing
     }
 
     /**
+     * The ways a restart that stops simulators is done, for whoever asks it (an action's `choices`): when the avatars of their
+     * regions have left, warned first (two minutes at most, the default), or at once; each what it adds to the body of the action.
+     */
+    public const RESTART_CHOICES = [
+        ['name' => 'wait', 'label' => 'restart_choice_wait', 'attributes' => ['now' => false], 'default' => true],
+        ['name' => 'now', 'label' => 'restart_choice_now', 'attributes' => ['now' => true]],
+    ];
+
+    /**
      * A page of one item of a list, where its form is filled (the `x-form` of its operation, which says who reaches the page:
      * its `x-access`): the label of its entry (the action of a row, a link under one's own item), its title when it has one of
      * its own, where a save leads (`after`: `back` where one came from, the list with its filters, or `profile` the page of the
      * item for people), and the way
-     * back (`back`: where to, and the label of its button). `own`: a page of one's own item only, never another's.
+     * back (`back`: where to, and the label of its button). `own`: a page of one's own item only, never another's. `sends`: what
+     * the site adds to what it sends (a new email to confirm).
      *
      * @return array<string,mixed>
      */

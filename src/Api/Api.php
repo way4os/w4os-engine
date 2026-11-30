@@ -39,6 +39,7 @@ use W4OS\Engine\Runtime\Environment;
 use W4OS\Engine\Runtime\InstanceAccess;
 use W4OS\Engine\Data\Connections;
 use W4OS\Engine\Data\Database;
+use W4OS\Engine\Data\Listing;
 use W4OS\Engine\Provisioning\Slug;
 use W4OS\Engine\Economy\Currency;
 use W4OS\Engine\Health\Health;
@@ -2049,7 +2050,9 @@ final class Api
         $access = Access::of('POST', '/instances/{name}/restart', 'restartInstance');
 
         return ['label' => 'action_restart_now', 'method' => 'POST', 'path' => '/instances/{name}/restart', 'operation' => 'restartInstance',
-            'name' => $name, 'attributes' => $attributes, 'ask' => $ask, 'access' => ['level' => $access['level'], 'self' => $access['self']]];
+            'name' => $name, 'attributes' => $attributes, 'ask' => $ask, 'access' => ['level' => $access['level'], 'self' => $access['self']]]
+            // Simulators stopped: when their avatars have left, or at once
+            + ($scope === 'robust' ? [] : ['choices' => Listing::RESTART_CHOICES]);
     }
 
     /**

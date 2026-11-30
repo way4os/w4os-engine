@@ -124,7 +124,19 @@ describe('A notice of a restart', function () {
                 ->toBe(['ask_restart_robust', 'ask_restart_grid', 'ask_restart_simulators', 'ask_restart_instance'])
             // The whole grid, its simulators alone: the body says it
             ->and(W4OS\Engine\Api\Api::restartAction('grid', 'demo')['attributes'])->toBe(['simulators' => true])
-            ->and(W4OS\Engine\Api\Api::restartAction('simulators', 'demo')['attributes'])->toBe(['simulators' => true, 'robust' => false]);
+            ->and(W4OS\Engine\Api\Api::restartAction('simulators', 'demo')['attributes'])->toBe(['simulators' => true, 'robust' => false])
+            // A restart that stops simulators: when the avatars have left (they are warned, the default), or at once
+            ->and(W4OS\Engine\Api\Api::restartAction('simulator', 'demo')['choices'])->toBe(W4OS\Engine\Data\Listing::RESTART_CHOICES)
+            ->and(W4OS\Engine\Data\Listing::RESTART_CHOICES)->toBe([
+                ['name' => 'wait', 'label' => 'restart_choice_wait', 'attributes' => ['now' => false], 'default' => true],
+                ['name' => 'now', 'label' => 'restart_choice_now', 'attributes' => ['now' => true]],
+            ])
+            ->and(array_map(static fn(string $scope): bool => isset(W4OS\Engine\Api\Api::restartAction($scope, 'demo')['choices']), ['robust', 'grid', 'simulators', 'simulator']))
+                ->toBe([false, true, true, true])
+            // Each question says only what is true for it: Robust leaves the avatars in-world, a simulator that stops disconnects them
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['ask_restart_robust'])->toContain('stay in-world')->not->toContain('logged out')
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['ask_restart_instance'])->toContain('disconnected')
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['ask_restart_grid'])->toContain('Signing in', 'disconnected when their simulator stops');
     });
 
     test('has no operation where this engine cannot run the instances: the command alone', function () {

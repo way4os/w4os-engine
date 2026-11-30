@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- new (instances): a restart that stops simulators offers to wait for the avatars to leave or to go at once (choices)
+- fix (instances): each question before a restart says only what it does: Robust leaves the avatars in-world
 - new (account): a new email of one's own waits for its confirmation where the site confirms emails (pages.mine sends)
 - new (account): the current password asked with a new one of one's own, checked by the engine (currentPassword)
 - new (admin): whether the site confirms emails, a setting of every site (x-admin.site confirmEmail)
