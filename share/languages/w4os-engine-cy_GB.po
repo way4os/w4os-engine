@@ -1706,7 +1706,14 @@ msgid "Connected to %1$s (%2$s)."
 msgstr ""
 
 msgctxt "site_not_connected"
-msgid "The site is not connected to a grid yet."
+msgid "This site is not connected to its grid yet."
+msgstr ""
+
+#, php-format
+msgctxt "site_not_connected_where"
+msgid ""
+"Set the address of the engine API and its key in %s, or from the server of "
+"the site:"
 msgstr ""
 
 msgctxt "site_connect"

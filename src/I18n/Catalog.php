@@ -80,7 +80,7 @@ final class Catalog
         'block_new_avatars', 'block_directory_info', 'block_motd', 'block_map', 'shortcode_base_url',
         // What a site says of itself and of its lists
         'action_filter', 'list_not_described', 'settings_not_described', 'settings_need_api', 'admin_connection_settings', 'site_connected',
-        'site_not_connected', 'site_connect', 'site_needs_pdo_mysql',
+        'site_not_connected', 'site_not_connected_where', 'site_connect', 'site_needs_pdo_mysql',
         'site_engine', 'site_engine_bundled', 'site_engine_bundled_help', 'site_engine_remote', 'site_engine_remote_help',
         'site_database', 'site_api_url', 'site_api_url_help', 'site_api_key', 'site_api_key_help', 'site_grid',
         'site_grid_help', 'site_helpers_url', 'site_helpers_url_help', 'site_admin_level', 'site_admin_level_help',
@@ -531,7 +531,8 @@ final class Catalog
         'settings_need_api' => "Not available with a database connection: these settings are in the .ini files of the grid.\nSwitch to an Engine API connection to edit them here.",
         'admin_connection_settings' => 'Connection settings',
         'site_connected' => 'Connected to %1$s (%2$s).',
-        'site_not_connected' => 'The site is not connected to a grid yet.',
+        'site_not_connected' => 'This site is not connected to its grid yet.',
+        'site_not_connected_where' => 'Set the address of the engine API and its key in %s, or from the server of the site:',
         'site_connect' => 'Connect it',
         'site_needs_pdo_mysql' => 'A database connection requires the PHP extension pdo_mysql, missing on this server.',
         'admin_health_check' => 'Check again',
