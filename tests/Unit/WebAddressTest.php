@@ -233,6 +233,33 @@ describe('What a manager is told on every page of an admin', function () {
             ->and($after[0]['attributes']['params']['restart'])->toBe('opensim restart demo --robust');
     });
 
+    test('is true within the save that leaves Robust to restart: the health checked again once its answer is sent, else at the next look', function () {
+        $machine = new Machine();
+        // Robust runs, what it says checked and kept, the same as its config
+        $machine->http['http://localhost:8002/get_grid_info'] = '<?xml version="1.0"?><gridinfo><gridname>Demo</gridname><login>http://localhost:8002/</login></gridinfo>';
+        $api = new W4OS\Engine\Api\Api($machine->environment);
+        $router = new W4OS\Engine\Api\Router($api);
+        $router->get('/grids/demo/health', ['refresh' => '1']);
+        $save = static fn(W4OS\Engine\Api\Router $router, string $url) => $router->patch('/grids/demo/settings/search', ['data' => ['type' => 'settings', 'id' => 'search', 'attributes' => ['webSearchUrl' => $url]]]);
+
+        $saved = $save($router, 'https://site.example.org/search');
+        $answered = $router->get('/grids/demo/notices')->document['data'];
+        $router->terminate();
+        $after = (new W4OS\Engine\Api\Router(new W4OS\Engine\Api\Api($machine->environment)))->get('/grids/demo/notices')->document['data'];
+
+        // A site that never calls finish(): the next look checks again, never a notice left as it was
+        $other = new W4OS\Engine\Api\Router(new W4OS\Engine\Api\Api($machine->environment));
+        $save($other, 'https://other.example.org/search');
+        $next = (new W4OS\Engine\Api\Router(new W4OS\Engine\Api\Api($machine->environment)))->get('/grids/demo/notices')->document['data'];
+
+        expect(array_column($saved->document['meta']['reminders'], 'code'))->toContain('restart-robust')
+            ->and(array_column(array_column($after, 'attributes'), 'code'))->toBe(['restart-robust'])
+            ->and($after[0]['attributes']['params']['settings'])->toContain('search')
+            ->and(array_column(array_column($next, 'attributes'), 'code'))->toBe(['restart-robust'])
+            // The address the site serves and links to: the config's at once, not the running grid's
+            ->and(W4OS\Engine\Models\Grid::find($machine->environment, 'demo')->searchUrl())->toBe('https://other.example.org/search');
+    });
+
     test('is given by an operation the admin names once, read from the last check kept, never a new check', function () {
         [, $router] = provided_grid();
         $admin = W4OS\Engine\Api\Admin::document();

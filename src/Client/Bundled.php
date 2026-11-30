@@ -112,6 +112,16 @@ final class Bundled
     }
 
     /** The API of the engine for the grid of the site, whatever folder it would look in. */
+    /**
+     * What the engine leaves for after its answer (a health checked again after a change of the config, a simulator that
+     * registered): the site calls it once its page is sent and its visitor freed.
+     */
+    public function finish(): void
+    {
+        $this->router?->terminate();
+        $this->public?->terminate();
+    }
+
     private function api(): Api
     {
         return new Api($this->environment(), config: static fn (Grid $grid) => $grid->config(), grids: fn (string $nick) => $nick === $this->nick() ? $this->grid() : null);

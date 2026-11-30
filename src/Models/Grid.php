@@ -796,13 +796,14 @@ final class Grid extends InstalledModel implements \W4OS\Engine\Hypergrid\Reacha
 
     /**
      * The login URL of the grid: the one it says, whatever address it was reached at (a grid that changed its domain name says the
-     * new one, and the new one is its login). The running grid says it at get_grid_info; a grid of this machine that does not answer
-     * has the one of its config. A grid that runs elsewhere and does not answer has none: it is a failure, the address it was
-     * described at is not tried in its place and no old one is given.
+     * new one, and the new one is its login). A grid of this machine says it in its config (what the running grid answers is only
+     * compared with it); a grid known by its address alone says it at get_grid_info. A grid that runs elsewhere and does not answer
+     * has none: it is a failure, the address it was described at is not tried in its place and no old one is given.
      */
     public function loginUrl(): ?string
     {
-        $said = Destination::loginUrl($this->gridInfo()['login'] ?? '');
+        $configured = $this->isRemote() || $this->in(self::ANNOUNCED) ? null : Destination::loginUrl($this->configuredInfo()['login'] ?? '');
+        $said = $configured ?? Destination::loginUrl($this->gridInfo()['login'] ?? '');
         if ($said !== null || $this->isRemote() || $this->in(self::ANNOUNCED)) {
             return $said;
         }
@@ -2371,8 +2372,9 @@ final class Grid extends InstalledModel implements \W4OS\Engine\Hypergrid\Reacha
 
     /**
      * The addresses of the grid, by the key of the service: its currency, its search, its map, its messages of the day... wherever the
-     * grid says them: the running grid first (`get_grid_info`), then its config (Robust, OpenSim, Helpers.ini), then where its helpers
-     * answer when it says nothing. Whoever asks does not need to know which.
+     * grid says them: its config (Robust, OpenSim, Helpers.ini), what a grid known by its address alone answers (`get_grid_info`),
+     * then where its helpers answer when it says nothing. Never what a running grid of this machine answers: a site serves and links
+     * to what the config says, the diagnostic compares it with what the grid answers. Whoever asks does not need to know which.
      *
      * @param bool $web only the web services (the helpers' and the viewers'), not the ports of Robust
      * @return array<string,string> key => address; `$grid->service($key)->source()` says where one comes from
@@ -2395,8 +2397,8 @@ final class Grid extends InstalledModel implements \W4OS\Engine\Hypergrid\Reacha
     }
 
     /**
-     * The address the grid gives its viewers for its economy: the one `currency.php` and `landtool.php` are under. The running grid
-     * says it, else its config, else it is where its helpers are.
+     * The address the grid gives its viewers for its economy: the one `currency.php` and `landtool.php` are under, as its config
+     * says it (addresses()), else it is where its helpers are.
      */
     public function economy(): ?string
     {

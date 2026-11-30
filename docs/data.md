@@ -108,9 +108,11 @@ A search that found nothing is held for the session as well. A database that fai
 `$grid->addresses()` gives every address the grid gives or has by default, by the key of the service: `currency`, `landtool`,
 `query` (the search API of the simulators), `search` (the web search), `register`, `offline`, `motd`, `guide`, `welcome`, `map`,
 `grid-status`, `grid-status-rss`, `parser`, `events-parser`, `text-images`, `assets` (the web assets server), and the services of
-Robust. Whoever asks does not need to know which section of which file says it: the running grid first (get_grid_info), then the
-config (Robust, OpenSim, `Helpers.ini`), then where the helpers answer. `$grid->address('currency')` is one of them,
-`$grid->service('currency')->source()` says where it comes from (`provider`, `simulator`, `live`, `config`, `default`).
+Robust. Whoever asks does not need to know which section of which file says it: the config (Robust, OpenSim, `Helpers.ini`),
+then what a grid known by its address alone answers (get_grid_info), then where the helpers answer. A grid of this machine never
+takes an address from what its running Robust answers: a site serves and links to what the config says, a config changed since the
+grid started included, and the diagnostic compares the two to say that Robust must restart. `$grid->address('currency')` is one of
+them, `$grid->service('currency')->source()` says where it comes from (`provider`, `simulator`, `config`, `live`, `helpers`).
 
 The usual ones have a method of their own: `helpersUrl()`, `economy()`, `searchUrl()` (the web search), `searchApi()` (`query.php`),
 `registerUrl()`, `offlineUrl()`, `motdUrl()`, `guideUrl()`, `welcomeUrl()`, `mapUrl()`, `gridStatusUrl()`, `gridStatusRss()`, `assetsUrl()`.

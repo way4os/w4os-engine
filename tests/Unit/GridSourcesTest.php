@@ -238,7 +238,7 @@ describe('what a grid says of itself', function () {
         return $machine;
     }
 
-    test('is what the running Robust says, even when the config has changed since it started', function () {
+    test('is what the running Robust says, even when the config has changed since it started; its addresses are its config\'s', function () {
         $machine = grid_info_machine(
             '<?xml version="1.0"?><gridinfo><gridname>Old name</gridname><login>http://localhost:8002/</login><economy>https://old.example.org/helpers/</economy></gridinfo>',
         );
@@ -256,10 +256,11 @@ describe('what a grid says of itself', function () {
                 'login' => 'http://localhost:8002/',
                 'economy' => 'https://old.example.org/helpers/',
             ])
+            // What a site serves and links to: the config, the running grid only compared with it
             ->and($grid->service('currency')->url())
-            ->toBe('https://old.example.org/helpers/currency.php')
+            ->toBe('https://play.example.org/helpers/currency.php')
             ->and($grid->service('landtool')->url())
-            ->toBe('https://old.example.org/helpers/landtool.php');
+            ->toBe('https://play.example.org/helpers/landtool.php');
     });
 
     test('is what its config says when the grid does not answer, and says so', function () {

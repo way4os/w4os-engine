@@ -2,6 +2,9 @@
 
 ### Unreleased
 
+- fix (addresses): a grid's addresses from its config, never from what its running Robust answers (only compared)
+- fix (notices): a save that leaves Robust to restart has the health checked again after its answer, else at the next look
+- new (client): Bundled::finish(), what the engine leaves for after the page of a site is sent
 - new (regions): a region and a parcel give their links for both clients (links, tpPlace()), the teleport link of a row of a list
 - fix (account): the link of a new email said a change of email, never a registration; the confirmation its own button
 - update (site): what a site not connected to its grid says, and where its manager sets the connection (site_not_connected_where)

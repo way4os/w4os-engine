@@ -723,8 +723,8 @@ final class Service extends InstalledModel
     }
 
     /**
-     * Where the address comes from: `provider` (the Robust or the simulator that serves it), `simulator` (its own config), `live`
-     * (the running grid says it at get_grid_info), `config`, `helpers` (a tool of the helpers no setting gives, where the helpers the
+     * Where the address comes from: `provider` (the Robust or the simulator that serves it), `simulator` (its own config), `config`,
+     * `live` (a grid known by its address alone says it at get_grid_info), `helpers` (a tool of the helpers no setting gives, where the helpers the
      * grid has are: the parser, textgen); null when it has none (an address the grid does not set is not one of the grid).
      */
     public function source(): ?string
@@ -737,8 +737,9 @@ final class Service extends InstalledModel
     }
 
     /**
-     * The address and where it comes from, in the order of trust: what serves it, what the running grid says (a config changed
-     * since is not what the viewers are told), what the config says, where the helpers answer it.
+     * The address and where it comes from, in the order of trust: what serves it, what the config says (what a site serves and links
+     * to, a config changed since the grid started included: the diagnostic compares it with what the running grid says), what a
+     * grid known by its address alone says, where the helpers answer it.
      *
      * @return array{0:?string,1:?string}
      */
@@ -765,11 +766,11 @@ final class Service extends InstalledModel
                 'provider',
             ];
         }
-        if (($live = $this->live()) !== null) {
-            return $this->resolved = [$with($live), 'live'];
-        }
         if (($declared = $this->declared()) !== null) {
             return $this->resolved = [$with($declared), 'config'];
+        }
+        if (($live = $this->live()) !== null) {
+            return $this->resolved = [$with($live), 'live'];
         }
         // What the grid does not say it has not: the address the helpers would answer by default is no address of the grid. A tool
         // of the helpers no setting gives (the parser, textgen: a script in-world calls it) is where the helpers the grid has are
@@ -780,11 +781,14 @@ final class Service extends InstalledModel
         return $this->resolved = [null, null];
     }
 
-    /** What the running grid says for it at get_grid_info, null when it does not say, or does not answer. */
+    /**
+     * What a grid known by its address alone (no config here) says for it at get_grid_info, null when it does not say, or does not
+     * answer. A grid with its config never takes an address from what it answers.
+     */
     private function live(): ?string
     {
         $info = Settings::forService($this->key)['info'] ?? null;
-        if ($info === null || !$this->grid->gridInfoIsLive()) {
+        if ($info === null || !$this->grid->gridInfoIsLive() || (!$this->grid->isRemote() && $this->grid->config() !== null)) {
             return null;
         }
         $value = $this->grid->gridInfo()[$info] ?? '';

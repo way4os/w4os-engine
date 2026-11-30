@@ -29,6 +29,9 @@ final class HealthCheck
     /** The key of the last check of a grid in its cache, then its nick. */
     private const KEY = 'health.';
 
+    /** The key of the mark of a last check a change of the config made untrue (stale()), then the nick of the grid. */
+    private const STALE = 'health-stale.';
+
     /**
      * Check the health of a grid now: every line.
      *
@@ -276,6 +279,28 @@ final class HealthCheck
     }
 
     /**
+     * Mark the last check of a grid as untrue: its config changed (a setting an instance reads). The next look at it checks again
+     * (current()), unless a check runs before (refresh(): once the answer of the change is sent).
+     */
+    public static function stale(Environment $environment, Grid $grid, ?GridConfig $config): void
+    {
+        Cache::for($environment, $config)->set(self::STALE . $grid->nick(), (int) $environment->clock->time(), 0);
+    }
+
+    /**
+     * The last check of a grid, checked again first when a change of its config made it untrue (stale()): what a page shows is
+     * never a check older than the config.
+     *
+     * @return ?array{level:string,groups:list<array<string,mixed>>,checked:int}
+     */
+    public static function current(Environment $environment, Grid $grid, ?GridConfig $config, string $tasks): ?array
+    {
+        return Cache::for($environment, $config)->get(self::STALE . $grid->nick()) !== null
+            ? self::refresh($environment, $grid, $config, $tasks)
+            : self::last($environment, $grid, $config);
+    }
+
+    /**
      * Check the health of a grid now, and keep it.
      *
      * @return array{level:string,groups:list<array<string,mixed>>,checked:int}
@@ -283,7 +308,9 @@ final class HealthCheck
     public static function refresh(Environment $environment, Grid $grid, ?GridConfig $config, string $tasks): array
     {
         $check = self::run($environment, $grid, $config, $tasks);
-        Cache::for($environment, $config)->set(self::KEY . $grid->nick(), $check, 0);
+        $cache = Cache::for($environment, $config);
+        $cache->set(self::KEY . $grid->nick(), $check, 0);
+        $cache->forget(self::STALE . $grid->nick());
 
         return $check;
     }

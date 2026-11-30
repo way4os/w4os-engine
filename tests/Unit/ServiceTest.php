@@ -190,7 +190,7 @@ describe('web services of a grid', function () {
     );
 
     test(
-        'are all asked the same way, wherever the grid says them, the running grid before its config; what it does not say it has not',
+        'are all asked the same way, from the config of the grid, never from what the running grid answers (a config changed since it started); what it does not say it has not',
         function () {
             $machine = new Machine();
             $machine->write(
@@ -211,10 +211,8 @@ describe('web services of a grid', function () {
 
             expect($addresses)
                 ->toMatchArray([
-                    'currency' => 'https://play.example.org/helpers/currency.php',
-                    'landtool' => 'https://play.example.org/helpers/landtool.php',
-                    'welcome' => 'https://play.example.org/splash',
-                    'grid-status-rss' => 'https://play.example.org/live.rss',
+                    'currency' => 'https://old.example.org/helpers/currency.php',
+                    'landtool' => 'https://old.example.org/helpers/landtool.php',
                     'search' => 'https://play.example.org/websearch',
                     'grid-status' => 'https://play.example.org/helpers/status-page',
                     'assets' => 'https://assets.example.org/a',
@@ -223,8 +221,10 @@ describe('web services of a grid', function () {
                     'events-parser' => 'https://play.example.org/helpers/eventsparser.php',
                     'text-images' => 'https://play.example.org/helpers/textgen.php',
                 ])
+                // What the running grid alone says is no address of the grid: the diagnostic compares it with the config
+                ->not->toHaveKeys(['welcome', 'grid-status-rss'])
                 ->and($grid->address('currency'))
-                ->toBe('https://play.example.org/helpers/currency.php')
+                ->toBe('https://old.example.org/helpers/currency.php')
                 ->and($grid->address('nonsense'))
                 ->toBeNull()
                 ->and([
@@ -237,17 +237,17 @@ describe('web services of a grid', function () {
                     $grid->mapUrl(),
                 ])
                 ->toBe([
-                    'https://play.example.org/helpers',
+                    'https://old.example.org/helpers',
                     'https://play.example.org/helpers',
                     'https://play.example.org/websearch',
                     // No search of the simulators set: the default of the helpers is no address of the grid
                     null,
                     'https://assets.example.org/a',
-                    'https://play.example.org/live.rss',
+                    null,
                     null,
                 ])
                 ->and(
-                    array_map(fn(string $key): ?string => $grid->service($key)->source(), [
+                    array_map(fn(string $key): ?string => $grid->service($key)?->source(), [
                         'currency',
                         'welcome',
                         'search',
@@ -255,7 +255,7 @@ describe('web services of a grid', function () {
                         'text-images',
                     ]),
                 )
-                ->toBe(['live', 'live', 'config', 'config', 'helpers'])
+                ->toBe(['config', null, 'config', 'config', 'helpers'])
                 ->and($grid->service('query'))
                 ->toBeNull()
                 ->and($grid->addresses())

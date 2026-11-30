@@ -1127,6 +1127,14 @@ final class Api
             $meta = $settings->meta($group);
             // What the change leaves to do: the restart of the instances that read what changed
             ($reminders = $settings->reminders()) !== [] && ($meta['reminders'] = $this->doable($reminders));
+            // The notice every page shows true at once: the health checked again once the answer is sent (finish()), else at the
+            // next look at it (HealthCheck::current())
+            if ($changes !== null && $reminders !== []) {
+                HealthCheck::stale($this->environment, $found, ($this->config)($found));
+                $this->after[] = function () use ($grid): void {
+                    ($again = $this->grid($grid)) !== null && HealthCheck::refresh($this->environment, $again, ($this->config)($again), $this->scheduler?->directory() ?? $this->environment->layout->tasksRoot());
+                };
+            }
         } catch (\Throwable $error) {
             return Response::problem(Problem::from($error, $instance));
         }
@@ -1904,14 +1912,15 @@ final class Api
 
     /**
      * What a manager of a grid must be told now, on every page of an admin (Health::notices()): read from the last check of its
-     * health as it was kept, never a new check; none for a grid never checked.
+     * health as it was kept, never a new check, unless a change of its config made it untrue (HealthCheck::current()); none for a
+     * grid never checked.
      */
     public function notices(string $grid): Response
     {
         $instance = self::path('grids', $grid, null) . '/notices';
         try {
             $found = $this->grid($grid) ?? throw NotFound::for("grid called '$grid'", 'grids');
-            $last = HealthCheck::last($this->environment, $found, ($this->config)($found));
+            $last = HealthCheck::current($this->environment, $found, ($this->config)($found), $this->scheduler?->directory() ?? $this->environment->layout->tasksRoot());
         } catch (\Throwable $error) {
             return Response::problem(Problem::from($error, $instance));
         }
