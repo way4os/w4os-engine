@@ -62,6 +62,8 @@ describe('The admin of a site', function () {
         expect($pages['grid']['parts'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']]])
             // How the links to the places are written is a setting of the site: under the site, named Teleport links
             ->and($under('site')['links'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]])
+            // The shortcodes with the settings of the site they read: the grids the visit from another grid names
+            ->and($under('site')['shortcodes'])->toBe([['kind' => 'site', 'section' => 'shortcodes'], ['kind' => 'shortcodes']])
             ->and(Catalog::MESSAGES['group_links'])->toBe('Teleport links')
             // On the page of the avatars, their settings are Settings
             ->and(array_column($pages['avatars']['children'], 'label', 'name')['settings'])->toBe('admin_settings')
@@ -118,12 +120,15 @@ describe('The admin of a site', function () {
             in_array($key, ['label', 'description', 'title', 'submit', 'saved', 'bundled', 'remote'], true) && is_string($value) && ($texts[] = $value);
         });
 
-        expect(array_keys($fields))->toBe(['engine', 'loginUri', 'database', 'apiUrl', 'apiKey', 'grid', 'helpersUrl', 'loginPage', 'adminLevel', 'confirmEmail', 'sendMail'])
+        expect(array_keys($fields))->toBe(['engine', 'loginUri', 'database', 'apiUrl', 'apiKey', 'grid', 'helpersUrl', 'loginPage', 'adminLevel', 'confirmEmail', 'sendMail', 'hypergridExamples', 'hypergridCount'])
+            // The grids the visit from another grid names, a few each day: on the page of the shortcodes
+            ->and([$fields['hypergridExamples']['group'], $fields['hypergridExamples']['type'], $fields['hypergridExamples']['multiple'], $fields['hypergridCount']['type'], $fields['hypergridCount']['default']])->toBe(['shortcodes', 'string', true, 'integer', 3])
+            ->and(count($fields['hypergridExamples']['default']))->toBe(10)
             // Whether an email is confirmed (a registration, a new email of one's own): the one switch every site has
             ->and($fields['confirmEmail'])->toBe(['group' => 'avatars', 'name' => 'confirmEmail', 'type' => 'boolean', 'widget' => 'switch', 'label' => 'site_confirm_email', 'description' => 'site_confirm_email_help', 'default' => true])
             // Where a visitor signs in: a page of the site, chosen by the site's own chooser; none chosen, the page of its profiles
             ->and($fields['loginPage'])->toBe(['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'])
-            ->and(array_column($form['groups'], 'name'))->toBe(['connection', 'helpers', 'avatars'])
+            ->and(array_column($form['groups'], 'name'))->toBe(['connection', 'helpers', 'avatars', 'shortcodes'])
             ->and($fields['engine'])->toMatchArray(['type' => 'select', 'widget' => 'radio', 'group' => 'connection', 'options' => ['bundled' => 'site_engine_bundled', 'remote' => 'site_engine_remote']])
             ->and($fields['engine']['optionDescriptions'])->toBe(['bundled' => 'site_engine_bundled_help', 'remote' => 'site_engine_remote_help'])
             // Shown by the type of the connection

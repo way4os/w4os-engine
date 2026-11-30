@@ -89,7 +89,7 @@ final class Admin
         ['name' => 'site', 'label' => 'admin_site', 'children' => [
             // How the links to the places of the grid are written on the site: a setting of the site, kept with the ones of the grid
             ['name' => 'links', 'label' => 'group_links', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]]],
-            ['name' => 'shortcodes', 'label' => 'admin_shortcodes', 'parts' => [['kind' => 'shortcodes']]],
+            ['name' => 'shortcodes', 'label' => 'admin_shortcodes', 'parts' => [['kind' => 'site', 'section' => 'shortcodes'], ['kind' => 'shortcodes']]],
         ]],
         ['name' => 'health', 'label' => 'admin_health', 'parts' => [['kind' => 'health']]],
     ];
@@ -107,6 +107,7 @@ final class Admin
             ['name' => 'connection', 'label' => 'admin_connection'],
             ['name' => 'helpers', 'label' => 'site_helpers'],
             ['name' => 'avatars', 'label' => 'group_avatars'],
+            ['name' => 'shortcodes', 'label' => 'admin_shortcodes'],
         ],
         'fields' => [
             [
@@ -138,6 +139,10 @@ final class Admin
             // Whether an email is confirmed by the link mailed to it: a registration, a new email of one's own (pages.mine `sends`)
             ['group' => 'avatars', 'name' => 'confirmEmail', 'type' => 'boolean', 'widget' => 'switch', 'label' => 'site_confirm_email', 'description' => 'site_confirm_email_help', 'default' => true],
             ['group' => 'avatars', 'name' => 'sendMail', 'type' => 'boolean', 'widget' => 'switch', 'label' => 'site_send_mail', 'description' => 'site_send_mail_help', 'default' => true],
+            // The grids an avatar may come from, a few named each day by the visit from another grid ([hypergrid-visit]); 0: all of them
+            ['group' => 'shortcodes', 'name' => 'hypergridExamples', 'type' => 'string', 'multiple' => true, 'label' => 'site_hypergrid_examples', 'description' => 'site_hypergrid_examples_help',
+                'default' => ['Wolf Territories', 'Groovy Verse', 'GBG World', 'Alternate Metaverse', 'DigiWorldz', 'New Life Italy', 'Neverworld', "Darkheart's Playground", 'Cave Grid', 'Kitely']],
+            ['group' => 'shortcodes', 'name' => 'hypergridCount', 'type' => 'integer', 'label' => 'site_hypergrid_count', 'description' => 'site_hypergrid_count_help', 'default' => 3, 'minimum' => 0],
         ],
     ];
 

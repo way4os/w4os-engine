@@ -1927,6 +1927,67 @@ msgctxt "site_confirm_email"
 msgid "Confirm the email"
 msgstr ""
 
+msgctxt "site_hypergrid_examples"
+msgid "Grids to name as examples"
+msgstr ""
+
+msgctxt "site_hypergrid_examples_help"
+msgid ""
+"Grids an avatar may come from, a few of them named by the visit from another "
+"grid ([hypergrid-visit]); empty: no names"
+msgstr ""
+
+msgctxt "site_hypergrid_count"
+msgid "Grids named at a time"
+msgstr ""
+
+msgctxt "site_hypergrid_count_help"
+msgid ""
+"How many of these grids the visit names, others chosen each day; 0: all of "
+"them"
+msgstr ""
+
+msgctxt "shortcode_tp_link"
+msgid "Teleport link"
+msgstr ""
+
+msgctxt "shortcode_tp_link_help"
+msgid ""
+"A teleport link that fits where it is seen: from a browser or from the "
+"viewer, its own link, and a menu of the others and the address to copy"
+msgstr ""
+
+msgctxt "shortcode_getting_started_help"
+msgid ""
+"The steps of a newcomer: create the avatar, add the grid to the viewer, log "
+"in; the next one to do stands out"
+msgstr ""
+
+msgctxt "shortcode_hypergrid_visit_help"
+msgid ""
+"The visit of the grid for the avatars of other grids (its hypergrid address "
+"and a button to come); nothing when the grid is not reachable by hypergrid"
+msgstr ""
+
+msgctxt "shortcode_option_content"
+msgid ""
+"A text between the title and the steps (Markdown, a link to /help goes to "
+"the page in the visitor's language)"
+msgstr ""
+
+msgctxt "shortcode_option_footer"
+msgid ""
+"A text under the steps (Markdown: a link to the help page, for instance)"
+msgstr ""
+
+msgctxt "shortcode_option_destination"
+msgid "The place: host:port:Region/x/y/z, hop://..., or a region of the grid"
+msgstr ""
+
+msgctxt "shortcode_option_label"
+msgid "Its text (the name of the place by default)"
+msgstr ""
+
 msgctxt "site_confirm_email_help"
 msgid ""
 "A new avatar, and a new email of an avatar, wait until the link mailed to it "

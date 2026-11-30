@@ -19,7 +19,7 @@ describe('The shortcodes of a site', function () {
 
         expect($shortcodes)->toBe(Shortcodes::document())
             ->and(array_column($shortcodes, 'name'))->toBe(['grid-info', 'grid-status', 'avatar-profile', 'popular-places', 'web-search', 'destination-guide', 'new-avatars',
-                'directory-info', 'motd', 'grid-map', 'login-uri', 'grid-name', 'base_url'])
+                'directory-info', 'motd', 'grid-map', 'login-uri', 'grid-name', 'base_url', 'getting-started', 'tp-link', 'hypergrid-visit'])
             // A block of the helpers, by the name the helpers have for it; one shortcode a block
             ->and(array_filter(array_column($shortcodes, 'block', 'name')))->toBe(['grid-info' => 'grid-info', 'grid-status' => 'grid-status', 'avatar-profile' => 'profile',
                 'popular-places' => 'popular_places', 'web-search' => 'search', 'destination-guide' => 'destination_guide', 'new-avatars' => 'new_users',
@@ -32,6 +32,21 @@ describe('The shortcodes of a site', function () {
             ->and(Shortcodes::named('popular-places')['block'] ?? null)->toBe('popular_places')
             ->and(Shortcodes::named('nothing'))->toBeNull()
             ->and($byName['web-search'])->toHaveKeys(['name', 'block', 'title', 'description', 'parameters']);
+    });
+
+    test('are parts every site draws too: the steps of a newcomer, a teleport link, the visit from another grid', function () {
+        $byName = array_column(Shortcodes::document(), null, 'name');
+        $parameters = static fn(string $name): array => array_column($byName[$name]['parameters'], null, 'name');
+
+        // A part of the site, no block nor value: what it shows, drawn by the bridge from the shared views
+        expect(array_filter(array_column(Shortcodes::document(), 'part', 'name')))->toBe(['getting-started' => 'start', 'tp-link' => 'teleport', 'hypergrid-visit' => 'hypergrid'])
+            ->and(array_keys($parameters('getting-started')))->toBe(['title', 'content', 'footer'])
+            ->and(array_keys($parameters('tp-link')))->toBe(['destination', 'label'])
+            ->and(array_keys($parameters('hypergrid-visit')))->toBe(['title', 'level'])
+            // The visit is a section of its own: its title an h2 by default
+            ->and($parameters('hypergrid-visit')['level']['default'])->toBe('h2')
+            ->and($parameters('grid-info')['level']['default'] ?? $parameters('popular-places')['level']['default'])->toBe('h3')
+            ->and(array_diff([...array_column($byName['tp-link']['parameters'], 'label'), $byName['tp-link']['description'], $byName['getting-started']['description'], $byName['hypergrid-visit']['description']], array_keys(Catalog::MESSAGES)))->toBe([]);
     });
 
     test('say their parameters as they are written, each with its type, its default, what it is, and the argument of the block it gives', function () {

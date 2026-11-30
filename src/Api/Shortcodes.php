@@ -6,7 +6,8 @@ namespace W4OS\Engine\Api;
 
 /**
  * The shortcodes a site offers, said once for every site (`x-shortcodes` of the contract): each by its name (the one of w4os-wp),
- * the block of the helpers or the value it shows, what it is, its parameters and the other names it was written by. A bridge
+ * the block of the helpers, the value or the part of the site it shows (`part`: start, teleport, hypergrid, drawn by the bridge
+ * from the shared views), what it is, its parameters and the other names it was written by. A bridge
  * registers them with the conventions of its platform and renders their content with its own framework; it decides none of this.
  *
  *     Shortcodes::document();                                   // [{name, block|value, title, description, parameters, aliases?, preview?}, ...]
@@ -29,6 +30,10 @@ final class Shortcodes
         'include-hypergrid' => ['type' => 'boolean', 'label' => 'shortcode_option_include_hypergrid', 'argument' => 'include_hypergrid'],
         'include-landsales' => ['type' => 'boolean', 'label' => 'shortcode_option_include_landsales', 'argument' => 'include_landsales'],
         'add-grid' => ['type' => 'boolean', 'label' => 'shortcode_option_add_grid', 'argument' => 'add_grid'],
+        'content' => ['type' => 'string', 'label' => 'shortcode_option_content'],
+        'footer' => ['type' => 'string', 'label' => 'shortcode_option_footer'],
+        'destination' => ['type' => 'string', 'label' => 'shortcode_option_destination'],
+        'label' => ['type' => 'string', 'label' => 'shortcode_option_label'],
     ];
 
     /**
@@ -50,6 +55,11 @@ final class Shortcodes
         ['name' => 'login-uri', 'value' => 'loginUri', 'title' => 'setting_login', 'description' => 'shortcode_uri_help', 'parameters' => ['add-grid']],
         ['name' => 'grid-name', 'value' => 'gridName', 'title' => 'setting_grid_name', 'description' => 'shortcode_grid_name_help', 'parameters' => []],
         ['name' => 'base_url', 'value' => 'siteUrl', 'title' => 'shortcode_base_url', 'description' => 'shortcode_base_url_help', 'parameters' => []],
+        // Parts of the site every bridge draws from the shared views: the steps of a newcomer (W4OS\Views\StartSteps), a teleport
+        // link (TeleportLink), the visit from another grid (its gatekeeper; the grids named: hypergridExamples of x-admin.site)
+        ['name' => 'getting-started', 'part' => 'start', 'title' => 'start_title', 'description' => 'shortcode_getting_started_help', 'parameters' => ['title', 'content', 'footer']],
+        ['name' => 'tp-link', 'part' => 'teleport', 'title' => 'shortcode_tp_link', 'description' => 'shortcode_tp_link_help', 'parameters' => ['destination', 'label']],
+        ['name' => 'hypergrid-visit', 'part' => 'hypergrid', 'title' => 'hg_visit_title', 'description' => 'shortcode_hypergrid_visit_help', 'parameters' => ['title', 'level'], 'defaults' => ['level' => 'h2']],
     ];
 
     /**
@@ -61,7 +71,9 @@ final class Shortcodes
     public static function document(): array
     {
         return array_map(static function (array $shortcode): array {
-            $shortcode['parameters'] = array_map(static fn(string $name): array => ['name' => $name] + self::PARAMETERS[$name], $shortcode['parameters']);
+            // A default of its own for a parameter (the title of the visit an h2)
+            $shortcode['parameters'] = array_map(static fn(string $name): array => ['name' => $name] + (isset($shortcode['defaults'][$name]) ? ['default' => $shortcode['defaults'][$name]] : []) + self::PARAMETERS[$name], $shortcode['parameters']);
+            unset($shortcode['defaults']);
 
             return $shortcode;
         }, self::SHORTCODES);
