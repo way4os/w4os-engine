@@ -25,8 +25,8 @@ describe('The forms of an account', function () {
         }
 
         expect($forms)->toBe(Account::document())
-            ->and(array_keys($forms))->toBe(['register', 'signIn', 'forgot', 'reset', 'confirm'])
-            ->and(array_column($forms, 'operation'))->toBe(['createAvatar', 'signIn', 'requestPasswordReset', 'resetPassword', 'confirmEmail'])
+            ->and(array_keys($forms))->toBe(['register', 'another', 'signIn', 'forgot', 'reset', 'confirm'])
+            ->and(array_column($forms, 'operation'))->toBe(['createAvatar', 'createAvatar', 'signIn', 'requestPasswordReset', 'resetPassword', 'confirmEmail'])
             // Each says the operation, and where it is asked
             ->and(array_map(static fn(array $form): string => $form['method'] . ' ' . $form['path'], $forms))->toBe(array_combine(array_keys($forms), array_map(static fn(array $form): string => $operations[$form['operation']] ?? '', $forms)))
             ->and($document['info']['description'])->toContain('x-account');
@@ -54,6 +54,42 @@ describe('The forms of an account', function () {
             ->and($register['sends'])->toBe(['confirmEmail' => true, 'link' => ['form' => 'confirm']])
             ->and($register['done'])->toBe(['made' => 'registered', 'confirm' => 'registered_confirm', 'notSent' => 'registered_not_sent', 'test' => 'registered_test']);
     });
+
+    test('another avatar, for someone signed in who has one: its name and its password, the email of who makes it, while the grid allows several', function () {
+        $another = Account::document()['another'];
+        $register = Account::document()['register'];
+
+        expect($another)->toMatchArray(['operation' => 'createAvatar', 'method' => 'POST', 'path' => '/grids/{grid}/avatars', 'title' => 'another_title', 'submit' => 'another_button', 'for' => 'avatar'])
+            ->and(array_column($another['fields'], 'name'))->toBe(['firstName', 'lastName', 'email', 'password', 'passwordConfirm', 'model'])
+            // The name and the password as for the registration; the email is the one of who makes it, the site fills it, never typed
+            ->and(array_slice($another['fields'], 0, 2))->toBe(array_slice($register['fields'], 0, 2))
+            ->and($another['fields'][2])->toBe(['name' => 'email', 'type' => 'hidden', 'from' => 'account', 'required' => true])
+            ->and($another['fields'][4])->toBe($register['fields'][4])
+            // Its email is confirmed already: the avatar is made at once, no mail
+            ->and($another)->not->toHaveKey('sends')
+            ->and($another['done'])->toBe(['made' => 'another_made'])
+            // Shown while the grid takes new avatars and allows several for one email: the settings of the avatars say it
+            ->and($another['settings'])->toBe('avatars')
+            ->and($another['condition'])->toBe(['registration' => ['open'], 'allowMultipleAvatars' => [true]])
+            ->and(Catalog::MESSAGES['another_title'])->toBe('Create Another Avatar')
+            ->and(sprintf(Catalog::MESSAGES['another_made'], 'Ada Second'))->toBe('Avatar Ada Second created. Log in with its name and its password.');
+    });
+
+    test('another avatar is made at once, with the email of who makes it, and both are the avatars of that email', function () {
+        W4OS\Engine\Data\Connections::using(static fn() => avatar_creation_database());
+        avatars_in(avatar_creation_database());
+        $router = new W4OS\Engine\Api\Router(machine_api(avatar_grid()));
+        $email = 'ada@example.org';
+
+        // As a site sends the form: the name typed, the password, the email of the avatar signed in
+        $made = $router->post('/grids/demo/avatars', ['data' => ['type' => 'avatars', 'attributes' => ['firstName' => 'Ada', 'lastName' => 'Second', 'password' => 'secret-2', 'email' => $email]]]);
+        $theirs = array_column(array_column($router->get('/grids/demo/avatars-by-email', ['email' => $email])->document['data'], 'attributes'), 'name');
+
+        expect($made->status)->toBe(201)
+            ->and($made->document['data']['attributes'])->toMatchArray(['name' => 'Ada Second', 'email' => $email])
+            ->and($made->document['data']['attributes']['status'] ?? null)->toBe('active')
+            ->and($theirs)->toContain('Ada Love', 'Ada Second');
+    })->skip(fn() => !function_exists('avatar_creation_database'), 'needs the avatars of AvatarTest');
 
     test('the sign-in, the forgotten password and the new one: what each asks, in plain fields', function () {
         $forms = Account::document();
@@ -86,7 +122,7 @@ describe('The forms of an account', function () {
     test('says every text by a key of the catalog, the ones the sites have today', function () {
         $keys = [];
         // The codes of the problems kept quiet, and whom a form is for, are no texts
-        $forms = array_map(static fn(array $form): array => array_diff_key($form, ['quiet' => 1, 'for' => 1]), Account::document());
+        $forms = array_map(static fn(array $form): array => array_diff_key($form, ['quiet' => 1, 'for' => 1, 'settings' => 1, 'condition' => 1]), Account::document());
         array_walk_recursive($forms, static function ($value, $key) use (&$keys): void {
             is_string($value) && !in_array($key, ['name', 'type', 'operation', 'method', 'path', 'pattern', 'autocomplete', 'confirms', 'site', 'from', 'form', 'widget', 'value', 'label', 'picture', 'empty'], true) && ($keys[] = $value);
             in_array($key, ['label', 'empty'], true) && is_string($value) && !in_array($value, ['label'], true) && ($keys[] = $value);
@@ -94,7 +130,7 @@ describe('The forms of an account', function () {
 
         expect(array_values(array_diff(array_unique($keys), array_keys(Catalog::MESSAGES))))->toBe([])
             // No new text: nothing to translate
-            ->and(array_values(array_intersect(Catalog::PENDING, array_unique($keys))))->toBe(['registered_not_sent']);
+            ->and(array_values(array_intersect(Catalog::PENDING, array_unique($keys))))->toBe(['registered_not_sent', 'another_title', 'another_text', 'another_button', 'another_made']);
     });
 
     test('each say the forms their page leads to: one form a page, the others a link away', function () {

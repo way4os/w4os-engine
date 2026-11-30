@@ -25,7 +25,9 @@ use W4OS\Engine\Models\Avatar;
  * - `links`: the other forms its page leads to, each by its name (`form`: the site puts the address of the page that shows
  *   it), the key of its text (`label`) and of what is said before it (`intro`); `guest` for one shown only when nobody is
  *   signed in, `open` for one shown only while the grid takes new avatars. A page shows one form, never two;
- * - `for` (`no-avatar`): the form is never shown to someone who has an avatar;
+ * - `for` (`no-avatar`): the form is never shown to someone who has an avatar; (`avatar`): only to someone signed in who has one;
+ * - `from` (`account`): the value is the one of who is signed in (their email), filled by the site, never typed;
+ * - `settings` and `condition`: the form is shown while the settings of that group meet the condition, as a field is;
  * - `quiet`: the codes of the problems of the operation the visitor is never told (a forgotten password asked for a name
  *   nobody has): the site says what it says when the operation is done.
  */
@@ -64,6 +66,25 @@ final class Account
                 // Never shown to someone who has an avatar; who is not signed in is led to the sign-in
                 'for' => 'no-avatar',
                 'links' => [['form' => 'signIn', 'label' => 'log_in', 'intro' => 'have_avatar', 'guest' => true]],
+            ],
+            // Another avatar, by someone signed in who has one: its name and its password; its email the one of who makes it,
+            // confirmed already, so it is made at once; while the grid takes new avatars and allows several for one email
+            'another' => self::operation('createAvatar') + [
+                'title' => 'another_title',
+                'description' => ['another_text'],
+                'fields' => [
+                    $creation['firstName'] + ['autocomplete' => 'given-name'],
+                    $creation['lastName'] + ['autocomplete' => 'family-name'],
+                    ['name' => 'email', 'type' => 'hidden', 'from' => 'account', 'required' => true],
+                    ['autocomplete' => 'new-password'] + $creation['password'],
+                    $again,
+                    $creation['model'],
+                ],
+                'submit' => 'another_button',
+                'done' => ['made' => 'another_made'],
+                'for' => 'avatar',
+                'settings' => 'avatars',
+                'condition' => ['registration' => ['open'], 'allowMultipleAvatars' => [true]],
             ],
             'signIn' => self::operation('signIn') + [
                 'title' => 'login_title',

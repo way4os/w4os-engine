@@ -58,7 +58,10 @@ final class Catalog
         'admin_health_issues_one', 'admin_health_issues_other',
         // The address of a page of the grid, in three ways
         'web_address_helpers', 'web_profile_tags_help',
-        // What must restart for changes of the config to apply
+        // Another avatar, by someone who has one
+        'another_title', 'another_text', 'another_button', 'another_made',
+        // What must restart for changes of the config to apply, and the button that does it
+        'action_restart_now', 'ask_restart_robust', 'ask_restart_grid', 'ask_restart_simulators',
         'notice_restart_robust', 'notice_restart_grid', 'notice_restart_simulators', 'notice_restart_simulator',
         // The pages of an account
         'setting_register_default', 'site_login_page', 'site_login_page_help',
@@ -115,6 +118,10 @@ final class Catalog
         'register_title' => 'Create My Avatar',
         'register_text' => 'Choose a name below. This is how people will see you in-world.',
         'register_button' => 'Create My Avatar',
+        'another_title' => 'Create Another Avatar',
+        'another_text' => 'It has the email of your avatar. You log in with its name and its own password.',
+        'another_button' => 'Create Avatar',
+        'another_made' => 'Avatar %s created. Log in with its name and its password.',
         // The link to the registration page (menu, sign-in page)
         'register' => 'Register',
         'have_avatar' => 'Already have an avatar?',
