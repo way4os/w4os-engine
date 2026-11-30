@@ -394,7 +394,8 @@ class Health
                 $value = (string) ($given[$key] ?? '');
                 // The grid says one the config no longer has (removed since Robust started): a restart not done
                 if ($value === '' && $live && trim((string) ($live[$key] ?? '')) !== '' && $key !== 'login') {
-                    $rows[] = ['label' => $key, 'kind' => 'value', 'text' => '', 'level' => 'error', 'status' => self::say('health_differs_grid_info', [$key]),
+                    // Nothing to write (none written is the service inactive): Robust to restart, never an expected value (expect())
+                    $rows[] = ['label' => $key, 'kind' => 'value', 'text' => '', 'level' => 'error', 'restart' => true, 'status' => self::say('health_restart_removed', [$key]),
                         'detail' => "get_grid_info $key: " . $live[$key]];
                     continue;
                 }
@@ -736,7 +737,7 @@ class Health
         $differ = [];
         foreach ((array) ($report['groups'] ?? []) as $group) {
             foreach ((array) ($group['rows'] ?? []) as $row) {
-                ($row['texts']['status']['key'] ?? null) === 'health_differs_grid_info' && $differ[] = (string) ($row['label'] ?? '');
+                in_array($row['texts']['status']['key'] ?? null, ['health_differs_grid_info', 'health_restart_removed'], true) && $differ[] = (string) ($row['label'] ?? '');
             }
         }
         $differ = array_values(array_unique(array_filter($differ, 'strlen')));
@@ -1557,8 +1558,9 @@ class Health
             foreach ($group['rows'] as $r => $row) {
                 $label = (string) ($row['label'] ?? '');
                 $value = (string) ($row['display'] ?? ($row['url'] ?? ($row['text'] ?? '')));
-                // An address not set is the service inactive, a valid state: nothing expected of it
-                if (!in_array($row['level'] ?? '', ['error', 'none'], true)) {
+                // An address not set is the service inactive, a valid state: nothing expected of it; one the grid still says once
+                // removed is Robust to restart, nothing to write
+                if (!in_array($row['level'] ?? '', ['error', 'none'], true) || !empty($row['restart'])) {
                     continue;
                 }
                 // The key itself, or the one of the grid for a key that is a prefix (DATA_SRV_*)

@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (health): an address removed that the grid still announces says restart Robust, nothing to write
 - new (menu): the menu of the visitor said once (x-menu): its items, their pages, when each is shown
 - change (shortcodes): a block's title default for the editor (its name); not written or emptied, no title
 - fix (health): a check kept by another engine is checked again; an address not set is None, nothing expected of it

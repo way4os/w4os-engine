@@ -42,7 +42,7 @@ final class Catalog
      * @var list<string>
      */
     public const PENDING = [
-        'notice_locked_setting', 'notice_login_uri_alias', 'value_set_on', 'error_search_engine_needed', 'site_login_page_help', 'provide_search', 'search_engine_required',
+        'notice_locked_setting', 'notice_login_uri_alias', 'health_restart_removed', 'value_set_on', 'error_search_engine_needed', 'site_login_page_help', 'provide_search', 'search_engine_required',
         'ask_restart_instance', 'restart_choice_wait', 'restart_choice_now',
         'site_confirm_email', 'site_confirm_email_help',
         'site_terms_page', 'site_terms_page_help',
@@ -1095,6 +1095,7 @@ final class Catalog
         'health_grid_info_broken' => 'the grid info is not well-formed UTF-8 XML, the viewers refuse the grid: %s. Its values must be ASCII (opensim settings GRID grid --set gridName=...)',
         'health_matches_grid_info' => 'matches %s of get_grid_info',
         'health_differs_grid_info' => 'differs from %s of get_grid_info',
+        'health_restart_removed' => 'removed from the config, still announced: restart Robust (%s of get_grid_info)',
         'health_web_search' => 'Web search',
         'health_offline_robust' => 'served by Robust (module V2)',
         'health_groups_external_status' => 'unreachable by the other grids',

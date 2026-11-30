@@ -4062,6 +4062,13 @@ msgctxt "health_differs_grid_info"
 msgid "differs from %s of get_grid_info"
 msgstr "differisce da %s di get_grid_info"
 
+#, php-format
+msgctxt "health_restart_removed"
+msgid ""
+"removed from the config, still announced: restart Robust (%s of "
+"get_grid_info)"
+msgstr ""
+
 msgctxt "health_web_search"
 msgid "Web search"
 msgstr "Ricerca Web"

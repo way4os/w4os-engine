@@ -691,7 +691,10 @@ describe('sections of a grid', function () {
                 ->toMatchArray(['level' => 'error', 'status' => 'differs from about of get_grid_info', 'detail' => 'get_grid_info about: '])
                 // The grid says one the config no longer has (removed since Robust started): a restart not done
                 ->and($rows['welcome'])
-                ->toMatchArray(['level' => 'error', 'status' => 'differs from welcome of get_grid_info', 'detail' => 'get_grid_info welcome: https://play.example.org/welcome'])
+                ->toMatchArray(['level' => 'error', 'restart' => true, 'status' => 'removed from the config, still announced: restart Robust (welcome of get_grid_info)', 'detail' => 'get_grid_info welcome: https://play.example.org/welcome'])
+                // Nothing to write for it: no expected value, even where the options would write one
+                ->and(Health::expect([['file' => 'Robust.HG.ini', 'title' => '[GridInfoService]', 'rows' => [$rows['welcome']]]], ['Robust' => ['GridInfoService' => ['welcome' => '"https://play.example.org"']]])[0]['rows'][0])
+                ->not->toHaveKey('expected')
                 // Nothing in the config nor said by the grid: nothing to compare
                 ->and($rows['help'])
                 ->toMatchArray(['level' => 'unset', 'reason' => 'health_unset']);
