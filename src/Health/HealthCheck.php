@@ -55,8 +55,10 @@ final class HealthCheck
             }
         }
 
-        // The files it was checked against: a write since (whatever made it) makes it untrue (current())
-        return Health::shown(Health::counted(['level' => Health::level($groups), 'groups' => $groups, 'checkedAt' => $now, 'stamp' => $grid->configStamp()]));
+        // The files it was checked against, and the engine that checked it: a write since (whatever made it), or another engine, makes
+        // it untrue (current())
+        return Health::shown(Health::counted(['level' => Health::level($groups), 'groups' => $groups, 'checkedAt' => $now, 'stamp' => $grid->configStamp(),
+            'engine' => \W4OS\Engine\Support\Versions::engine()]));
     }
 
     /**
@@ -290,7 +292,8 @@ final class HealthCheck
 
     /**
      * The last check of a grid, checked again first when its config changed since (stale(), or its files written by whatever
-     * wrote them: Grid::configStamp()): what a page shows is never a check older than the config. None for a grid never checked.
+     * wrote them: Grid::configStamp()), or another engine made it (an upgrade checks what it now knows to check): what a page shows
+     * is never a check older than the config or the engine. None for a grid never checked.
      *
      * @return ?array{level:string,groups:list<array<string,mixed>>,checked:int}
      */
@@ -298,7 +301,7 @@ final class HealthCheck
     {
         $last = self::last($environment, $grid, $config);
         $stale = Cache::for($environment, $config)->get(self::STALE . $grid->nick()) !== null
-            || ($last !== null && ($last['stamp'] ?? null) !== $grid->configStamp());
+            || ($last !== null && (($last['stamp'] ?? null) !== $grid->configStamp() || ($last['engine'] ?? null) !== \W4OS\Engine\Support\Versions::engine()));
 
         return $stale ? self::refresh($environment, $grid, $config, $tasks) : $last;
     }

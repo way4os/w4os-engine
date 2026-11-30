@@ -1086,7 +1086,7 @@ final class Catalog
         'service_instant_message' => 'Instant messages service',
         'service_instant_message_help' => 'The messages between the avatars of different grids (hypergrid).',
         // A setting of the health that is not given: not served, not asked
-        'health_unset' => 'Not set: neither served nor tested.',
+        'health_unset' => 'None',
         // What the health says of a line (Health::say()): whole sentences, their values as placeholders
         'health_options_all' => 'all grid options',
         'health_options_missing' => 'missing: %s',

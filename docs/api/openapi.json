@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "OpenSim engine",
-        "version": "1bc0bd9",
+        "version": "50c6f83",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -16353,7 +16353,7 @@
                                                         },
                                                         "reason": {
                                                             "type": "string",
-                                                            "description": "Why a line is not asked, a key of the catalog: `health_unset`, not set, so neither served nor tested"
+                                                            "description": "Why a line is not asked, a key of the catalog: `health_unset` (None), not set: the service inactive, a valid state, nothing expected of it"
                                                         },
                                                         "url": {
                                                             "type": "string",
@@ -16732,7 +16732,7 @@
                                                                                 },
                                                                                 "reason": {
                                                                                     "type": "string",
-                                                                                    "description": "Why a line is not asked, a key of the catalog: `health_unset`, not set, so neither served nor tested"
+                                                                                    "description": "Why a line is not asked, a key of the catalog: `health_unset` (None), not set: the service inactive, a valid state, nothing expected of it"
                                                                                 },
                                                                                 "url": {
                                                                                     "type": "string",

@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (health): a check kept by another engine is checked again; an address not set is None, nothing expected of it
 - change (contract): the way a form offers for an address not set is only pre-selected, an untouched save writes nothing
 - fix (addresses): an address removed is kept in the previous addresses, with no new one
 - fix (health): an address the grid still announces that the config no longer has is a restart not done

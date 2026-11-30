@@ -677,7 +677,7 @@ class Health
         return array_map(static fn(array $answer): bool => $answer['code'] > 0 && $answer['code'] !== 404, $answers);
     }
 
-    /** The row of an address that is not set: neither served nor tested (`unset`, `health_unset` says why), not a wrong one. */
+    /** The row of an address that is not set: the service inactive, a valid state (`unset`, `health_unset`: None), never a wrong one. */
     public static function emptyRow($label)
     {
         return ['label' => $label, 'kind' => 'address', 'level' => 'unset', 'reason' => 'health_unset'];
@@ -1531,8 +1531,9 @@ class Health
 
     /**
      * What a wrong or missing address should be, and the line of its file to write (`expected`, `snippet`), from what the options of
-     * the grid write (GridOptions::expected()): for a row of a section of a file of the grid that does not answer (error) or is not
-     * set, whose value is not the one expected (an address that is right and answers wrong is not a setting to change).
+     * the grid write (GridOptions::expected()): for a row of a section of a file of the grid that does not answer (error), whose value
+     * is not the one expected (an address that is right and answers wrong is not a setting to change); never for one not set (the
+     * service inactive, a valid state).
      *
      * @param list<array{file?:string,title?:string,rows:list<array<string,mixed>>}> $groups
      * @param array<string,array<string,array<string,string>>> $expected by file (Robust, OpenSim), section and key, as written
@@ -1556,7 +1557,8 @@ class Health
             foreach ($group['rows'] as $r => $row) {
                 $label = (string) ($row['label'] ?? '');
                 $value = (string) ($row['display'] ?? ($row['url'] ?? ($row['text'] ?? '')));
-                if (!in_array($row['level'] ?? '', ['error', 'none', 'unset'], true)) {
+                // An address not set is the service inactive, a valid state: nothing expected of it
+                if (!in_array($row['level'] ?? '', ['error', 'none'], true)) {
                     continue;
                 }
                 // The key itself, or the one of the grid for a key that is a prefix (DATA_SRV_*)

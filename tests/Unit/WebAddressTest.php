@@ -300,6 +300,25 @@ describe('What a manager is told on every page of an admin', function () {
             ->and($after[0]['attributes']['params']['settings'])->toContain('help');
     });
 
+    test('names an address the config no longer has while the grid says it (removed since Robust started), a check kept by another engine checked again', function () {
+        $machine = new Machine();
+        // As on metis: Robust says a splash page its config no longer has
+        $machine->http['http://localhost:8002/get_grid_info'] = '<?xml version="1.0"?><gridinfo><gridname>Demo</gridname><login>http://localhost:8002/</login><welcome>https://play.example.org/splash/</welcome></gridinfo>';
+        $router = static fn() => new W4OS\Engine\Api\Router(new W4OS\Engine\Api\Api($machine->environment));
+        $router()->get('/grids/demo/health', ['refresh' => '1']);
+        $now = $router()->get('/grids/demo/notices')->document['data'];
+        // The check kept by the engine of before, which did not know it: checked again, whatever the files say
+        $grid = W4OS\Engine\Models\Grid::find($machine->environment, 'demo');
+        $cache = W4OS\Engine\Data\Cache::for($machine->environment, $grid->config());
+        $kept = $cache->get('health.demo');
+        $cache->set('health.demo', ['engine' => 'older', 'groups' => array_map(static fn(array $group): array => ['rows' => []] + $group, [])] + $kept, 0);
+        $again = $router()->get('/grids/demo/notices')->document['data'];
+
+        expect(array_column(array_column($now, 'attributes'), 'code'))->toBe(['restart-robust'])
+            ->and($now[0]['attributes']['params']['settings'])->toContain('welcome')
+            ->and(array_column(array_column($again, 'attributes'), 'code'))->toBe(['restart-robust']);
+    });
+
     test('is given by an operation the admin names once, read from the last check kept, never a new check', function () {
         [, $router] = provided_grid();
         $admin = W4OS\Engine\Api\Admin::document();

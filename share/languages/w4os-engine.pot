@@ -3604,7 +3604,7 @@ msgid "The messages between the avatars of different grids (hypergrid)."
 msgstr ""
 
 msgctxt "health_unset"
-msgid "Not set: neither served nor tested."
+msgid "None"
 msgstr ""
 
 msgctxt "health_options_all"

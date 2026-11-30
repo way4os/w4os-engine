@@ -4016,8 +4016,8 @@ msgid "The messages between the avatars of different grids (hypergrid)."
 msgstr "I messaggi tra gli avatar di griglie diverse (hypergrid)."
 
 msgctxt "health_unset"
-msgid "Not set: neither served nor tested."
-msgstr "Non impostato: né servito né testato."
+msgid "None"
+msgstr "Nessuna"
 
 msgctxt "health_options_all"
 msgid "all grid options"
@@ -5336,6 +5336,10 @@ msgstr ""
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "Il database non è raggiungibile."
+
+#~ msgctxt "health_unset"
+#~ msgid "Not set: neither served nor tested."
+#~ msgstr "Nessuna"
 
 #, php-format
 #~ msgctxt "registered_confirm"

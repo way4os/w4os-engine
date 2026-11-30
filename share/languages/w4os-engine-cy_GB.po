@@ -4010,8 +4010,8 @@ msgid "The messages between the avatars of different grids (hypergrid)."
 msgstr "Y negeseuon rhwng afatarau gridiau gwahanol (hypergrid)."
 
 msgctxt "health_unset"
-msgid "Not set: neither served nor tested."
-msgstr "Heb ei osod: heb ei weini na'i brofi."
+msgid "None"
+msgstr "Dim"
 
 msgctxt "health_options_all"
 msgid "all grid options"
@@ -5338,6 +5338,10 @@ msgstr "Nid yw ffurfweddiad y grid yn dweud ble mae'r gronfa ddata hon."
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "Ni ellir cyrraedd y gronfa ddata."
+
+#~ msgctxt "health_unset"
+#~ msgid "Not set: neither served nor tested."
+#~ msgstr "Dim"
 
 #, php-format
 #~ msgctxt "registered_confirm"

@@ -1324,7 +1324,7 @@ final class Contract
             'id' => $field('string', 'The id of the line, to check it again alone (`getHealthCheck`)'),
             'label' => $field('string', 'The setting as the ini file writes it (its key), the page, or what an install needs'),
             'kind' => $field('string', 'What the line is, which says its fields: `address` (asked: `url`, `expectedStatus`, `status`, `ms`...), `value` (a setting that is not an address, shown: `text`), `secret` (never shown, only whether it is `set`), `requirement` (an extension of PHP: `installed`, `version`), `folder` (`path`, `exists`, `writable`), `file` (`path`, `readable`), `option` (the options of the grid a simulator has: `missing`, `fix`), `module` (a module enabled for the install that a simulator does not set up, kept off at its start: `module`, `missing`, `fix`), `runtime` (an instance running on a .NET major other than the one its core targets, its asset cache broken: `running`, `target`, `fix`)', ['enum' => ['address', 'value', 'secret', 'requirement', 'folder', 'file', 'option', 'module', 'runtime']]),
-            'reason' => $field('string', 'Why a line is not asked, a key of the catalog: `health_unset`, not set, so neither served nor tested'),
+            'reason' => $field('string', 'Why a line is not asked, a key of the catalog: `health_unset` (None), not set: the service inactive, a valid state, nothing expected of it'),
             'url' => $field('string', 'The address asked (an address)'),
             'text' => $field('string', 'A value that is not an address, shown as it is'),
             'set' => $field('boolean', 'Whether a secret is set (a secret)'),

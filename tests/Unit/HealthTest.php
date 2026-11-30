@@ -958,7 +958,7 @@ describe('What an install needs', function () {
         expect($unset)
             ->toBe(['label' => 'DirectoryURL', 'kind' => 'address', 'level' => 'unset', 'reason' => 'health_unset'])
             ->and(W4OS\Engine\I18n\Catalog::MESSAGES['health_unset'] ?? null)
-            ->toBe('Not set: neither served nor tested.')
+            ->toBe('None')
             ->and([Health::level($groups('unset', 'ok')), Health::level($groups('unset'))])
             ->toBe(['ok', 'none']);
     });
