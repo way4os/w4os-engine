@@ -131,7 +131,10 @@ final class Admin
             ['group' => 'helpers', 'name' => 'helpersUrl', 'type' => 'url', 'label' => 'site_helpers_url', 'description' => 'site_helpers_url_help', 'example' => 'https://yourgrid.org/helpers'],
             // Where a visitor signs in: a page of the site, chosen with the chooser of the site; none chosen, the page of its profiles
             ['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'],
-            ['group' => 'avatars', 'name' => 'adminLevel', 'type' => 'integer', 'label' => 'site_admin_level', 'description' => 'site_admin_level_help', 'default' => 100, 'minimum' => 1, 'maximum' => 250],
+            // A level of OpenSimulator, never one in between: the setting opens the admin, each page still asks its own level
+            ['group' => 'avatars', 'name' => 'adminLevel', 'type' => 'select', 'label' => 'site_admin_level', 'description' => 'site_admin_level_help', 'default' => '100',
+                // Avatar::ROLES by their level, each the key of its role (Catalog::roleKey())
+                'options' => ['0' => 'role_resident', '1' => 'role_god_like', '100' => 'role_customer_service', '150' => 'role_liaison', '200' => 'role_god', '250' => 'role_maintenance']],
             ['group' => 'avatars', 'name' => 'sendMail', 'type' => 'boolean', 'widget' => 'switch', 'label' => 'site_send_mail', 'description' => 'site_send_mail_help', 'default' => true],
         ],
     ];

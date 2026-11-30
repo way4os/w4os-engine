@@ -414,7 +414,8 @@ final class Listing
     /**
      * A page of one item of a list, where its form is filled (the `x-form` of its operation, which says who reaches the page:
      * its `x-access`): the label of its entry (the action of a row, a link under one's own item), its title when it has one of
-     * its own, where a save leads (`after`: `stay` on the page, `list`, `profile` the page of the item for people), and the way
+     * its own, where a save leads (`after`: `back` where one came from, the list with its filters, or `profile` the page of the
+     * item for people), and the way
      * back (`back`: where to, and the label of its button). `own`: a page of one's own item only, never another's.
      *
      * @return array<string,mixed>

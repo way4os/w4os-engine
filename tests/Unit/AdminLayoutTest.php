@@ -134,7 +134,12 @@ describe('The admin of a site', function () {
             ->and([$fields['loginUri']['example'], $fields['apiUrl']['example'], $fields['helpersUrl']['example']])->toBe(['yourgrid.org:8002', 'https://yourgrid.org/api', 'https://yourgrid.org/helpers'])
             ->and(json_encode($form))->not->toContain('grid.example.org')
             ->and([$fields['helpersUrl']['group'], $fields['adminLevel']['group'], $fields['sendMail']['group']])->toBe(['helpers', 'avatars', 'avatars'])
-            ->and([$fields['adminLevel']['default'], $fields['sendMail']['default'], $fields['sendMail']['type']])->toBe([100, true, 'boolean'])
+            ->and([$fields['adminLevel']['default'], $fields['sendMail']['default'], $fields['sendMail']['type']])->toBe(['100', true, 'boolean'])
+            // The admin level: a choice among the levels of OpenSimulator, each named by its role, never a level in between
+            ->and($fields['adminLevel']['type'])->toBe('select')
+            ->and($fields['adminLevel']['options'])->toBe(['0' => 'role_resident', '1' => 'role_god_like', '100' => 'role_customer_service', '150' => 'role_liaison', '200' => 'role_god', '250' => 'role_maintenance'])
+            ->and($fields['adminLevel']['options'])->toBe(array_combine(array_map('strval', W4OS\Engine\Models\Avatar::ROLES), array_map(W4OS\Engine\I18n\Catalog::roleKey(...), array_keys(W4OS\Engine\Models\Avatar::ROLES))))
+            ->and($fields['adminLevel'])->not->toHaveKeys(['minimum', 'maximum'])
             ->and(array_diff($texts, array_keys(Catalog::MESSAGES)))->toBe([]);
     });
 

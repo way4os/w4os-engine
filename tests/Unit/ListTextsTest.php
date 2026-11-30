@@ -47,10 +47,11 @@ describe('The texts of a list', function () {
         $avatars = list_of('avatars')['pages'];
         $en = static fn(string $key): string => Catalog::MESSAGES[$key];
 
-        // Each: the label of its entry, the operation that says who reaches it and has its form, where a save leads, the way back
+        // Each: the label of its entry, the operation that says who reaches it and has its form, where a save leads (back where
+        // one came from: the list, its filters too), the way back
         expect($avatars['edit'])->toBe([
             'label' => 'action_edit', 'title' => 'profile_title', 'method' => 'PATCH', 'path' => '/grids/{grid}/avatars/{id}', 'operation' => 'updateAvatar',
-            'after' => 'stay', 'back' => ['to' => 'list', 'label' => 'avatars_menu'],
+            'after' => 'back', 'back' => ['to' => 'list', 'label' => 'avatars_menu'],
         ])
             ->and($avatars['mine'])->toBe([
                 'label' => 'edit_profile', 'method' => 'PATCH', 'path' => '/grids/{grid}/avatars/{id}', 'operation' => 'updateAvatar', 'own' => true,
@@ -63,6 +64,7 @@ describe('The texts of a list', function () {
             ->and($paths['/grids/{grid}/avatars/{id}']['patch']['x-access']['self'])->toBeTrue()
             // A region and a simulator: the page a manager changes them on, none of one's own
             ->and(array_keys(list_of('regions')['pages']))->toBe(['edit'])
+            ->and(array_unique(array_column([list_of('regions')['pages']['edit'], $paths['/simulators']['get']['x-list']['pages']['edit']], 'after')))->toBe(['back'])
             ->and(list_of('regions')['pages']['edit'])->toMatchArray(['operation' => 'updateRegion', 'title' => 'column_region', 'back' => ['to' => 'list', 'label' => 'regions_menu']])
             ->and($paths['/simulators']['get']['x-list']['pages']['edit'])->toMatchArray(['operation' => 'updateSimulator', 'path' => '/simulators/{id}', 'back' => ['to' => 'list', 'label' => 'simulators_title']])
             // A list whose items are not changed has none
