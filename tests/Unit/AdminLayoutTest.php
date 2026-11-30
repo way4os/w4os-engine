@@ -30,7 +30,7 @@ function admin_labels(array $pages): array
 {
     $labels = [];
     foreach ($pages as $page) {
-        array_push($labels, $page['label'], ...admin_labels($page['children'] ?? []));
+        array_push($labels, $page['label'], ...(isset($page['own']) ? [$page['own']] : []), ...admin_labels($page['children'] ?? []));
     }
 
     return $labels;
@@ -65,6 +65,8 @@ describe('The admin of a site', function () {
         // Grid Info the page itself; its connection and its Robust a page beside it, a main tab as before
         expect($pages['grid']['parts'])->toBe([['kind' => 'settings', 'group' => 'gridinfo']])
             ->and($under('grid')['connection'])->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
+            // Among the pages under it, the page itself named for what it shows; a list's own entry named by the client
+            ->and(array_column($pages, 'own', 'name'))->toBe(['grid' => 'group_grid_info', 'site' => 'admin_settings'])
             // The settings of the site in the site, then the bridge's own, one form with them
             ->and($pages['site']['parts'])->toBe([['kind' => 'site', 'section' => 'avatars'], ['kind' => 'bridge']])
             // How the links to the places are written is a setting of the site: under the site, named Teleport links

@@ -9,11 +9,12 @@ namespace W4OS\Engine\Api;
  * shows, and the form of the settings a site has of its own. A client draws it its own way (a web bridge with its pages and
  * widgets, a command with its prompts); it decides none of this, so that a setting moved here moves everywhere.
  *
- *     Admin::document()['pages'];   // [{name, label, parts?, children?}, ...]
+ *     Admin::document()['pages'];   // [{name, label, own?, parts?, children?}, ...]
  *     Admin::document()['site'];    // the form of the settings of a site: {title, submit, saved, groups, fields}
  *
  * A page shows `parts`, has pages under it (`children`), or both; one without parts is a heading over its children. How the
- * children show (a submenu, tabs, a list of choices) is the client's own. A part is one thing the contract has, by its kind
+ * children show (a submenu, tabs, a list of choices) is the client's own; among them, the page's own entry is named by `own`, its
+ * list's name when it has none. A part is one thing the contract has, by its kind
  * (KINDS): the dashboard (its `notices` and its `cards`, CARDS, the same for every client); a list (`type`: the list of that type, its `x-list`); the form of a group of settings (`group`: its
  * `x-form` of /grids/{grid}/settings/<group>; `sections`: these sections of it only, in this order); a section of the settings
  * of the site (`section`: the fields of that group of `site`); the settings of the bridge itself (`bridge`: what a client has of
@@ -72,7 +73,7 @@ final class Admin
         // The grid, the first page of settings: what it is called
         // The grid, the first page of settings: what it is and every address it announces (Grid Info, each chosen there); the
         // connection of the site to it and its Robust, a page of their own beside it
-        ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'gridinfo']], 'children' => [
+        ['name' => 'grid', 'label' => 'settings_menu_grid', 'own' => 'group_grid_info', 'parts' => [['kind' => 'settings', 'group' => 'gridinfo']], 'children' => [
             ['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
         ]],
         ['name' => 'simulators', 'label' => 'simulators_title', 'parts' => [['kind' => 'list', 'type' => 'simulators']]],
@@ -97,7 +98,7 @@ final class Admin
         ]],
         // What belongs to the site itself: its settings (its pages of the avatars, its emails), the bridge's own in the same form;
         // a client adds its own pages under it (its appearance, its pages)
-        ['name' => 'site', 'label' => 'admin_site', 'parts' => [['kind' => 'site', 'section' => 'avatars'], ['kind' => 'bridge']], 'children' => [
+        ['name' => 'site', 'label' => 'admin_site', 'own' => 'admin_settings', 'parts' => [['kind' => 'site', 'section' => 'avatars'], ['kind' => 'bridge']], 'children' => [
             // How the links to the places of the grid are written on the site: a setting of the site, kept with the ones of the grid
             ['name' => 'links', 'label' => 'group_links', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]]],
             ['name' => 'shortcodes', 'label' => 'admin_shortcodes', 'parts' => [['kind' => 'site', 'section' => 'shortcodes'], ['kind' => 'shortcodes']]],

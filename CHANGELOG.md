@@ -1,6 +1,7 @@
 ## Changelog
 
 ### Unreleased
+- new (admin): a parent page names its own entry among its children (own): Grid Info on Grid, Settings on Site
 
 - fix (admin): Grid Info the page Grid, Connection (and its Robust) a page beside it, main tabs as before
 - new (admin): an address's purpose (a platform's own page offered), a box to override the platform's default, the default used shown
