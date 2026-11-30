@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- change (settings): a description only when it says what the label does not; the labels of the pages said whole
 - new (admin): the empty choice of a page chooser said None (empty: value_none)
 - change (admin): Grid is Grid Info, Connection, Robust; every address chosen in Grid Info, its service's page linked
 - fix (notices): the config of a grid written by anything since its last check (a command, an import, a hand) checked again

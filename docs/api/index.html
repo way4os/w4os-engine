@@ -12,7 +12,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "OpenSim engine",
-        "version": "b56964d",
+        "version": "355ed38",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -10783,8 +10783,7 @@
                             "group": "robust",
                             "name": "consolePort",
                             "type": "integer",
-                            "label": "setting_console_port",
-                            "description": "setting_console_port_help"
+                            "label": "setting_console_port"
                         },
                         {
                             "group": "services",
@@ -11260,7 +11259,6 @@
                                 ]
                             },
                             "description": [
-                                "setting_register_help",
                                 "setting_register_default"
                             ],
                             "place": {
@@ -11276,8 +11274,7 @@
                             "name": "allowMultipleAvatars",
                             "type": "boolean",
                             "label": "setting_allow_multiple_avatars",
-                            "default": true,
-                            "description": "setting_allow_multiple_avatars_help"
+                            "default": true
                         },
                         {
                             "name": "reservedNames",
@@ -11496,9 +11493,6 @@
                             "type": "path",
                             "base": "site",
                             "label": "economy_helper_uri",
-                            "description": [
-                                "economy_helper_uri_help"
-                            ],
                             "condition": {
                                 "provide": [
                                     true
@@ -11513,9 +11507,6 @@
                                 ]
                             },
                             "label": "economy_helper_uri",
-                            "description": [
-                                "economy_helper_uri_help"
-                            ],
                             "name": "economyUrl",
                             "type": "url"
                         },
@@ -11756,7 +11747,6 @@
                             ]
                         },
                         {
-                            "tip": "tip_currency_rate",
                             "condition": {
                                 "provide": [
                                     true
@@ -11794,7 +11784,6 @@
                             }
                         },
                         {
-                            "tip": "tip_money_script_key",
                             "condition": {
                                 "provide": [
                                     true
@@ -12142,8 +12131,7 @@
                             "base": "helpers",
                             "label": "search_engine_url",
                             "description": [
-                                "search_url_help_viewer",
-                                "search_url_help_one"
+                                "search_url_help_viewer"
                             ],
                             "condition": {
                                 "provide": [
@@ -12160,8 +12148,7 @@
                             },
                             "label": "search_engine_url",
                             "description": [
-                                "search_url_help_viewer",
-                                "search_url_help_one"
+                                "search_url_help_viewer"
                             ],
                             "name": "searchExternalUrl",
                             "type": "url",
@@ -12194,10 +12181,7 @@
                             "name": "registers",
                             "type": "url",
                             "multiple": true,
-                            "label": "search_registers",
-                            "description": [
-                                "search_register_help_several"
-                            ]
+                            "label": "search_registers"
                         },
                         {
                             "type": "web-address",
@@ -12213,7 +12197,6 @@
                             "name": "webSearchUrl",
                             "label": "setting_web_search",
                             "readOnly": true,
-                            "tip": "tip_web_search",
                             "place": {
                                 "part": {
                                     "kind": "settings",
@@ -12451,7 +12434,6 @@
                     "menu": "settings_menu_guide",
                     "fields": [
                         {
-                            "tip": "tip_guide_url",
                             "type": "web-address",
                             "ways": {
                                 "helpers": "web_address_helpers",
@@ -12464,7 +12446,6 @@
                             "name": "destinationGuide"
                         },
                         {
-                            "tip": "tip_guide_source",
                             "condition": {
                                 "destinationGuide.way": [
                                     "helpers",
@@ -12680,10 +12661,7 @@
                             "name": "path",
                             "type": "path",
                             "base": "helpers",
-                            "label": "offline_helper",
-                            "description": [
-                                "offline_helper_help"
-                            ]
+                            "label": "offline_helper"
                         },
                         {
                             "condition": {
@@ -12920,7 +12898,6 @@
                     "menu": "settings_menu_assets",
                     "fields": [
                         {
-                            "tip": "tip_assets_url",
                             "type": "web-address",
                             "ways": {
                                 "helpers": "web_address_helpers",
@@ -13370,8 +13347,7 @@
                                 "url": "web_address_url"
                             },
                             "name": "aboutPage",
-                            "label": "setting_about",
-                            "description": "setting_about_help"
+                            "label": "setting_about"
                         },
                         {
                             "type": "web-address",
@@ -13381,9 +13357,11 @@
                                 "page": "web_address_page",
                                 "url": "web_address_url"
                             },
+                            "description": [
+                                "setting_register_default"
+                            ],
                             "name": "registerPage",
                             "label": "setting_register",
-                            "description": "setting_register_help",
                             "settings": {
                                 "part": {
                                     "kind": "settings",
@@ -13401,8 +13379,7 @@
                                 "url": "web_address_url"
                             },
                             "name": "helpPage",
-                            "label": "setting_help",
-                            "description": "setting_help_help"
+                            "label": "setting_help"
                         },
                         {
                             "type": "web-address",
@@ -13413,8 +13390,7 @@
                                 "url": "web_address_url"
                             },
                             "name": "passwordPage",
-                            "label": "setting_password",
-                            "description": "setting_password_help"
+                            "label": "setting_password"
                         },
                         {
                             "type": "web-address",
@@ -13428,8 +13404,7 @@
                             "helpersPath": "grid_status",
                             "defaultWay": "helpers",
                             "name": "gridStatusPage",
-                            "label": "setting_grid_status",
-                            "description": "setting_grid_status_help"
+                            "label": "setting_grid_status"
                         },
                         {
                             "name": "gridStatusRss",
@@ -13454,7 +13429,6 @@
                             ],
                             "label": "setting_profile_page",
                             "description": [
-                                "setting_web_profile_help",
                                 "web_profile_tags_help"
                             ],
                             "name": "webProfileUrl"
@@ -13470,7 +13444,6 @@
                             },
                             "helpersPath": "search",
                             "defaultWay": "helpers",
-                            "tip": "tip_web_search",
                             "label": "web_search_url",
                             "description": [
                                 "web_search_help"

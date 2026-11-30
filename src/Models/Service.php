@@ -896,8 +896,7 @@ final class Service extends InstalledModel
             'setting' => $key,
             'info' => $setting['info'] ?? null,
             'label' => $name,
-            'description' => $name . '_help',
-        ];
+        ] + (isset(\W4OS\Engine\I18n\Catalog::MESSAGES[$name . '_help']) ? ['description' => $name . '_help'] : []);
     }
 
     /** Where the helpers of the grid answer a web service when the grid says nothing of it, null when it has no helpers. */

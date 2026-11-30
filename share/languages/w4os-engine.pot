@@ -450,10 +450,6 @@ msgctxt "setting_console_port"
 msgid "Console Port"
 msgstr ""
 
-msgctxt "setting_console_port_help"
-msgid "The port of the remote console of Robust, what drives it."
-msgstr ""
-
 msgctxt "setting_assets_service_uri"
 msgid "Assets Service URI"
 msgstr ""
@@ -496,10 +492,6 @@ msgstr ""
 
 msgctxt "setting_allow_multiple_avatars"
 msgid "Allow multiple avatars"
-msgstr ""
-
-msgctxt "setting_allow_multiple_avatars_help"
-msgid "Allow more than one avatar for a single email address."
 msgstr ""
 
 msgctxt "setting_reserved_names"
@@ -666,10 +658,6 @@ msgctxt "economy_helper_uri"
 msgid "Economy Helper URI"
 msgstr ""
 
-msgctxt "economy_helper_uri_help"
-msgid "The URL must be set in Robust configuration."
-msgstr ""
-
 msgctxt "economy_help_helpers"
 msgid "Economy helpers are additional scripts needed if you implement economy on your grid (with real or fake currency)."
 msgstr ""
@@ -730,10 +718,6 @@ msgctxt "search_url_help_viewer"
 msgid "URL of the search engine used by the viewer to provide search results (without arguments)."
 msgstr ""
 
-msgctxt "search_url_help_one"
-msgid "Only one can be set, other lines are alternative examples."
-msgstr ""
-
 msgctxt "search_url_help_web"
 msgid "Please note that Search URL is different from Web search URL, which is not handled by W4OS currently. Web search is relevant if you have a web search page dedicated to grid content, providing results with in-world URLs (hop:// or secondlife://). It is optional and is referenced here only to disambiguate settings which unfortunately have similar names."
 msgstr ""
@@ -762,16 +746,8 @@ msgctxt "web_search_help"
 msgid "A web page where people search the places, events and people of the grid; the viewers open it from their search window. The Search Engine URL above is another thing: the simulators call it, nobody sees it."
 msgstr ""
 
-msgctxt "tip_web_search"
-msgid "User-facing search form"
-msgstr ""
-
 msgctxt "search_register_help_data"
 msgid "Data service, used to register regions, objects or land for sale."
-msgstr ""
-
-msgctxt "search_register_help_several"
-msgid "You can register to several search engines."
 msgstr ""
 
 msgctxt "search_register_help_prefix"
@@ -947,14 +923,6 @@ msgctxt "tip_gloebit_keys"
 msgid "From your Gloebit merchant account"
 msgstr ""
 
-msgctxt "tip_currency_rate"
-msgid "US$ for 1000 in-world units"
-msgstr ""
-
-msgctxt "tip_money_script_key"
-msgid "The same in MoneyServer.ini"
-msgstr ""
-
 msgctxt "tip_podex_message"
 msgid "Shown before the teleport"
 msgstr ""
@@ -967,20 +935,8 @@ msgctxt "tip_search_url"
 msgid "Used directly by the simulators"
 msgstr ""
 
-msgctxt "tip_guide_source"
-msgid "A URL or a file of destinations"
-msgstr ""
-
-msgctxt "tip_guide_url"
-msgid "The page the viewers show"
-msgstr ""
-
 msgctxt "tip_offline_url"
 msgid "Called by the simulators"
-msgstr ""
-
-msgctxt "tip_assets_url"
-msgid "Where the pictures of the world are served"
 msgstr ""
 
 #, php-format
@@ -1027,10 +983,6 @@ msgstr ""
 
 msgctxt "offline_helper"
 msgid "Offline Messages Helper"
-msgstr ""
-
-msgctxt "offline_helper_help"
-msgid "Set the URL in OpenSimulator configurations."
 msgstr ""
 
 msgctxt "assets_url"
@@ -2909,7 +2861,7 @@ msgid "Currencies and some other services queried by the viewer. The avatars do 
 msgstr ""
 
 msgctxt "setting_about"
-msgid "About this grid"
+msgid "About page"
 msgstr ""
 
 msgctxt "value_none"
@@ -2918,10 +2870,6 @@ msgstr ""
 
 msgctxt "grid_info_intro"
 msgid "What the grid is, and the pages it announces to the viewers, shown in their grid manager: each one chosen here."
-msgstr ""
-
-msgctxt "setting_about_help"
-msgid "Detailed info page on your website, via a link displayed on the viewer login page."
 msgstr ""
 
 msgctxt "setting_register"
@@ -2948,10 +2896,6 @@ msgctxt "registration_closed"
 msgid "Closed"
 msgstr ""
 
-msgctxt "setting_register_help"
-msgid "Link to the registration of an avatar."
-msgstr ""
-
 msgctxt "setting_register_default"
 msgid "Left empty, the site shows the registration where its profiles are."
 msgstr ""
@@ -2961,31 +2905,19 @@ msgid "Login page"
 msgstr ""
 
 msgctxt "site_login_page_help"
-msgid "The page of the site where a visitor signs in. Left empty, the page of the profiles."
+msgid "Left empty, the page of the profiles."
 msgstr ""
 
 msgctxt "setting_help"
-msgid "Help"
-msgstr ""
-
-msgctxt "setting_help_help"
-msgid "Link to a help page on your website."
+msgid "Help page"
 msgstr ""
 
 msgctxt "setting_password"
-msgid "Password recovery"
-msgstr ""
-
-msgctxt "setting_password_help"
-msgid "Link to lost password page."
+msgid "Password recovery page"
 msgstr ""
 
 msgctxt "setting_grid_status"
-msgid "Grid Status"
-msgstr ""
-
-msgctxt "setting_grid_status_help"
-msgid "The page of the status of the grid."
+msgid "Grid status page"
 msgstr ""
 
 msgctxt "setting_grid_status_rss"
@@ -2998,10 +2930,6 @@ msgstr ""
 
 msgctxt "setting_web_profile"
 msgid "Avatar profile"
-msgstr ""
-
-msgctxt "setting_web_profile_help"
-msgid "The base URL for avatar web profiles."
 msgstr ""
 
 msgctxt "web_profile_tags_help"

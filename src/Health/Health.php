@@ -1510,7 +1510,8 @@ class Health
                 if ($name === null) {
                     continue;
                 }
-                $row += ['name' => "setting_$name", 'description' => "setting_{$name}_help"];
+                // Its description where the catalog has one: a setting whose label says it all has none
+                $row += ['name' => "setting_$name"] + (isset(\W4OS\Engine\I18n\Catalog::MESSAGES["setting_{$name}_help"]) ? ['description' => "setting_{$name}_help"] : []);
                 $url = (string) ($row['url'] ?? '');
                 if (($row['level'] ?? '') === 'error' && in_array($name, self::THIRD_PARTY, true) && $url !== '' && !($servedByHelpers !== null && $servedByHelpers($url))) {
                     $row['thirdParty'] = true;
@@ -1575,13 +1576,13 @@ class Health
     }
 
     /**
-     * The name of a row in the catalog, null for one it does not name: the label of its setting in the registry when the catalog
-     * describes it, else the one of a page or a cache (ROWS).
+     * The name of a row in the catalog, null for one it does not name: the label of its setting in the registry, else the one of a
+     * page or a cache (ROWS).
      */
     private static function settingName($section, $key)
     {
         foreach (Settings::entries() as $entry) {
-            if (!isset($entry['description']) || strcasecmp($entry['section'], (string) $section) !== 0) {
+            if (strcasecmp($entry['section'], (string) $section) !== 0) {
                 continue;
             }
             $same = ($entry['prefix'] ?? false) ? stripos((string) $key, $entry['key']) === 0 : strcasecmp($entry['key'], rtrim((string) $key, '*')) === 0;

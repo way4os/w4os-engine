@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: b56964d
+  version: 355ed38
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -7675,7 +7675,6 @@ paths:
             name: consolePort
             type: integer
             label: setting_console_port
-            description: setting_console_port_help
           -
             group: services
             label: setting_assets_service_uri
@@ -7961,7 +7960,6 @@ paths:
               registration:
                 - open
             description:
-              - setting_register_help
               - setting_register_default
             place:
               part:
@@ -7974,7 +7972,6 @@ paths:
             type: boolean
             label: setting_allow_multiple_avatars
             default: true
-            description: setting_allow_multiple_avatars_help
           -
             name: reservedNames
             type: string
@@ -8093,8 +8090,6 @@ paths:
             type: path
             base: site
             label: economy_helper_uri
-            description:
-              - economy_helper_uri_help
             condition:
               provide:
                 - true
@@ -8104,8 +8099,6 @@ paths:
               provide:
                 - false
             label: economy_helper_uri
-            description:
-              - economy_helper_uri_help
             name: economyUrl
             type: url
           -
@@ -8283,7 +8276,6 @@ paths:
                 label: db_password
                 type: secret
           -
-            tip: tip_currency_rate
             condition:
               provide:
                 - true
@@ -8312,7 +8304,6 @@ paths:
               economyModule:
                 - Gloebit
           -
-            tip: tip_money_script_key
             condition:
               provide:
                 - true
@@ -8482,7 +8473,6 @@ paths:
             label: search_engine_url
             description:
               - search_url_help_viewer
-              - search_url_help_one
             condition:
               provide:
                 - true
@@ -8494,7 +8484,6 @@ paths:
             label: search_engine_url
             description:
               - search_url_help_viewer
-              - search_url_help_one
             name: searchExternalUrl
             type: url
             default: 'http://2do.directory/helpers/query.php'
@@ -8520,8 +8509,6 @@ paths:
             type: url
             multiple: true
             label: search_registers
-            description:
-              - search_register_help_several
           -
             type: web-address
             searchable: true
@@ -8535,7 +8522,6 @@ paths:
             name: webSearchUrl
             label: setting_web_search
             readOnly: true
-            tip: tip_web_search
             place:
               part:
                 kind: settings
@@ -8644,7 +8630,6 @@ paths:
         menu: settings_menu_guide
         fields:
           -
-            tip: tip_guide_url
             type: web-address
             ways:
               helpers: web_address_helpers
@@ -8655,7 +8640,6 @@ paths:
             label: guide_url
             name: destinationGuide
           -
-            tip: tip_guide_source
             condition:
               destinationGuide.way:
                 - helpers
@@ -8784,8 +8768,6 @@ paths:
             type: path
             base: helpers
             label: offline_helper
-            description:
-              - offline_helper_help
           -
             condition:
               provide:
@@ -8921,7 +8903,6 @@ paths:
         menu: settings_menu_assets
         fields:
           -
-            tip: tip_assets_url
             type: web-address
             ways:
               helpers: web_address_helpers
@@ -9200,7 +9181,6 @@ paths:
               url: web_address_url
             name: aboutPage
             label: setting_about
-            description: setting_about_help
           -
             type: web-address
             searchable: true
@@ -9208,9 +9188,10 @@ paths:
             ways:
               page: web_address_page
               url: web_address_url
+            description:
+              - setting_register_default
             name: registerPage
             label: setting_register
-            description: setting_register_help
             settings:
               part:
                 kind: settings
@@ -9225,7 +9206,6 @@ paths:
               url: web_address_url
             name: helpPage
             label: setting_help
-            description: setting_help_help
           -
             type: web-address
             searchable: true
@@ -9235,7 +9215,6 @@ paths:
               url: web_address_url
             name: passwordPage
             label: setting_password
-            description: setting_password_help
           -
             type: web-address
             searchable: true
@@ -9248,7 +9227,6 @@ paths:
             defaultWay: helpers
             name: gridStatusPage
             label: setting_grid_status
-            description: setting_grid_status_help
           -
             name: gridStatusRss
             type: url
@@ -9269,7 +9247,6 @@ paths:
               - '[AGENT_NAME]'
             label: setting_profile_page
             description:
-              - setting_web_profile_help
               - web_profile_tags_help
             name: webProfileUrl
           -
@@ -9282,7 +9259,6 @@ paths:
               url: web_address_url
             helpersPath: search
             defaultWay: helpers
-            tip: tip_web_search
             label: web_search_url
             description:
               - web_search_help

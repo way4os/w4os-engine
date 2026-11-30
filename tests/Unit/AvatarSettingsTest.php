@@ -46,10 +46,11 @@ describe('The settings of the avatars', function () {
             ->and($fields['allowMultipleAvatars'])->toMatchArray(['type' => 'boolean', 'default' => true, 'label' => 'setting_allow_multiple_avatars'])
             ->and($fields['reservedNames'])->toMatchArray(['type' => 'string', 'multiple' => true, 'default' => ['Default', 'Test', 'Admin'], 'label' => 'setting_reserved_names'])
             ->and(Catalog::MESSAGES[$form['title']])->toBe('Avatar Settings')
-            ->and(Catalog::MESSAGES['setting_allow_multiple_avatars_help'])->toBe('Allow more than one avatar for a single email address.')
+            // Its label says it all: no description that says it again
+            ->and(Catalog::MESSAGES)->not->toHaveKey('setting_allow_multiple_avatars_help')
             ->and(Catalog::MESSAGES['setting_reserved_names'])->toBe('Forbidden names');
         foreach (Catalog::LOCALES as $locale) {
-            expect(Catalog::messages($locale, false))->toHaveKeys(['settings_avatars', 'setting_allow_multiple_avatars', 'setting_allow_multiple_avatars_help', 'setting_reserved_names', 'error_email_taken']);
+            expect(Catalog::messages($locale, false))->toHaveKeys(['settings_avatars', 'setting_allow_multiple_avatars', 'setting_reserved_names', 'error_email_taken']);
         }
     });
 
@@ -204,7 +205,7 @@ describe('The registration page of the grid', function () {
             ->and($field)->toMatchArray(['readOnly' => true, 'place' => ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'registerPage', 'title' => 'group_grid_info']])
             // The helpers have no registration page
             ->and($field)->not->toHaveKey('helpersPath')
-            ->and($field['description'])->toBe(['setting_register_help', 'setting_register_default'])
+            ->and($field['description'])->toBe(['setting_register_default'])
             ->and(Catalog::MESSAGES['setting_register'])->toBe('Registration page');
     });
 

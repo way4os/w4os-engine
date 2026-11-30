@@ -29,7 +29,7 @@ describe('The fields of the settings pages', function () {
         $search = array_column(GridSettings::form('search')['fields'], null, 'name');
 
         expect($long)->toBe([])
-            ->and(count($tips))->toBeGreaterThan(15)
+            ->and(count($tips))->toBeGreaterThan(10)
             ->and(Catalog::MESSAGES[$search['path']['tip']])->toBe('Used directly by the simulators')
             // What a whole page is about is its help, not the one of a field
             ->and(array_column(GridSettings::form('offline')['fields'], null, 'name')['provide'])->not->toHaveKey('description')

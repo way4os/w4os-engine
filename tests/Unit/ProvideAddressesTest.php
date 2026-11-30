@@ -106,7 +106,8 @@ describe('The address of a service', function () {
         expect($info['webSearchUrl'])->toMatchArray(['label' => 'web_search_url', 'description' => ['web_search_help']])
             ->and($fields['webSearchUrl'])->toMatchArray(['readOnly' => true])
             ->and(W4OS\Engine\I18n\Catalog::MESSAGES[$fields['path']['tip']])->toBe('Used directly by the simulators')
-            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['tip_web_search'])->toBe('User-facing search form')
+            // A tip that says the label again is none
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES)->not->toHaveKey('tip_web_search')
             ->and($done->status)->toBe(200)
             ->and($robust)->toContain('[LoginService]')->toContain('SearchURL = "${Const|WebURL}/search/"')->toContain('search = "${Const|WebURL}/search/"');
     });

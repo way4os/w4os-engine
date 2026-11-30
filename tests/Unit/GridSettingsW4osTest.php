@@ -49,10 +49,11 @@ describe('The pages of the services, as w4os-wp', function () {
 
         expect(english([$economy['path']['label'], $economy['moneyScriptKey']['label'], $economy['gloebitConfiguration']['label'], $search['path']['label'], $search['registerPath']['label'], $guide['destinationGuide']['label'], $offline['path']['label']]))
             ->toBe(['Economy Helper URI', 'Money Script Access Key', 'Gloebit Configuration', 'Search Engine URL', 'Search Register URL', 'Destinations Guide URL', 'Offline Messages Helper'])
-            ->and(english($economy['path']['description']))->toBe(['The URL must be set in Robust configuration.'])
+            // The engine writes the address where it belongs: no description that tells to set it elsewhere
+            ->and($economy['path'])->not->toHaveKey('description')
             ->and(english($search['path']['description'])[0])->toBe('URL of the search engine used by the viewer to provide search results (without arguments).')
             ->and(english($search['registerPath']['description']))->toBe(['Data service, used to register regions, objects or land for sale.'])
-            ->and(english($search['registers']['description'])[0])->toBe('You can register to several search engines.')
+            ->and($search['registers'])->not->toHaveKey('description')
             ->and(count($guide['guideSource']['description']) + count(GridSettings::form('guide')['description']))->toBe(3)
             ->and(english(GridSettings::form('offline')['description']))->toBe(['Honor "Email me IMs when I\'m offline" viewer option.', 'OpenSimulator core offline messages module doesn\'t handle e-mail forwarding option available in the viewer settings.'])
             // Each page of a service says what it is in one sentence, at its top; the points of its help are apart

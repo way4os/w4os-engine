@@ -27,7 +27,7 @@ describe('The address of a page of the grid', function () {
 
         expect($info['webProfileUrl'])->toMatchArray(['type' => 'web-address', 'ways' => $ways, 'helpersPath' => 'profile', 'suffix' => '[AGENT_NAME]', 'tags' => ['[AGENT_NAME]']])
             // Its help names the tags an address may have
-            ->and($info['webProfileUrl']['description'])->toBe(['setting_web_profile_help', 'web_profile_tags_help'])
+            ->and($info['webProfileUrl']['description'])->toBe(['web_profile_tags_help'])
             ->and(Catalog::MESSAGES['web_profile_tags_help'])->toContain('[AGENT_NAME]')
             // The splash page, chosen in the grid info, its blocks on a page of its own with the services: the helpers serve it at /splash
             ->and($grid)->not->toHaveKey('welcomePage')->not->toHaveKey('webProfileUrl')

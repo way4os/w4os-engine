@@ -592,7 +592,6 @@
             "setting": "web_profile_url",
             "info": "web_profile_url",
             "label": "setting_web_profile",
-            "description": "setting_web_profile_help",
             "exists": false,
             "pair": [
                 "GridInfoService",
@@ -718,7 +717,6 @@
             "setting": "GridStatus",
             "info": "GridStatus",
             "label": "setting_grid_status",
-            "description": "setting_grid_status_help",
             "exists": true,
             "pair": [
                 "GridInfoService",
@@ -914,7 +912,8 @@
                             "instance": "grid_info",
                             "file": "get_grid_info",
                             "key": "gridname"
-                        }
+                        },
+                        "name": "setting_grid_name"
                     },
                     {
                         "label": "mood",
@@ -1003,8 +1002,7 @@
                             "section": "GridInfoService",
                             "key": "about"
                         },
-                        "name": "setting_about",
-                        "description": "setting_about_help"
+                        "name": "setting_about"
                     },
                     {
                         "label": "register",
@@ -1017,8 +1015,7 @@
                             "section": "GridInfoService",
                             "key": "register"
                         },
-                        "name": "setting_register",
-                        "description": "setting_register_help"
+                        "name": "setting_register"
                     },
                     {
                         "label": "help",
@@ -1031,8 +1028,7 @@
                             "section": "GridInfoService",
                             "key": "help"
                         },
-                        "name": "setting_help",
-                        "description": "setting_help_help"
+                        "name": "setting_help"
                     },
                     {
                         "label": "password",
@@ -1045,8 +1041,7 @@
                             "section": "GridInfoService",
                             "key": "password"
                         },
-                        "name": "setting_password",
-                        "description": "setting_password_help"
+                        "name": "setting_password"
                     },
                     {
                         "label": "GridStatus",
@@ -1059,8 +1054,7 @@
                             "section": "GridInfoService",
                             "key": "GridStatus"
                         },
-                        "name": "setting_grid_status",
-                        "description": "setting_grid_status_help"
+                        "name": "setting_grid_status"
                     },
                     {
                         "label": "GridStatusRSS",
@@ -1089,8 +1083,7 @@
                             "section": "GridInfoService",
                             "key": "web_profile_url"
                         },
-                        "name": "setting_web_profile",
-                        "description": "setting_web_profile_help"
+                        "name": "setting_web_profile"
                     },
                     {
                         "label": "search",
@@ -1121,7 +1114,8 @@
                             "file": "Robust.HG.ini",
                             "section": "GridInfoService",
                             "key": "gridname"
-                        }
+                        },
+                        "name": "setting_grid_name"
                     }
                 ]
             },
@@ -1496,8 +1490,7 @@
                             "section": "GridInfoService",
                             "key": "about"
                         },
-                        "name": "setting_about",
-                        "description": "setting_about_help"
+                        "name": "setting_about"
                     },
                     {
                         "label": "register",
@@ -1510,8 +1503,7 @@
                             "section": "GridInfoService",
                             "key": "register"
                         },
-                        "name": "setting_register",
-                        "description": "setting_register_help"
+                        "name": "setting_register"
                     },
                     {
                         "label": "help",
@@ -1524,8 +1516,7 @@
                             "section": "GridInfoService",
                             "key": "help"
                         },
-                        "name": "setting_help",
-                        "description": "setting_help_help"
+                        "name": "setting_help"
                     },
                     {
                         "label": "password",
@@ -1538,8 +1529,7 @@
                             "section": "GridInfoService",
                             "key": "password"
                         },
-                        "name": "setting_password",
-                        "description": "setting_password_help"
+                        "name": "setting_password"
                     },
                     {
                         "label": "GridStatus",
@@ -1552,8 +1542,7 @@
                             "section": "GridInfoService",
                             "key": "GridStatus"
                         },
-                        "name": "setting_grid_status",
-                        "description": "setting_grid_status_help"
+                        "name": "setting_grid_status"
                     },
                     {
                         "label": "GridStatusRSS",
@@ -1582,8 +1571,7 @@
                             "section": "GridInfoService",
                             "key": "web_profile_url"
                         },
-                        "name": "setting_web_profile",
-                        "description": "setting_web_profile_help"
+                        "name": "setting_web_profile"
                     },
                     {
                         "label": "search",
@@ -1615,7 +1603,8 @@
                             "file": "Robust.HG.ini",
                             "section": "GridInfoService",
                             "key": "gridname"
-                        }
+                        },
+                        "name": "setting_grid_name"
                     }
                 ]
             },
@@ -1941,7 +1930,8 @@
                             "instance": "grid_info",
                             "file": "get_grid_info",
                             "key": "gridname"
-                        }
+                        },
+                        "name": "setting_grid_name"
                     },
                     {
                         "label": "mood",
@@ -2083,8 +2073,7 @@
                             "section": "GridInfoService",
                             "key": "about"
                         },
-                        "name": "setting_about",
-                        "description": "setting_about_help"
+                        "name": "setting_about"
                     },
                     {
                         "label": "register",
@@ -2097,8 +2086,7 @@
                             "section": "GridInfoService",
                             "key": "register"
                         },
-                        "name": "setting_register",
-                        "description": "setting_register_help"
+                        "name": "setting_register"
                     },
                     {
                         "label": "help",
@@ -2111,8 +2099,7 @@
                             "section": "GridInfoService",
                             "key": "help"
                         },
-                        "name": "setting_help",
-                        "description": "setting_help_help"
+                        "name": "setting_help"
                     },
                     {
                         "label": "password",
@@ -2125,8 +2112,7 @@
                             "section": "GridInfoService",
                             "key": "password"
                         },
-                        "name": "setting_password",
-                        "description": "setting_password_help"
+                        "name": "setting_password"
                     },
                     {
                         "label": "GridStatus",
@@ -2139,8 +2125,7 @@
                             "section": "GridInfoService",
                             "key": "GridStatus"
                         },
-                        "name": "setting_grid_status",
-                        "description": "setting_grid_status_help"
+                        "name": "setting_grid_status"
                     },
                     {
                         "label": "GridStatusRSS",
@@ -2167,8 +2152,7 @@
                             "section": "GridInfoService",
                             "key": "web_profile_url"
                         },
-                        "name": "setting_web_profile",
-                        "description": "setting_web_profile_help"
+                        "name": "setting_web_profile"
                     },
                     {
                         "label": "search",

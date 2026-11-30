@@ -1000,9 +1000,12 @@ describe('A row of the health', function () {
         $keys = [...$names, ...array_filter(array_column($rows, 'description')), 'health_third_party'];
 
         expect($names)
-            ->toBe(['setting_welcome', 'setting_destination_guide', 'setting_web_search', 'setting_search_service', 'setting_search_service', 'setting_data_service', 'setting_web_profile'])
+            ->toBe(['setting_welcome', 'setting_grid_name', 'setting_destination_guide', 'setting_web_search', 'setting_search_service', 'setting_search_service', 'setting_data_service', 'setting_web_profile'])
+            // Named by its setting, without a description when its label says it all
+            ->and($rows[1]['name'])
+            ->toBe('setting_grid_name')
             ->and($rows[1])
-            ->not->toHaveKey('name')
+            ->not->toHaveKey('description')
             ->and($rows[4]['description'])
             ->toBe('setting_search_service_help')
             // An application of its own: an address that does not answer, not the helpers of the grid

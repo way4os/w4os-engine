@@ -487,10 +487,6 @@ msgctxt "setting_console_port"
 msgid "Console Port"
 msgstr "Porth y consol"
 
-msgctxt "setting_console_port_help"
-msgid "The port of the remote console of Robust, what drives it."
-msgstr "Porth consol pell Robust, sy'n ei yrru."
-
 msgctxt "setting_assets_service_uri"
 msgid "Assets Service URI"
 msgstr "URI gwasanaeth asedau"
@@ -540,10 +536,6 @@ msgstr "Ymwelwyr Hypergrid"
 msgctxt "setting_allow_multiple_avatars"
 msgid "Allow multiple avatars"
 msgstr "Caniatáu sawl afatar"
-
-msgctxt "setting_allow_multiple_avatars_help"
-msgid "Allow more than one avatar for a single email address."
-msgstr "Caniatáu mwy nag un afatar ar gyfer cyfeiriad ebost unigol."
 
 msgctxt "setting_reserved_names"
 msgid "Forbidden names"
@@ -724,10 +716,6 @@ msgctxt "economy_helper_uri"
 msgid "Economy Helper URI"
 msgstr "URI helper economi"
 
-msgctxt "economy_helper_uri_help"
-msgid "The URL must be set in Robust configuration."
-msgstr "Rhaid gosod yr URL yn ffurfweddiad Robust."
-
 msgctxt "economy_help_helpers"
 msgid ""
 "Economy helpers are additional scripts needed if you implement economy on "
@@ -832,11 +820,6 @@ msgstr ""
 "URL y peiriant chwilio a ddefnyddir gan y viewer i ddarparu canlyniadau "
 "chwilio (heb ddadleuon)."
 
-msgctxt "search_url_help_one"
-msgid "Only one can be set, other lines are alternative examples."
-msgstr ""
-"Dim ond un y gellir ei osod, mae'r llinellau eraill yn enghreifftiau amgen."
-
 msgctxt "search_url_help_web"
 msgid ""
 "Please note that Search URL is different from Web search URL, which is not "
@@ -885,19 +868,11 @@ msgstr ""
 "mae'r viewers yn ei hagor o'u ffenestr chwilio. Mae URL y peiriant chwilio "
 "uchod yn beth arall: mae'r efelychwyr yn ei galw, does neb yn ei gweld."
 
-msgctxt "tip_web_search"
-msgid "User-facing search form"
-msgstr "Ffurflen chwilio i'r cyhoedd"
-
 msgctxt "search_register_help_data"
 msgid "Data service, used to register regions, objects or land for sale."
 msgstr ""
 "Gwasanaeth data, a ddefnyddir i gofrestru rhanbarthau, gwrthrychau neu dir "
 "ar werth."
-
-msgctxt "search_register_help_several"
-msgid "You can register to several search engines."
-msgstr "Gelli di gofrestru gyda sawl peiriant chwilio."
 
 msgctxt "search_register_help_prefix"
 msgid "Each line must have a unique identifier beginning with \"DATA_SRV_\""
@@ -1103,14 +1078,6 @@ msgctxt "tip_gloebit_keys"
 msgid "From your Gloebit merchant account"
 msgstr "O dy gyfrif masnachwr Gloebit"
 
-msgctxt "tip_currency_rate"
-msgid "US$ for 1000 in-world units"
-msgstr "US$ am 1000 o unedau'r byd"
-
-msgctxt "tip_money_script_key"
-msgid "The same in MoneyServer.ini"
-msgstr "Yr un fath yn MoneyServer.ini"
-
 msgctxt "tip_podex_message"
 msgid "Shown before the teleport"
 msgstr "Yn cael ei ddangos cyn y teleportio"
@@ -1123,21 +1090,9 @@ msgctxt "tip_search_url"
 msgid "Used directly by the simulators"
 msgstr "Yn cael ei defnyddio'n uniongyrchol gan yr efelychwyr"
 
-msgctxt "tip_guide_source"
-msgid "A URL or a file of destinations"
-msgstr "URL neu ffeil o gyrchfannau"
-
-msgctxt "tip_guide_url"
-msgid "The page the viewers show"
-msgstr "Y dudalen y mae'r viewers yn ei dangos"
-
 msgctxt "tip_offline_url"
 msgid "Called by the simulators"
 msgstr "Yn cael ei galw gan yr efelychwyr"
-
-msgctxt "tip_assets_url"
-msgid "Where the pictures of the world are served"
-msgstr "Lle mae lluniau'r byd yn cael eu gweini"
 
 #, php-format
 msgctxt "motd_welcome"
@@ -1202,10 +1157,6 @@ msgstr ""
 msgctxt "offline_helper"
 msgid "Offline Messages Helper"
 msgstr "Helper negeseuon all-lein"
-
-msgctxt "offline_helper_help"
-msgid "Set the URL in OpenSimulator configurations."
-msgstr "Gosoda’r URL yn ffurfweddiadau OpenSimulator."
 
 msgctxt "assets_url"
 msgid "Web Assets Server URL"
@@ -3212,26 +3163,18 @@ msgstr ""
 "afatarau yn eu hagor yn uniongyrchol."
 
 msgctxt "setting_about"
-msgid "About this grid"
-msgstr "Am y grid hwn"
+msgid "About page"
+msgstr "Tudalen Amdanom"
 
 msgctxt "value_none"
 msgid "None"
-msgstr ""
+msgstr "Dim"
 
 msgctxt "grid_info_intro"
 msgid ""
 "What the grid is, and the pages it announces to the viewers, shown in their "
 "grid manager: each one chosen here."
 msgstr ""
-
-msgctxt "setting_about_help"
-msgid ""
-"Detailed info page on your website, via a link displayed on the viewer login "
-"page."
-msgstr ""
-"Tudalen wybodaeth fanwl ar dy wefan, trwy ddolen a ddangosir ar dudalen "
-"mewngofnodi'r viewer."
 
 msgctxt "setting_register"
 msgid "Registration page"
@@ -3261,10 +3204,6 @@ msgctxt "registration_closed"
 msgid "Closed"
 msgstr "Ar gau"
 
-msgctxt "setting_register_help"
-msgid "Link to the registration of an avatar."
-msgstr "Dolen i gofrestru afatar."
-
 msgctxt "setting_register_default"
 msgid "Left empty, the site shows the registration where its profiles are."
 msgstr ""
@@ -3274,34 +3213,20 @@ msgid "Login page"
 msgstr ""
 
 msgctxt "site_login_page_help"
-msgid ""
-"The page of the site where a visitor signs in. Left empty, the page of the "
-"profiles."
-msgstr ""
+msgid "Left empty, the page of the profiles."
+msgstr "Os yn wag, tudalen y proffiliau."
 
 msgctxt "setting_help"
-msgid "Help"
-msgstr "Cymorth"
-
-msgctxt "setting_help_help"
-msgid "Link to a help page on your website."
-msgstr "Dolen i dudalen gymorth ar dy wefan."
+msgid "Help page"
+msgstr "Tudalen gymorth"
 
 msgctxt "setting_password"
-msgid "Password recovery"
-msgstr "Adferiad cyfrinair"
-
-msgctxt "setting_password_help"
-msgid "Link to lost password page."
-msgstr "Dolen i dudalen cyfrinair coll."
+msgid "Password recovery page"
+msgstr "Tudalen adfer cyfrinair"
 
 msgctxt "setting_grid_status"
-msgid "Grid Status"
-msgstr "Statws grid"
-
-msgctxt "setting_grid_status_help"
-msgid "The page of the status of the grid."
-msgstr "Tudalen statws y grid."
+msgid "Grid status page"
+msgstr "Tudalen statws y grid"
 
 msgctxt "setting_grid_status_rss"
 msgid "Grid status feed"
@@ -3314,10 +3239,6 @@ msgstr "Ffrwd statws y grid y mae'r viewers yn ei darllen (RSS)."
 msgctxt "setting_web_profile"
 msgid "Avatar profile"
 msgstr "Proffil afatar"
-
-msgctxt "setting_web_profile_help"
-msgid "The base URL for avatar web profiles."
-msgstr "Yr URL sylfaenol ar gyfer proffiliau gwe afatar."
 
 msgctxt "web_profile_tags_help"
 msgid ""
@@ -5389,6 +5310,100 @@ msgstr "Nid yw ffurfweddiad y grid yn dweud ble mae'r gronfa ddata hon."
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "Ni ellir cyrraedd y gronfa ddata."
+
+#~ msgctxt "setting_console_port_help"
+#~ msgid "The port of the remote console of Robust, what drives it."
+#~ msgstr "Porth consol pell Robust, sy'n ei yrru."
+
+#~ msgctxt "setting_allow_multiple_avatars_help"
+#~ msgid "Allow more than one avatar for a single email address."
+#~ msgstr "Caniatáu mwy nag un afatar ar gyfer cyfeiriad ebost unigol."
+
+#~ msgctxt "economy_helper_uri_help"
+#~ msgid "The URL must be set in Robust configuration."
+#~ msgstr "Rhaid gosod yr URL yn ffurfweddiad Robust."
+
+#~ msgctxt "search_url_help_one"
+#~ msgid "Only one can be set, other lines are alternative examples."
+#~ msgstr ""
+#~ "Dim ond un y gellir ei osod, mae'r llinellau eraill yn enghreifftiau "
+#~ "amgen."
+
+#~ msgctxt "tip_web_search"
+#~ msgid "User-facing search form"
+#~ msgstr "Ffurflen chwilio i'r cyhoedd"
+
+#~ msgctxt "search_register_help_several"
+#~ msgid "You can register to several search engines."
+#~ msgstr "Gelli di gofrestru gyda sawl peiriant chwilio."
+
+#~ msgctxt "tip_currency_rate"
+#~ msgid "US$ for 1000 in-world units"
+#~ msgstr "US$ am 1000 o unedau'r byd"
+
+#~ msgctxt "tip_money_script_key"
+#~ msgid "The same in MoneyServer.ini"
+#~ msgstr "Yr un fath yn MoneyServer.ini"
+
+#~ msgctxt "tip_guide_source"
+#~ msgid "A URL or a file of destinations"
+#~ msgstr "URL neu ffeil o gyrchfannau"
+
+#~ msgctxt "tip_guide_url"
+#~ msgid "The page the viewers show"
+#~ msgstr "Y dudalen y mae'r viewers yn ei dangos"
+
+#~ msgctxt "tip_assets_url"
+#~ msgid "Where the pictures of the world are served"
+#~ msgstr "Lle mae lluniau'r byd yn cael eu gweini"
+
+#~ msgctxt "offline_helper_help"
+#~ msgid "Set the URL in OpenSimulator configurations."
+#~ msgstr "Gosoda’r URL yn ffurfweddiadau OpenSimulator."
+
+#~ msgctxt "setting_about"
+#~ msgid "About this grid"
+#~ msgstr "Am y grid hwn"
+
+#~ msgctxt "setting_about_help"
+#~ msgid ""
+#~ "Detailed info page on your website, via a link displayed on the viewer "
+#~ "login page."
+#~ msgstr ""
+#~ "Tudalen wybodaeth fanwl ar dy wefan, trwy ddolen a ddangosir ar dudalen "
+#~ "mewngofnodi'r viewer."
+
+#~ msgctxt "setting_register_help"
+#~ msgid "Link to the registration of an avatar."
+#~ msgstr "Dolen i gofrestru afatar."
+
+#~ msgctxt "setting_help"
+#~ msgid "Help"
+#~ msgstr "Cymorth"
+
+#~ msgctxt "setting_help_help"
+#~ msgid "Link to a help page on your website."
+#~ msgstr "Dolen i dudalen gymorth ar dy wefan."
+
+#~ msgctxt "setting_password"
+#~ msgid "Password recovery"
+#~ msgstr "Adferiad cyfrinair"
+
+#~ msgctxt "setting_password_help"
+#~ msgid "Link to lost password page."
+#~ msgstr "Dolen i dudalen cyfrinair coll."
+
+#~ msgctxt "setting_grid_status"
+#~ msgid "Grid Status"
+#~ msgstr "Statws grid"
+
+#~ msgctxt "setting_grid_status_help"
+#~ msgid "The page of the status of the grid."
+#~ msgstr "Tudalen statws y grid."
+
+#~ msgctxt "setting_web_profile_help"
+#~ msgid "The base URL for avatar web profiles."
+#~ msgstr "Yr URL sylfaenol ar gyfer proffiliau gwe afatar."
 
 #~ msgctxt "ask_restart_instance"
 #~ msgid ""

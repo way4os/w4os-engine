@@ -487,11 +487,6 @@ msgctxt "setting_console_port"
 msgid "Console Port"
 msgstr "Consolepoort"
 
-msgctxt "setting_console_port_help"
-msgid "The port of the remote console of Robust, what drives it."
-msgstr ""
-"De poort van de externe console van Robust, waarmee het wordt bestuurd."
-
 msgctxt "setting_assets_service_uri"
 msgid "Assets Service URI"
 msgstr "URI van de assetdienst"
@@ -541,10 +536,6 @@ msgstr "Hypergrid bezoekers"
 msgctxt "setting_allow_multiple_avatars"
 msgid "Allow multiple avatars"
 msgstr "Meerdere avatars toestaan"
-
-msgctxt "setting_allow_multiple_avatars_help"
-msgid "Allow more than one avatar for a single email address."
-msgstr "Sta meer dan één avatar toe voor een enkel e-mailadres."
 
 msgctxt "setting_reserved_names"
 msgid "Forbidden names"
@@ -725,10 +716,6 @@ msgctxt "economy_helper_uri"
 msgid "Economy Helper URI"
 msgstr "URI van de economie-helper"
 
-msgctxt "economy_helper_uri_help"
-msgid "The URL must be set in Robust configuration."
-msgstr "De URL moet worden ingesteld in de configuratie van Robust."
-
 msgctxt "economy_help_helpers"
 msgid ""
 "Economy helpers are additional scripts needed if you implement economy on "
@@ -833,12 +820,6 @@ msgstr ""
 "URL van de zoekmachine die intern door de viewer wordt gebruikt (zonder "
 "argumenten)."
 
-msgctxt "search_url_help_one"
-msgid "Only one can be set, other lines are alternative examples."
-msgstr ""
-"Slechts één kan worden ingesteld, andere regels zijn alternatieve "
-"voorbeelden."
-
 msgctxt "search_url_help_web"
 msgid ""
 "Please note that Search URL is different from Web search URL, which is not "
@@ -889,18 +870,10 @@ msgstr ""
 "zoekmachine hierboven is iets anders: de simulators roepen hem aan, niemand "
 "ziet hem."
 
-msgctxt "tip_web_search"
-msgid "User-facing search form"
-msgstr "Zoekformulier voor het publiek"
-
 msgctxt "search_register_help_data"
 msgid "Data service, used to register regions, objects or land for sale."
 msgstr ""
 "Gegevensdienst, gebruikt om regio's, objecten of grond te koop aan te melden."
-
-msgctxt "search_register_help_several"
-msgid "You can register to several search engines."
-msgstr "Je kunt je registreren bij verschillende zoekmachines."
 
 msgctxt "search_register_help_prefix"
 msgid "Each line must have a unique identifier beginning with \"DATA_SRV_\""
@@ -1108,14 +1081,6 @@ msgctxt "tip_gloebit_keys"
 msgid "From your Gloebit merchant account"
 msgstr "Uit je Gloebit-handelaarsaccount"
 
-msgctxt "tip_currency_rate"
-msgid "US$ for 1000 in-world units"
-msgstr "US$ voor 1000 eenheden in de wereld"
-
-msgctxt "tip_money_script_key"
-msgid "The same in MoneyServer.ini"
-msgstr "Dezelfde in MoneyServer.ini"
-
 msgctxt "tip_podex_message"
 msgid "Shown before the teleport"
 msgstr "Getoond vóór de teleport"
@@ -1128,21 +1093,9 @@ msgctxt "tip_search_url"
 msgid "Used directly by the simulators"
 msgstr "Rechtstreeks gebruikt door de simulators"
 
-msgctxt "tip_guide_source"
-msgid "A URL or a file of destinations"
-msgstr "Een URL of een bestand met bestemmingen"
-
-msgctxt "tip_guide_url"
-msgid "The page the viewers show"
-msgstr "De pagina die de viewers tonen"
-
 msgctxt "tip_offline_url"
 msgid "Called by the simulators"
 msgstr "Aangeroepen door de simulators"
-
-msgctxt "tip_assets_url"
-msgid "Where the pictures of the world are served"
-msgstr "Waar de afbeeldingen van de wereld worden geleverd"
 
 #, php-format
 msgctxt "motd_welcome"
@@ -1206,10 +1159,6 @@ msgstr ""
 msgctxt "offline_helper"
 msgid "Offline Messages Helper"
 msgstr "Helper voor offline berichten"
-
-msgctxt "offline_helper_help"
-msgid "Set the URL in OpenSimulator configurations."
-msgstr "Stel de URL in in de OpenSimulator-configuraties."
 
 msgctxt "assets_url"
 msgid "Web Assets Server URL"
@@ -3209,26 +3158,18 @@ msgstr ""
 "ze niet rechtstreeks."
 
 msgctxt "setting_about"
-msgid "About this grid"
-msgstr "Over dit grid"
+msgid "About page"
+msgstr "Infopagina"
 
 msgctxt "value_none"
 msgid "None"
-msgstr ""
+msgstr "Geen"
 
 msgctxt "grid_info_intro"
 msgid ""
 "What the grid is, and the pages it announces to the viewers, shown in their "
 "grid manager: each one chosen here."
 msgstr ""
-
-msgctxt "setting_about_help"
-msgid ""
-"Detailed info page on your website, via a link displayed on the viewer login "
-"page."
-msgstr ""
-"Gedetailleerde informatiepagina op je website, via een link op de "
-"inlogpagina van de viewer."
 
 msgctxt "setting_register"
 msgid "Registration page"
@@ -3258,10 +3199,6 @@ msgctxt "registration_closed"
 msgid "Closed"
 msgstr "Gesloten"
 
-msgctxt "setting_register_help"
-msgid "Link to the registration of an avatar."
-msgstr "Link naar de registratie van een avatar."
-
 msgctxt "setting_register_default"
 msgid "Left empty, the site shows the registration where its profiles are."
 msgstr ""
@@ -3271,34 +3208,20 @@ msgid "Login page"
 msgstr ""
 
 msgctxt "site_login_page_help"
-msgid ""
-"The page of the site where a visitor signs in. Left empty, the page of the "
-"profiles."
-msgstr ""
+msgid "Left empty, the page of the profiles."
+msgstr "Leeg gelaten: de pagina van de profielen."
 
 msgctxt "setting_help"
-msgid "Help"
-msgstr "Hulp"
-
-msgctxt "setting_help_help"
-msgid "Link to a help page on your website."
-msgstr "Link naar een hulppagina op je website."
+msgid "Help page"
+msgstr "Hulppagina"
 
 msgctxt "setting_password"
-msgid "Password recovery"
-msgstr "Wachtwoordherstel"
-
-msgctxt "setting_password_help"
-msgid "Link to lost password page."
-msgstr "Link naar de pagina voor een vergeten wachtwoord."
+msgid "Password recovery page"
+msgstr "Pagina voor wachtwoordherstel"
 
 msgctxt "setting_grid_status"
-msgid "Grid Status"
-msgstr "Gridstatus"
-
-msgctxt "setting_grid_status_help"
-msgid "The page of the status of the grid."
-msgstr "De pagina met de status van het grid."
+msgid "Grid status page"
+msgstr "Statuspagina van de grid"
 
 msgctxt "setting_grid_status_rss"
 msgid "Grid status feed"
@@ -3311,10 +3234,6 @@ msgstr "De feed met de status van het grid die de viewers lezen (RSS)."
 msgctxt "setting_web_profile"
 msgid "Avatar profile"
 msgstr "Avatarprofiel"
-
-msgctxt "setting_web_profile_help"
-msgid "The base URL for avatar web profiles."
-msgstr "De basis-URL voor de webprofielen van de avatars."
 
 msgctxt "web_profile_tags_help"
 msgid ""
@@ -5379,6 +5298,101 @@ msgstr "De configuratie van het grid zegt niet waar deze database is."
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "De database is niet bereikbaar."
+
+#~ msgctxt "setting_console_port_help"
+#~ msgid "The port of the remote console of Robust, what drives it."
+#~ msgstr ""
+#~ "De poort van de externe console van Robust, waarmee het wordt bestuurd."
+
+#~ msgctxt "setting_allow_multiple_avatars_help"
+#~ msgid "Allow more than one avatar for a single email address."
+#~ msgstr "Sta meer dan één avatar toe voor een enkel e-mailadres."
+
+#~ msgctxt "economy_helper_uri_help"
+#~ msgid "The URL must be set in Robust configuration."
+#~ msgstr "De URL moet worden ingesteld in de configuratie van Robust."
+
+#~ msgctxt "search_url_help_one"
+#~ msgid "Only one can be set, other lines are alternative examples."
+#~ msgstr ""
+#~ "Slechts één kan worden ingesteld, andere regels zijn alternatieve "
+#~ "voorbeelden."
+
+#~ msgctxt "tip_web_search"
+#~ msgid "User-facing search form"
+#~ msgstr "Zoekformulier voor het publiek"
+
+#~ msgctxt "search_register_help_several"
+#~ msgid "You can register to several search engines."
+#~ msgstr "Je kunt je registreren bij verschillende zoekmachines."
+
+#~ msgctxt "tip_currency_rate"
+#~ msgid "US$ for 1000 in-world units"
+#~ msgstr "US$ voor 1000 eenheden in de wereld"
+
+#~ msgctxt "tip_money_script_key"
+#~ msgid "The same in MoneyServer.ini"
+#~ msgstr "Dezelfde in MoneyServer.ini"
+
+#~ msgctxt "tip_guide_source"
+#~ msgid "A URL or a file of destinations"
+#~ msgstr "Een URL of een bestand met bestemmingen"
+
+#~ msgctxt "tip_guide_url"
+#~ msgid "The page the viewers show"
+#~ msgstr "De pagina die de viewers tonen"
+
+#~ msgctxt "tip_assets_url"
+#~ msgid "Where the pictures of the world are served"
+#~ msgstr "Waar de afbeeldingen van de wereld worden geleverd"
+
+#~ msgctxt "offline_helper_help"
+#~ msgid "Set the URL in OpenSimulator configurations."
+#~ msgstr "Stel de URL in in de OpenSimulator-configuraties."
+
+#~ msgctxt "setting_about"
+#~ msgid "About this grid"
+#~ msgstr "Over dit grid"
+
+#~ msgctxt "setting_about_help"
+#~ msgid ""
+#~ "Detailed info page on your website, via a link displayed on the viewer "
+#~ "login page."
+#~ msgstr ""
+#~ "Gedetailleerde informatiepagina op je website, via een link op de "
+#~ "inlogpagina van de viewer."
+
+#~ msgctxt "setting_register_help"
+#~ msgid "Link to the registration of an avatar."
+#~ msgstr "Link naar de registratie van een avatar."
+
+#~ msgctxt "setting_help"
+#~ msgid "Help"
+#~ msgstr "Hulp"
+
+#~ msgctxt "setting_help_help"
+#~ msgid "Link to a help page on your website."
+#~ msgstr "Link naar een hulppagina op je website."
+
+#~ msgctxt "setting_password"
+#~ msgid "Password recovery"
+#~ msgstr "Wachtwoordherstel"
+
+#~ msgctxt "setting_password_help"
+#~ msgid "Link to lost password page."
+#~ msgstr "Link naar de pagina voor een vergeten wachtwoord."
+
+#~ msgctxt "setting_grid_status"
+#~ msgid "Grid Status"
+#~ msgstr "Gridstatus"
+
+#~ msgctxt "setting_grid_status_help"
+#~ msgid "The page of the status of the grid."
+#~ msgstr "De pagina met de status van het grid."
+
+#~ msgctxt "setting_web_profile_help"
+#~ msgid "The base URL for avatar web profiles."
+#~ msgstr "De basis-URL voor de webprofielen van de avatars."
 
 #~ msgctxt "ask_restart_instance"
 #~ msgid ""

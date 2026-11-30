@@ -78,10 +78,10 @@ final class GridSettings
      * path under their base, a page of the site where it has one, the whole address of another server.
      */
     private const PROVIDE = [
-        'economy' => ['setting' => 'economyUrl', 'service' => 'currency', 'label' => 'provide_economy', 'prefix' => true, 'url' => 'economy_helper_uri', 'help' => ['economy_helper_uri_help']],
-        'search' => ['setting' => 'searchUrl', 'service' => 'query', 'base' => 'helpers', 'external' => 'searchExternalUrl', 'label' => 'provide_search', 'after' => 'searchDatabase', 'url' => 'search_engine_url', 'help' => ['search_url_help_viewer', 'search_url_help_one']],
+        'economy' => ['setting' => 'economyUrl', 'service' => 'currency', 'label' => 'provide_economy', 'prefix' => true, 'url' => 'economy_helper_uri'],
+        'search' => ['setting' => 'searchUrl', 'service' => 'query', 'base' => 'helpers', 'external' => 'searchExternalUrl', 'label' => 'provide_search', 'after' => 'searchDatabase', 'url' => 'search_engine_url', 'help' => ['search_url_help_viewer']],
         'guide' => ['setting' => 'destinationGuide', 'service' => 'guide', 'label' => 'provide_guide', 'block' => 'destination_guide', 'after' => 'guideSource', 'url' => 'guide_url', 'ways' => ['helpers', 'page', 'url']],
-        'offline' => ['setting' => 'offlineMessageUrl', 'service' => 'offline', 'base' => 'helpers', 'label' => 'provide_offline', 'after' => 'offlineModule', 'url' => 'offline_helper', 'help' => ['offline_helper_help']],
+        'offline' => ['setting' => 'offlineMessageUrl', 'service' => 'offline', 'base' => 'helpers', 'label' => 'provide_offline', 'after' => 'offlineModule', 'url' => 'offline_helper'],
         // A tool of its own, not a page of the site: anywhere under the site, routed apart to the engine
         'assets' => ['setting' => 'assetsUrl', 'service' => 'assets', 'label' => 'provide_assets', 'url' => 'assets_url', 'help' => ['assets_path_help'], 'urlHelp' => ['assets_external_help'], 'example' => 'https://example.org/assets', 'required' => true, 'ways' => ['helpers', 'url']],
     ];
@@ -98,21 +98,17 @@ final class GridSettings
 
     /** The tip of a field, under its label where the label is not enough: a few words, the details being its description. */
     private const TIPS = [
-        'gridinfo' => ['webSearchUrl' => 'tip_web_search'],
         'models' => ['match' => 'tip_models_match', 'pattern' => 'tip_models_pattern'],
         'economy' => [
             'path' => 'tip_economy_url', 'economyUrl' => 'tip_economy_url',
             'gloebitEnvironment' => 'tip_gloebit_environment', 'gloebitKey' => 'tip_gloebit_keys',
-            'gloebitSecret' => 'tip_gloebit_keys', 'currencyRate' => 'tip_currency_rate', 'moneyScriptKey' => 'tip_money_script_key',
+            'gloebitSecret' => 'tip_gloebit_keys',
             'podexMessage' => 'tip_podex_message', 'podexUrl' => 'tip_podex_url',
         ],
         'search' => [
             'path' => 'tip_search_url', 'searchExternalUrl' => 'tip_search_url',
-            'webSearchUrl' => 'tip_web_search',
         ],
-        'guide' => ['guideSource' => 'tip_guide_source', 'path' => 'tip_guide_url', 'destinationGuide' => 'tip_guide_url'],
         'offline' => ['path' => 'tip_offline_url', 'offlineMessageUrl' => 'tip_offline_url'],
-        'assets' => ['path' => 'tip_assets_url', 'assetsUrl' => 'tip_assets_url'],
     ];
 
     /** The fields of a page in the order w4os-wp shows them, the address of the service and Provide aside. */
@@ -131,7 +127,7 @@ final class GridSettings
      */
     private const SHOWN_AS = [
         // The registration page, while the grid takes new avatars: empty, the site shows the registration where its profiles are
-        'avatars' => ['registerPage' => ['condition' => ['registration' => ['open']], 'description' => ['setting_register_help', 'setting_register_default']]],
+        'avatars' => ['registerPage' => ['condition' => ['registration' => ['open']], 'description' => ['setting_register_default']]],
         // What the splash page is is said by its page, which names its field; its blocks are the ones of the page of the helpers
         'splash' => ['welcomePage' => ['label' => 'settings_splash', 'description' => []], 'splashBlocks' => ['condition' => ['welcomePage.way' => ['helpers']]]],
         'grid' => [
@@ -147,7 +143,8 @@ final class GridSettings
             'linkFormatViewer' => ['group' => 'links'],
         ],
         'gridinfo' => [
-            'webProfileUrl' => ['label' => 'setting_profile_page', 'description' => ['setting_web_profile_help', 'web_profile_tags_help']],
+            'webProfileUrl' => ['label' => 'setting_profile_page', 'description' => ['web_profile_tags_help']],
+            'registerPage' => ['description' => ['setting_register_default']],
             'webSearchUrl' => ['label' => 'web_search_url', 'description' => ['web_search_help'], 'example' => Grid::SHARED_WEB_SEARCH],
             'welcomePage' => ['label' => 'settings_splash'],
         ],
@@ -1145,7 +1142,7 @@ final class GridSettings
         $page === 'search' && ($register = [
             ['name' => 'registerPath', 'type' => 'path', 'base' => 'helpers', 'label' => 'search_register_url', 'description' => ['search_register_help_data'], 'condition' => $on],
             ['name' => 'include2do', 'type' => 'boolean', 'label' => 'search_include_2do', 'description' => ['search_register_help_2do'], 'default' => true],
-            ['name' => 'registers', 'type' => 'url', 'multiple' => true, 'label' => 'search_registers', 'description' => ['search_register_help_several']],
+            ['name' => 'registers', 'type' => 'url', 'multiple' => true, 'label' => 'search_registers'],
         ]);
         // The address where w4os-wp shows it: after Provide, or after the field it follows
         $at = isset($provide['after']) ? array_search($provide['after'], array_column($others, 'name'), true) : false;

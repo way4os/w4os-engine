@@ -35,7 +35,8 @@ describe('The registers of the search', function () {
 
         expect($fields['include2do'])->toMatchArray(['type' => 'boolean', 'default' => true, 'label' => 'search_include_2do', 'description' => ['search_register_help_2do']])
             ->and($fields['registers'])->not->toHaveKey('default')
-            ->and($fields['registers']['description'])->toBe(['search_register_help_several'])
+            // Its label says it: no description that says it again
+            ->and($fields['registers'])->not->toHaveKey('description')
             ->and([$default['include2do'], $default['registers']])->toBe([true, []])
             ->and([$off['include2do'], $off['registers']])->toBe([false, ['https://search.example.org/register.php']])
             ->and($offLines)->toBe([])
