@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (account): the link of a new email said a change of email, never a registration; the confirmation its own button
 - update (site): what a site not connected to its grid says, and where its manager sets the connection (site_not_connected_where)
 - new (admin): the page a visitor agrees to before registering, a setting of every site (x-admin.site termsPage)
 - fix (avatars): the languages of a profile kept as the viewer keeps them, whatever separators were typed

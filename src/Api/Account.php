@@ -122,7 +122,9 @@ final class Account
                 'title' => 'confirm_title',
                 'description' => ['confirm_text'],
                 'fields' => [$token(null)],
-                'done' => ['done' => 'confirmed'],
+                'submit' => 'confirm_button',
+                // An avatar made, or the new email of one (meta emailChanged of the answer)
+                'done' => ['done' => 'confirmed', 'changed' => 'email_changed'],
                 'resend' => self::operation('requestEmailConfirmation') + [
                     'title' => 'resend_title',
                     'fields' => [['name' => 'avatar', 'type' => 'string', 'label' => 'avatar_name', 'required' => true, 'autocomplete' => 'username']],

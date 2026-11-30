@@ -1146,6 +1146,9 @@ describe('The API, for a change of the email of an avatar', function () {
             ->toBe(200)
             ->and($confirmed->document['data']['attributes']['email'])
             ->toBe('ada@new.example.org')
+            // Said a change of email, never a registration
+            ->and($confirmed->document['meta'] ?? [])
+            ->toBe(['emailChanged' => true])
             ->and((new DatabaseAuthenticator(avatar_grid()))->authenticate('Ada Love', 'ada-secret')->isGranted())
             ->toBeTrue();
     });

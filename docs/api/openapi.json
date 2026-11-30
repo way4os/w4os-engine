@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "OpenSim engine",
-        "version": "85f3a04",
+        "version": "b429455",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -19920,8 +19920,10 @@
                     "required": true
                 }
             ],
+            "submit": "confirm_button",
             "done": {
-                "done": "confirmed"
+                "done": "confirmed",
+                "changed": "email_changed"
             },
             "resend": {
                 "operation": "requestEmailConfirmation",

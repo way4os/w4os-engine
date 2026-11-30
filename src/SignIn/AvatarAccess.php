@@ -330,14 +330,34 @@ final class AvatarAccess
      */
     public function confirmEmail(string $token): ?Avatar
     {
+        return $this->confirmation($token)['avatar'] ?? null;
+    }
+
+    /**
+     * The same, with what the token confirmed: the new email of an avatar (`changed`), else an avatar made or activated.
+     *
+     * @return ?array{avatar: Avatar, changed: bool}
+     */
+    public function confirmation(string $token): ?array
+    {
         $tokens = $this->tokens();
         $change = $tokens->redeem($token, AvatarTokens::EMAIL_CHANGE);
         if ($change !== null) {
             $avatar = Avatar::find($this->config, $change['avatar']);
             $avatar?->update(['email' => $change['email']]);
+            $avatar = $avatar === null ? null : Avatar::find($this->config, $avatar->id());
 
-            return $avatar === null ? null : Avatar::find($this->config, $avatar->id());
+            return $avatar === null ? null : ['avatar' => $avatar, 'changed' => true];
         }
+        $made = $this->confirmed($token);
+
+        return $made === null ? null : ['avatar' => $made, 'changed' => false];
+    }
+
+    /** An avatar made or activated by the token of its email, null when the token is not valid or expired. */
+    private function confirmed(string $token): ?Avatar
+    {
+        $tokens = $this->tokens();
         $registration = $this->registrations()->find($token);
         if ($registration !== null) {
             return $this->register($token, $registration);

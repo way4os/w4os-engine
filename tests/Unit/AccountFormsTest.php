@@ -115,7 +115,8 @@ describe('The forms of an account', function () {
             ->and($forms['reset']['done'])->toBe(['done' => 'reset_done'])
             // The confirmation: the token of the address alone, and the way to ask for another link
             ->and($names('confirm'))->toBe(['token'])
-            ->and($forms['confirm'])->toMatchArray(['title' => 'confirm_title', 'description' => ['confirm_text'], 'done' => ['done' => 'confirmed']])
+            // Its button its own; done, an avatar made, or the new email of one (the answer says it: meta emailChanged)
+            ->and($forms['confirm'])->toMatchArray(['title' => 'confirm_title', 'description' => ['confirm_text'], 'submit' => 'confirm_button', 'done' => ['done' => 'confirmed', 'changed' => 'email_changed']])
             ->and($forms['confirm']['resend'])->toMatchArray(['operation' => 'requestEmailConfirmation', 'title' => 'resend_title', 'submit' => 'resend_button', 'sends' => ['link' => ['form' => 'confirm']]]);
     });
 
@@ -130,7 +131,7 @@ describe('The forms of an account', function () {
 
         expect(array_values(array_diff(array_unique($keys), array_keys(Catalog::MESSAGES))))->toBe([])
             // No new text: nothing to translate
-            ->and(array_values(array_intersect(Catalog::PENDING, array_unique($keys))))->toBe(['registered_not_sent', 'another_title', 'another_text', 'another_button', 'another_made']);
+            ->and(array_values(array_intersect(Catalog::PENDING, array_unique($keys))))->toBe(['confirm_button', 'registered_not_sent', 'another_title', 'another_text', 'another_button', 'another_made']);
     });
 
     test('each say the forms their page leads to: one form a page, the others a link away', function () {

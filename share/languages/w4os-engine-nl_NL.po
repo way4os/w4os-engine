@@ -1935,6 +1935,10 @@ msgctxt "site_confirm_email"
 msgid "Confirm the email"
 msgstr ""
 
+msgctxt "confirm_button"
+msgid "Confirm my email"
+msgstr ""
+
 msgctxt "site_terms_page"
 msgid "Terms page"
 msgstr ""

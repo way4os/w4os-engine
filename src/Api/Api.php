@@ -728,12 +728,13 @@ final class Api
     {
         $instance = '/grids/' . rawurlencode($grid) . '/email-confirmations/complete';
         try {
-            $avatar = $this->access($grid)->confirmEmail((string) ($attributes['token'] ?? ''));
+            $confirmed = $this->access($grid)->confirmation((string) ($attributes['token'] ?? ''));
         } catch (\Throwable $error) {
             return Response::problem(Problem::from($error, $instance));
         }
 
-        return $this->avatarOrRefusal($avatar, $grid, $instance);
+        // The new email of an avatar, said so (a site says it is changed, never an avatar made)
+        return $this->avatarOrRefusal($confirmed['avatar'] ?? null, $grid, $instance, ($confirmed['changed'] ?? false) ? ['emailChanged' => true] : []);
     }
 
     /**
@@ -2279,7 +2280,7 @@ final class Api
     }
 
     /** The avatar a token was taken for, or the problem that says the token is refused. */
-    private function avatarOrRefusal(?Avatar $avatar, string $grid, string $instance): Response
+    private function avatarOrRefusal(?Avatar $avatar, string $grid, string $instance, array $meta = []): Response
     {
         if ($avatar === null) {
             return Response::problem(
@@ -2294,7 +2295,7 @@ final class Api
         }
         $self = self::path('avatars', $avatar->id(), $grid);
 
-        return Response::document(['data' => self::resource('avatars', $avatar, $grid), 'links' => ['self' => $self]]);
+        return Response::document(['data' => self::resource('avatars', $avatar, $grid), 'links' => ['self' => $self]] + ($meta === [] ? [] : ['meta' => $meta]));
     }
 
     /** The config of a grid of this machine. */
