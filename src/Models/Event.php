@@ -105,7 +105,7 @@ final class Event extends SearchResult
         return new Listing(
             [
                 Listing::column('name', 'web_search_name', sort: 'name', more: ['picture' => 'picture', 'default' => 'place']),
-                // Short: the day, the short month, the time on 24 hours; its year only when it is not this one (an event is near)
+                // Short: the day, the short month, the time on 24 hours, never its year (an event is near)
                 Listing::column('date', 'web_search_time', 'datetime', 'date', ['format' => 'short']),
             ],
             [
