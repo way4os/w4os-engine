@@ -272,7 +272,8 @@ final class GridSettings
         // A page the helpers have none of (the registration) has no path of theirs
         // The ways in the order they are offered: the helpers first where they have the page, the way a form offers for an
         // address the grid says nothing of (`defaultWay`); none of the others is a default
-        return ['type' => 'web-address', 'ways' => array_intersect_key(array_replace(array_flip(SitePages::ways($page)), self::WAYS), array_flip(SitePages::ways($page)))]
+        // Its pages of the site chosen by typing a part of their name (`searchable`), its final address shown as it is chosen
+        return ['type' => 'web-address', 'searchable' => true, 'ways' => array_intersect_key(array_replace(array_flip(SitePages::ways($page)), self::WAYS), array_flip(SitePages::ways($page)))]
             + (SitePages::helpersPath($page) === '' ? [] : ['helpersPath' => SitePages::helpersPath($page), 'defaultWay' => 'helpers'])
             + ($suffix === null ? [] : ['suffix' => $suffix, 'tags' => [$suffix]]) + $field;
     }
@@ -569,6 +570,15 @@ final class GridSettings
      * @return array<string,mixed> the settings of the page now
      * @throws InvalidValue for a value its field does not take, a setting the options set (`invalid-request`)
      */
+    /**
+     * Where the site shows its registration, the address it declared (SitePages::declare(): its profiles, the registration in
+     * them); empty when it declared none: the grid announces no page it does not know.
+     */
+    private function registration(): string
+    {
+        return trim((string) (SitePages::declared($this->grid)['register'] ?? ''));
+    }
+
     public function write(string $page, array $values): array
     {
         // What it advertised before is kept (AddressHistory): a page of its site may have moved
@@ -610,17 +620,20 @@ final class GridSettings
         }
         $now = $this->values($page);
         $before = $now;
-        // The registration closed: no registration page announced, the grid's kept; open again: the one kept, else none (the site
-        // shows the registration where its profiles are), never an address no page of the site has
+        // The registration closed: no registration page announced, the grid's kept; open again: the one kept, else where the site
+        // shows its registration (registration()), never an address no page of the site has
         if ($page === 'avatars' && isset($values['registration']) && $values['registration'] !== $now['registration']) {
             in_array($values['registration'], ['open', 'closed'], true) || throw InvalidValue::because('invalid-request', "registration is 'open' or 'closed'");
             $kept = trim((string) $this->config()->find('Avatars', 'RegisterPage'), " \t\"");
             // Open again with a page given in the same change: that one
             $given = trim((string) ($values['registerPage'] ?? ''));
-            $values['registerPage'] = $values['registration'] === 'closed' ? '' : ($given !== '' ? $given : $kept);
+            $values['registerPage'] = $values['registration'] === 'closed' ? '' : ($given !== '' ? $given : ($kept !== '' ? $kept : $this->registration()));
             $values['registerPageKept'] = $values['registration'] === 'closed' ? trim((string) $this->config()->find('GridInfoService', 'register'), " \t\"") : '';
             $entries['registerPage'] = Settings::named('registerPage');
             $entries['registerPageKept'] = Settings::named('registerPageKept');
+        } elseif ($page === 'avatars' && array_key_exists('registerPage', $values) && trim((string) $values['registerPage']) === '' && $now['registration'] === 'open') {
+            // No page set while the grid takes new avatars: the one where the site shows its registration
+            $values['registerPage'] = $this->registration();
         }
         // The 3D map only where the simulators can write its tiles, in the folder their core reads, written with it
         if ($page === 'map' && strcasecmp(trim((string) ($values['mapImageModule'] ?? '')), MapRenderer::WARP3D) === 0) {

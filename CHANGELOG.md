@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- new (admin): a page of the site chosen by typing (searchable), a web address shown whole as it is chosen
+- fix (avatars): no registration page set: the grid announces where the site shows its registration, none while closed
 - fix (tests): every run of the suite makes its files in one folder of its own, removed when it ends
 - new (admin): Grid info, every address the grid announces, set there or shown with where it is set
 - change (admin): the grid's settings in Grid, the site's in Site, the avatars' own with them; sections as tabs; a bridge's part

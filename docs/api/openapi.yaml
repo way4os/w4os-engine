@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: 1a99453
+  version: 481dc0d
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -7716,6 +7716,7 @@ paths:
             fallback: db_use_default
           -
             type: web-address
+            searchable: true
             ways:
               helpers: web_address_helpers
               page: web_address_page
@@ -8008,6 +8009,7 @@ paths:
             description: setting_registration_help
           -
             type: web-address
+            searchable: true
             ways:
               page: web_address_page
               url: web_address_url
@@ -8561,6 +8563,7 @@ paths:
               - search_register_help_several
           -
             type: web-address
+            searchable: true
             ways:
               helpers: web_address_helpers
               page: web_address_page
@@ -9051,6 +9054,7 @@ paths:
         fields:
           -
             type: web-address
+            searchable: true
             ways:
               helpers: web_address_helpers
               page: web_address_page
@@ -9199,6 +9203,7 @@ paths:
               field: economyUrl
           -
             type: web-address
+            searchable: true
             ways:
               page: web_address_page
               url: web_address_url
@@ -9217,6 +9222,7 @@ paths:
               field: registerPage
           -
             type: web-address
+            searchable: true
             ways:
               page: web_address_page
               url: web_address_url
@@ -9225,6 +9231,7 @@ paths:
             description: setting_help_help
           -
             type: web-address
+            searchable: true
             ways:
               page: web_address_page
               url: web_address_url
@@ -9233,6 +9240,7 @@ paths:
             description: setting_password_help
           -
             type: web-address
+            searchable: true
             ways:
               helpers: web_address_helpers
               page: web_address_page
@@ -14109,6 +14117,7 @@ x-admin:
         group: avatars
         name: loginPage
         type: page
+        searchable: true
         label: site_login_page
         description: site_login_page_help
         default: profile
@@ -14116,6 +14125,7 @@ x-admin:
         group: avatars
         name: termsPage
         type: page
+        searchable: true
         label: site_terms_page
         description: site_terms_page_help
       -

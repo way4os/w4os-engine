@@ -364,15 +364,20 @@ final class SimulatorProvisioner
             return null;
         }
         defined('OPENSIM_ENGINE') || define('OPENSIM_ENGINE', true);
-        $archive = sys_get_temp_dir() . '/opensim-kit-fix-parcel-name-' . getmypid() . '.oar';
+        // One archive for whoever provisions, made again each time and put in place whole (a simulator may be loading the last
+        // one): never a file of its own for each process, which nothing removes once the simulator has read it
+        $archive = sys_get_temp_dir() . '/opensim-kit-fix-parcel-name' . (function_exists('posix_geteuid') ? '-' . posix_geteuid() : '') . '.oar';
+        $made = $archive . '.' . getmypid();
         try {
-            \W4OS\Engine\Archives\Oar::pack($source, $archive);
+            \W4OS\Engine\Archives\Oar::pack($source, $made);
         } catch (\RuntimeException $e) {
+            @unlink($made);
             $this->ui->warn($e->getMessage());
 
             return null;
         }
-        chmod($archive, 0o644);
+        chmod($made, 0o644);
+        rename($made, $archive);
 
         return $archive;
     }

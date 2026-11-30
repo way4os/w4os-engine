@@ -125,14 +125,14 @@ describe('The admin of a site', function () {
 
         expect(array_keys($fields))->toBe(['engine', 'loginUri', 'database', 'apiUrl', 'apiKey', 'grid', 'helpersUrl', 'loginPage', 'termsPage', 'adminLevel', 'confirmEmail', 'sendMail', 'hypergridExamples', 'hypergridCount'])
             // The page a visitor agrees to before registering: a page of the site, chosen as the login page is, none by default
-            ->and($fields['termsPage'])->toBe(['group' => 'avatars', 'name' => 'termsPage', 'type' => 'page', 'label' => 'site_terms_page', 'description' => 'site_terms_page_help'])
+            ->and($fields['termsPage'])->toBe(['group' => 'avatars', 'name' => 'termsPage', 'type' => 'page', 'searchable' => true, 'label' => 'site_terms_page', 'description' => 'site_terms_page_help'])
             // The grids the visit from another grid names, a few each day: on the page of the shortcodes
             ->and([$fields['hypergridExamples']['group'], $fields['hypergridExamples']['type'], $fields['hypergridExamples']['multiple'], $fields['hypergridCount']['type'], $fields['hypergridCount']['default']])->toBe(['shortcodes', 'string', true, 'integer', 3])
             ->and(count($fields['hypergridExamples']['default']))->toBe(10)
             // Whether an email is confirmed (a registration, a new email of one's own): the one switch every site has
             ->and($fields['confirmEmail'])->toBe(['group' => 'avatars', 'name' => 'confirmEmail', 'type' => 'boolean', 'widget' => 'switch', 'label' => 'site_confirm_email', 'description' => 'site_confirm_email_help', 'default' => true])
             // Where a visitor signs in: a page of the site, chosen by the site's own chooser; none chosen, the page of its profiles
-            ->and($fields['loginPage'])->toBe(['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'])
+            ->and($fields['loginPage'])->toBe(['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'searchable' => true, 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'])
             ->and(array_column($form['groups'], 'name'))->toBe(['connection', 'helpers', 'avatars', 'shortcodes'])
             ->and($fields['engine'])->toMatchArray(['type' => 'select', 'widget' => 'radio', 'group' => 'connection', 'options' => ['bundled' => 'site_engine_bundled', 'remote' => 'site_engine_remote']])
             ->and($fields['engine']['optionDescriptions'])->toBe(['bundled' => 'site_engine_bundled_help', 'remote' => 'site_engine_remote_help'])

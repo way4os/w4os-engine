@@ -132,6 +132,30 @@ describe('The registration of the grid', function () {
     });
 });
 
+describe('The registration page the grid announces', function () {
+    test('is, when none is set, the address where the site shows its registration (the one it declared), never one made up; none while closed', function () {
+        $machine = new W4OS\Engine\Testing\Machine();
+        $robust = $machine->grid . '/Robust.HG.ini';
+        $machine->write($robust, str_replace("[Const]\n", "[Const]\n    WebURL = \"https://play.example.org\"\n", (string) file_get_contents($robust)));
+        $settings = static fn(): GridSettings => new GridSettings(W4OS\Engine\Models\Grid::find($machine->environment, 'demo'));
+        $register = static fn(): ?string => W4OS\Engine\Config\ConfigReader::load($robust)['GridInfoService']['register'] ?? null;
+        $settings()->write('avatars', ['registration' => 'closed']);
+        // The site says where it shows its registration: its profiles, the registration in them
+        file_put_contents($machine->grid . '/' . W4OS\Engine\Provisioning\Web\SitePages::DECLARED, json_encode(['register' => 'https://play.example.org/profile?register=1']));
+
+        $closed = $register();
+        $settings()->write('avatars', ['registration' => 'open']);
+        $reopened = $register();
+        // Set empty while open: the site's own again, never nothing
+        $settings()->write('avatars', ['registerPage' => ['way' => 'url', 'url' => 'https://other.example.org/join']]);
+        $settings()->write('avatars', ['registerPage' => ['way' => '', 'url' => '']]);
+
+        expect($closed)->toBeNull()
+            ->and($reopened)->toBe('https://play.example.org/profile?register=1')
+            ->and($register())->toBe('https://play.example.org/profile?register=1');
+    });
+});
+
 describe('The grid info of the grid', function () {
     test('sets each address the grid announces to the viewers, or says where it is set: its own page, its field there', function () {
         $machine = new W4OS\Engine\Testing\Machine();
@@ -147,7 +171,7 @@ describe('The grid info of the grid', function () {
         expect(GridSettings::groups())->toContain('gridinfo')
             ->and(array_keys($fields))->toBe(['loginUri', 'welcomePage', 'economyUrl', 'aboutPage', 'registerPage', 'helpPage', 'passwordPage', 'gridStatusPage', 'gridStatusRss', 'webProfileUrl', 'webSearchUrl'])
             // Set here, as a page of the site, the helpers, or another server
-            ->and($fields['helpPage'])->toMatchArray(['type' => 'web-address', 'label' => 'setting_help', 'ways' => ['page' => 'web_address_page', 'url' => 'web_address_url']])
+            ->and($fields['helpPage'])->toMatchArray(['type' => 'web-address', 'searchable' => true, 'label' => 'setting_help', 'ways' => ['page' => 'web_address_page', 'url' => 'web_address_url']])
             ->and($fields['gridStatusPage'])->toMatchArray(['type' => 'web-address', 'defaultWay' => 'helpers'])
             // Set on a page of its own: shown, read only, with where
             ->and($fields['welcomePage'])->toMatchArray(['type' => 'url', 'readOnly' => true, 'place' => ['part' => ['kind' => 'settings', 'group' => 'splash'], 'field' => 'welcomePage']])

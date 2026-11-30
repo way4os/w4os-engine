@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "OpenSim engine",
-        "version": "1a99453",
+        "version": "481dc0d",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -10824,6 +10824,7 @@
                         },
                         {
                             "type": "web-address",
+                            "searchable": true,
                             "ways": {
                                 "helpers": "web_address_helpers",
                                 "page": "web_address_page",
@@ -11353,6 +11354,7 @@
                         },
                         {
                             "type": "web-address",
+                            "searchable": true,
                             "ways": {
                                 "page": "web_address_page",
                                 "url": "web_address_url"
@@ -12275,6 +12277,7 @@
                         },
                         {
                             "type": "web-address",
+                            "searchable": true,
                             "ways": {
                                 "helpers": "web_address_helpers",
                                 "page": "web_address_page",
@@ -13158,6 +13161,7 @@
                     "fields": [
                         {
                             "type": "web-address",
+                            "searchable": true,
                             "ways": {
                                 "helpers": "web_address_helpers",
                                 "page": "web_address_page",
@@ -13400,6 +13404,7 @@
                         },
                         {
                             "type": "web-address",
+                            "searchable": true,
                             "ways": {
                                 "page": "web_address_page",
                                 "url": "web_address_url"
@@ -13423,6 +13428,7 @@
                         },
                         {
                             "type": "web-address",
+                            "searchable": true,
                             "ways": {
                                 "page": "web_address_page",
                                 "url": "web_address_url"
@@ -13433,6 +13439,7 @@
                         },
                         {
                             "type": "web-address",
+                            "searchable": true,
                             "ways": {
                                 "page": "web_address_page",
                                 "url": "web_address_url"
@@ -13443,6 +13450,7 @@
                         },
                         {
                             "type": "web-address",
+                            "searchable": true,
                             "ways": {
                                 "helpers": "web_address_helpers",
                                 "page": "web_address_page",
@@ -20816,6 +20824,7 @@
                     "group": "avatars",
                     "name": "loginPage",
                     "type": "page",
+                    "searchable": true,
                     "label": "site_login_page",
                     "description": "site_login_page_help",
                     "default": "profile"
@@ -20824,6 +20833,7 @@
                     "group": "avatars",
                     "name": "termsPage",
                     "type": "page",
+                    "searchable": true,
                     "label": "site_terms_page",
                     "description": "site_terms_page_help"
                 },
