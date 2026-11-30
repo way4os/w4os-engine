@@ -58,6 +58,8 @@ final class Catalog
         'admin_health_issues_one', 'admin_health_issues_other',
         // The address of a page of the grid, in three ways
         'web_address_helpers', 'web_profile_tags_help',
+        // The search of the list of the simulators
+        'simulators_search',
         // Another avatar, by someone who has one
         'another_title', 'another_text', 'another_button', 'another_made',
         // What must restart for changes of the config to apply, and the button that does it
@@ -1175,6 +1177,7 @@ final class Catalog
         'avatars_search' => 'Search Avatars',
         'regions_title' => 'Regions',
         'regions_menu' => 'Regions',
+        'simulators_search' => 'Search Simulators',
         'regions_search' => 'Search Regions',
         'flux_title' => 'Flux Posts',
         'flux_menu' => 'Flux',

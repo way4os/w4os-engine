@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "OpenSim engine",
-        "version": "cba7b5e",
+        "version": "97677d0",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -1262,6 +1262,11 @@
                             }
                         }
                     },
+                    "title": "simulators_title",
+                    "menu": "simulators_title",
+                    "placeholder": "simulators_search",
+                    "empty": "list_empty",
+                    "count": "simulators_count",
                     "item": "group_simulator"
                 },
                 "x-access": {

@@ -4430,6 +4430,10 @@ msgctxt "regions_menu"
 msgid "Regions"
 msgstr "Regio's"
 
+msgctxt "simulators_search"
+msgid "Search Simulators"
+msgstr ""
+
 msgctxt "regions_search"
 msgid "Search Regions"
 msgstr "Zoek regio's"

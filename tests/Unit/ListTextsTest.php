@@ -27,6 +27,9 @@ describe('The texts of a list', function () {
         expect($texts('avatars'))->toBe(['title' => 'Avatars', 'menu' => 'Avatars', 'placeholder' => 'Search Avatars', 'empty' => 'No items found.'])
             ->and($texts('regions'))->toBe(['title' => 'Regions', 'menu' => 'Regions', 'placeholder' => 'Search Regions', 'empty' => 'No items found.'])
             ->and($texts('posts'))->toBe(['title' => 'Flux Posts', 'menu' => 'Flux', 'placeholder' => 'Search Flux Posts', 'empty' => 'No Flux Posts found'])
+            // The simulators of the machine, said as the others
+            ->and(array_map(static fn(string $key): string => Catalog::MESSAGES[$key], array_intersect_key(Contract::document()['paths']['/simulators']['get']['x-list'], array_flip(['title', 'menu', 'placeholder', 'empty', 'count']))))
+                ->toBe(['title' => 'Simulators', 'menu' => 'Simulators', 'placeholder' => 'Search Simulators', 'empty' => 'No items found.', 'count' => '%d simulators'])
             ->and(Catalog::messages('fr_FR')[list_of('posts')['placeholder']])->toBe('Rechercher les publications Flux');
     });
 

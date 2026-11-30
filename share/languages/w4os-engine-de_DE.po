@@ -4438,6 +4438,10 @@ msgctxt "regions_menu"
 msgid "Regions"
 msgstr "Regionen"
 
+msgctxt "simulators_search"
+msgid "Search Simulators"
+msgstr ""
+
 msgctxt "regions_search"
 msgid "Search Regions"
 msgstr "Regionen suchen"
