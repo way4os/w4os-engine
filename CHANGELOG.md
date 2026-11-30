@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- change (search): the time of an event in its list short: day, short month, 24 hours, its year only when not this one
 - change (admin): page › sections (tabs) › headings: inside a tab plain titles, never tabs; the site's platform its own tab
 - new (menu): the menu of the visitor has its title (Account menu); a site's item its text as typed
 - new (menu): the conditions of an item listed with their labels; Create My Avatar for an account without one
