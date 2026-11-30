@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (search): every register of the simulators on the grid's site served, 2do.directory's first or not
 - change (search): the time of an event in its list short: day, short month, 24 hours, never its year
 - change (admin): page › sections (tabs) › headings: inside a tab plain titles, never tabs; the site's platform its own tab
 - new (menu): the menu of the visitor has its title (Account menu); a site's item its text as typed

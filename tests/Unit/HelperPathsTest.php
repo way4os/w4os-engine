@@ -95,6 +95,19 @@ describe('The paths of the helpers', function () {
             ->and(Snippets::outside($grid, '/opensim'))->toContain('/helper/query.php');
     });
 
+    test('are each register of the simulators on its site, whatever comes before it (2do.directory first)', function () {
+        $machine = new Machine();
+        $robust = $machine->grid . '/Robust.HG.ini';
+        file_put_contents($robust, str_replace("[Const]\n", "[Const]\n    WebURL = \"https://kimbe.example\"\n", (string) file_get_contents($robust)));
+        $machine->write($machine->grid . '/OpenSim.ini', "[DataSnapshot]\n    DATA_SRV_2do = \"http://2do.directory/helpers/register.php\"\n" .
+            "    DATA_SRV_kimbe = \"https://kimbe.example/helpers/register.php\"\n    DATA_SRV_Other = \"https://other.example/register.php\"\n");
+        $grid = Grid::find($machine->environment, 'demo');
+
+        expect($grid->helperPaths()['/helpers/register.php'] ?? null)->toBe('register')
+            ->and($grid->servedByHelpers('https://kimbe.example/helpers/register.php'))->toBeTrue()
+            ->and($grid->helperPaths())->not->toHaveKey('/register.php');
+    });
+
     test('are read through the constants of the config, the ones of its own (BackOffice) too', function () {
         $machine = new Machine();
         $robust = $machine->grid . '/Robust.HG.ini';

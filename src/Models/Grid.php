@@ -2537,6 +2537,10 @@ final class Grid extends InstalledModel implements \W4OS\Engine\Hypergrid\Reacha
             // The web assets of the grid, when the helpers serve them (the pictures under it): the address it sets, else theirs
             ['assets', $this->assetsUrl() ?? ($this->helperUrl('assets') ?: null)],
         ];
+        // Each register of the simulators (DATA_SRV_* of [DataSnapshot]), not only the first: 2do.directory's may come before its own
+        foreach ($this->config()?->keys('DataSnapshot', '/^DATA_SRV_/i') ?? [] as $url) {
+            $urls[] = ['register', trim((string) $url, " \t\"")];
+        }
         // Any other address it gives on its site whose script is one of the helpers' (the search of the viewers at query.php)
         $scripts = array_flip(\W4OS\Engine\Provisioning\Web\Services::SCRIPTS);
         foreach ([...array_values($this->addresses(true)), ...$this->robustAddresses()] as $url) {
