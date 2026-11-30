@@ -8,7 +8,7 @@
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/way4os/w4os-engine/total)
 [![Donate](https://img.shields.io/badge/-Donate-yellow)](https://magiiic.org/donate/)
 
-**Framework-agnostic PHP library for OpenSimulator grid management, the core of w4os (Way for OpenSim)**
+**Framework-agnostic PHP library for OpenSimulator grid management, the core of w4os (Way for OpenSimulator)**
 
 ## ⚠️ Important Notice
 
