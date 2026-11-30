@@ -500,7 +500,7 @@ final class Api
             }
             // A simulator reads its own file at its start
             if ($model instanceof \W4OS\Engine\Models\Simulator && $attributes !== []) {
-                $meta['reminders'] = [Notice::restart('simulator', $model->name(), array_keys($attributes))];
+                $meta['reminders'] = $this->doable([Notice::restart('simulator', $model->name(), array_keys($attributes))]);
             }
             if ($email !== null) {
                 $send = !Result::isFalse($options['send'] ?? true);
@@ -1116,7 +1116,7 @@ final class Api
             $values = $changes === null ? $settings->read($group) : $settings->write($group, $changes);
             $meta = $settings->meta($group);
             // What the change leaves to do: the restart of the instances that read what changed
-            ($reminders = $settings->reminders()) !== [] && ($meta['reminders'] = $reminders);
+            ($reminders = $settings->reminders()) !== [] && ($meta['reminders'] = $this->doable($reminders));
         } catch (\Throwable $error) {
             return Response::problem(Problem::from($error, $instance));
         }
@@ -1154,11 +1154,11 @@ final class Api
                 in_array('files', $found->access(), true) || throw ChannelUnavailable::because("declare a page of $grid", 'options-no-files');
                 $set = SitePages::declare($found, $page, $url);
                 // The grid tells its viewers at its next start
-                $set['restart'] === null || ($meta['reminders'] = [Notice::restart(
+                $set['restart'] === null || ($meta['reminders'] = $this->doable([Notice::restart(
                     $set['restart'] === 'Robust' ? 'robust' : 'simulators',
                     $found->nick(),
                     array_map(static fn(string $key): string => trim((string) preg_replace('/^\[[^\]]*\]/', '', $key)), $set['keys']),
-                )]);
+                )]));
                 $set['previous'] === null || ($meta['previous'] = $set['previous']);
             }
             $url = SitePages::current($found, $page);
@@ -1232,9 +1232,9 @@ final class Api
             return Response::problem(Problem::from($error, $instance));
         }
         // The address of a grid is in the config of Robust and in the files of its simulators: both restart
-        $meta = $change['applied'] && $to !== [] && $change['changes'] !== [] ? ['reminders' => [
+        $meta = $change['applied'] && $to !== [] && $change['changes'] !== [] ? ['reminders' => $this->doable([
             Notice::restart('grid', $found->nick(), array_map(static fn(array $line): string => trim(explode('=', (string) $line['after'])[0]), $change['changes'])),
-        ]] : [];
+        ])] : [];
 
         return Response::document([
             'data' => ['type' => 'address', 'id' => $grid, 'attributes' => ['mode' => $mode] + $change],
@@ -1915,7 +1915,7 @@ final class Api
         return Response::document([
             'data' => array_map(
                 static fn(array $notice): array => ['type' => 'notices', 'id' => $notice['code'], 'attributes' => $notice],
-                $last === null ? [] : Health::notices($last, $found->nick()),
+                $last === null ? [] : $this->doable(Health::notices($last, $found->nick())),
             ),
             'links' => ['self' => $instance],
         ]);
@@ -2022,9 +2022,60 @@ final class Api
     }
 
     /**
+     * The operation that does what a notice of a restart asks (Notice::restart()), for a bridge to show it as a button beside the
+     * command: the restart of the instance (`name`: the grid for its Robust, a simulator), what its body asks (`simulators`: the
+     * simulators of the grid too; `robust` false: them alone), the question asked before (`ask`, a key of the catalog: what restarts,
+     * who is sent away) and who may (`access`, the one of the operation).
+     *
+     * @return array{label:string,method:string,path:string,operation:string,name:string,attributes:array<string,bool>,ask:string,access:array{level:?int,self:bool}}
+     */
+    public static function restartAction(string $scope, string $name): array
+    {
+        [$attributes, $ask] = match ($scope) {
+            'robust' => [['simulators' => false], 'ask_restart_robust'],
+            'grid' => [['simulators' => true], 'ask_restart_grid'],
+            'simulators' => [['simulators' => true, 'robust' => false], 'ask_restart_simulators'],
+            'simulator' => [[], 'ask_restart_instance'],
+            default => throw new \InvalidArgumentException("'$scope' is not what a restart is of"),
+        };
+        $access = Access::of('POST', '/instances/{name}/restart', 'restartInstance');
+
+        return ['label' => 'action_restart_now', 'method' => 'POST', 'path' => '/instances/{name}/restart', 'operation' => 'restartInstance',
+            'name' => $name, 'attributes' => $attributes, 'ask' => $ask, 'access' => ['level' => $access['level'], 'self' => $access['self']]];
+    }
+
+    /**
+     * The notices of a restart with the operation that does it (restartAction(): `action`), where this engine runs the instances
+     * it names: this process is the user that runs them, and they are on this machine. Elsewhere (the engine a site bundles, a
+     * site's own process) the command alone.
+     *
+     * @param list<array<string,mixed>> $notices
+     * @return list<array<string,mixed>>
+     */
+    private function doable(array $notices): array
+    {
+        $allowed = null;
+        foreach ($notices as $i => $notice) {
+            $scope = str_starts_with((string) ($notice['code'] ?? ''), 'restart-') ? substr((string) $notice['code'], strlen('restart-')) : '';
+            if (!in_array($scope, ['robust', 'grid', 'simulators', 'simulator'], true)) {
+                continue;
+            }
+            $name = $scope === 'simulator' ? (string) ($notice['params']['name'] ?? '') : (string) preg_replace('/^opensim restart (\S+).*$/', '$1', (string) ($notice['params']['restart'] ?? ''));
+            $allowed ??= ($this->instanceAccess)($this->environment) === null;
+            if ($allowed && $name !== '' && OpenSim::instance($this->environment, $name) !== null) {
+                $notices[$i]['action'] = self::restartAction($scope, $name);
+            }
+        }
+
+        return $notices;
+    }
+
+    /**
      * Start, stop or restart an instance of this machine (its name, as `opensim start` takes it: a grid is its Robust), as the command
-     * line does. `simulators`: the simulators of a grid too; `now`: no waiting for the visitors to leave. Refused, nothing done, when
-     * this process is not the user that runs the instances (`instance-user-required`, InstanceAccess).
+     * line does. `simulators`: the simulators of a grid too; `robust` false: them alone, its Robust left as it is; `now`: no waiting
+     * for the visitors to leave. Refused, nothing done, when this process is not the user that runs the instances
+     * (`instance-user-required`, InstanceAccess). Once a Robust is started again, the health of its grid is checked again: what it
+     * says of itself now (get_grid_info), the notice of a restart gone with it.
      *
      * @param array<string,mixed> $attributes
      */
@@ -2042,15 +2093,24 @@ final class Api
             return Response::problem(Problem::notFound("instance called '$name'", $instance));
         }
         $simulators = Result::isTrue($attributes['simulators'] ?? false);
+        $robust = !($simulators && Result::isFalse($attributes['robust'] ?? true));
         $now = Result::isTrue($attributes['now'] ?? false);
         try {
             $results = match ($action) {
-                'start' => OpenSim::start($name, $this->environment, $simulators),
-                'stop' => OpenSim::stop($name, $now, $this->environment, $simulators),
-                'restart' => OpenSim::restart($name, $now, $this->environment, $simulators),
+                'start' => OpenSim::start($name, $this->environment, $simulators, $robust),
+                'stop' => OpenSim::stop($name, $now, $this->environment, $simulators, $robust),
+                'restart' => OpenSim::restart($name, $now, $this->environment, $simulators, $robust),
             };
         } catch (\Throwable $error) {
             return Response::problem(Problem::from($error, $instance));
+        }
+        // A Robust up again says what its config says now: the health of its grid checked again
+        if ($action !== 'stop' && $robust && ($grid = $this->grid($name)) !== null && OpenSim::instance($this->environment, $name) instanceof \W4OS\Engine\Controllers\RobustController) {
+            try {
+                HealthCheck::refresh($this->environment, $grid, ($this->config)($grid));
+            } catch (\Throwable) {
+                // The restart is done whatever the check says
+            }
         }
         $rows = [];
         foreach ($results as $target => $result) {

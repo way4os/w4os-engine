@@ -98,3 +98,55 @@ describe('The API, for the instances', function () {
             ->toBe([]);
     });
 });
+
+describe('A notice of a restart', function () {
+    test('carries the operation that does it, where this engine runs the instances: a bridge shows a button, the command stays', function () {
+        $machine = control_machine();
+        $router = new Router(new Api($machine->environment));
+        $router->post('/instances/demo/start', ['data' => ['type' => 'operations', 'attributes' => ['simulators' => true]]]);
+        $patch = static fn(string $path, string $type, array $attributes) => $router->patch($path, ['data' => ['type' => $type, 'attributes' => $attributes]]);
+
+        $robust = $patch('/grids/demo/settings/economy', 'settings', ['currencySymbol' => 'QQ$'])->document['meta']['reminders'][0];
+        $simulator = $patch('/simulators/alpha', 'simulators', ['httpPort' => 9031])->document['meta']['reminders'][0];
+
+        // Each scope its operation: the name of the instance, what its body asks, the question asked before, who may
+        expect($robust['code'])->toBe('restart-robust')
+            ->and($robust['action'])->toBe([
+                'label' => 'action_restart_now', 'method' => 'POST', 'path' => '/instances/{name}/restart', 'operation' => 'restartInstance',
+                'name' => 'demo', 'attributes' => ['simulators' => false], 'ask' => 'ask_restart_robust',
+                'access' => ['level' => W4OS\Engine\Models\Avatar::GOD_FULL, 'self' => false],
+            ])
+            ->and($simulator['action'])->toMatchArray(['name' => 'alpha', 'attributes' => []])
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['action_restart_now'])->toBe('Restart now')
+            ->and($simulator['action']['ask'])->toBe('ask_restart_instance')
+            // Each scope the question it is asked before: what restarts, who is sent away
+            ->and(array_map(static fn(string $scope): string => W4OS\Engine\Api\Api::restartAction($scope, 'demo')['ask'], ['robust', 'grid', 'simulators', 'simulator']))
+                ->toBe(['ask_restart_robust', 'ask_restart_grid', 'ask_restart_simulators', 'ask_restart_instance'])
+            // The whole grid, its simulators alone: the body says it
+            ->and(W4OS\Engine\Api\Api::restartAction('grid', 'demo')['attributes'])->toBe(['simulators' => true])
+            ->and(W4OS\Engine\Api\Api::restartAction('simulators', 'demo')['attributes'])->toBe(['simulators' => true, 'robust' => false]);
+    });
+
+    test('has no operation where this engine cannot run the instances: the command alone', function () {
+        $machine = control_machine();
+        $router = new Router(new Api($machine->environment, instanceAccess: static fn(): ?string => 'this process runs as www-data, the instances as opensim'));
+
+        $reminder = $router->patch('/grids/demo/settings/economy', ['data' => ['type' => 'settings', 'attributes' => ['currencySymbol' => 'QQ$']]])->document['meta']['reminders'][0];
+
+        expect($reminder['code'])->toBe('restart-robust')
+            ->and($reminder)->not->toHaveKey('action')
+            ->and($reminder['params']['restart'])->toBe('opensim restart demo --robust');
+    });
+
+    test('is done by its operation: the simulators of a grid alone, Robust left as it is', function () {
+        $machine = control_machine();
+        $router = new Router(new Api($machine->environment));
+        $router->post('/instances/demo/start', ['data' => ['type' => 'operations', 'attributes' => ['simulators' => true]]]);
+        $action = W4OS\Engine\Api\Api::restartAction('simulators', 'demo');
+
+        $done = $router->post(str_replace('{name}', $action['name'], $action['path']), ['data' => ['type' => 'operations', 'attributes' => $action['attributes'] + ['now' => true]]]);
+
+        expect($done->status)->toBe(200)
+            ->and(array_column($done->document['data']['attributes']['results'], 'instance'))->toBe(['alpha', 'beta']);
+    });
+});

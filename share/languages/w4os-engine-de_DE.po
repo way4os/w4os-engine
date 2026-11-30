@@ -33,6 +33,25 @@ msgctxt "register_button"
 msgid "Create My Avatar"
 msgstr "Meinen Avatar erstellen"
 
+msgctxt "another_title"
+msgid "Create Another Avatar"
+msgstr ""
+
+msgctxt "another_text"
+msgid ""
+"It has the email of your avatar. You log in with its name and its own "
+"password."
+msgstr ""
+
+msgctxt "another_button"
+msgid "Create Avatar"
+msgstr ""
+
+#, php-format
+msgctxt "another_made"
+msgid "Avatar %s created. Log in with its name and its password."
+msgstr ""
+
 msgctxt "register"
 msgid "Register"
 msgstr "Registrieren"
@@ -2137,6 +2156,25 @@ msgid ""
 msgstr ""
 "Diesen Simulator neu starten? Die Avatare in seinen Regionen werden während "
 "des Neustarts weggeschickt."
+
+msgctxt "ask_restart_robust"
+msgid ""
+"Restart Robust? The avatars of the grid are logged out while it restarts."
+msgstr ""
+
+msgctxt "ask_restart_grid"
+msgid "Restart the whole grid? The avatars are sent away while it restarts."
+msgstr ""
+
+msgctxt "ask_restart_simulators"
+msgid ""
+"Restart the simulators of the grid? The avatars in their regions are sent "
+"away while they restart."
+msgstr ""
+
+msgctxt "action_restart_now"
+msgid "Restart now"
+msgstr ""
 
 msgctxt "action_reset"
 msgid "Send a password reset link"
