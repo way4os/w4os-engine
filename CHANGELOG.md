@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (notices): the config of a grid written by anything since its last check (a command, an import, a hand) checked again
 - fix (notices): a page the site declares, which Robust tells at its next start, has the health checked again
 - fix (avatars): the registration page the site declared reads as not set, nobody chose it
 - new (admin): a page of the site chosen by typing (searchable), a web address shown whole as it is chosen

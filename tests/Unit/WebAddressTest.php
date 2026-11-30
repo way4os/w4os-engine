@@ -275,6 +275,24 @@ describe('What a manager is told on every page of an admin', function () {
             ->and($notices[0]['attributes']['params']['settings'])->toContain('register');
     });
 
+    test('is true whatever wrote the config since the last check (a command, an import, a hand): its files are checked again', function () {
+        $machine = new Machine();
+        $robust = $machine->grid . '/Robust.HG.ini';
+        $machine->http['http://localhost:8002/get_grid_info'] = '<?xml version="1.0"?><gridinfo><gridname>Demo</gridname><login>http://localhost:8002/</login></gridinfo>';
+        $router = static fn() => new W4OS\Engine\Api\Router(new W4OS\Engine\Api\Api($machine->environment));
+        $router()->get('/grids/demo/health', ['refresh' => '1']);
+        $before = $router()->get('/grids/demo/notices')->document['data'];
+
+        // Written by no settings page: the running Robust does not say it yet
+        file_put_contents($robust, (string) file_get_contents($robust) . "\n[GridInfoService]\n    help = \"https://play.example.org/help\"\n");
+        clearstatcache();
+        $after = $router()->get('/grids/demo/notices')->document['data'];
+
+        expect($before)->toBe([])
+            ->and(array_column(array_column($after, 'attributes'), 'code'))->toBe(['restart-robust'])
+            ->and($after[0]['attributes']['params']['settings'])->toContain('help');
+    });
+
     test('is given by an operation the admin names once, read from the last check kept, never a new check', function () {
         [, $router] = provided_grid();
         $admin = W4OS\Engine\Api\Admin::document();

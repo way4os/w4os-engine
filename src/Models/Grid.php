@@ -2309,6 +2309,23 @@ final class Grid extends InstalledModel implements \W4OS\Engine\Hypergrid\Reacha
     /**
      * The config file of its Robust: the one of its folder, the one a plan will write. Null for a grid that has none (a remote grid).
      */
+    /**
+     * The state of the files that say what the grid announces (its Robust config, the OpenSim.ini of its folder, its Helpers.ini):
+     * another once any of them is written, by whatever writes it (the settings, a command, an import, a hand).
+     */
+    public function configStamp(): string
+    {
+        $files = array_filter([$this->robustIni(), $this->directory !== '' ? "$this->directory/OpenSim.ini" : null,
+            $this->directory !== '' ? \W4OS\Engine\Provisioning\Web\HelpersConfig::path($this->directory) : null]);
+        $parts = [];
+        clearstatcache();
+        foreach (array_unique($files) as $file) {
+            is_file((string) $file) && ($stat = stat((string) $file)) !== false && ($parts[] = "$file:{$stat['mtime']}:{$stat['size']}");
+        }
+
+        return hash('xxh128', implode('|', $parts));
+    }
+
     public function robustIni(): ?string
     {
         if ($this->in(self::FOLDER)) {

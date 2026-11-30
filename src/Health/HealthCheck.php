@@ -55,7 +55,8 @@ final class HealthCheck
             }
         }
 
-        return Health::shown(Health::counted(['level' => Health::level($groups), 'groups' => $groups, 'checkedAt' => $now]));
+        // The files it was checked against: a write since (whatever made it) makes it untrue (current())
+        return Health::shown(Health::counted(['level' => Health::level($groups), 'groups' => $groups, 'checkedAt' => $now, 'stamp' => $grid->configStamp()]));
     }
 
     /**
@@ -288,16 +289,18 @@ final class HealthCheck
     }
 
     /**
-     * The last check of a grid, checked again first when a change of its config made it untrue (stale()): what a page shows is
-     * never a check older than the config.
+     * The last check of a grid, checked again first when its config changed since (stale(), or its files written by whatever
+     * wrote them: Grid::configStamp()): what a page shows is never a check older than the config. None for a grid never checked.
      *
      * @return ?array{level:string,groups:list<array<string,mixed>>,checked:int}
      */
     public static function current(Environment $environment, Grid $grid, ?GridConfig $config, string $tasks): ?array
     {
-        return Cache::for($environment, $config)->get(self::STALE . $grid->nick()) !== null
-            ? self::refresh($environment, $grid, $config, $tasks)
-            : self::last($environment, $grid, $config);
+        $last = self::last($environment, $grid, $config);
+        $stale = Cache::for($environment, $config)->get(self::STALE . $grid->nick()) !== null
+            || ($last !== null && ($last['stamp'] ?? null) !== $grid->configStamp());
+
+        return $stale ? self::refresh($environment, $grid, $config, $tasks) : $last;
     }
 
     /**
