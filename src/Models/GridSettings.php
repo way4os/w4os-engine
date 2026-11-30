@@ -662,11 +662,11 @@ final class GridSettings
         $helpersSearch = fn(mixed $address): bool => is_string($address) && $address !== '' && SitePages::way($this->grid, 'search', $address)['way'] === 'helpers';
         if ($page === 'search' && array_key_exists('provide', $values) && !filter_var($values['provide'], FILTER_VALIDATE_BOOLEAN)
             && $helpersSearch(self::value((array) Settings::named('webSearchUrl'), $this->config()))) {
-            throw InvalidValue::because('invalid-request', "the web search page of the helpers needs their search engine: choose another web search page in the grid info first");
+            throw InvalidValue::because('search-engine-needed', "the web search page of the helpers needs their search engine: choose another web search page in the grid info first");
         }
         if ($page === 'gridinfo' && ($values['webSearchUrl'] ?? null) !== null
             && $helpersSearch(SitePages::address($this->grid, 'search', $values['webSearchUrl'])) && !($this->values('search')['provide'] ?? true)) {
-            throw InvalidValue::because('invalid-request', "the web search page of the helpers needs their search engine: provide it on the search page first");
+            throw InvalidValue::because('search-engine-needed', "the web search page of the helpers needs their search engine: provide it on the search page first");
         }
         // An address chosen in the grid info, shown read only here: sent back as it is, no change; changed, refused
         foreach (self::CHOSEN_IN_GRID_INFO[$page] ?? [] as $name) {

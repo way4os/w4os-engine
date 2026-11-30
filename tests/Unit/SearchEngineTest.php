@@ -39,6 +39,10 @@ describe('The search engine', function () {
             ->and($read['webSearchUrl'])->toMatchArray(['way' => 'url', 'url' => 'https://search.example.org/'])
             ->and($refused->status)->toBe(400)
             ->and($refused->document['detail'])->toContain('needs their search engine')
+            // A code of its own, its text in the catalog for a site to say it in its language
+            ->and($refused->document['code'])->toBe('search-engine-needed')
+            ->and(Catalog::MESSAGES)->toHaveKey('error_search_engine_needed')
+            ->and($kept->document['code'])->toBe('search-engine-needed')
             ->and([$on->status, $helpers->status])->toBe([200, 200])
             ->and($kept->status)->toBe(400)
             ->and($router->get('/grids/demo/settings/search')->document['data']['attributes']['provide'])->toBeTrue();

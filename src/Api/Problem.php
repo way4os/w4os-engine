@@ -66,6 +66,7 @@ final class Problem
         'token-refused' => 'The token is not valid, was used, or has expired',
         'no-confirmation-pending' => 'The avatar does not wait for the confirmation of its email',
         'mail-failed' => 'The mail could not be sent',
+        'search-engine-needed' => 'The web search page of the helpers needs their search engine: neither switched off under it, nor chosen without it',
     ];
 
     /** The status of a refusal that is not a wrong value of the request: it is right, this process cannot do it. */

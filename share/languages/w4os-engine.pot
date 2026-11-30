@@ -4483,6 +4483,10 @@ msgctxt "error_instance_user_required"
 msgid "This cannot be done from here: the simulators are started and stopped on their server."
 msgstr ""
 
+msgctxt "error_search_engine_needed"
+msgid "The web search page of the helpers needs their search engine: provide it on the Search Engine settings page, or choose another web search page in Grid Info."
+msgstr ""
+
 msgctxt "error_page_set_elsewhere"
 msgid "This page has its address from elsewhere, the grid it came from or a manager: the site does not replace it."
 msgstr ""

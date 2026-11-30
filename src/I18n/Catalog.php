@@ -42,7 +42,7 @@ final class Catalog
      * @var list<string>
      */
     public const PENDING = [
-        'notice_locked_setting', 'notice_login_uri_alias', 'value_set_on', 'site_login_page_help', 'provide_search', 'search_engine_required',
+        'notice_locked_setting', 'notice_login_uri_alias', 'value_set_on', 'error_search_engine_needed', 'site_login_page_help', 'provide_search', 'search_engine_required',
         'ask_restart_instance', 'restart_choice_wait', 'restart_choice_now',
         'site_confirm_email', 'site_confirm_email_help',
         'site_terms_page', 'site_terms_page_help',
@@ -1314,6 +1314,7 @@ final class Catalog
         'error_owner_unknown' => 'This avatar does not exist.',
         'error_config_not_writable' => 'This cannot be changed from here: the grid files belong to its server.',
         'error_instance_user_required' => 'This cannot be done from here: the simulators are started and stopped on their server.',
+        'error_search_engine_needed' => 'The web search page of the helpers needs their search engine: provide it on the Search Engine settings page, or choose another web search page in Grid Info.',
         'error_page_set_elsewhere' => "This page has its address from elsewhere, the grid it came from or a manager: the site does not replace it.",
         'error_restore_conflict' => 'This backup holds what this server has already: nothing was replaced.',
         'error_source_not_readable' => "The server cannot read some files of the older install.\nGive it read access to them first",
