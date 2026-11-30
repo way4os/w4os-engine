@@ -2473,7 +2473,7 @@ msgid "Options"
 msgstr "Opzioni"
 
 msgctxt "shortcode_option_title"
-msgid "Bloc title"
+msgid "Block title"
 msgstr "Titolo del blocco"
 
 msgctxt "shortcode_option_level"
@@ -5336,6 +5336,10 @@ msgstr ""
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "Il database non è raggiungibile."
+
+#~ msgctxt "shortcode_option_title"
+#~ msgid "Bloc title"
+#~ msgstr "Titolo del blocco"
 
 #~ msgctxt "health_unset"
 #~ msgid "Not set: neither served nor tested."

@@ -2478,7 +2478,7 @@ msgid "Options"
 msgstr "Options"
 
 msgctxt "shortcode_option_title"
-msgid "Bloc title"
+msgid "Block title"
 msgstr "Titre du bloc"
 
 msgctxt "shortcode_option_level"
@@ -5344,6 +5344,10 @@ msgstr "La configuration de la grille ne dit pas où est cette base de données.
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "La base de données est injoignable."
+
+#~ msgctxt "shortcode_option_title"
+#~ msgid "Bloc title"
+#~ msgstr "Titre du bloc"
 
 #~ msgctxt "health_unset"
 #~ msgid "Not set: neither served nor tested."

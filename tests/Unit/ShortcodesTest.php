@@ -54,7 +54,7 @@ describe('The shortcodes of a site', function () {
         $places = array_column($byName['popular-places']['parameters'], null, 'name');
 
         expect(array_keys($places))->toBe(['title', 'level', 'max', 'include-hypergrid', 'include-landsales'])
-            ->and($places['title'])->toBe(['name' => 'title', 'type' => 'string', 'label' => 'shortcode_option_title'])
+            ->and($places['title'])->toBe(['name' => 'title', 'default' => 'block_popular_places', 'type' => 'string', 'label' => 'shortcode_option_title'])
             ->and($places['level'])->toBe(['name' => 'level', 'type' => 'select', 'label' => 'shortcode_option_level', 'options' => ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'], 'default' => 'h3'])
             // Written max, the count of the block
             ->and($places['max'])->toBe(['name' => 'max', 'type' => 'integer', 'label' => 'shortcode_option_count', 'argument' => 'count', 'default' => 5])
@@ -66,11 +66,19 @@ describe('The shortcodes of a site', function () {
             ->and($byName['grid-name']['parameters'])->toBe([])
             // What is written becomes the arguments of the block: its names, a flag on, nothing the shortcode has not
             ->and(Shortcodes::arguments('popular-places', ['max' => '3', 'include-hypergrid' => '', 'level' => 'h2', 'unknown' => 'x', 'title' => '']))
-            ->toBe(['level' => 'h2', 'count' => '3', 'include_hypergrid' => '1'])
+            ->toBe(['title' => '', 'level' => 'h2', 'count' => '3', 'include_hypergrid' => '1'])
             ->and(Shortcodes::arguments('gridinfo', ['title' => 'Our grid']))->toBe(['title' => 'Our grid'])
+            // A block's title: its name the default an editor fills it with; not written, or emptied, none (never the default)
+            ->and(array_column($byName['grid-map']['parameters'], null, 'name')['title'])->toMatchArray(['type' => 'string', 'label' => 'shortcode_option_title', 'default' => 'block_map'])
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['shortcode_option_title'])->toBe('Block title')
+            ->and(Shortcodes::arguments('grid-map', []))->toBe(['title' => ''])
+            ->and(Shortcodes::arguments('grid-map', ['title' => ' ']))->toBe(['title' => ''])
+            ->and(Shortcodes::arguments('hypergrid-visit', []))->toBe(['title' => ''])
+            // A value has no title of its own
+            ->and(Shortcodes::arguments('login-uri', []))->toBe([])
             // A name in any case, a dash or an underscore, or the one of the block; a flag with a value keeps it
             ->and(Shortcodes::arguments('popular-places', ['COUNT' => '3', 'include_hypergrid' => '1', 'Include-Landsales' => '0', 'onclick' => 'x', 'name' => null]))
-            ->toBe(['count' => '3', 'include_hypergrid' => '1', 'include_landsales' => '0'])
+            ->toBe(['title' => '', 'count' => '3', 'include_hypergrid' => '1', 'include_landsales' => '0'])
             ->and(Shortcodes::arguments('nothing', ['title' => 'x']))->toBe([])
             // The same rule for a shortcode read from a contract, whatever engine gave it
             ->and(Shortcodes::argumentsOf(['name' => 'x', 'parameters' => [['name' => 'size', 'type' => 'integer', 'argument' => 'count'], ['name' => 'big', 'type' => 'boolean']]], ['size' => '9', 'big' => null]))

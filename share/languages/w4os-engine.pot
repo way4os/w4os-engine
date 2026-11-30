@@ -2216,7 +2216,7 @@ msgid "Options"
 msgstr ""
 
 msgctxt "shortcode_option_title"
-msgid "Bloc title"
+msgid "Block title"
 msgstr ""
 
 msgctxt "shortcode_option_level"

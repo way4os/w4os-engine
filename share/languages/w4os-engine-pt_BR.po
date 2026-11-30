@@ -2452,7 +2452,7 @@ msgid "Options"
 msgstr "Opções"
 
 msgctxt "shortcode_option_title"
-msgid "Bloc title"
+msgid "Block title"
 msgstr "Título do Bloco"
 
 msgctxt "shortcode_option_level"
@@ -5301,6 +5301,10 @@ msgstr "A configuração do grid não diz onde está este banco de dados."
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "O banco de dados não pode ser acessado."
+
+#~ msgctxt "shortcode_option_title"
+#~ msgid "Bloc title"
+#~ msgstr "Título do Bloco"
 
 #~ msgctxt "health_unset"
 #~ msgid "Not set: neither served nor tested."

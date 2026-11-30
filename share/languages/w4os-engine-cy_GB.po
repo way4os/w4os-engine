@@ -2476,7 +2476,7 @@ msgid "Options"
 msgstr "Opsiynau"
 
 msgctxt "shortcode_option_title"
-msgid "Bloc title"
+msgid "Block title"
 msgstr "Teitl y Bloc"
 
 msgctxt "shortcode_option_level"
@@ -5338,6 +5338,10 @@ msgstr "Nid yw ffurfweddiad y grid yn dweud ble mae'r gronfa ddata hon."
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "Ni ellir cyrraedd y gronfa ddata."
+
+#~ msgctxt "shortcode_option_title"
+#~ msgid "Bloc title"
+#~ msgstr "Teitl y Bloc"
 
 #~ msgctxt "health_unset"
 #~ msgid "Not set: neither served nor tested."

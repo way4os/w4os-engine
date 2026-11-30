@@ -728,7 +728,7 @@ final class Catalog
         'shortcodes_title' => 'Available Shortcodes',
         'shortcodes_help' => 'Shortcodes can be included in any page or articles.',
         'shortcode_options' => 'Options',
-        'shortcode_option_title' => 'Bloc title',
+        'shortcode_option_title' => 'Block title',
         'shortcode_option_level' => 'Title level (h1 to h6)',
         'shortcode_option_name' => 'The name of the avatar (First.Last)',
         'shortcode_option_count' => 'Max Results',

@@ -72,7 +72,10 @@ final class Shortcodes
     {
         return array_map(static function (array $shortcode): array {
             // A default of its own for a parameter (the title of the visit an h2)
-            $shortcode['parameters'] = array_map(static fn(string $name): array => ['name' => $name] + (isset($shortcode['defaults'][$name]) ? ['default' => $shortcode['defaults'][$name]] : []) + self::PARAMETERS[$name], $shortcode['parameters']);
+            // The title of a block or a part: its name for an editor to fill it with when it is added (a key of the catalog)
+            $own = isset($shortcode['block']) || isset($shortcode['part']) ? ['title' => $shortcode['title']] : [];
+            $shortcode['parameters'] = array_map(static fn(string $name): array => ['name' => $name] + (isset($shortcode['defaults'][$name]) ? ['default' => $shortcode['defaults'][$name]] : [])
+                + (isset($own[$name]) ? ['default' => $own[$name]] : []) + self::PARAMETERS[$name], $shortcode['parameters']);
             unset($shortcode['defaults']);
 
             return $shortcode;
@@ -94,7 +97,8 @@ final class Shortcodes
     /**
      * What is written in a shortcode as the arguments its block takes: each parameter it has by the name of the block (`max` is
      * `count`), one written alone on (`1`), an empty one and one it has not left out; in the order of its parameters. A name is
-     * read in any case, with a dash or an underscore, and by the name of the block too (`count`).
+     * read in any case, with a dash or an underscore, and by the name of the block too (`count`). The title of a block or a part
+     * is always given: the one written, else empty (no title, never its default).
      *
      * @param array<string,mixed> $written the parameters as they are written, by name
      * @return array<string,mixed>
@@ -123,12 +127,17 @@ final class Shortcodes
         foreach ((array) ($shortcode['parameters'] ?? []) as $parameter) {
             $names = array_values(array_filter([$plain((string) $parameter['name']), isset($parameter['argument']) ? $plain((string) $parameter['argument']) : null], static fn(?string $name): bool => $name !== null && array_key_exists($name, $given)));
             if ($names === []) {
+                // A block or a part written without its title: none, never its default
+                $parameter['name'] === 'title' && (isset($shortcode['block']) || isset($shortcode['part'])) && ($arguments['title'] = '');
                 continue;
             }
             $value = $given[$names[0]];
             $empty = $value === null || $value === '' || $value === true;
             if ($parameter['type'] === 'boolean') {
                 $arguments[$parameter['argument'] ?? $parameter['name']] = $empty ? '1' : $value;
+            } elseif ($parameter['name'] === 'title' && (isset($shortcode['block']) || isset($shortcode['part']))) {
+                // Emptied: none
+                $arguments['title'] = $value === true || $value === null ? '' : trim((string) $value);
             } elseif (!$empty) {
                 $arguments[$parameter['argument'] ?? $parameter['name']] = $value;
             }
