@@ -97,11 +97,14 @@ describe('The address of a service', function () {
     test('of the web search is the page people search in, apart from what the simulators call, given at login and by get_grid_info', function () {
         [$machine, $router] = provided_grid();
         $fields = provided_fields('search');
+        $info = provided_fields('gridinfo');
 
-        $done = address_patch($router, 'search', ['webSearchUrl' => 'https://play.example.org/search/']);
+        $done = address_patch($router, 'gridinfo', ['webSearchUrl' => 'https://play.example.org/search/']);
         $robust = file_get_contents($machine->grid . '/Robust.HG.ini');
 
-        expect($fields['webSearchUrl'])->toMatchArray(['label' => 'web_search_url', 'tip' => 'tip_web_search', 'description' => ['web_search_help']])
+        // Chosen in the grid info, shown on the page of the search beside the address the simulators call
+        expect($info['webSearchUrl'])->toMatchArray(['label' => 'web_search_url', 'description' => ['web_search_help']])
+            ->and($fields['webSearchUrl'])->toMatchArray(['readOnly' => true])
             ->and(W4OS\Engine\I18n\Catalog::MESSAGES[$fields['path']['tip']])->toBe('Used directly by the simulators')
             ->and(W4OS\Engine\I18n\Catalog::MESSAGES['tip_web_search'])->toBe('User-facing search form')
             ->and($done->status)->toBe(200)
@@ -113,12 +116,13 @@ describe('The address of a service', function () {
         $web = static fn(): string => (string) ($router->get('/grids/demo/settings/search')->document['data']['attributes']['webSearchUrl']['url'] ?? '');
 
         // Provided: an empty web search stays empty, the viewers keep their own
-        address_patch($router, 'search', ['provide' => true, 'webSearchUrl' => '']);
+        address_patch($router, 'search', ['provide' => true]);
+        address_patch($router, 'gridinfo', ['webSearchUrl' => '']);
         $provided = $web();
         address_patch($router, 'search', ['provide' => false]);
         $shared = $web();
         // One typed is kept, provided or not
-        address_patch($router, 'search', ['webSearchUrl' => 'https://play.example.org/find']);
+        address_patch($router, 'gridinfo', ['webSearchUrl' => 'https://play.example.org/find']);
 
         expect($provided)->toBe('')
             ->and($shared)->toBe(W4OS\Engine\Models\Grid::SHARED_WEB_SEARCH)

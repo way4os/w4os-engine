@@ -12,7 +12,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "OpenSim engine",
-        "version": "481dc0d",
+        "version": "b56964d",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -10727,32 +10727,6 @@
                     "menu": "settings_menu_grid",
                     "fields": [
                         {
-                            "group": "grid",
-                            "name": "loginUri",
-                            "type": "string",
-                            "label": "setting_login",
-                            "description": "setting_login_help"
-                        },
-                        {
-                            "group": "grid",
-                            "name": "gridName",
-                            "type": "string",
-                            "label": "setting_grid_name"
-                        },
-                        {
-                            "group": "grid",
-                            "name": "gridNick",
-                            "type": "string",
-                            "label": "setting_grid_nick"
-                        },
-                        {
-                            "group": "grid",
-                            "name": "welcomeMessage",
-                            "type": "string",
-                            "label": "setting_welcome_message",
-                            "description": "setting_welcome_message_help"
-                        },
-                        {
                             "group": "robust",
                             "label": "setting_robust_uri",
                             "description": "setting_robust_uri_help",
@@ -10833,45 +10807,6 @@
                             "fallback": "db_use_default"
                         },
                         {
-                            "type": "web-address",
-                            "searchable": true,
-                            "ways": {
-                                "helpers": "web_address_helpers",
-                                "page": "web_address_page",
-                                "url": "web_address_url"
-                            },
-                            "helpersPath": "profile",
-                            "defaultWay": "helpers",
-                            "suffix": "[AGENT_NAME]",
-                            "tags": [
-                                "[AGENT_NAME]"
-                            ],
-                            "group": "avatars",
-                            "label": "setting_profile_page",
-                            "description": [
-                                "setting_web_profile_help",
-                                "web_profile_tags_help"
-                            ],
-                            "name": "webProfileUrl"
-                        },
-                        {
-                            "group": "avatars",
-                            "name": "excludeFromStats",
-                            "type": "checkboxes",
-                            "label": "setting_exclude_from_stats",
-                            "multiple": true,
-                            "options": {
-                                "models": "exclude_models",
-                                "nomail": "exclude_nomail",
-                                "hypergrid": "exclude_hypergrid"
-                            },
-                            "default": [
-                                "models",
-                                "nomail"
-                            ],
-                            "description": "setting_exclude_from_stats_help"
-                        },
-                        {
                             "group": "links",
                             "name": "linkFormatBrowser",
                             "type": "select",
@@ -10903,20 +10838,12 @@
                     "saved": "settings_saved",
                     "groups": [
                         {
-                            "name": "grid",
-                            "label": "settings_menu_grid"
-                        },
-                        {
                             "name": "robust",
                             "label": "group_robust"
                         },
                         {
                             "name": "services",
                             "label": "group_services"
-                        },
-                        {
-                            "name": "avatars",
-                            "label": "group_avatars"
                         },
                         {
                             "name": "links",
@@ -10981,18 +10908,6 @@
                                             "attributes": {
                                                 "type": "object",
                                                 "properties": {
-                                                    "loginUri": {
-                                                        "type": "string"
-                                                    },
-                                                    "gridName": {
-                                                        "type": "string"
-                                                    },
-                                                    "gridNick": {
-                                                        "type": "string"
-                                                    },
-                                                    "welcomeMessage": {
-                                                        "type": "string"
-                                                    },
                                                     "gridServerUri": {
                                                         "type": "string"
                                                     },
@@ -11031,40 +10946,6 @@
                                                     },
                                                     "profileServiceUrl": {
                                                         "type": "string"
-                                                    },
-                                                    "webProfileUrl": {
-                                                        "type": "object",
-                                                        "description": "The address of a page of the grid for people, by the way it is given in. A plain address is taken too, as one of another server.",
-                                                        "properties": {
-                                                            "way": {
-                                                                "type": "string",
-                                                                "enum": [
-                                                                    "helpers",
-                                                                    "page",
-                                                                    "url"
-                                                                ],
-                                                                "description": "`page` a page of the site, `helpers` the page of the helpers, `url` the address of another server; empty when the grid has none"
-                                                            },
-                                                            "url": {
-                                                                "type": "string",
-                                                                "description": "The address, as it is typed: without the tag the engine adds at its end (`suffix` of the field)"
-                                                            },
-                                                            "path": {
-                                                                "type": "string",
-                                                                "description": "The path under the base of the helpers, for the way `helpers`"
-                                                            },
-                                                            "base": {
-                                                                "type": "string",
-                                                                "readOnly": true,
-                                                                "description": "The base of the helpers the path is under, ending with its slash; empty for a grid without helpers"
-                                                            }
-                                                        }
-                                                    },
-                                                    "excludeFromStats": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "string"
-                                                        }
                                                     },
                                                     "linkFormatBrowser": {
                                                         "type": "string",
@@ -11365,10 +11246,14 @@
                         {
                             "type": "web-address",
                             "searchable": true,
+                            "empty": "value_none",
                             "ways": {
                                 "page": "web_address_page",
                                 "url": "web_address_url"
                             },
+                            "name": "registerPage",
+                            "label": "setting_register",
+                            "readOnly": true,
                             "condition": {
                                 "registration": [
                                     "open"
@@ -11378,8 +11263,14 @@
                                 "setting_register_help",
                                 "setting_register_default"
                             ],
-                            "name": "registerPage",
-                            "label": "setting_register"
+                            "place": {
+                                "part": {
+                                    "kind": "settings",
+                                    "group": "gridinfo"
+                                },
+                                "field": "registerPage",
+                                "title": "group_grid_info"
+                            }
                         },
                         {
                             "name": "allowMultipleAvatars",
@@ -11399,6 +11290,22 @@
                                 "Admin"
                             ],
                             "description": "setting_reserved_names_help"
+                        },
+                        {
+                            "name": "excludeFromStats",
+                            "type": "checkboxes",
+                            "label": "setting_exclude_from_stats",
+                            "multiple": true,
+                            "options": {
+                                "models": "exclude_models",
+                                "nomail": "exclude_nomail",
+                                "hypergrid": "exclude_hypergrid"
+                            },
+                            "default": [
+                                "models",
+                                "nomail"
+                            ],
+                            "description": "setting_exclude_from_stats_help"
                         }
                     ],
                     "submit": "action_save_changes",
@@ -11493,12 +11400,19 @@
                                                                 "readOnly": true,
                                                                 "description": "The base of the helpers the path is under, ending with its slash; empty for a grid without helpers"
                                                             }
-                                                        }
+                                                        },
+                                                        "readOnly": true
                                                     },
                                                     "allowMultipleAvatars": {
                                                         "type": "boolean"
                                                     },
                                                     "reservedNames": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "excludeFromStats": {
                                                         "type": "array",
                                                         "items": {
                                                             "type": "string"
@@ -12288,6 +12202,7 @@
                         {
                             "type": "web-address",
                             "searchable": true,
+                            "empty": "value_none",
                             "ways": {
                                 "helpers": "web_address_helpers",
                                 "page": "web_address_page",
@@ -12295,13 +12210,18 @@
                             },
                             "helpersPath": "search",
                             "defaultWay": "helpers",
+                            "name": "webSearchUrl",
+                            "label": "setting_web_search",
+                            "readOnly": true,
                             "tip": "tip_web_search",
-                            "label": "web_search_url",
-                            "description": [
-                                "web_search_help"
-                            ],
-                            "example": "https://2do.directory/charm/search",
-                            "name": "webSearchUrl"
+                            "place": {
+                                "part": {
+                                    "kind": "settings",
+                                    "group": "gridinfo"
+                                },
+                                "field": "webSearchUrl",
+                                "title": "group_grid_info"
+                            }
                         },
                         {
                             "condition": {
@@ -12458,7 +12378,8 @@
                                                                 "readOnly": true,
                                                                 "description": "The base of the helpers the path is under, ending with its slash; empty for a grid without helpers"
                                                             }
-                                                        }
+                                                        },
+                                                        "readOnly": true
                                                     },
                                                     "eventsUrl": {
                                                         "type": "string"
@@ -13172,6 +13093,7 @@
                         {
                             "type": "web-address",
                             "searchable": true,
+                            "empty": "value_none",
                             "ways": {
                                 "helpers": "web_address_helpers",
                                 "page": "web_address_page",
@@ -13179,8 +13101,18 @@
                             },
                             "helpersPath": "splash",
                             "defaultWay": "helpers",
-                            "label": "settings_splash",
-                            "name": "welcomePage"
+                            "name": "welcomePage",
+                            "label": "setting_welcome",
+                            "readOnly": true,
+                            "description": [],
+                            "place": {
+                                "part": {
+                                    "kind": "settings",
+                                    "group": "gridinfo"
+                                },
+                                "field": "welcomePage",
+                                "title": "group_grid_info"
+                            }
                         },
                         {
                             "condition": {
@@ -13296,7 +13228,8 @@
                                                                 "readOnly": true,
                                                                 "description": "The base of the helpers the path is under, ending with its slash; empty for a grid without helpers"
                                                             }
-                                                        }
+                                                        },
+                                                        "readOnly": true
                                                     },
                                                     "splashBlocks": {
                                                         "type": "array",
@@ -13354,7 +13287,7 @@
                     "Settings"
                 ],
                 "summary": "The settings of the grid: gridinfo",
-                "description": "What the grid announces to the viewers at get_grid_info (their grid manager), every address in the order of its `[GridInfoService]`: its web site (`aboutPage`, the site by default, written with the first change of this page), its help, its password recovery, its status page and feed, each given as a page of the site, the page of the helpers or the address of another server; the others read only here, with where they are set (`place`: the part of the admin, the field).",
+                "description": "What the grid is (its login URI, its name, its nickname, its welcome message) and every address it announces to the viewers at get_grid_info (their grid manager), in the order of its `[GridInfoService]`, each chosen here as a page of the site, the page of the helpers or the address of another server: its splash page, its web site (`aboutPage`, the site by default, written with the first change of this page), its registration, its help, its password recovery, its status page and feed, its profiles, its web search. Beside an address whose service has more settings on a page of its own, that page (`settings`: its part, its title); the page of the service shows the address read only, with a link back (`place`). The economy and the destination guide are what their pages provide: read only here, with where they are chosen (`place`).",
                 "parameters": [
                     {
                         "name": "grid",
@@ -13367,36 +13300,51 @@
                     }
                 ],
                 "x-form": {
-                    "title": "settings_grid_info",
-                    "menu": "settings_menu_grid_info",
+                    "title": "group_grid_info",
+                    "menu": "group_grid_info",
                     "fields": [
                         {
                             "name": "loginUri",
-                            "type": "url",
+                            "type": "string",
                             "label": "setting_login",
-                            "readOnly": true,
-                            "place": {
-                                "part": {
-                                    "kind": "settings",
-                                    "group": "grid",
-                                    "sections": [
-                                        "grid"
-                                    ]
-                                },
-                                "field": "loginUri"
-                            }
+                            "description": "setting_login_help"
                         },
                         {
+                            "name": "gridName",
+                            "type": "string",
+                            "label": "setting_grid_name"
+                        },
+                        {
+                            "name": "gridNick",
+                            "type": "string",
+                            "label": "setting_grid_nick"
+                        },
+                        {
+                            "name": "welcomeMessage",
+                            "type": "string",
+                            "label": "setting_welcome_message",
+                            "description": "setting_welcome_message_help"
+                        },
+                        {
+                            "type": "web-address",
+                            "searchable": true,
+                            "empty": "value_none",
+                            "ways": {
+                                "helpers": "web_address_helpers",
+                                "page": "web_address_page",
+                                "url": "web_address_url"
+                            },
+                            "helpersPath": "splash",
+                            "defaultWay": "helpers",
+                            "label": "settings_splash",
                             "name": "welcomePage",
-                            "type": "url",
-                            "label": "setting_welcome",
-                            "readOnly": true,
-                            "place": {
+                            "description": "setting_welcome_help",
+                            "settings": {
                                 "part": {
                                     "kind": "settings",
                                     "group": "splash"
                                 },
-                                "field": "welcomePage"
+                                "title": "settings_splash"
                             }
                         },
                         {
@@ -13409,12 +13357,14 @@
                                     "kind": "settings",
                                     "group": "economy"
                                 },
-                                "field": "economyUrl"
+                                "field": "economyUrl",
+                                "title": "settings_economy"
                             }
                         },
                         {
                             "type": "web-address",
                             "searchable": true,
+                            "empty": "value_none",
                             "ways": {
                                 "page": "web_address_page",
                                 "url": "web_address_url"
@@ -13424,21 +13374,28 @@
                             "description": "setting_about_help"
                         },
                         {
+                            "type": "web-address",
+                            "searchable": true,
+                            "empty": "value_none",
+                            "ways": {
+                                "page": "web_address_page",
+                                "url": "web_address_url"
+                            },
                             "name": "registerPage",
-                            "type": "url",
                             "label": "setting_register",
-                            "readOnly": true,
-                            "place": {
+                            "description": "setting_register_help",
+                            "settings": {
                                 "part": {
                                     "kind": "settings",
                                     "group": "avatars"
                                 },
-                                "field": "registerPage"
+                                "title": "settings_avatars"
                             }
                         },
                         {
                             "type": "web-address",
                             "searchable": true,
+                            "empty": "value_none",
                             "ways": {
                                 "page": "web_address_page",
                                 "url": "web_address_url"
@@ -13450,6 +13407,7 @@
                         {
                             "type": "web-address",
                             "searchable": true,
+                            "empty": "value_none",
                             "ways": {
                                 "page": "web_address_page",
                                 "url": "web_address_url"
@@ -13461,6 +13419,7 @@
                         {
                             "type": "web-address",
                             "searchable": true,
+                            "empty": "value_none",
                             "ways": {
                                 "helpers": "web_address_helpers",
                                 "page": "web_address_page",
@@ -13479,32 +13438,65 @@
                             "description": "setting_grid_status_rss_help"
                         },
                         {
-                            "name": "webProfileUrl",
-                            "type": "url",
-                            "label": "setting_web_profile",
-                            "readOnly": true,
-                            "place": {
-                                "part": {
-                                    "kind": "settings",
-                                    "group": "grid",
-                                    "sections": [
-                                        "avatars"
-                                    ]
-                                },
-                                "field": "webProfileUrl"
-                            }
+                            "type": "web-address",
+                            "searchable": true,
+                            "empty": "value_none",
+                            "ways": {
+                                "helpers": "web_address_helpers",
+                                "page": "web_address_page",
+                                "url": "web_address_url"
+                            },
+                            "helpersPath": "profile",
+                            "defaultWay": "helpers",
+                            "suffix": "[AGENT_NAME]",
+                            "tags": [
+                                "[AGENT_NAME]"
+                            ],
+                            "label": "setting_profile_page",
+                            "description": [
+                                "setting_web_profile_help",
+                                "web_profile_tags_help"
+                            ],
+                            "name": "webProfileUrl"
                         },
                         {
+                            "type": "web-address",
+                            "searchable": true,
+                            "empty": "value_none",
+                            "ways": {
+                                "helpers": "web_address_helpers",
+                                "page": "web_address_page",
+                                "url": "web_address_url"
+                            },
+                            "helpersPath": "search",
+                            "defaultWay": "helpers",
+                            "tip": "tip_web_search",
+                            "label": "web_search_url",
+                            "description": [
+                                "web_search_help"
+                            ],
+                            "example": "https://2do.directory/charm/search",
                             "name": "webSearchUrl",
-                            "type": "url",
-                            "label": "setting_web_search",
-                            "readOnly": true,
-                            "place": {
+                            "settings": {
                                 "part": {
                                     "kind": "settings",
                                     "group": "search"
                                 },
-                                "field": "webSearchUrl"
+                                "title": "settings_search"
+                            }
+                        },
+                        {
+                            "name": "destinationGuide",
+                            "type": "url",
+                            "label": "setting_destination_guide",
+                            "readOnly": true,
+                            "place": {
+                                "part": {
+                                    "kind": "settings",
+                                    "group": "guide"
+                                },
+                                "field": "destinationGuide",
+                                "title": "settings_guide"
                             }
                         }
                     ],
@@ -13570,12 +13562,44 @@
                                                 "type": "object",
                                                 "properties": {
                                                     "loginUri": {
-                                                        "type": "string",
-                                                        "readOnly": true
+                                                        "type": "string"
+                                                    },
+                                                    "gridName": {
+                                                        "type": "string"
+                                                    },
+                                                    "gridNick": {
+                                                        "type": "string"
+                                                    },
+                                                    "welcomeMessage": {
+                                                        "type": "string"
                                                     },
                                                     "welcomePage": {
-                                                        "type": "string",
-                                                        "readOnly": true
+                                                        "type": "object",
+                                                        "description": "The address of a page of the grid for people, by the way it is given in. A plain address is taken too, as one of another server.",
+                                                        "properties": {
+                                                            "way": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "helpers",
+                                                                    "page",
+                                                                    "url"
+                                                                ],
+                                                                "description": "`page` a page of the site, `helpers` the page of the helpers, `url` the address of another server; empty when the grid has none"
+                                                            },
+                                                            "url": {
+                                                                "type": "string",
+                                                                "description": "The address, as it is typed: without the tag the engine adds at its end (`suffix` of the field)"
+                                                            },
+                                                            "path": {
+                                                                "type": "string",
+                                                                "description": "The path under the base of the helpers, for the way `helpers`"
+                                                            },
+                                                            "base": {
+                                                                "type": "string",
+                                                                "readOnly": true,
+                                                                "description": "The base of the helpers the path is under, ending with its slash; empty for a grid without helpers"
+                                                            }
+                                                        }
                                                     },
                                                     "economyUrl": {
                                                         "type": "string",
@@ -13609,8 +13633,31 @@
                                                         }
                                                     },
                                                     "registerPage": {
-                                                        "type": "string",
-                                                        "readOnly": true
+                                                        "type": "object",
+                                                        "description": "The address of a page of the grid for people, by the way it is given in. A plain address is taken too, as one of another server.",
+                                                        "properties": {
+                                                            "way": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "page",
+                                                                    "url"
+                                                                ],
+                                                                "description": "`page` a page of the site, `helpers` the page of the helpers, `url` the address of another server; empty when the grid has none"
+                                                            },
+                                                            "url": {
+                                                                "type": "string",
+                                                                "description": "The address, as it is typed: without the tag the engine adds at its end (`suffix` of the field)"
+                                                            },
+                                                            "path": {
+                                                                "type": "string",
+                                                                "description": "The path under the base of the helpers, for the way `helpers`"
+                                                            },
+                                                            "base": {
+                                                                "type": "string",
+                                                                "readOnly": true,
+                                                                "description": "The base of the helpers the path is under, ending with its slash; empty for a grid without helpers"
+                                                            }
+                                                        }
                                                     },
                                                     "helpPage": {
                                                         "type": "object",
@@ -13698,10 +13745,62 @@
                                                         "type": "string"
                                                     },
                                                     "webProfileUrl": {
-                                                        "type": "string",
-                                                        "readOnly": true
+                                                        "type": "object",
+                                                        "description": "The address of a page of the grid for people, by the way it is given in. A plain address is taken too, as one of another server.",
+                                                        "properties": {
+                                                            "way": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "helpers",
+                                                                    "page",
+                                                                    "url"
+                                                                ],
+                                                                "description": "`page` a page of the site, `helpers` the page of the helpers, `url` the address of another server; empty when the grid has none"
+                                                            },
+                                                            "url": {
+                                                                "type": "string",
+                                                                "description": "The address, as it is typed: without the tag the engine adds at its end (`suffix` of the field)"
+                                                            },
+                                                            "path": {
+                                                                "type": "string",
+                                                                "description": "The path under the base of the helpers, for the way `helpers`"
+                                                            },
+                                                            "base": {
+                                                                "type": "string",
+                                                                "readOnly": true,
+                                                                "description": "The base of the helpers the path is under, ending with its slash; empty for a grid without helpers"
+                                                            }
+                                                        }
                                                     },
                                                     "webSearchUrl": {
+                                                        "type": "object",
+                                                        "description": "The address of a page of the grid for people, by the way it is given in. A plain address is taken too, as one of another server.",
+                                                        "properties": {
+                                                            "way": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "helpers",
+                                                                    "page",
+                                                                    "url"
+                                                                ],
+                                                                "description": "`page` a page of the site, `helpers` the page of the helpers, `url` the address of another server; empty when the grid has none"
+                                                            },
+                                                            "url": {
+                                                                "type": "string",
+                                                                "description": "The address, as it is typed: without the tag the engine adds at its end (`suffix` of the field)"
+                                                            },
+                                                            "path": {
+                                                                "type": "string",
+                                                                "description": "The path under the base of the helpers, for the way `helpers`"
+                                                            },
+                                                            "base": {
+                                                                "type": "string",
+                                                                "readOnly": true,
+                                                                "description": "The base of the helpers the path is under, ending with its slash; empty for a grid without helpers"
+                                                            }
+                                                        }
+                                                    },
+                                                    "destinationGuide": {
                                                         "type": "string",
                                                         "readOnly": true
                                                     }
@@ -20453,39 +20552,17 @@
                 "parts": [
                     {
                         "kind": "settings",
-                        "group": "grid",
-                        "sections": [
-                            "grid",
-                            "avatars"
-                        ]
-                    }
-                ],
-                "children": [
-                    {
-                        "name": "connection",
-                        "label": "admin_connection",
-                        "parts": [
-                            {
-                                "kind": "site",
-                                "section": "connection"
-                            },
-                            {
-                                "kind": "settings",
-                                "group": "grid",
-                                "sections": [
-                                    "robust"
-                                ]
-                            }
-                        ]
+                        "group": "gridinfo"
                     },
                     {
-                        "name": "info",
-                        "label": "settings_menu_grid_info",
-                        "parts": [
-                            {
-                                "kind": "settings",
-                                "group": "gridinfo"
-                            }
+                        "kind": "site",
+                        "section": "connection"
+                    },
+                    {
+                        "kind": "settings",
+                        "group": "grid",
+                        "sections": [
+                            "robust"
                         ]
                     }
                 ]
@@ -20835,6 +20912,7 @@
                     "name": "loginPage",
                     "type": "page",
                     "searchable": true,
+                    "empty": "value_none",
                     "label": "site_login_page",
                     "description": "site_login_page_help",
                     "default": "profile"
@@ -20844,6 +20922,7 @@
                     "name": "termsPage",
                     "type": "page",
                     "searchable": true,
+                    "empty": "value_none",
                     "label": "site_terms_page",
                     "description": "site_terms_page_help"
                 },

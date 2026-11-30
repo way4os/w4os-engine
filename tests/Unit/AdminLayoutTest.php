@@ -47,7 +47,7 @@ describe('The admin of a site', function () {
         $admin = Contract::document()['x-admin'];
         $pages = $admin['pages'];
 
-        expect(admin_names($pages))->toBe('dashboard grid[connection info] simulators regions[map] avatars[models posts settings] services[helpers search guide splash economy offline assets] site[links shortcodes] health')
+        expect(admin_names($pages))->toBe('dashboard grid simulators regions[map] avatars[models posts settings] services[helpers search guide splash economy offline assets] site[links shortcodes] health')
             ->and($admin)->toBe(Admin::document())
             // A page shows parts, has pages under it, or both; a heading has pages only. Nothing says how a client draws them
             ->and(array_filter($pages, static fn(array $page): bool => !isset($page['parts']) && !isset($page['children'])))->toBe([])
@@ -61,8 +61,8 @@ describe('The admin of a site', function () {
         $pages = array_column(Admin::document()['pages'], null, 'name');
         $under = static fn(string $page): array => array_column($pages[$page]['children'], 'parts', 'name');
 
-        // The settings of the grid in the grid, the ones of the avatars too (their profile page, the statistics)
-        expect($pages['grid']['parts'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'avatars']]])
+        // The grid: its grid info (what it is, every address it announces), the connection of the site to it, its Robust
+        expect($pages['grid']['parts'])->toBe([['kind' => 'settings', 'group' => 'gridinfo'], ['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
             // The settings of the site in the site, then the bridge's own, one form with them
             ->and($pages['site']['parts'])->toBe([['kind' => 'site', 'section' => 'avatars'], ['kind' => 'bridge']])
             // How the links to the places are written is a setting of the site: under the site, named Teleport links
@@ -72,9 +72,9 @@ describe('The admin of a site', function () {
             ->and(Catalog::MESSAGES['group_links'])->toBe('Teleport links')
             // On the page of the avatars, their settings are Settings
             ->and(array_column($pages['avatars']['children'], 'label', 'name')['settings'])->toBe('admin_settings')
-            // The connection, under the grid, and nothing else: the one of the site, the Robust of the grid
+            // The connection on the page of the grid, no page of its own
             ->and($pages)->not->toHaveKey('connection')
-            ->and($under('grid')['connection'])->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
+            ->and($pages['grid'])->not->toHaveKey('children')
             // The address of the helpers with the services, apart
             ->and($under('services')['helpers'])->toBe([['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]])
             // The settings of the avatars alone with the avatars: the registration, several avatars for an email, the names forbidden
@@ -125,14 +125,14 @@ describe('The admin of a site', function () {
 
         expect(array_keys($fields))->toBe(['engine', 'loginUri', 'database', 'apiUrl', 'apiKey', 'grid', 'helpersUrl', 'loginPage', 'termsPage', 'adminLevel', 'confirmEmail', 'sendMail', 'hypergridExamples', 'hypergridCount'])
             // The page a visitor agrees to before registering: a page of the site, chosen as the login page is, none by default
-            ->and($fields['termsPage'])->toBe(['group' => 'avatars', 'name' => 'termsPage', 'type' => 'page', 'searchable' => true, 'label' => 'site_terms_page', 'description' => 'site_terms_page_help'])
+            ->and($fields['termsPage'])->toBe(['group' => 'avatars', 'name' => 'termsPage', 'type' => 'page', 'searchable' => true, 'empty' => 'value_none', 'label' => 'site_terms_page', 'description' => 'site_terms_page_help'])
             // The grids the visit from another grid names, a few each day: on the page of the shortcodes
             ->and([$fields['hypergridExamples']['group'], $fields['hypergridExamples']['type'], $fields['hypergridExamples']['multiple'], $fields['hypergridCount']['type'], $fields['hypergridCount']['default']])->toBe(['shortcodes', 'string', true, 'integer', 3])
             ->and(count($fields['hypergridExamples']['default']))->toBe(10)
             // Whether an email is confirmed (a registration, a new email of one's own): the one switch every site has
             ->and($fields['confirmEmail'])->toBe(['group' => 'avatars', 'name' => 'confirmEmail', 'type' => 'boolean', 'widget' => 'switch', 'label' => 'site_confirm_email', 'description' => 'site_confirm_email_help', 'default' => true])
             // Where a visitor signs in: a page of the site, chosen by the site's own chooser; none chosen, the page of its profiles
-            ->and($fields['loginPage'])->toBe(['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'searchable' => true, 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'])
+            ->and($fields['loginPage'])->toBe(['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'searchable' => true, 'empty' => 'value_none', 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'])
             ->and(array_column($form['groups'], 'name'))->toBe(['connection', 'helpers', 'avatars', 'shortcodes'])
             ->and($fields['engine'])->toMatchArray(['type' => 'select', 'widget' => 'radio', 'group' => 'connection', 'options' => ['bundled' => 'site_engine_bundled', 'remote' => 'site_engine_remote']])
             ->and($fields['engine']['optionDescriptions'])->toBe(['bundled' => 'site_engine_bundled_help', 'remote' => 'site_engine_remote_help'])
@@ -268,14 +268,14 @@ describe('The admin of a site', function () {
         };
         $placed = array_merge(...array_map(static fn(array $group): array => array_values(array_filter($group['rows'], static fn(array $row): bool => isset($row['part']))), $groups));
 
-        expect($place(0, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']], 'field' => 'gridName'])
-            ->and($place(0, 1))->toBe(['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']], 'field' => 'webProfileUrl'])
-            ->and($place(0, 2))->toBe(['part' => ['kind' => 'settings', 'group' => 'splash'], 'field' => 'welcomePage'])
-            // A page of the site the grid announces: set on its grid info
+        // What the grid is and every address it announces: set on its grid info
+        expect($place(0, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'gridName'])
+            ->and($place(0, 1))->toBe(['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'webProfileUrl'])
+            ->and($place(0, 2))->toBe(['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'welcomePage'])
             ->and($place(0, 4))->toBe(['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'aboutPage'])
-            ->and($place(0, 3))->toBe(['part' => ['kind' => 'settings', 'group' => 'search'], 'field' => 'webSearchUrl'])
-            // What follows the search without a field of its own: the page alone
-            ->and($place(1, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'search']])
+            ->and($place(0, 3))->toBe(['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'webSearchUrl'])
+            // What follows the web search without a field of its own: the page where it is chosen, alone
+            ->and($place(1, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'gridinfo']])
             ->and($place(1, 1))->toBe(['part' => ['kind' => 'settings', 'group' => 'guide'], 'field' => 'destinationGuide'])
             // An address the page gives as a path under the site
             ->and($place(2, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'search'], 'field' => 'path'])

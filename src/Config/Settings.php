@@ -76,21 +76,21 @@ final class Settings
                 'ConnectionString' => ['name' => 'database', 'type' => 'connection-string', 'label' => 'setting_database', 'secret' => true, 'admin' => 'grid'],
             ],
             'GridInfoService' => [
-                'login' => ['name' => 'loginUri', 'type' => 'login-uri', 'label' => 'setting_login', 'info' => 'login', 'names' => ['login'], 'health' => 'address', 'admin' => 'grid'],
+                'login' => ['name' => 'loginUri', 'type' => 'login-uri', 'label' => 'setting_login', 'info' => 'login', 'names' => ['login'], 'health' => 'address', 'admin' => 'gridinfo'],
                 'gatekeeper' => ['name' => 'gatekeeper', 'type' => 'url', 'label' => 'setting_gatekeeper', 'info' => 'gatekeeper', 'hypergrid' => true, 'names' => ['gatekeeper'], 'health' => 'address'],
                 'uas' => ['name' => 'userAgentService', 'type' => 'url', 'label' => 'setting_uas', 'info' => 'uas', 'hypergrid' => true, 'names' => ['user-agent']],
-                'gridname' => ['name' => 'gridName', 'type' => 'text', 'label' => 'setting_grid_name', 'info' => 'gridname', 'admin' => 'grid'],
-                'gridnick' => ['name' => 'gridNick', 'type' => 'text', 'label' => 'setting_grid_nick', 'info' => 'gridnick', 'admin' => 'grid'],
-                'welcome' => ['name' => 'welcomePage', 'type' => 'url', 'label' => 'setting_welcome', 'info' => 'welcome', 'service' => 'welcome', 'health' => 'address', 'admin' => 'splash'],
+                'gridname' => ['name' => 'gridName', 'type' => 'text', 'label' => 'setting_grid_name', 'info' => 'gridname', 'admin' => 'gridinfo'],
+                'gridnick' => ['name' => 'gridNick', 'type' => 'text', 'label' => 'setting_grid_nick', 'info' => 'gridnick', 'admin' => 'gridinfo'],
+                'welcome' => ['name' => 'welcomePage', 'type' => 'url', 'label' => 'setting_welcome', 'info' => 'welcome', 'service' => 'welcome', 'health' => 'address', 'admin' => 'gridinfo'],
                 'economy' => ['name' => 'economyUrl', 'type' => 'url', 'label' => 'setting_economy', 'info' => 'economy', 'service' => ['currency', 'landtool'], 'labels' => ['currency' => 'service_currency', 'landtool' => 'service_landtool'], 'admin' => 'economy', 'health' => 'address'],
                 'about' => ['name' => 'aboutPage', 'type' => 'url', 'label' => 'setting_about', 'info' => 'about', 'health' => 'address', 'admin' => 'gridinfo'],
-                'register' => ['name' => 'registerPage', 'type' => 'url', 'label' => 'setting_register', 'info' => 'register', 'health' => 'address', 'admin' => 'avatars'],
+                'register' => ['name' => 'registerPage', 'type' => 'url', 'label' => 'setting_register', 'info' => 'register', 'health' => 'address', 'admin' => 'gridinfo'],
                 'help' => ['name' => 'helpPage', 'type' => 'url', 'label' => 'setting_help', 'info' => 'help', 'health' => 'address', 'admin' => 'gridinfo'],
                 'password' => ['name' => 'passwordPage', 'type' => 'url', 'label' => 'setting_password', 'info' => 'password', 'health' => 'address', 'admin' => 'gridinfo'],
                 'GridStatus' => ['name' => 'gridStatusPage', 'type' => 'url', 'label' => 'setting_grid_status', 'info' => 'GridStatus', 'service' => 'grid-status', 'health' => 'address', 'admin' => 'gridinfo'],
                 'GridStatusRSS' => ['name' => 'gridStatusRss', 'type' => 'url', 'label' => 'setting_grid_status_rss', 'info' => 'GridStatusRSS', 'service' => 'grid-status-rss', 'health' => 'address', 'admin' => 'gridinfo'],
-                'web_profile_url' => ['name' => 'webProfileUrl', 'type' => 'url', 'label' => 'setting_web_profile', 'info' => 'web_profile_url', 'service' => 'web-profile', 'health' => 'address', 'admin' => 'grid'],
-                'search' => ['name' => 'webSearchUrl', 'type' => 'url', 'label' => 'setting_web_search', 'info' => 'search', 'service' => 'search', 'health' => 'address', 'admin' => 'search'],
+                'web_profile_url' => ['name' => 'webProfileUrl', 'type' => 'url', 'label' => 'setting_web_profile', 'info' => 'web_profile_url', 'service' => 'web-profile', 'health' => 'address', 'admin' => 'gridinfo'],
+                'search' => ['name' => 'webSearchUrl', 'type' => 'url', 'label' => 'setting_web_search', 'info' => 'search', 'service' => 'search', 'health' => 'address', 'admin' => 'gridinfo'],
             ],
             // Where an old config gave the economy
             'Economy' => [
@@ -100,7 +100,7 @@ final class Settings
                 'DestinationGuide' => ['name' => 'destinationGuide', 'type' => 'url', 'label' => 'setting_destination_guide', 'service' => 'guide', 'admin' => 'guide', 'health' => 'address'],
                 'MessageUrl' => ['name' => 'messageUrl', 'type' => 'url', 'label' => 'setting_message_url', 'service' => 'motd', 'health' => 'address'],
                 'SearchURL' => ['name' => 'loginSearchUrl', 'type' => 'url', 'label' => 'setting_web_search', 'service' => 'search', 'health' => 'login-search'],
-                'WelcomeMessage' => ['name' => 'welcomeMessage', 'type' => 'text', 'label' => 'setting_welcome_message', 'admin' => 'grid'],
+                'WelcomeMessage' => ['name' => 'welcomeMessage', 'type' => 'text', 'label' => 'setting_welcome_message', 'admin' => 'gridinfo'],
                 'Currency' => ['name' => 'currencySymbol', 'type' => 'text', 'label' => 'setting_currency_symbol', 'example' => 'YC$', 'admin' => 'economy'],
             ],
         ],
@@ -206,7 +206,7 @@ final class Settings
             ],
             // What the numbers of the grid leave out (Stats::of())
             'Stats' => [
-                'Exclude' => ['name' => 'excludeFromStats', 'type' => 'checkboxes', 'label' => 'setting_exclude_from_stats', 'multiple' => true, 'options' => ['models' => 'exclude_models', 'nomail' => 'exclude_nomail', 'hypergrid' => 'exclude_hypergrid'], 'default' => \W4OS\Engine\Data\Stats::EXCLUDED, 'admin' => 'grid'],
+                'Exclude' => ['name' => 'excludeFromStats', 'type' => 'checkboxes', 'label' => 'setting_exclude_from_stats', 'multiple' => true, 'options' => ['models' => 'exclude_models', 'nomail' => 'exclude_nomail', 'hypergrid' => 'exclude_hypergrid'], 'default' => \W4OS\Engine\Data\Stats::EXCLUDED, 'admin' => 'avatars'],
             ],
             // Checked when an avatar is made (Avatar::check())
             'Avatars' => [

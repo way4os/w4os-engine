@@ -13,7 +13,8 @@ describe('The registers of the search', function () {
         [$machine, $router] = provided_grid("[DataSnapshot]\n    DATA_SRV_demo_grid = \"https://play.example.org/helpers/register.php\"\n    DATA_SRV_2do = \"https://2do.directory/helpers/register.php\"\n");
 
         $read = $router->get('/grids/demo/settings/search')->document['data']['attributes'];
-        $saved = address_patch($router, 'search', $read)->document['data']['attributes'];
+        // The web search shown there is chosen in the grid info
+        $saved = address_patch($router, 'search', array_diff_key($read, ['webSearchUrl' => 1]))->document['data']['attributes'];
         $live = preg_grep('/^\s*DATA_SRV_.*play\.example\.org\/helpers\/register\.php/', file($machine->grid . '/OpenSim.ini'));
 
         expect([$read['registerPath'], $read['registers'], $read['include2do']])->toBe(['register.php', [], true])

@@ -61,10 +61,10 @@ describe('The welcome of a page', function () {
 });
 
 describe('The welcome message of the grid', function () {
-    test('is on the Grid page of the settings, its help saying what <USERNAME> becomes', function () {
+    test('is in the grid info of the settings, its help saying what <USERNAME> becomes', function () {
         $entry = array_values(array_filter(W4OS\Engine\Config\Settings::entries(), static fn(array $e): bool => $e['key'] === 'WelcomeMessage'))[0];
 
-        expect($entry)->toMatchArray(['section' => 'LoginService', 'name' => 'welcomeMessage', 'type' => 'text', 'admin' => 'grid', 'description' => 'setting_welcome_message_help'])
+        expect($entry)->toMatchArray(['section' => 'LoginService', 'name' => 'welcomeMessage', 'type' => 'text', 'admin' => 'gridinfo', 'description' => 'setting_welcome_message_help'])
             ->and(Catalog::MESSAGES['setting_welcome_message_help'])->toBe('<USERNAME> is replaced by the name of the avatar')
             ->and(Catalog::MESSAGES['block_motd_help'])->toBe('A welcome title, the message of the grid when it has its own, else the avatar signed in.');
     });

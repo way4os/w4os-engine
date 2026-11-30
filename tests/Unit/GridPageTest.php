@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 /**
- * The page of the grid (provided_grid() of ProvideChoicesTest, address_patch() of ProvideAddressesTest): what it is (its login URI,
- * its name, its nick), the ways to reach its Robust in one place (its address, its database, its console), the services that may be
- * in Robust instances of their own (the assets, the profiles: Use default), the page of a profile, what the numbers leave out.
+ * The page of the grid (provided_grid() of ProvideChoicesTest, address_patch() of ProvideAddressesTest): the ways to reach its
+ * Robust in one place (its address, its database, its console), the services that may be in Robust instances of their own (the
+ * assets, the profiles: Use default), the links to the places. What it is (its login URI, its name, its nick) is in its grid info,
+ * what the numbers leave out with the avatars.
  */
 
 use W4OS\Engine\Config\ConfigReader;
@@ -33,22 +34,21 @@ function excluded_stats_database(): OSPDO
 }
 
 describe('The page of the grid', function () {
-    test('has what the grid is, the ways to reach its Robust in one place, its services apart, what the numbers leave out', function () {
+    test('has the ways to reach its Robust in one place, its services apart; what the numbers leave out is with the avatars', function () {
         $form = GridSettings::form('grid');
         $fields = array_column($form['fields'], null, 'name');
+        $avatars = array_column(GridSettings::form('avatars')['fields'], null, 'name');
         $en = static fn(string $key): string => Catalog::MESSAGES[$key] ?? $key;
 
         expect(array_map(static fn(array $field): array => [$field['name'], $field['group'] ?? null], $form['fields']))->toBe([
-            ['loginUri', 'grid'], ['gridName', 'grid'], ['gridNick', 'grid'], ['welcomeMessage', 'grid'],
             ['gridServerUri', 'robust'], ['database', 'robust'], ['consoleUser', 'robust'], ['consolePass', 'robust'], ['consolePort', 'robust'],
             ['assetServerUri', 'services'], ['profileServiceUrl', 'services'],
-            ['webProfileUrl', 'avatars'], ['excludeFromStats', 'avatars'],
             ['linkFormatBrowser', 'links'], ['linkFormatViewer', 'links'],
         ])
-            ->and(array_map(static fn(array $group): string => $en($group['label']), $form['groups']))->toBe(['Grid', 'Robust', 'Services', 'Avatars', 'Teleport links'])
+            ->and(array_map(static fn(array $group): string => $en($group['label']), $form['groups']))->toBe(['Robust', 'Services', 'Teleport links'])
             ->and(array_map(static fn(array $field): string => $en($field['label']), $form['fields']))->toBe([
-                'Login URI', 'Grid Name', 'Grid Nickname', 'Welcome Message', 'Robust URI', 'ROBUST Database', 'Console User', 'Console Password', 'Console Port',
-                'Assets Service URI', 'Profile Service URI', 'Profile Page', 'Exclude from stats',
+                'Robust URI', 'ROBUST Database', 'Console User', 'Console Password', 'Console Port',
+                'Assets Service URI', 'Profile Service URI',
                 'Links in a web browser', 'Links in the viewer',
             ])
             // The link of the places, GRID by default in both (the only one seen working in every place tried, 2026-11)
@@ -59,12 +59,13 @@ describe('The page of the grid', function () {
             // Use default: a field of its own label, the switch saying Use default only
             ->and([$fields['assetServerUri']['fallback'], $fields['profileServiceUrl']['fallback']])->toBe(['db_use_default', 'db_use_default'])
             ->and([$fields['assetServerUri']['description'], $fields['profileServiceUrl']['description']])->toBe([['uri_default_robust'], ['uri_default_login']])
-            ->and($fields['excludeFromStats'])->toMatchArray(['type' => 'checkboxes', 'default' => ['models', 'nomail']])
-            ->and(array_map($en, $fields['excludeFromStats']['options']))->toBe(['models' => 'Models', 'nomail' => 'Accounts without mail address', 'hypergrid' => 'Hypergrid visitors'])
+            ->and($avatars['excludeFromStats'])->toMatchArray(['type' => 'checkboxes', 'default' => ['models', 'nomail'], 'label' => 'setting_exclude_from_stats'])
+            ->and($en($avatars['excludeFromStats']['label']))->toBe('Exclude from stats')
+            ->and(array_map($en, $avatars['excludeFromStats']['options']))->toBe(['models' => 'Models', 'nomail' => 'Accounts without mail address', 'hypergrid' => 'Hypergrid visitors'])
             ->and(Catalog::MESSAGES[$form['title']])->toBe('Grid Settings');
         foreach (Catalog::LOCALES as $locale) {
             // A text whose English changed is in English until it is translated (Catalog::PENDING)
-            expect(Catalog::messages($locale, false))->toHaveKeys(array_values(array_diff([$form['title'], $form['menu'], ...array_column($form['groups'], 'label'), ...array_column($form['fields'], 'label'), 'uri_default_robust', 'uri_default_login', ...array_values($fields['excludeFromStats']['options'])], Catalog::PENDING)));
+            expect(Catalog::messages($locale, false))->toHaveKeys(array_values(array_diff([$form['title'], $form['menu'], ...array_column($form['groups'], 'label'), ...array_column($form['fields'], 'label'), 'uri_default_robust', 'uri_default_login', ...array_values($avatars['excludeFromStats']['options'])], Catalog::PENDING)));
         }
     });
 
@@ -118,19 +119,19 @@ describe('The page of the grid', function () {
     });
 });
 
-describe('The login URI on the page of the grid', function () {
+describe('The login URI in the grid info', function () {
     test('is shown as host:port, and written as the URL OpenSimulator says at get_grid_info, whatever form it is given in', function () {
         [$machine, $router] = provided_grid();
         $robust = $machine->grid . '/Robust.HG.ini';
         $machine->write($robust, file_get_contents($robust) . "\n[GridInfoService]\n    login = \"http://play.example.org:8002/\"\n");
-        $read = static fn(): mixed => $router->get('/grids/demo/settings/grid')->document['data']['attributes']['loginUri'] ?? null;
+        $read = static fn(): mixed => $router->get('/grids/demo/settings/gridinfo')->document['data']['attributes']['loginUri'] ?? null;
         $shown = $read();
         $written = [];
         foreach (['play.example.org:8012', 'http://play.example.org:8012/', 'hop://play.example.org:8012/Welcome/128/128/25'] as $given) {
-            $router->patch('/grids/demo/settings/grid', ['data' => ['type' => 'settings', 'id' => 'grid', 'attributes' => ['loginUri' => $given]]]);
+            $router->patch('/grids/demo/settings/gridinfo', ['data' => ['type' => 'settings', 'id' => 'gridinfo', 'attributes' => ['loginUri' => $given]]]);
             $written[] = [ConfigReader::load($robust)['GridInfoService']['login'] ?? null, $read()];
         }
-        $wrong = $router->patch('/grids/demo/settings/grid', ['data' => ['type' => 'settings', 'id' => 'grid', 'attributes' => ['loginUri' => 'not an address']]]);
+        $wrong = $router->patch('/grids/demo/settings/gridinfo', ['data' => ['type' => 'settings', 'id' => 'gridinfo', 'attributes' => ['loginUri' => 'not an address']]]);
 
         expect($shown)
             ->toBe('play.example.org:8002')

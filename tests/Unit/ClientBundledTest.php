@@ -99,18 +99,20 @@ describe('The engine a site bundles', function () {
         $says = fn (string $url) => '<gridinfo><gridname>Demo World</gridname><gridnick>demo</gridnick><login>http://grid.example.org:8002/</login></gridinfo>';
         $bundled = new Bundled(['login' => 'http://grid.example.org:8002/', 'database' => ['host' => 'db.example.org', 'name' => 'robust', 'user' => 'opensim', 'password' => 'secret']], $root, $says);
         $read = $bundled->route('GET', '/grids/demo/settings/avatars');
+        $info = $bundled->route('GET', '/grids/demo/settings/gridinfo');
         $grid = $bundled->route('GET', '/grids/demo/settings/grid');
-        $write = $bundled->route('PATCH', '/grids/demo/settings/avatars', json_encode(['data' => ['type' => 'settings', 'id' => 'avatars', 'attributes' => ['registerPage' => ['way' => 'url', 'url' => 'https://join.example.org/new']]]]));
+        $write = $bundled->route('PATCH', '/grids/demo/settings/gridinfo', json_encode(['data' => ['type' => 'settings', 'id' => 'gridinfo', 'attributes' => ['registerPage' => ['way' => 'url', 'url' => 'https://join.example.org/new']]]]));
         $own = $bundled->route('PATCH', '/grids/demo/settings/avatars', json_encode(['data' => ['type' => 'settings', 'id' => 'avatars', 'attributes' => ['registration' => 'closed']]]));
         $document = json_decode($read[1], true);
+        $fixed = json_decode($info[1], true)['meta']['fixed'] ?? [];
         $refused = json_decode($write[1], true);
 
-        expect([$read[0], $grid[0]])->toBe([200, 200])
+        expect([$read[0], $info[0], $grid[0]])->toBe([200, 200, 200])
             ->and($document['data']['attributes'])->toHaveKey('registration')
+            ->and($document['meta']['fixed'] ?? [])->not->toHaveKey('registration')
             // What the grid reads in the config of Robust is fixed, with the notice of a grid that has no files here
-            ->and(array_unique(array_column(array_column($document['meta']['fixed'] ?? [], 'reason'), 'code')))->toBe(['setting-no-files'])
-            ->and(array_keys($document['meta']['fixed']))->toBe(['registerPage'])
-            ->and(array_keys(json_decode($grid[1], true)['meta']['fixed'] ?? []))->toContain('gridName', 'loginUri')
+            ->and(array_unique(array_column(array_column($fixed, 'reason'), 'code')))->toBe(['setting-no-files'])
+            ->and(array_keys($fixed))->toContain('registerPage', 'gridName', 'loginUri')
             // A change of one is refused with the same reason, never done silently nor refused as a wrong request
             ->and($write[0])->toBe(503)
             ->and($refused['reason']['code'] ?? null)->toBe('setting-no-files')

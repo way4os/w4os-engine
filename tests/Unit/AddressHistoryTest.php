@@ -71,7 +71,7 @@ describe('The addresses a grid advertised before', function () {
 
     test('are recorded when its settings change one: the search page of its site', function () {
         [$machine, $router] = history_grid();
-        $search = static fn(string $url) => $router->patch('/grids/demo/settings/search', ['data' => ['type' => 'settings', 'id' => 'search', 'attributes' => ['webSearchUrl' => $url]]]);
+        $search = static fn(string $url) => $router->patch('/grids/demo/settings/gridinfo', ['data' => ['type' => 'settings', 'id' => 'gridinfo', 'attributes' => ['webSearchUrl' => $url]]]);
 
         // A page it did not advertise has no old address
         $search('https://site.example.org/search');

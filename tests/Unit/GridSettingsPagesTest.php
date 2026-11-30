@@ -61,7 +61,7 @@ describe('The settings pages of the services', function () {
         $forms = array_map(static fn(string $page): array => GridSettings::form($page), GridSettings::groups());
 
         expect(array_map(static fn(array $form): string => $en[$form['menu']], $forms))
-            ->toBe(['Grid', 'Avatar Models', 'Avatar Settings', 'Economy', 'Search Engine', 'Destination Guide', 'Offline Messages', 'Web Assets', 'Splash page', 'Grid info', 'Map'])
+            ->toBe(['Grid', 'Avatar Models', 'Avatar Settings', 'Economy', 'Search Engine', 'Destination Guide', 'Offline Messages', 'Web Assets', 'Splash page', 'Grid Info', 'Map'])
             ->and(array_unique(array_column($forms, 'saved')))
             ->toBe(['settings_saved'])
             ->and([$en['settings_saved'], $fr['settings_saved'], $fr[$forms[4]['menu']]])
@@ -108,8 +108,8 @@ describe('The settings pages of the services', function () {
             // The address of the search is the one of Provide (its page); the module of the economy is chosen here too
             ->and([$patch('economy', ['economyModule' => 'DTLNSLMoneyModule'])->status, $patch('search', ['provide' => false, 'searchExternalUrl' => 'https://x.example.org/q.php'])->status])
             ->toBe([200, 200])
-            // A form sends back what it shows
-            ->and($patch('search', $search + ['eventsUrl' => 'https://events.example.org'])->status)
+            // A form sends back what it shows, never a field it shows read only (the web search, chosen in the grid info)
+            ->and($patch('search', array_diff_key($search, ['webSearchUrl' => 1]) + ['eventsUrl' => 'https://events.example.org'])->status)
             ->toBe(200);
     });
 

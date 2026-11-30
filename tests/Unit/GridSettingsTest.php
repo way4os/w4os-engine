@@ -131,7 +131,7 @@ describe('The grid info of a grid', function () {
     test('refuses what OpenSim cannot send in it, its ASCII form proposed', function () {
         $machine = new \W4OS\Engine\Testing\Machine();
         $router = new \W4OS\Engine\Api\Router(new \W4OS\Engine\Api\Api($machine->environment));
-        $patch = static fn(string $name) => $router->patch('/grids/demo/settings/grid', ['data' => ['type' => 'settings', 'id' => 'grid', 'attributes' => ['gridName' => $name]]]);
+        $patch = static fn(string $name) => $router->patch('/grids/demo/settings/gridinfo', ['data' => ['type' => 'settings', 'id' => 'gridinfo', 'attributes' => ['gridName' => $name]]]);
 
         $refused = $patch('Kimbé Rèd');
 

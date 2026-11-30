@@ -81,9 +81,10 @@ describe('The pages of the services, as w4os-wp', function () {
             ->and($guide['guideSource'])->not->toHaveKey('required')
             ->and($offline['mailSender'])->toMatchArray(['type' => 'email', 'required' => true, 'example' => 'no-reply@example.org'])
             ->and($search['eventsUrl']['default'])->toBe('https://2do.directory/events')
-            // The web search page is set whatever Provide: the one of 2do.directory as its example
+            // The web search page is shown whatever Provide, chosen in the grid info: the one of 2do.directory as its example there
             ->and($search['webSearchUrl'])->not->toHaveKey('condition')
-            ->and($search['webSearchUrl']['example'])->toBe('https://2do.directory/charm/search')
+            ->and($search['webSearchUrl']['readOnly'] ?? false)->toBeTrue()
+            ->and(page_field('gridinfo')['webSearchUrl']['example'])->toBe('https://2do.directory/charm/search')
             ->and($search['eventsUrl']['condition'])->toBe(['provide' => [true]])
             // The web assets: their address in ways, the helpers offered first; nothing to require, the helpers have them
             ->and(page_field('assets')['assetsUrl'])->toMatchArray(['type' => 'web-address', 'defaultWay' => 'helpers', 'example' => 'https://example.org/assets'])

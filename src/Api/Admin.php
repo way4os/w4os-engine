@@ -24,12 +24,14 @@ namespace W4OS\Engine\Api;
  *
  * Every page of settings shows its sections the same way (`sections`: `tabs`): each section of its parts (the groups of their
  * forms) a tab under its title, in their order. A field `searchable` (the page of the site an address is) is chosen by typing a
- * part of the name of its choices, each choice shown with its address (pages may have one name); a web address shows under it
+ * part of the name of its choices, each choice shown with its address (pages may have one name), its empty choice said by the key
+ * its `empty` names (value_none: None); a web address shows under it
  * the whole address it gives, as it is chosen, whatever its way.
  *
- * The layout: the settings of the grid in Grid (the avatars' profile page and statistics too), the site's in Site, the avatars'
- * own with the avatars (the registration, several avatars for an email, the names forbidden), the Robust of the grid with the
- * connection, the address of the helpers with the services.
+ * The layout: the grid in Grid (Grid Info, every address it announces chosen there, a link beside one whose service has more
+ * settings on a page of its own; the connection; its Robust), the site's in Site, the avatars' own with the avatars (the
+ * registration, several avatars for an email, the names forbidden, what the statistics leave out), the address of the helpers
+ * with the services.
  */
 final class Admin
 {
@@ -68,12 +70,9 @@ final class Admin
             ],
         ]]],
         // The grid, the first page of settings: what it is called
-        ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'avatars']]], 'children' => [
-            // The connection, and nothing else: the one of the site to the grid, and the Robust of the grid
-            ['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
-            // Every address the grid announces to the viewers, set there or on its own page
-            ['name' => 'info', 'label' => 'settings_menu_grid_info', 'parts' => [['kind' => 'settings', 'group' => 'gridinfo']]],
-        ]],
+        // The grid, the first page of settings: what it is and every address it announces (Grid Info, each chosen there), the
+        // connection of the site to it, its Robust
+        ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'gridinfo'], ['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
         ['name' => 'simulators', 'label' => 'simulators_title', 'parts' => [['kind' => 'list', 'type' => 'simulators']]],
         ['name' => 'regions', 'label' => 'regions_title', 'parts' => [['kind' => 'list', 'type' => 'regions']], 'children' => [
             ['name' => 'map', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'map']]],
@@ -141,10 +140,10 @@ final class Admin
             ['group' => 'connection', 'name' => 'grid', 'type' => 'string', 'label' => 'site_grid', 'description' => 'site_grid_help'],
             ['group' => 'helpers', 'name' => 'helpersUrl', 'type' => 'url', 'label' => 'site_helpers_url', 'description' => 'site_helpers_url_help', 'example' => 'https://yourgrid.org/helpers'],
             // Where a visitor signs in: a page of the site, chosen with the chooser of the site; none chosen, the page of its profiles
-            ['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'searchable' => true, 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'],
+            ['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'searchable' => true, 'empty' => 'value_none', 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'],
             // A level of OpenSimulator, never one in between: the setting opens the admin, each page still asks its own level
             // The page a visitor agrees to before registering (the terms of the site, x-account register `site: terms`); none: no terms
-            ['group' => 'avatars', 'name' => 'termsPage', 'type' => 'page', 'searchable' => true, 'label' => 'site_terms_page', 'description' => 'site_terms_page_help'],
+            ['group' => 'avatars', 'name' => 'termsPage', 'type' => 'page', 'searchable' => true, 'empty' => 'value_none', 'label' => 'site_terms_page', 'description' => 'site_terms_page_help'],
             ['group' => 'avatars', 'name' => 'adminLevel', 'type' => 'select', 'label' => 'site_admin_level', 'description' => 'site_admin_level_help', 'default' => '100',
                 // Avatar::ROLES by their level, each the key of its role (Catalog::roleKey())
                 'options' => ['0' => 'role_resident', '1' => 'role_god_like', '100' => 'role_customer_service', '150' => 'role_liaison', '200' => 'role_god', '250' => 'role_maintenance']],

@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- new (admin): the empty choice of a page chooser said None (empty: value_none)
+- change (admin): Grid is Grid Info, Connection, Robust; every address chosen in Grid Info, its service's page linked
 - fix (notices): the config of a grid written by anything since its last check (a command, an import, a hand) checked again
 - fix (notices): a page the site declares, which Robust tells at its next start, has the health checked again
 - fix (avatars): the registration page the site declared reads as not set, nobody chose it

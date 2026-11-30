@@ -43,7 +43,7 @@ final class GridSettings
         'grid' => [
             'title' => 'settings_grid',
             'menu' => 'settings_menu_grid',
-            'groups' => [['name' => 'grid', 'label' => 'settings_menu_grid'], ['name' => 'robust', 'label' => 'group_robust'], ['name' => 'services', 'label' => 'group_services'], ['name' => 'avatars', 'label' => 'group_avatars'], ['name' => 'links', 'label' => 'group_links']],
+            'groups' => [['name' => 'robust', 'label' => 'group_robust'], ['name' => 'services', 'label' => 'group_services'], ['name' => 'links', 'label' => 'group_links']],
         ],
         'models' => [
             'title' => 'settings_models',
@@ -63,7 +63,7 @@ final class GridSettings
         // The splash page: the one a viewer shows with its login form, a page for people as the search and the guide
         'splash' => ['title' => 'settings_splash', 'menu' => 'settings_splash', 'intro' => 'setting_welcome_help'],
         // What the grid announces to the viewers (their grid manager), each address set here or on a page of its own
-        'gridinfo' => ['title' => 'settings_grid_info', 'menu' => 'settings_menu_grid_info', 'intro' => 'grid_info_intro'],
+        'gridinfo' => ['title' => 'group_grid_info', 'menu' => 'group_grid_info', 'intro' => 'grid_info_intro'],
         // How the simulators draw the map, in the menu of the regions of a site (`parent`)
         'map' => ['title' => 'settings_map', 'menu' => 'settings_menu_map', 'parent' => 'regions'],
     ];
@@ -98,6 +98,7 @@ final class GridSettings
 
     /** The tip of a field, under its label where the label is not enough: a few words, the details being its description. */
     private const TIPS = [
+        'gridinfo' => ['webSearchUrl' => 'tip_web_search'],
         'models' => ['match' => 'tip_models_match', 'pattern' => 'tip_models_pattern'],
         'economy' => [
             'path' => 'tip_economy_url', 'economyUrl' => 'tip_economy_url',
@@ -119,9 +120,9 @@ final class GridSettings
         'economy' => ['economyModule', 'currencySymbol', 'moneyDatabase', 'moneyBanker', 'gloebitEnvironment', 'gloebitKey', 'gloebitSecret', 'gloebitOwnerName', 'gloebitOwnerEmail', 'gloebitDatabase', 'currencyRate', 'moneyScriptKey', 'podexMessage', 'podexUrl'],
         'search' => ['searchDatabase', 'webSearchUrl', 'eventsUrl'],
         'splash' => ['welcomePage', 'splashBlocks'],
-        'avatars' => ['registration', 'registerPage', 'allowMultipleAvatars', 'reservedNames'],
+        'avatars' => ['registration', 'registerPage', 'allowMultipleAvatars', 'reservedNames', 'excludeFromStats'],
         'map' => ['mapImageModule', 'textureOnMapTile', 'drawPrimOnMapTile', 'texturePrims', 'renderMeshes', 'maptileRefresh'],
-        'grid' => ['loginUri', 'gridName', 'gridNick', 'welcomeMessage', 'gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort', 'assetServerUri', 'profileServiceUrl', 'webProfileUrl', 'excludeFromStats', 'linkFormatBrowser', 'linkFormatViewer'],
+        'grid' => ['gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort', 'assetServerUri', 'profileServiceUrl', 'linkFormatBrowser', 'linkFormatViewer'],
     ];
 
     /**
@@ -134,10 +135,6 @@ final class GridSettings
         // What the splash page is is said by its page, which names its field; its blocks are the ones of the page of the helpers
         'splash' => ['welcomePage' => ['label' => 'settings_splash', 'description' => []], 'splashBlocks' => ['condition' => ['welcomePage.way' => ['helpers']]]],
         'grid' => [
-            'loginUri' => ['group' => 'grid'],
-            'gridName' => ['group' => 'grid'],
-            'gridNick' => ['group' => 'grid'],
-            'welcomeMessage' => ['group' => 'grid'],
             'gridServerUri' => ['group' => 'robust', 'label' => 'setting_robust_uri', 'description' => 'setting_robust_uri_help'],
             'database' => ['group' => 'robust', 'label' => 'setting_robust_database'],
             'consoleUser' => ['group' => 'robust'],
@@ -146,10 +143,13 @@ final class GridSettings
             // The services that may be in Robust instances of their own
             'assetServerUri' => ['group' => 'services', 'label' => 'setting_assets_service_uri', 'description' => ['uri_default_robust']],
             'profileServiceUrl' => ['group' => 'services', 'label' => 'setting_profile_service_uri', 'description' => ['uri_default_login']],
-            'webProfileUrl' => ['group' => 'avatars', 'label' => 'setting_profile_page', 'description' => ['setting_web_profile_help', 'web_profile_tags_help']],
             'linkFormatBrowser' => ['group' => 'links'],
             'linkFormatViewer' => ['group' => 'links'],
-            'excludeFromStats' => ['group' => 'avatars'],
+        ],
+        'gridinfo' => [
+            'webProfileUrl' => ['label' => 'setting_profile_page', 'description' => ['setting_web_profile_help', 'web_profile_tags_help']],
+            'webSearchUrl' => ['label' => 'web_search_url', 'description' => ['web_search_help'], 'example' => Grid::SHARED_WEB_SEARCH],
+            'welcomePage' => ['label' => 'settings_splash'],
         ],
         'economy' => [
             'currencyRate' => ['condition' => ['economyModule' => ['BetaGridLikeMoneyModule', 'DTLNSLMoneyModule', 'Podex']]],
@@ -166,7 +166,6 @@ final class GridSettings
         'search' => [
             // Whatever Provide: the page the viewers open is not the engine the simulators call. The one of 2do.directory is
             // suggested, and written when the page is saved without one while the search is not provided (written())
-            'webSearchUrl' => ['label' => 'web_search_url', 'description' => ['web_search_help'], 'always' => true, 'example' => Grid::SHARED_WEB_SEARCH],
             'searchDatabase' => ['description' => ['db_default_main']],
             'eventsUrl' => ['description' => ['events_help_fetch']],
         ],
@@ -209,7 +208,7 @@ final class GridSettings
             'guide' => 'The destinations guide of the grid, as w4os-wp has it: its address (`DestinationGuide` of `[LoginService]`) and its source (`GuideSource` of `[Helpers]`).',
             'offline' => 'The offline messages of the grid: kept or not (`offline`, on by default: none is the module None), then the version, V2 kept by Robust (the default), or V1 kept by the helpers, which forward them by mail; for V1, provided (the helpers of the site serve it and keep the messages in their database, the sender of their mails) or the address of another service.',
             'assets' => 'The web assets server of the grid (`AssetsURL` of `[Helpers]`): set when it is not the one of the helpers, as when this machine does not read JPEG 2000.',
-            'gridinfo' => 'What the grid announces to the viewers at get_grid_info (their grid manager), every address in the order of its `[GridInfoService]`: its web site (`aboutPage`, the site by default, written with the first change of this page), its help, its password recovery, its status page and feed, each given as a page of the site, the page of the helpers or the address of another server; the others read only here, with where they are set (`place`: the part of the admin, the field).',
+            'gridinfo' => 'What the grid is (its login URI, its name, its nickname, its welcome message) and every address it announces to the viewers at get_grid_info (their grid manager), in the order of its `[GridInfoService]`, each chosen here as a page of the site, the page of the helpers or the address of another server: its splash page, its web site (`aboutPage`, the site by default, written with the first change of this page), its registration, its help, its password recovery, its status page and feed, its profiles, its web search. Beside an address whose service has more settings on a page of its own, that page (`settings`: its part, its title); the page of the service shows the address read only, with a link back (`place`). The economy and the destination guide are what their pages provide: read only here, with where they are chosen (`place`).',
             'splash' => 'The splash page of the grid, the one a viewer shows with its login form: its address (`welcome` of `[GridInfoService]`), given as a page of the site, the page of the helpers or the address of another server; and the blocks the page of the helpers shows (`SplashBlocks` of `[Helpers]`: logo, grid-status, grid-info, popular-places, motd; all of them by default).',
             'map' => 'How the simulators draw the tiles of the map (`[Map]` of the OpenSim.ini of the grid): the simple map (MapImageModule, the default), or the regions in 3D (Warp3DImageModule) with the textures of their terrain, their objects, the textures of the objects and the meshes; how often a running region draws its tile again (`maptileRefresh`, seconds, 0: at its start). The 3D map is only taken where the simulators can write its tiles (their core reads MapTilesDirectory, written with it, or they run from a folder of their own); `meta.notices` says why it cannot (`map-package`: the package of the core, `map-core`: a newer OpenSimulator, `map-folder`: the folder of the tiles), and choosing it there is refused.',
             default => '',
@@ -252,6 +251,19 @@ final class GridSettings
         // The address of a page for people: its ways, the path the helpers have for it, the tag that follows it
         $fields = array_map(static fn(array $field): array => isset(self::WEB_PAGES[$field['name']]) ? self::webAddress($field) : $field, $fields);
         $page === 'gridinfo' && ($fields = self::gridInfoFields($fields));
+        // The address its other settings are for, chosen in the grid info: read only, a link back there
+        foreach (self::CHOSEN_IN_GRID_INFO[$page] ?? [] as $name) {
+            $entry = (array) Settings::named($name);
+            $field = self::webAddress(['name' => $name, 'type' => 'url', 'label' => $entry['label'], 'readOnly' => true] + (isset(self::TIPS[$page][$name]) ? ['tip' => self::TIPS[$page][$name]] : [])
+                + array_diff_key(self::SHOWN_AS[$page][$name] ?? [], ['always' => 1]) + (($place = self::place($entry)) === null ? [] : ['place' => $place]));
+            // Where its page has it: before the field after it there, else after the one before it, else last
+            $order = self::ORDER[$page] ?? [];
+            $names = array_column($fields, 'name');
+            $index = array_search($name, $order, true);
+            $next = $index === false ? false : array_search($order[$index + 1] ?? '', $names, true);
+            $previous = $index === false || $index === 0 ? false : array_search($order[$index - 1], $names, true);
+            array_splice($fields, $next !== false ? $next : ($previous !== false ? $previous + 1 : count($fields)), 0, [$field]);
+        }
 
         return ['title' => self::PAGES[$page]['title'], 'menu' => self::PAGES[$page]['menu'], 'fields' => $fields, 'submit' => 'action_save_changes', 'saved' => 'settings_saved']
             + array_intersect_key(self::PAGES[$page], ['intro' => 1, 'description' => 1, 'preview' => 1, 'groups' => 1, 'parent' => 1]);
@@ -273,15 +285,16 @@ final class GridSettings
         // The ways in the order they are offered: the helpers first where they have the page, the way a form offers for an
         // address the grid says nothing of (`defaultWay`); none of the others is a default
         // Its pages of the site chosen by typing a part of their name (`searchable`), its final address shown as it is chosen
-        return ['type' => 'web-address', 'searchable' => true, 'ways' => array_intersect_key(array_replace(array_flip(SitePages::ways($page)), self::WAYS), array_flip(SitePages::ways($page)))]
+        return ['type' => 'web-address', 'searchable' => true, 'empty' => 'value_none', 'ways' => array_intersect_key(array_replace(array_flip(SitePages::ways($page)), self::WAYS), array_flip(SitePages::ways($page)))]
             + (SitePages::helpersPath($page) === '' ? [] : ['helpersPath' => SitePages::helpersPath($page), 'defaultWay' => 'helpers'])
             + ($suffix === null ? [] : ['suffix' => $suffix, 'tags' => [$suffix]]) + $field;
     }
 
     /**
-     * The grid info: every address the grid announces at get_grid_info, in the order of its [GridInfoService]; the ones of this
-     * page as their fields, the others read only, with the place they are set (`place`: their page, their field there; a link to it
-     * says setting_set_on_page).
+     * The grid info: what the grid is (its login, its name, its nickname, its welcome), then every address it announces to the
+     * viewers in the order of its [GridInfoService], and the destination guide it gives at login. Each address is chosen here;
+     * beside one whose service has more settings on a page of its own, that page (`settings`: its part, its title). The economy
+     * and the guide are what their pages provide (Provide): shown here read only, with where they are chosen (`place`).
      *
      * @param list<array<string,mixed>> $own
      * @return list<array<string,mixed>>
@@ -290,13 +303,31 @@ final class GridSettings
     {
         $own = array_column($own, null, 'name');
         $fields = [];
-        foreach (self::announced() as $entry) {
-            $fields[] = $own[$entry['name']] ?? ['name' => $entry['name'], 'type' => 'url', 'label' => $entry['label'], 'readOnly' => true]
-                + (($place = self::place($entry)) === null ? [] : ['place' => $place]);
+        foreach (['loginUri', 'gridName', 'gridNick', 'welcomeMessage'] as $name) {
+            isset($own[$name]) && ($fields[] = $own[$name]);
+        }
+        foreach ([...self::announced(), Settings::named('destinationGuide')] as $entry) {
+            $name = (string) ($entry['name'] ?? '');
+            if ($name === 'loginUri') {
+                continue;
+            }
+            $page = self::SETTINGS_OF[$name] ?? null;
+            $fields[] = isset($own[$name])
+                ? $own[$name] + ($page === null ? [] : ['settings' => ['part' => ['kind' => 'settings', 'group' => $page], 'title' => self::PAGES[$page]['title']]])
+                : ['name' => $name, 'type' => 'url', 'label' => $entry['label'], 'readOnly' => true] + (($place = self::place($entry)) === null ? [] : ['place' => $place]);
         }
 
         return $fields;
     }
+
+    /** The addresses chosen in the grid info whose service has more settings on a page of its own: that page. */
+    private const SETTINGS_OF = ['welcomePage' => 'splash', 'registerPage' => 'avatars', 'webSearchUrl' => 'search'];
+
+    /**
+     * The addresses a page of a service shows read only, chosen in the grid info (its link back there): the address its other
+     * settings are for (the blocks of the splash page, the registration).
+     */
+    private const CHOSEN_IN_GRID_INFO = ['splash' => ['welcomePage'], 'avatars' => ['registerPage'], 'search' => ['webSearchUrl']];
 
     /**
      * The addresses a grid announces to the viewers (the ones of [GridInfoService] that are addresses, its hypergrid services aside).
@@ -341,7 +372,7 @@ final class GridSettings
         };
 
         return ['part' => ['kind' => 'settings', 'group' => $page] + ($field !== null && isset($fields[$field]['group']) ? ['sections' => [$fields[$field]['group']]] : [])]
-            + ($field === null ? [] : ['field' => $field]);
+            + ($field === null ? [] : ['field' => $field]) + ['title' => self::PAGES[$page]['title']];
     }
 
     /** @var array<string,array<string,mixed>> the forms of the pages, made once */
@@ -356,8 +387,11 @@ final class GridSettings
     public function read(string $page, bool $provide = true): array
     {
         $values = $this->values($page, $provide);
+        foreach (self::CHOSEN_IN_GRID_INFO[$page] ?? [] as $name) {
+            $values[$name] = self::value((array) Settings::named($name), $this->config());
+        }
         // The registration page the site declared, announced while none is set: not set (nobody chose it)
-        $page === 'avatars' && is_string($values['registerPage'] ?? null) && $values['registerPage'] !== '' && $values['registerPage'] === $this->registration() && ($values['registerPage'] = '');
+        in_array($page, ['avatars', 'gridinfo'], true) && is_string($values['registerPage'] ?? null) && $values['registerPage'] !== '' && $values['registerPage'] === $this->registration() && ($values['registerPage'] = '');
         foreach (self::WEB_PAGES as $name => $sitePage) {
             array_key_exists($name, $values) && ($values[$name] = SitePages::way($this->grid, $sitePage, is_string($values[$name]) ? $values[$name] : null));
         }
@@ -590,6 +624,15 @@ final class GridSettings
     /** @return array<string,mixed> see write() */
     private function written(string $page, array $values): array
     {
+        // An address chosen in the grid info, shown read only here: sent back as it is, no change; changed, refused
+        foreach (self::CHOSEN_IN_GRID_INFO[$page] ?? [] as $name) {
+            if (array_key_exists($name, $values)) {
+                $sent = $values[$name] === null ? '' : SitePages::address($this->grid, self::WEB_PAGES[$name], $values[$name]);
+                rtrim($sent, '/') === rtrim((string) self::value((array) Settings::named($name), $this->config()), '/')
+                    || throw InvalidValue::because('invalid-request', "'$name' is chosen in the grid info (settings gridinfo), not here");
+                unset($values[$name]);
+            }
+        }
         // The address of a service given in ways: the one its way gives; what is read of one the grid has none of, sent back, is
         // no change
         if (isset(self::PROVIDE[$page]['ways']) && is_array($values[$setting = self::PROVIDE[$page]['setting']] ?? null)) {
@@ -633,7 +676,7 @@ final class GridSettings
             $values['registerPageKept'] = $values['registration'] === 'closed' ? trim((string) $this->config()->find('GridInfoService', 'register'), " \t\"") : '';
             $entries['registerPage'] = Settings::named('registerPage');
             $entries['registerPageKept'] = Settings::named('registerPageKept');
-        } elseif ($page === 'avatars' && array_key_exists('registerPage', $values) && trim((string) $values['registerPage']) === '' && $now['registration'] === 'open') {
+        } elseif (in_array($page, ['avatars', 'gridinfo'], true) && array_key_exists('registerPage', $values) && trim((string) $values['registerPage']) === '' && ($now['registration'] ?? $this->values('avatars')['registration']) === 'open') {
             // No page set while the grid takes new avatars: the one where the site shows its registration
             $values['registerPage'] = $this->registration();
         }
@@ -653,11 +696,12 @@ final class GridSettings
         }
         // The search not provided, saved without a web search page while the grid has none: the one of 2do.directory
         if ($page === 'search' && Grid::SHARED_WEB_SEARCH !== '' && !filter_var($asked['provide'] ?? $now['provide'] ?? true, FILTER_VALIDATE_BOOLEAN)
-            && trim((string) ($asked['webSearchUrl'] ?? $now['webSearchUrl'] ?? '')) === '' && (array_key_exists('webSearchUrl', $asked) || array_key_exists('provide', $asked))) {
+            && trim((string) ($asked['webSearchUrl'] ?? $this->config()->find('GridInfoService', 'search') ?? '')) === '' && (array_key_exists('webSearchUrl', $asked) || array_key_exists('provide', $asked))) {
             $values['webSearchUrl'] = Grid::SHARED_WEB_SEARCH;
+            $entries['webSearchUrl'] = Settings::named('webSearchUrl');
         }
         // The web search: given to the viewers at login and by get_grid_info
-        if ($page === 'search' && array_key_exists('webSearchUrl', $values)) {
+        if (in_array($page, ['search', 'gridinfo'], true) && array_key_exists('webSearchUrl', $values)) {
             $values['loginSearchUrl'] = $values['webSearchUrl'];
             $entries['loginSearchUrl'] = Settings::named('loginSearchUrl');
         }

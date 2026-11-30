@@ -42,7 +42,7 @@ describe('The settings of the avatars', function () {
         $form = GridSettings::form('avatars');
         $fields = array_column($form['fields'], null, 'name');
 
-        expect(array_keys($fields))->toBe(['registration', 'registerPage', 'allowMultipleAvatars', 'reservedNames'])
+        expect(array_keys($fields))->toBe(['registration', 'registerPage', 'allowMultipleAvatars', 'reservedNames', 'excludeFromStats'])
             ->and($fields['allowMultipleAvatars'])->toMatchArray(['type' => 'boolean', 'default' => true, 'label' => 'setting_allow_multiple_avatars'])
             ->and($fields['reservedNames'])->toMatchArray(['type' => 'string', 'multiple' => true, 'default' => ['Default', 'Test', 'Admin'], 'label' => 'setting_reserved_names'])
             ->and(Catalog::MESSAGES[$form['title']])->toBe('Avatar Settings')
@@ -147,8 +147,8 @@ describe('The registration page the grid announces', function () {
         $settings()->write('avatars', ['registration' => 'open']);
         $reopened = $register();
         // Set empty while open: the site's own again, never nothing
-        $settings()->write('avatars', ['registerPage' => ['way' => 'url', 'url' => 'https://other.example.org/join']]);
-        $settings()->write('avatars', ['registerPage' => ['way' => '', 'url' => '']]);
+        $settings()->write('gridinfo', ['registerPage' => ['way' => 'url', 'url' => 'https://other.example.org/join']]);
+        $settings()->write('gridinfo', ['registerPage' => ['way' => '', 'url' => '']]);
 
         expect($closed)->toBeNull()
             ->and($reopened)->toBe('https://play.example.org/profile?register=1')
@@ -159,7 +159,7 @@ describe('The registration page the grid announces', function () {
 });
 
 describe('The grid info of the grid', function () {
-    test('sets each address the grid announces to the viewers, or says where it is set: its own page, its field there', function () {
+    test('chooses every address the grid announces, its name and its login first; a service with more settings linked to its page', function () {
         $machine = new W4OS\Engine\Testing\Machine();
         $robust = $machine->grid . '/Robust.HG.ini';
         $machine->write($robust, str_replace("[Const]\n", "[Const]\n    WebURL = \"https://play.example.org\"\n", (string) file_get_contents($robust)) . "\n[GridInfoService]\n    welcome = \"https://play.example.org/splash\"\n");
@@ -168,30 +168,40 @@ describe('The grid info of the grid', function () {
         $fields = array_column(GridSettings::form('gridinfo')['fields'], null, 'name');
 
         $read = $settings()->read('gridinfo');
-        $settings()->write('gridinfo', ['helpPage' => ['way' => 'page', 'url' => 'https://play.example.org/help']]);
+        $settings()->write('gridinfo', ['helpPage' => ['way' => 'page', 'url' => 'https://play.example.org/help'], 'welcomePage' => ['way' => 'url', 'url' => 'https://other.example.org/splash']]);
+        $splash = $settings()->read('splash');
+        $splashFields = array_column(GridSettings::form('splash')['fields'], null, 'name');
 
         expect(GridSettings::groups())->toContain('gridinfo')
-            ->and(array_keys($fields))->toBe(['loginUri', 'welcomePage', 'economyUrl', 'aboutPage', 'registerPage', 'helpPage', 'passwordPage', 'gridStatusPage', 'gridStatusRss', 'webProfileUrl', 'webSearchUrl'])
-            // Set here, as a page of the site, the helpers, or another server
-            ->and($fields['helpPage'])->toMatchArray(['type' => 'web-address', 'searchable' => true, 'label' => 'setting_help', 'ways' => ['page' => 'web_address_page', 'url' => 'web_address_url']])
-            ->and($fields['gridStatusPage'])->toMatchArray(['type' => 'web-address', 'defaultWay' => 'helpers'])
-            // Set on a page of its own: shown, read only, with where
-            ->and($fields['welcomePage'])->toMatchArray(['type' => 'url', 'readOnly' => true, 'place' => ['part' => ['kind' => 'settings', 'group' => 'splash'], 'field' => 'welcomePage']])
-            ->and($fields['registerPage']['place']['part'])->toBe(['kind' => 'settings', 'group' => 'avatars'])
-            ->and($read['welcomePage'])->toBe('https://play.example.org/splash')
-            ->and($read['helpPage']['way'])->toBe('')
+            ->and(array_keys($fields))->toBe(['loginUri', 'gridName', 'gridNick', 'welcomeMessage', 'welcomePage', 'economyUrl', 'aboutPage', 'registerPage', 'helpPage', 'passwordPage', 'gridStatusPage', 'gridStatusRss', 'webProfileUrl', 'webSearchUrl', 'destinationGuide'])
+            // Chosen here, as a page of the site, the helpers, or another server
+            ->and($fields['helpPage'])->toMatchArray(['type' => 'web-address', 'searchable' => true, 'empty' => 'value_none', 'label' => 'setting_help', 'ways' => ['page' => 'web_address_page', 'url' => 'web_address_url']])
+            ->and($fields['welcomePage'])->toMatchArray(['type' => 'web-address'])->not->toHaveKey('readOnly')
+            // The settings of its service on a page of their own: a link there, named for it
+            ->and($fields['welcomePage']['settings'])->toBe(['part' => ['kind' => 'settings', 'group' => 'splash'], 'title' => 'settings_splash'])
+            ->and($fields['registerPage']['settings'])->toBe(['part' => ['kind' => 'settings', 'group' => 'avatars'], 'title' => 'settings_avatars'])
+            ->and($fields['webSearchUrl']['settings']['title'])->toBe('settings_search')
+            // The economy and the guide: their address is what their page provides, shown here with where it is chosen
+            ->and($fields['economyUrl'])->toMatchArray(['readOnly' => true, 'place' => ['part' => ['kind' => 'settings', 'group' => 'economy'], 'field' => 'economyUrl', 'title' => 'settings_economy']])
+            ->and($read['welcomePage']['url'])->toBe('https://play.example.org/splash')
             ->and($said('help'))->toBe('https://play.example.org/help')
+            ->and($said('welcome'))->toBe('https://other.example.org/splash')
             // The web site of the grid by default, written with the first change of the page
             ->and($said('about'))->toBe('https://play.example.org')
-            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['settings_menu_grid_info'])->toBe('Grid info');
+            // On the page of its service, the address read only, with a link back here
+            ->and($splashFields['welcomePage'])->toMatchArray(['type' => 'web-address', 'readOnly' => true, 'place' => ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'welcomePage', 'title' => 'group_grid_info']])
+            ->and($splash['welcomePage']['url'])->toBe('https://other.example.org/splash')
+            ->and(GridSettings::form('gridinfo')['title'])->toBe('group_grid_info')
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES)->not->toHaveKey('setting_set_on_page');
     });
 });
 
 describe('The registration page of the grid', function () {
-    test('is set with the avatars, as a page of the site or a custom URL, while the grid takes new avatars; empty, the site shows it where its profiles are', function () {
+    test('is shown with the avatars, chosen in the grid info as a page of the site or a custom URL, while the grid takes new avatars; empty, the site shows it where its profiles are', function () {
         $field = array_column(GridSettings::form('avatars')['fields'], null, 'name')['registerPage'];
 
         expect($field)->toMatchArray(['type' => 'web-address', 'label' => 'setting_register', 'ways' => ['page' => 'web_address_page', 'url' => 'web_address_url'], 'condition' => ['registration' => ['open']]])
+            ->and($field)->toMatchArray(['readOnly' => true, 'place' => ['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'registerPage', 'title' => 'group_grid_info']])
             // The helpers have no registration page
             ->and($field)->not->toHaveKey('helpersPath')
             ->and($field['description'])->toBe(['setting_register_help', 'setting_register_default'])
@@ -206,20 +216,24 @@ describe('The registration page of the grid', function () {
         $register = static fn(): ?string => W4OS\Engine\Config\ConfigReader::load($robust, expand: false)['GridInfoService']['register'] ?? null;
 
         $none = $settings()->read('avatars')['registerPage'];
-        $page = $settings()->write('avatars', ['registerPage' => ['way' => 'page', 'url' => 'https://play.example.org/profile']])['registerPage'];
+        $page = $settings()->write('gridinfo', ['registerPage' => ['way' => 'page', 'url' => 'https://play.example.org/profile']])['registerPage'];
         $written = $register();
-        $elsewhere = $settings()->write('avatars', ['registerPage' => ['way' => 'url', 'url' => 'https://other.example.org/join']])['registerPage'];
+        $elsewhere = $settings()->write('gridinfo', ['registerPage' => ['way' => 'url', 'url' => 'https://other.example.org/join']])['registerPage'];
         $settings()->write('avatars', ['registration' => 'closed']);
         $closed = [$register(), $settings()->read('avatars')['registerPage']['way']];
-        $settings()->write('avatars', ['registration' => 'open', 'registerPage' => ['way' => 'page', 'url' => 'https://play.example.org/welcome-in']]);
+        $settings()->write('avatars', ['registration' => 'open']);
+        $reopened = $register();
+        $settings()->write('gridinfo', ['registerPage' => ['way' => 'page', 'url' => 'https://play.example.org/welcome-in']]);
 
         expect($none)->toBe(['way' => '', 'url' => '', 'path' => '', 'base' => ''])
             ->and($page)->toBe(['way' => 'page', 'url' => 'https://play.example.org/profile', 'path' => '', 'base' => ''])
             ->and($written)->toBe('${Const|WebURL}/profile')
             ->and($elsewhere)->toBe(['way' => 'url', 'url' => 'https://other.example.org/join', 'path' => '', 'base' => ''])
             ->and($closed)->toBe([null, ''])
+            // Open again: the page it had, chosen again in the grid info
+            ->and($reopened)->toBe('https://other.example.org/join')
             ->and($register())->toBe('${Const|WebURL}/welcome-in')
             // The helpers have no registration page to provide
-            ->and(fn () => $settings()->write('avatars', ['registerPage' => ['way' => 'helpers']]))->toThrow(W4OS\Engine\Exceptions\InvalidValue::class);
+            ->and(fn () => $settings()->write('gridinfo', ['registerPage' => ['way' => 'helpers']]))->toThrow(W4OS\Engine\Exceptions\InvalidValue::class);
     });
 });
