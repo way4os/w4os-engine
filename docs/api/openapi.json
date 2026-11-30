@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "OpenSim engine",
-        "version": "d230616",
+        "version": "d66c826",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -20040,7 +20040,8 @@
                         "kind": "settings",
                         "group": "grid",
                         "sections": [
-                            "grid"
+                            "grid",
+                            "avatars"
                         ]
                     }
                 ],
@@ -20133,19 +20134,6 @@
                             {
                                 "kind": "settings",
                                 "group": "avatars"
-                            },
-                            {
-                                "kind": "settings",
-                                "group": "grid",
-                                "sections": [
-                                    "avatars"
-                                ],
-                                "label": "settings_menu_grid"
-                            },
-                            {
-                                "kind": "site",
-                                "section": "avatars",
-                                "label": "admin_site"
                             }
                         ]
                     }
@@ -20237,6 +20225,15 @@
             {
                 "name": "site",
                 "label": "admin_site",
+                "parts": [
+                    {
+                        "kind": "site",
+                        "section": "avatars"
+                    },
+                    {
+                        "kind": "bridge"
+                    }
+                ],
                 "children": [
                     {
                         "name": "links",
@@ -20276,6 +20273,7 @@
                 ]
             }
         ],
+        "sections": "tabs",
         "site": {
             "title": "admin_settings",
             "submit": "action_save_changes",

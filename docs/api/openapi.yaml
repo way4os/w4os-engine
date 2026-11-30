@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: d230616
+  version: d66c826
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -13648,6 +13648,7 @@ x-admin:
           group: grid
           sections:
             - grid
+            - avatars
       children:
         -
           name: connection
@@ -13712,16 +13713,6 @@ x-admin:
             -
               kind: settings
               group: avatars
-            -
-              kind: settings
-              group: grid
-              sections:
-                - avatars
-              label: settings_menu_grid
-            -
-              kind: site
-              section: avatars
-              label: admin_site
     -
       name: services
       label: group_services
@@ -13783,6 +13774,12 @@ x-admin:
     -
       name: site
       label: admin_site
+      parts:
+        -
+          kind: site
+          section: avatars
+        -
+          kind: bridge
       children:
         -
           name: links
@@ -13808,6 +13805,7 @@ x-admin:
       parts:
         -
           kind: health
+  sections: tabs
   site:
     title: admin_settings
     submit: action_save_changes

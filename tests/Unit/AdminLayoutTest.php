@@ -51,15 +51,20 @@ describe('The admin of a site', function () {
             ->and($admin)->toBe(Admin::document())
             // A page shows parts, has pages under it, or both; a heading has pages only. Nothing says how a client draws them
             ->and(array_filter($pages, static fn(array $page): bool => !isset($page['parts']) && !isset($page['children'])))->toBe([])
-            ->and(array_column(array_filter($pages, static fn(array $page): bool => !isset($page['parts'])), 'name'))->toBe(['services', 'site'])
-            ->and(json_encode($admin))->not->toContain('"tabs"')->not->toContain('"pages":[{"name":"search"');
+            ->and(array_column(array_filter($pages, static fn(array $page): bool => !isset($page['parts'])), 'name'))->toBe(['services'])
+            // One rule for every page of settings: its sections as tabs under its title
+            ->and($admin['sections'])->toBe('tabs')
+            ->and(json_encode($admin))->not->toContain('"pages":[{"name":"search"');
     });
 
     test('says what each page shows: a section of the form of the grid goes where it belongs, with the settings of the site that go with it', function () {
         $pages = array_column(Admin::document()['pages'], null, 'name');
         $under = static fn(string $page): array => array_column($pages[$page]['children'], 'parts', 'name');
 
-        expect($pages['grid']['parts'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']]])
+        // The settings of the grid in the grid, the ones of the avatars too (their profile page, the statistics)
+        expect($pages['grid']['parts'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'avatars']]])
+            // The settings of the site in the site, then the bridge's own, one form with them
+            ->and($pages['site']['parts'])->toBe([['kind' => 'site', 'section' => 'avatars'], ['kind' => 'bridge']])
             // How the links to the places are written is a setting of the site: under the site, named Teleport links
             ->and($under('site')['links'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]])
             // The shortcodes with the settings of the site they read: the grids the visit from another grid names
@@ -72,10 +77,8 @@ describe('The admin of a site', function () {
             ->and($under('grid')['connection'])->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
             // The address of the helpers with the services, apart
             ->and($under('services')['helpers'])->toBe([['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]])
-            // All that is set about the avatars with the avatars: none of it left in the grid
-            ->and($under('avatars')['settings'])->toBe([['kind' => 'settings', 'group' => 'avatars'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars'], 'label' => 'settings_menu_grid'], ['kind' => 'site', 'section' => 'avatars', 'label' => 'admin_site']])
-            // Two forms have a section named Avatars: on that page each is named for whose settings they are
-            ->and(array_map(static fn(string $key): string => W4OS\Engine\I18n\Catalog::MESSAGES[$key], array_column($under('avatars')['settings'], 'label')))->toBe(['Grid', 'Site'])
+            // The settings of the avatars alone with the avatars: the registration, several avatars for an email, the names forbidden
+            ->and($under('avatars')['settings'])->toBe([['kind' => 'settings', 'group' => 'avatars']])
             ->and($pages['regions']['parts'])->toBe([['kind' => 'list', 'type' => 'regions']])
             ->and($under('regions'))->toBe(['map' => [['kind' => 'settings', 'group' => 'map']]])
             ->and($pages['avatars']['parts'])->toBe([['kind' => 'list', 'type' => 'avatars']]);

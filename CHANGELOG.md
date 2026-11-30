@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- change (admin): the grid's settings in Grid, the site's in Site, the avatars' own with them; sections as tabs; a bridge's part
 - fix (avatars): the registration opened again keeps its page as it was, none when it had none
 - new (avatars): a name an account of the site holds (held) refused with another email (name-held)
 - fix (addresses): a grid's addresses from its config, never from what its running Robust answers (only compared)

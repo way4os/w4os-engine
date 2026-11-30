@@ -16,18 +16,23 @@ namespace W4OS\Engine\Api;
  * children show (a submenu, tabs, a list of choices) is the client's own. A part is one thing the contract has, by its kind
  * (KINDS): the dashboard (its `notices` and its `cards`, CARDS, the same for every client); a list (`type`: the list of that type, its `x-list`); the form of a group of settings (`group`: its
  * `x-form` of /grids/{grid}/settings/<group>; `sections`: these sections of it only, in this order); a section of the settings
- * of the site (`section`: the fields of that group of `site`); the health report; the shortcodes. A part of settings may have a
- * `label`: the name of its section on that page, in place of the one its form gives it, where a page shows the sections of
- * several forms under one name (the settings of the avatars: the grid's are Grid, the site's are Site). The labels are keys
- * of the catalog. Who may see a part is said by what it shows (`x-access` of its operation, `x-site` for the site's own).
+ * of the site (`section`: the fields of that group of `site`); the settings of the bridge itself (`bridge`: what a client has of
+ * its own, a WordPress plugin's accounts and their synchronization), in the one form of the site's parts of that page, one submit;
+ * the health report; the shortcodes. A part of settings may have a `label`: the name of its section on that page, in place of the
+ * one its form gives it. The labels are keys of the catalog. Who may see a part is said by what it shows (`x-access` of its
+ * operation, `x-site` for the site's own).
  *
- * The layout is the one of the Grav plugin, with what was set right for every client: the Robust of the grid with the connection,
- * the address of the helpers with the services, all that is set about the avatars with the avatars.
+ * Every page of settings shows its sections the same way (`sections`: `tabs`): each section of its parts (the groups of their
+ * forms) a tab under its title, in their order.
+ *
+ * The layout: the settings of the grid in Grid (the avatars' profile page and statistics too), the site's in Site, the avatars'
+ * own with the avatars (the registration, several avatars for an email, the names forbidden), the Robust of the grid with the
+ * connection, the address of the helpers with the services.
  */
 final class Admin
 {
     /** The kinds of parts. */
-    public const KINDS = ['dashboard', 'list', 'settings', 'site', 'health', 'shortcodes'];
+    public const KINDS = ['dashboard', 'list', 'settings', 'site', 'bridge', 'health', 'shortcodes'];
 
     /** What a card of the dashboard is: a block of the helpers, a count of a list, several counts of one, its first rows. */
     public const CARDS = ['block', 'count', 'counts', 'rows'];
@@ -61,7 +66,7 @@ final class Admin
             ],
         ]]],
         // The grid, the first page of settings: what it is called
-        ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']]], 'children' => [
+        ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'avatars']]], 'children' => [
             // The connection, and nothing else: the one of the site to the grid, and the Robust of the grid
             ['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
         ]],
@@ -69,11 +74,11 @@ final class Admin
         ['name' => 'regions', 'label' => 'regions_title', 'parts' => [['kind' => 'list', 'type' => 'regions']], 'children' => [
             ['name' => 'map', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'map']]],
         ]],
-        // The avatars, and all that is set about them: of the grid, and of the site
+        // The avatars, and their own settings
         ['name' => 'avatars', 'label' => 'manage_title', 'parts' => [['kind' => 'list', 'type' => 'avatars']], 'children' => [
             ['name' => 'models', 'label' => 'settings_models', 'parts' => [['kind' => 'settings', 'group' => 'models']]],
             ['name' => 'posts', 'label' => 'flux_menu', 'parts' => [['kind' => 'list', 'type' => 'posts']]],
-            ['name' => 'settings', 'label' => 'admin_settings', 'parts' => [['kind' => 'settings', 'group' => 'avatars'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars'], 'label' => 'settings_menu_grid'], ['kind' => 'site', 'section' => 'avatars', 'label' => 'admin_site']]],
+            ['name' => 'settings', 'label' => 'admin_settings', 'parts' => [['kind' => 'settings', 'group' => 'avatars']]],
         ]],
         // The services: the address of the helpers and the services of the grid first, then each service of the helpers
         ['name' => 'services', 'label' => 'group_services', 'children' => [
@@ -85,8 +90,9 @@ final class Admin
             ['name' => 'offline', 'label' => 'settings_menu_offline', 'parts' => [['kind' => 'settings', 'group' => 'offline']]],
             ['name' => 'assets', 'label' => 'settings_menu_assets', 'parts' => [['kind' => 'settings', 'group' => 'assets']]],
         ]],
-        // What belongs to the site itself: a client adds its own pages here (its appearance, its pages)
-        ['name' => 'site', 'label' => 'admin_site', 'children' => [
+        // What belongs to the site itself: its settings (its pages of the avatars, its emails), the bridge's own in the same form;
+        // a client adds its own pages under it (its appearance, its pages)
+        ['name' => 'site', 'label' => 'admin_site', 'parts' => [['kind' => 'site', 'section' => 'avatars'], ['kind' => 'bridge']], 'children' => [
             // How the links to the places of the grid are written on the site: a setting of the site, kept with the ones of the grid
             ['name' => 'links', 'label' => 'group_links', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]]],
             ['name' => 'shortcodes', 'label' => 'admin_shortcodes', 'parts' => [['kind' => 'site', 'section' => 'shortcodes'], ['kind' => 'shortcodes']]],
@@ -155,6 +161,6 @@ final class Admin
      */
     public static function document(): array
     {
-        return ['pages' => self::PAGES, 'site' => self::SITE, 'notices' => self::NOTICES_OF_EVERY_PAGE];
+        return ['pages' => self::PAGES, 'sections' => 'tabs', 'site' => self::SITE, 'notices' => self::NOTICES_OF_EVERY_PAGE];
     }
 }
