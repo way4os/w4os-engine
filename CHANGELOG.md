@@ -2,7 +2,7 @@
 
 ### Unreleased
 
-- change (admin): the sections of a page under plain headings, never tabs inside a tab; the site's platform its own tab
+- change (admin): page › sections (tabs) › headings: inside a tab plain titles, never tabs; the site's platform its own tab
 - new (menu): the menu of the visitor has its title (Account menu); a site's item its text as typed
 - new (menu): the conditions of an item listed with their labels; Create My Avatar for an account without one
 - fix (health): an address removed that the grid still announces says restart Robust, nothing to write

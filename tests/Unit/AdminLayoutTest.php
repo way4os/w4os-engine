@@ -63,10 +63,10 @@ describe('The admin of a site', function () {
             // A page shows parts, has pages under it, or both; a heading has pages only. Nothing says how a client draws them
             ->and(array_filter($pages, static fn(array $page): bool => !isset($page['parts']) && !isset($page['children'])))->toBe([])
             ->and(array_column(array_filter($pages, static fn(array $page): bool => !isset($page['parts'])), 'name'))->toBe(['services'])
-            // One rule for every page of settings: its sections under plain headings in the page, never smaller tabs; a page's
-            // children are tabs beside it. No page lists its sections as links
-            ->and($admin['sections'])->toBe('headings')
-            ->and(array_filter(admin_tree($pages), static fn(array $page): bool => isset($page['sections'])))->toBe([])
+            // Page › sections (its tabs) › headings: inside a tab, plain titles, never a smaller tab. No page lists its headings as links
+            ->and($admin['headings'])->toBe('titles')
+            ->and($admin)->not->toHaveKey('sections')
+            ->and(array_filter(admin_tree($pages), static fn(array $page): bool => isset($page['headings'])))->toBe([])
             ->and(json_encode($admin))->not->toContain('"pages":[{"name":"search"');
     });
 

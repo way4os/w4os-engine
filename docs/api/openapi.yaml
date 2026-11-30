@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: '35240211'
+  version: '92740649'
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -30,7 +30,7 @@ info:
 
     Every answer says the version of the engine in its `X-Engine-Version` header, the `info.version` of this contract as the engine serves it: a client that keeps the contract reads it again when the header changes.
 
-    The admin of a site is said once, for every site (`x-admin`, at the root): `notices`, the operation that gives what every page of the admin shows above its content, in the place the site has for its notices (the grid to restart when it does not say what its config says); `pages`, the pages of its menu in their order, each showing `parts`, having pages under it (`children`), or both (one without parts is a heading; its children are tabs beside it, or entries of a menu, the client's own); `sections`, how a page shows the sections of its parts: `headings`, each under a plain heading in the one page, none for the one named as the page (`links` on a page lists them as links under its tabs instead; none does); a part is by its `kind` the dashboard, a list (`type`), the form of a group of settings (`group`, and the `sections` of it to show there), a section of the settings of the site (`section`), the health report or the shortcodes; a part of settings with a `label` has its section named so on that page, in place of the name its form gives it (the settings of the avatars show a section Avatars of the grid and one of the site: Grid, Site). The dashboard says its `notices` (`health`: the problems of the last report as a list of `rows` at most, with a `link` to its page) and its `cards`, in their order: a block of the helpers (`block`), how many of a list a `filter` keeps of all it has (`count`, said by `text`), the counts of a list by `filters` (`counts`), its first `rows`; each with its `title`. `site` is the form of the settings a site has of its own (its connection to the grid, the address of its helpers, who manages), as any `x-form`: the site only stores the values. The labels are keys of the catalog.
+    The admin of a site is said once, for every site (`x-admin`, at the root): `notices`, the operation that gives what every page of the admin shows above its content, in the place the site has for its notices (the grid to restart when it does not say what its config says); `pages`, the pages of its menu in their order, each showing `parts`, having pages under it (`children`), or both (one without parts is a heading; its children are its sections, tabs beside it, or entries of a menu, the client's own); `headings`, how a tab shows the groups of its parts (page › sections, its tabs › headings): `titles`, each under a plain title in the one tab, none for the one named as the tab, never a tab inside a tab (`links` on a page lists them as links under its tabs instead; none does); a part is by its `kind` the dashboard, a list (`type`), the form of a group of settings (`group`, and the `sections` of it to show there), a section of the settings of the site (`section`), the health report or the shortcodes; a part of settings with a `label` has its section named so on that page, in place of the name its form gives it (the settings of the avatars show a section Avatars of the grid and one of the site: Grid, Site). The dashboard says its `notices` (`health`: the problems of the last report as a list of `rows` at most, with a `link` to its page) and its `cards`, in their order: a block of the helpers (`block`), how many of a list a `filter` keeps of all it has (`count`, said by `text`), the counts of a list by `filters` (`counts`), its first `rows`; each with its `title`. `site` is the form of the settings a site has of its own (its connection to the grid, the address of its helpers, who manages), as any `x-form`: the site only stores the values. The labels are keys of the catalog.
 servers:
   -
     url: /
@@ -14134,7 +14134,7 @@ x-admin:
       parts:
         -
           kind: health
-  sections: headings
+  headings: titles
   site:
     title: admin_settings
     submit: action_save_changes

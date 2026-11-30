@@ -12,21 +12,23 @@ namespace W4OS\Engine\Api;
  *     Admin::document()['pages'];   // [{name, label, own?, parts?, children?}, ...]
  *     Admin::document()['site'];    // the form of the settings of a site: {title, submit, saved, groups, fields}
  *
- * A page shows `parts`, has pages under it (`children`), or both; one without parts is a heading over its children. How the
- * children show (a submenu, tabs, a list of choices) is the client's own; among them, the page's own entry is named by `own`, its
+ * The words, Olivier's: a page › its sections (its tabs) › its headings (inside a tab, a plain title over its fields).
+ *
+ * A page shows `parts`, has pages under it (`children`), or both; one without parts is a heading of the menu over its children.
+ * Its children are its sections, tabs beside it (or entries of a menu, the client's own); among them, the page's own entry is named by `own`, its
  * list's name when it has none. A part is one thing the contract has, by its kind
  * (KINDS): the dashboard (its `notices` and its `cards`, CARDS, the same for every client); a list (`type`: the list of that type, its `x-list`); the form of a group of settings (`group`: its
- * `x-form` of /grids/{grid}/settings/<group>; `sections`: these sections of it only, in this order); a section of the settings
+ * `x-form` of /grids/{grid}/settings/<group>; `sections`: these groups of it only, in this order, each a heading of that tab); a group of the settings
  * of the site (`section`: the fields of that group of `site`); the settings of the bridge itself (`bridge`: what a client has of
  * its own, a WordPress plugin's accounts and their synchronization), in the one form of the site's parts of that page, one submit;
  * the health report; the shortcodes. A part of settings may have a `label`: the name of its section on that page, in place of the
  * one its form gives it. The labels are keys of the catalog. Who may see a part is said by what it shows (`x-access` of its
  * operation, `x-site` for the site's own).
  *
- * Every page of settings shows its sections the same way (`sections`: `headings`): each section of its parts (the groups of their
- * forms) under a plain heading, in their order, all in the one page; a section named as the page itself (its label the page's,
- * the first one most often) has no heading of its own. A page's `children` are tabs beside it, never tabs inside it. A page may
- * instead list its sections as links under the line of its tabs (`sections`: `links` on the page); none does. A field `searchable` (the page of the site an address is) is chosen by typing a
+ * Every tab shows its headings the same way (`headings`: `titles`): each group of its parts (the groups of their forms) under a
+ * plain title, in their order, all in the one tab; a group named as the tab itself (its label the tab's, the first one most often)
+ * has no title of its own. Never a tab inside a tab. A tab may instead list its headings as links under the line of the tabs
+ * (`headings`: `links` on the page); none does. A field `searchable` (the page of the site an address is) is chosen by typing a
  * part of the name of its choices, each choice shown with its address (pages may have one name), its empty choice said by the key
  * its `empty` names (value_none: None); a web address shows under it
  * the whole address it gives, as it is chosen, whatever its way.
@@ -172,6 +174,6 @@ final class Admin
      */
     public static function document(): array
     {
-        return ['pages' => self::PAGES, 'sections' => 'headings', 'site' => self::SITE, 'notices' => self::NOTICES_OF_EVERY_PAGE];
+        return ['pages' => self::PAGES, 'headings' => 'titles', 'site' => self::SITE, 'notices' => self::NOTICES_OF_EVERY_PAGE];
     }
 }
