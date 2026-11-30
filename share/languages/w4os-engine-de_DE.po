@@ -1628,6 +1628,10 @@ msgctxt "menu_account"
 msgid "My avatar"
 msgstr "Mein Avatar"
 
+msgctxt "account_menu"
+msgid "Account menu"
+msgstr ""
+
 msgctxt "menu_when_signed_in"
 msgid "Sign-in"
 msgstr ""

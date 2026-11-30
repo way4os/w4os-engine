@@ -13,7 +13,7 @@ namespace W4OS\Engine\Api;
  * Each item: its `name`; its `label`, a key of the catalog, or `@avatar` for the name of the visitor signed in (their avatar's,
  * else their account's); the `page` it leads to, a page the site resolves to its own (PAGES), the item left out when the site has
  * none; `when` it is shown, all of it met (conditions(): `signedIn`, `avatar`: the account has an avatar, `level`: the lowest user
- * level, as `x-access` has them); its `children`.
+ * level, as `x-access` has them); its `children`. An item of a site has its `text` as it was typed in place of a `label`.
  *
  *     UserMenu::document();   // ['pages' => [...], 'items' => [['name' => 'me', 'label' => '@avatar', 'page' => 'profile', ...], ...]]
  */
@@ -51,10 +51,12 @@ final class UserMenu
         ];
     }
 
-    /** @return array{pages: array<string,string>, conditions: list<array<string,mixed>>, items: list<array<string,mixed>>} */
+    /** @return array{title: string, pages: array<string,string>, conditions: list<array<string,mixed>>, items: list<array<string,mixed>>} */
     public static function document(): array
     {
         return [
+            // Its name, where a site names it (a block of its editor, an entry of a classic menu)
+            'title' => 'account_menu',
             'pages' => self::PAGES,
             'conditions' => self::conditions(),
             'items' => [

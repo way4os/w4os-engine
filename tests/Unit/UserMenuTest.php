@@ -40,6 +40,7 @@ describe('The menu of the visitor', function () {
         $labels = array_values(array_filter(array_column($all, 'label'), static fn(string $label): bool => $label !== UserMenu::AVATAR));
 
         expect($menu)->toBe(UserMenu::document())
+            ->and(Catalog::MESSAGES[$menu['title']])->toBe('Account menu')
             ->and(array_diff($labels, array_keys(Catalog::MESSAGES)))->toBe([])
             ->and(array_diff(array_column($all, 'page'), array_keys($menu['pages'])))->toBe([])
             ->and(array_keys($menu['pages']))->toBe(['profile', 'edit', 'logout', 'login', 'register', 'forgot']);
