@@ -105,3 +105,26 @@ describe('A settings page of a service of the helpers', function () {
             ->and($patch->document['detail'])->toContain('WebURL');
     });
 });
+
+describe('An address of the grid info set on the page of its service', function () {
+    test('reads as that page does: the address the helpers answer, the one of another server, none when it is not provided', function () {
+        [$machine, $router] = provide_grid();
+        $info = static fn(): mixed => $router->get('/grids/demo/settings/gridinfo')->document['data']['attributes']['economyUrl'] ?? null;
+        $page = $router->get('/grids/demo/settings/economy')->document;
+        $patch = static fn(array $attributes) => $router->patch('/grids/demo/settings/economy', ['data' => ['type' => 'settings', 'id' => 'economy', 'attributes' => $attributes]]);
+
+        // Provided by the helpers, never saved (the grid says no address): where they answer it, as its page shows it
+        $helpers = $info();
+        $patch(['provide' => false, 'economyUrl' => 'https://shop.example.org/money/']);
+        $elsewhere = $info();
+        // Not provided, and no address
+        file_put_contents($machine->grid . '/Robust.HG.ini', preg_replace('/^\s*economy\s*=.*$/m', '', (string) file_get_contents($machine->grid . '/Robust.HG.ini')));
+        file_put_contents($machine->grid . '/Helpers.ini', (string) @file_get_contents($machine->grid . '/Helpers.ini') . "\n[Helpers]\n    EconomyProvided = false\n");
+        $none = $info();
+
+        expect($page['data']['attributes']['provide'])->toBeTrue()
+            ->and($helpers)->toBe(rtrim((string) $page['meta']['service']['prefix'], '/') . '/' . ltrim((string) $page['data']['attributes']['path'], '/'))
+            ->and($elsewhere)->toBe('https://shop.example.org/money/')
+            ->and($none)->toBe('');
+    });
+});

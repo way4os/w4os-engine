@@ -415,10 +415,11 @@ final class GridSettings
             $values['registerPage']['default'] = $said;
         }
         ($values['aboutPage']['way'] ?? null) === '' && ($site = $this->grid->site()) !== null && ($values['aboutPage']['default'] = $site);
-        // The grid info: the addresses set on a page of their own, as the grid announces them
+        // The grid info: the addresses set on a page of their own, as that page reads them (a service of the helpers: its address,
+        // else the one its helpers answer while it is provided; none when it is not)
         if ($page === 'gridinfo') {
             foreach (self::announced() as $entry) {
-                ($entry['admin'] ?? null) === 'gridinfo' || ($values[$entry['name']] = self::value($entry, $this->config()));
+                ($entry['admin'] ?? null) === 'gridinfo' || ($values[$entry['name']] = $this->usedAddress($entry));
             }
         }
         // The address of a service given in ways: its way, its address and its path, as the one of a page
@@ -904,6 +905,23 @@ final class GridSettings
         $set = array_filter(self::LOCKED[$page], static fn(string $name): bool => trim((string) ($values[$name] ?? '')) !== '');
 
         return array_fill_keys(array_values($set), ['reason' => Notice::of('locked-setting')]);
+    }
+
+    /**
+     * The address of a setting set on a page of its own, as that page reads it: the one the grid sets, else, for the service of a page
+     * of the helpers it provides (PROVIDE), the address they answer it at; empty when it has none.
+     *
+     * @param array<string,mixed> $entry
+     */
+    private function usedAddress(array $entry): string
+    {
+        $said = trim((string) self::value($entry, $this->config()));
+        $page = (string) ($entry['admin'] ?? '');
+        if ($said !== '' || ($entry['name'] ?? null) !== (self::PROVIDE[$page]['setting'] ?? null)) {
+            return $said;
+        }
+
+        return ($this->values($page)['provide'] ?? false) ? (string) $this->address($page) : '';
     }
 
     /** An address as an alias is written: its host and its port, in lower case. */

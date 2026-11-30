@@ -78,12 +78,17 @@ describe('The events of a calendar', function () {
     test('ask the hosts all at once', function () {
         $dir = test_tmp() . '/gatekeepers-' . bin2hex(random_bytes(4));
         mkdir($dir);
-        // Each answer takes 400 ms, its start and its end noted
-        file_put_contents("$dir/router.php", '<?php file_put_contents(__DIR__ . "/log", "start " . microtime(true) . "\n", FILE_APPEND | LOCK_EX); usleep(400000); file_put_contents(__DIR__ . "/log", "end " . microtime(true) . "\n", FILE_APPEND | LOCK_EX); $body = file_get_contents("php://input"); preg_match("#<methodName>(.*?)</methodName>#", $body, $m);
-            header("Content-Type: text/xml"); echo (new PhpXmlRpc\Response((new PhpXmlRpc\Encoder())->encode($m[1] === "link_region"
-                ? ["uuid" => "' . EVENT_WELCOME . '", "result" => "True"]
-                : ["uuid" => "' . EVENT_WELCOME . '", "region_name" => "Welcome", "x" => "256000", "y" => "256000", "result" => "True"])))->serialize();');
-        file_put_contents("$dir/boot.php", '<?php require ' . var_export(dirname(__DIR__, 2) . '/vendor/autoload.php', true) . '; require __DIR__ . "/router.php";');
+        // Each answer takes 400 ms, its start and its end noted; the answers made here, so that the server loads nothing (a loaded
+        // machine would have it miss the timeout of the gatekeepers)
+        $answers = [
+            'link_region' => (new PhpXmlRpc\Response((new PhpXmlRpc\Encoder())->encode(['uuid' => EVENT_WELCOME, 'result' => 'True'])))->serialize(),
+            'get_region' => (new PhpXmlRpc\Response((new PhpXmlRpc\Encoder())->encode(['uuid' => EVENT_WELCOME, 'region_name' => 'Welcome', 'x' => '256000', 'y' => '256000', 'result' => 'True'])))->serialize(),
+        ];
+        file_put_contents("$dir/answers.json", json_encode($answers));
+        file_put_contents("$dir/boot.php", '<?php file_put_contents(__DIR__ . "/log", "start " . microtime(true) . "\n", FILE_APPEND | LOCK_EX); usleep(400000);
+            preg_match("#<methodName>(.*?)</methodName>#", (string) file_get_contents("php://input"), $m);
+            file_put_contents(__DIR__ . "/log", "end " . microtime(true) . "\n", FILE_APPEND | LOCK_EX);
+            header("Content-Type: text/xml"); echo json_decode((string) file_get_contents(__DIR__ . "/answers.json"), true)[$m[1] ?? ""] ?? "";');
         $socket = stream_socket_server('tcp://127.0.0.1:0');
         $port = (int) substr(strrchr((string) stream_socket_get_name($socket, false), ':'), 1);
         fclose($socket);
