@@ -420,10 +420,10 @@ final class Listing
      *
      * @return array<string,mixed>
      */
-    public static function page(string $label, string $method, string $path, string $operation, string $after, string $backTo, string $backLabel, ?string $title = null, bool $own = false): array
+    public static function page(string $label, string $method, string $path, string $operation, string $after, string $backTo, string $backLabel, ?string $title = null, bool $own = false, array $sends = []): array
     {
         return ['label' => $label] + ($title === null ? [] : ['title' => $title]) + ['method' => $method, 'path' => $path, 'operation' => $operation]
-            + ($own ? ['own' => true] : []) + ['after' => $after, 'back' => ['to' => $backTo, 'label' => $backLabel]];
+            + ($own ? ['own' => true] : []) + ['after' => $after, 'back' => ['to' => $backTo, 'label' => $backLabel]] + ($sends === [] ? [] : ['sends' => $sends]);
     }
 
     /**

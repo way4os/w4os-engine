@@ -1913,6 +1913,16 @@ msgctxt "site_send_mail_help"
 msgid "Send confirmation and password reset emails"
 msgstr ""
 
+msgctxt "site_confirm_email"
+msgid "Confirm the email"
+msgstr ""
+
+msgctxt "site_confirm_email_help"
+msgid ""
+"A new avatar, and a new email of an avatar, wait until the link mailed to it "
+"is clicked"
+msgstr ""
+
 msgctxt "health_group_grid_info"
 msgid "Grid info"
 msgstr ""

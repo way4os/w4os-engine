@@ -135,6 +135,8 @@ final class Admin
             ['group' => 'avatars', 'name' => 'adminLevel', 'type' => 'select', 'label' => 'site_admin_level', 'description' => 'site_admin_level_help', 'default' => '100',
                 // Avatar::ROLES by their level, each the key of its role (Catalog::roleKey())
                 'options' => ['0' => 'role_resident', '1' => 'role_god_like', '100' => 'role_customer_service', '150' => 'role_liaison', '200' => 'role_god', '250' => 'role_maintenance']],
+            // Whether an email is confirmed by the link mailed to it: a registration, a new email of one's own (pages.mine `sends`)
+            ['group' => 'avatars', 'name' => 'confirmEmail', 'type' => 'boolean', 'widget' => 'switch', 'label' => 'site_confirm_email', 'description' => 'site_confirm_email_help', 'default' => true],
             ['group' => 'avatars', 'name' => 'sendMail', 'type' => 'boolean', 'widget' => 'switch', 'label' => 'site_send_mail', 'description' => 'site_send_mail_help', 'default' => true],
         ],
     ];

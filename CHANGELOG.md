@@ -2,6 +2,9 @@
 
 ### Unreleased
 
+- new (account): a new email of one's own waits for its confirmation where the site confirms emails (pages.mine sends)
+- new (account): the current password asked with a new one of one's own, checked by the engine (currentPassword)
+- new (admin): whether the site confirms emails, a setting of every site (x-admin.site confirmEmail)
 - new (client): the engine a site bundles, used as a library, the same for every bridge (W4OS\Engine\Client\Bundled)
 - fix (client): a grid described from its login address knows the base of the helpers its site serves
 - fix (avatars): the search of the list of the avatars finds them by email

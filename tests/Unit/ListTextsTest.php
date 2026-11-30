@@ -56,7 +56,10 @@ describe('The texts of a list', function () {
             ->and($avatars['mine'])->toBe([
                 'label' => 'edit_profile', 'method' => 'PATCH', 'path' => '/grids/{grid}/avatars/{id}', 'operation' => 'updateAvatar', 'own' => true,
                 'after' => 'profile', 'back' => ['to' => 'profile', 'label' => 'profile_title'],
+                // A new email of one's own waits for its confirmation where the site confirms emails (its setting confirmEmail)
+                'sends' => ['confirmEmail' => true, 'link' => ['form' => 'confirm']],
             ])
+            ->and($avatars['edit'])->not->toHaveKey('sends')
             ->and([$en($avatars['edit']['label']), $en($avatars['edit']['back']['label']), $en($avatars['mine']['label']), $en($avatars['mine']['back']['label'])])
                 ->toBe(['Edit', 'Avatars', 'Edit profile', 'Profile'])
             // The operation is one of the contract, the one of its path, whose access a visitor has on their own item for a page of their own

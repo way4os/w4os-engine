@@ -488,6 +488,14 @@ final class Api
                     }
                 }
             }
+            // A new password of one's own: its current one first, right; never kept
+            if ($model instanceof Avatar && array_key_exists('currentPassword', $attributes)) {
+                $current = (string) $attributes['currentPassword'];
+                unset($attributes['currentPassword']);
+                if ((string) ($attributes['password'] ?? '') !== '' && !(new DatabaseAuthenticator($this->gridConfig((string) $grid)))->authenticate((string) $model->detail()['name'], $current)->isGranted()) {
+                    return Response::problem(Problem::coded(403, 'Refused', 'current-password', 'The current password is wrong.', 'urn:opensim:problem:current-password', $instance));
+                }
+            }
             if (array_key_exists('enabled', $attributes)) {
                 Result::isTrue($attributes['enabled']) ? $model->enable() : $model->disable();
                 unset($attributes['enabled']);

@@ -42,6 +42,7 @@ final class Catalog
      * @var list<string>
      */
     public const PENDING = [
+        'site_confirm_email', 'site_confirm_email_help',
         'detail_up', 'error_email_unconfirmed', 'error_estate_shared', 'error_page_set_elsewhere', 'error_source_not_readable',
         'error_token_refused', 'notice_import_enable_start', 'notice_import_module_found', 'notice_import_module_missing',
         'notice_import_module_package', 'notice_import_no_region', 'notice_import_read_access', 'notice_import_switch',
@@ -577,6 +578,8 @@ final class Catalog
         'site_admin_level_help' => 'Avatars from this level manage the grid and this site.',
         'site_send_mail' => 'Emails',
         'site_send_mail_help' => 'Send confirmation and password reset emails',
+        'site_confirm_email' => 'Confirm the email',
+        'site_confirm_email_help' => 'A new avatar, and a new email of an avatar, wait until the link mailed to it is clicked',
         'health_group_grid_info' => 'Grid info',
         'health_group_pages' => 'Pages',
         'health_group_php' => 'PHP',

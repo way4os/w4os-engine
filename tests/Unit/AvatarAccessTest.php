@@ -1062,6 +1062,54 @@ describe('The API, for a manager who changes the password of an avatar', functio
     });
 });
 
+describe('The API, for an avatar who changes its own password', function () {
+    test('changes it once its current one is given right, refuses a wrong one, asks nothing of a manager', function () {
+        avatars_in(signin_database());
+        [$router] = access_api();
+        $change = static fn(array $attributes) => $router->patch(
+            '/grids/demo/avatars/' . ADA,
+            ['data' => ['type' => 'avatars', 'id' => ADA, 'attributes' => $attributes]],
+        );
+        $signIn = static fn(string $password): bool => (new DatabaseAuthenticator(avatar_grid()))
+            ->authenticate('Ada Love', $password)
+            ->isGranted();
+
+        $wrong = $change(['password' => 'new-secret', 'currentPassword' => 'not-hers', 'about' => 'Hi']);
+        $kept = $signIn('ada-secret');
+        $right = $change(['password' => 'new-secret', 'currentPassword' => 'ada-secret']);
+        // Alone, with no new password, it changes nothing and is never kept
+        $alone = $change(['currentPassword' => 'whatever', 'about' => 'Hello']);
+
+        expect($wrong->status)
+            ->toBe(403)
+            ->and($wrong->document['code'])
+            ->toBe('current-password')
+            ->and(W4OS\Engine\I18n\Catalog::errorKey($wrong->document['code']))
+            ->toBe('error_current_password')
+            ->and($kept)
+            ->toBeTrue()
+            ->and($router->get('/grids/demo/avatars/' . ADA)->document['data']['attributes']['about'] ?? '')
+            ->not->toBe('Hi')
+            ->and($right->status)
+            ->toBe(200)
+            ->and($signIn('new-secret'))
+            ->toBeTrue()
+            ->and($alone->status)
+            ->toBe(200)
+            ->and($alone->document['data']['attributes'])
+            ->not->toHaveKey('currentPassword');
+    });
+
+    test('is a field of the form of the avatar, the avatar\'s own, asked with a new password', function () {
+        $fields = array_column(W4OS\Engine\Models\Avatar::itemForm()->document()['fields'], null, 'name');
+
+        expect($fields['currentPassword'])
+            ->toMatchArray(['type' => 'secret', 'label' => 'current_password', 'group' => 'account', 'access' => ['edit' => ['self']], 'with' => 'password', 'writeOnly' => true])
+            ->and(array_search('currentPassword', array_keys($fields), true))
+            ->toBe(array_search('password', array_keys($fields), true) - 1);
+    });
+});
+
 describe('The API, for a change of the email of an avatar', function () {
     test('keeps the email until the new one is confirmed with the link mailed to it', function () {
         avatars_in(signin_database());

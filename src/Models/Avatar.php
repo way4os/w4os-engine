@@ -1882,7 +1882,8 @@ final class Avatar extends Model
             // Its pages: the one a manager changes an avatar on, from its row, and the one an avatar changes its own on, from its profile
             pages: [
                 'edit' => Listing::page('action_edit', $method, $path, 'updateAvatar', 'back', 'list', 'avatars_menu', 'profile_title'),
-                'mine' => Listing::page('edit_profile', $method, $path, 'updateAvatar', 'profile', 'profile', 'profile_title', own: true),
+                // A new email of one's own waits for its confirmation where the site confirms emails; a manager changes it at once
+                'mine' => Listing::page('edit_profile', $method, $path, 'updateAvatar', 'profile', 'profile', 'profile_title', own: true, sends: ['confirmEmail' => true, 'link' => ['form' => 'confirm']]),
             ],
         );
     }
@@ -2012,6 +2013,8 @@ final class Avatar extends Model
                 ItemForm::field('email', 'email', 'email', 'account', more: $both),
                 ItemForm::field('role', 'role', 'select', 'account', $roles, ['banner' => true, 'bare' => true]),
                 ItemForm::field('status', 'status', 'select', 'account', $statuses),
+                // Asked of the avatar itself with a new password, checked by the engine; never of a manager
+                ItemForm::field('currentPassword', 'current_password', 'secret', 'account', more: ['access' => ['edit' => ['self']], 'with' => 'password', 'writeOnly' => true]),
                 ItemForm::field(
                     'password',
                     'password',

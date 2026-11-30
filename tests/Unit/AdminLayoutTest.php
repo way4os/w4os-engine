@@ -118,7 +118,9 @@ describe('The admin of a site', function () {
             in_array($key, ['label', 'description', 'title', 'submit', 'saved', 'bundled', 'remote'], true) && is_string($value) && ($texts[] = $value);
         });
 
-        expect(array_keys($fields))->toBe(['engine', 'loginUri', 'database', 'apiUrl', 'apiKey', 'grid', 'helpersUrl', 'loginPage', 'adminLevel', 'sendMail'])
+        expect(array_keys($fields))->toBe(['engine', 'loginUri', 'database', 'apiUrl', 'apiKey', 'grid', 'helpersUrl', 'loginPage', 'adminLevel', 'confirmEmail', 'sendMail'])
+            // Whether an email is confirmed (a registration, a new email of one's own): the one switch every site has
+            ->and($fields['confirmEmail'])->toBe(['group' => 'avatars', 'name' => 'confirmEmail', 'type' => 'boolean', 'widget' => 'switch', 'label' => 'site_confirm_email', 'description' => 'site_confirm_email_help', 'default' => true])
             // Where a visitor signs in: a page of the site, chosen by the site's own chooser; none chosen, the page of its profiles
             ->and($fields['loginPage'])->toBe(['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'])
             ->and(array_column($form['groups'], 'name'))->toBe(['connection', 'helpers', 'avatars'])
