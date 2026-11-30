@@ -982,6 +982,12 @@ final class Avatar extends Model
         return (string) $value === '' ? _('missing') : null;
     }
 
+    /** The languages of a profile as the viewer keeps them: names, a comma and a space between them ("Français, English"), whatever separates them typed. */
+    public static function languages(string $typed): string
+    {
+        return implode(', ', array_filter(array_map('trim', preg_split('/[,;]/u', $typed) ?: []), static fn(string $name): bool => $name !== ''));
+    }
+
     /** Whether an email is an address: no space, quote or backslash around the at sign. */
     public static function validEmail(string $email): bool
     {
@@ -1178,6 +1184,8 @@ final class Avatar extends Model
      */
     public function update(array $values): void
     {
+        // The languages as the viewer keeps them (languages())
+        array_key_exists('languages', $values) && $values['languages'] = self::languages((string) $values['languages']);
         // A role is the level of its own (ROLES); a level given with it must be of that role, and is the one kept
         if (array_key_exists('role', $values)) {
             $role = (string) $values['role'];

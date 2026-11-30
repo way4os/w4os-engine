@@ -465,6 +465,17 @@ describe('avatars', function () {
     });
 })->skip(fn() => !extension_loaded('pdo_sqlite'), 'pdo_sqlite is missing');
 
+describe('The languages of a profile', function () {
+    test('are kept as the viewer keeps them, whatever the separators typed: names, a comma and a space between them', function () {
+        expect(W4OS\Engine\Models\Avatar::languages('Français,English ; Deutsch,'))->toBe('Français, English, Deutsch')
+            ->and(W4OS\Engine\Models\Avatar::languages('  English  '))->toBe('English')
+            ->and(W4OS\Engine\Models\Avatar::languages(' , ; '))->toBe('')
+            // Whoever changes them, a site or the console: the update of the avatar says them so
+            ->and((string) file_get_contents((new ReflectionClass(W4OS\Engine\Models\Avatar::class))->getFileName()))
+            ->toContain("array_key_exists('languages', \$values) && \$values['languages'] = self::languages((string) \$values['languages']);");
+    });
+});
+
 describe('A search', function () {
     test('looks for the characters it is given: the wildcards of the database are not wildcards', function () {
         $pdo = avatar_database();
