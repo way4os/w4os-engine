@@ -69,6 +69,8 @@ final class Admin
         ['name' => 'grid', 'label' => 'settings_menu_grid', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid', 'avatars']]], 'children' => [
             // The connection, and nothing else: the one of the site to the grid, and the Robust of the grid
             ['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
+            // Every address the grid announces to the viewers, set there or on its own page
+            ['name' => 'info', 'label' => 'settings_menu_grid_info', 'parts' => [['kind' => 'settings', 'group' => 'gridinfo']]],
         ]],
         ['name' => 'simulators', 'label' => 'simulators_title', 'parts' => [['kind' => 'list', 'type' => 'simulators']]],
         ['name' => 'regions', 'label' => 'regions_title', 'parts' => [['kind' => 'list', 'type' => 'regions']], 'children' => [

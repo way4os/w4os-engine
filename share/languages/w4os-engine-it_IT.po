@@ -3216,6 +3216,20 @@ msgctxt "setting_about"
 msgid "About this grid"
 msgstr "Informazioni su questa griglia"
 
+msgctxt "settings_grid_info"
+msgid "Grid info"
+msgstr ""
+
+msgctxt "settings_menu_grid_info"
+msgid "Grid info"
+msgstr ""
+
+msgctxt "grid_info_intro"
+msgid ""
+"The pages the grid announces to the viewers, shown in their grid manager: "
+"set each one here, or on its own page."
+msgstr ""
+
 msgctxt "setting_about_help"
 msgid ""
 "Detailed info page on your website, via a link displayed on the viewer login "

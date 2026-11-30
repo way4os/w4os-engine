@@ -62,6 +62,8 @@ final class GridSettings
         'assets' => ['title' => 'settings_assets', 'menu' => 'settings_menu_assets', 'intro' => 'provide_assets_help'],
         // The splash page: the one a viewer shows with its login form, a page for people as the search and the guide
         'splash' => ['title' => 'settings_splash', 'menu' => 'settings_splash', 'intro' => 'setting_welcome_help'],
+        // What the grid announces to the viewers (their grid manager), each address set here or on a page of its own
+        'gridinfo' => ['title' => 'settings_grid_info', 'menu' => 'settings_menu_grid_info', 'intro' => 'grid_info_intro'],
         // How the simulators draw the map, in the menu of the regions of a site (`parent`)
         'map' => ['title' => 'settings_map', 'menu' => 'settings_menu_map', 'parent' => 'regions'],
     ];
@@ -88,7 +90,8 @@ final class GridSettings
      * The settings that are the address of a page of the grid for people (a page of SitePages), set in three ways: a page of the
      * site, the helpers and a path under their base, the whole address of another server (`web-address`).
      */
-    private const WEB_PAGES = ['webProfileUrl' => 'profile', 'welcomePage' => 'welcome', 'webSearchUrl' => 'search', 'registerPage' => 'register'];
+    private const WEB_PAGES = ['webProfileUrl' => 'profile', 'welcomePage' => 'welcome', 'webSearchUrl' => 'search', 'registerPage' => 'register',
+        'aboutPage' => 'about', 'helpPage' => 'help', 'passwordPage' => 'password', 'gridStatusPage' => 'status'];
 
     /** The label of each way of the address of a page. */
     private const WAYS = ['page' => 'web_address_page', 'helpers' => 'web_address_helpers', 'url' => 'web_address_url'];
@@ -206,6 +209,7 @@ final class GridSettings
             'guide' => 'The destinations guide of the grid, as w4os-wp has it: its address (`DestinationGuide` of `[LoginService]`) and its source (`GuideSource` of `[Helpers]`).',
             'offline' => 'The offline messages of the grid: kept or not (`offline`, on by default: none is the module None), then the version, V2 kept by Robust (the default), or V1 kept by the helpers, which forward them by mail; for V1, provided (the helpers of the site serve it and keep the messages in their database, the sender of their mails) or the address of another service.',
             'assets' => 'The web assets server of the grid (`AssetsURL` of `[Helpers]`): set when it is not the one of the helpers, as when this machine does not read JPEG 2000.',
+            'gridinfo' => 'What the grid announces to the viewers at get_grid_info (their grid manager), every address in the order of its `[GridInfoService]`: its web site (`aboutPage`, the site by default, written with the first change of this page), its help, its password recovery, its status page and feed, each given as a page of the site, the page of the helpers or the address of another server; the others read only here, with where they are set (`place`: the part of the admin, the field).',
             'splash' => 'The splash page of the grid, the one a viewer shows with its login form: its address (`welcome` of `[GridInfoService]`), given as a page of the site, the page of the helpers or the address of another server; and the blocks the page of the helpers shows (`SplashBlocks` of `[Helpers]`: logo, grid-status, grid-info, popular-places, motd; all of them by default).',
             'map' => 'How the simulators draw the tiles of the map (`[Map]` of the OpenSim.ini of the grid): the simple map (MapImageModule, the default), or the regions in 3D (Warp3DImageModule) with the textures of their terrain, their objects, the textures of the objects and the meshes; how often a running region draws its tile again (`maptileRefresh`, seconds, 0: at its start). The 3D map is only taken where the simulators can write its tiles (their core reads MapTilesDirectory, written with it, or they run from a folder of their own); `meta.notices` says why it cannot (`map-package`: the package of the core, `map-core`: a newer OpenSimulator, `map-folder`: the folder of the tiles), and choosing it there is refused.',
             default => '',
@@ -247,6 +251,7 @@ final class GridSettings
         $fields = array_map(static fn(array $field): array => isset(self::TIPS[$page][$field['name']]) ? ['tip' => self::TIPS[$page][$field['name']]] + $field : $field, $fields);
         // The address of a page for people: its ways, the path the helpers have for it, the tag that follows it
         $fields = array_map(static fn(array $field): array => isset(self::WEB_PAGES[$field['name']]) ? self::webAddress($field) : $field, $fields);
+        $page === 'gridinfo' && ($fields = self::gridInfoFields($fields));
 
         return ['title' => self::PAGES[$page]['title'], 'menu' => self::PAGES[$page]['menu'], 'fields' => $fields, 'submit' => 'action_save_changes', 'saved' => 'settings_saved']
             + array_intersect_key(self::PAGES[$page], ['intro' => 1, 'description' => 1, 'preview' => 1, 'groups' => 1, 'parent' => 1]);
@@ -270,6 +275,36 @@ final class GridSettings
         return ['type' => 'web-address', 'ways' => array_intersect_key(array_replace(array_flip(SitePages::ways($page)), self::WAYS), array_flip(SitePages::ways($page)))]
             + (SitePages::helpersPath($page) === '' ? [] : ['helpersPath' => SitePages::helpersPath($page), 'defaultWay' => 'helpers'])
             + ($suffix === null ? [] : ['suffix' => $suffix, 'tags' => [$suffix]]) + $field;
+    }
+
+    /**
+     * The grid info: every address the grid announces at get_grid_info, in the order of its [GridInfoService]; the ones of this
+     * page as their fields, the others read only, with the place they are set (`place`: their page, their field there).
+     *
+     * @param list<array<string,mixed>> $own
+     * @return list<array<string,mixed>>
+     */
+    private static function gridInfoFields(array $own): array
+    {
+        $own = array_column($own, null, 'name');
+        $fields = [];
+        foreach (self::announced() as $entry) {
+            $fields[] = $own[$entry['name']] ?? ['name' => $entry['name'], 'type' => 'url', 'label' => $entry['label'], 'readOnly' => true]
+                + (($place = self::place($entry)) === null ? [] : ['place' => $place]);
+        }
+
+        return $fields;
+    }
+
+    /**
+     * The addresses a grid announces to the viewers (the ones of [GridInfoService] that are addresses, its hypergrid services aside).
+     *
+     * @return list<array<string,mixed>>
+     */
+    private static function announced(): array
+    {
+        return array_values(array_filter(Settings::entries(), static fn(array $entry): bool => $entry['section'] === 'GridInfoService'
+            && in_array($entry['type'], ['url', 'login-uri'], true) && empty($entry['hypergrid'])));
     }
 
     /**
@@ -321,6 +356,12 @@ final class GridSettings
         $values = $this->values($page, $provide);
         foreach (self::WEB_PAGES as $name => $sitePage) {
             array_key_exists($name, $values) && ($values[$name] = SitePages::way($this->grid, $sitePage, is_string($values[$name]) ? $values[$name] : null));
+        }
+        // The grid info: the addresses set on a page of their own, as the grid announces them
+        if ($page === 'gridinfo') {
+            foreach (self::announced() as $entry) {
+                ($entry['admin'] ?? null) === 'gridinfo' || ($values[$entry['name']] = self::value($entry, $this->config()));
+            }
         }
         // The address of a service given in ways: its way, its address and its path, as the one of a page
         if ($provide && isset(self::PROVIDE[$page]['ways'])) {
@@ -550,6 +591,10 @@ final class GridSettings
             array_key_exists($name, $values) && $values[$name] !== null && ($values[$name] = SitePages::address($this->grid, $sitePage, $values[$name]));
         }
         $entries = array_column(self::entries($page), null, 'name');
+        // The web site of the grid, by default the site itself, written with the first change of its grid info
+        if ($page === 'gridinfo' && !array_key_exists('aboutPage', $values) && trim((string) $this->config()->find('GridInfoService', 'about')) === '' && ($site = $this->grid->site()) !== null) {
+            $values['aboutPage'] = $site;
+        }
         // Provide switched on, before it becomes the address
         $switchedOn = filter_var($values['provide'] ?? false, FILTER_VALIDATE_BOOLEAN);
         // What was asked, before Provide becomes an address

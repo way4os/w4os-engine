@@ -132,6 +132,35 @@ describe('The registration of the grid', function () {
     });
 });
 
+describe('The grid info of the grid', function () {
+    test('sets each address the grid announces to the viewers, or says where it is set: its own page, its field there', function () {
+        $machine = new W4OS\Engine\Testing\Machine();
+        $robust = $machine->grid . '/Robust.HG.ini';
+        $machine->write($robust, str_replace("[Const]\n", "[Const]\n    WebURL = \"https://play.example.org\"\n", (string) file_get_contents($robust)) . "\n[GridInfoService]\n    welcome = \"https://play.example.org/splash\"\n");
+        $settings = static fn(): GridSettings => new GridSettings(W4OS\Engine\Models\Grid::find($machine->environment, 'demo'));
+        $said = static fn(string $key): ?string => W4OS\Engine\Config\ConfigReader::load($robust)['GridInfoService'][$key] ?? null;
+        $fields = array_column(GridSettings::form('gridinfo')['fields'], null, 'name');
+
+        $read = $settings()->read('gridinfo');
+        $settings()->write('gridinfo', ['helpPage' => ['way' => 'page', 'url' => 'https://play.example.org/help']]);
+
+        expect(GridSettings::groups())->toContain('gridinfo')
+            ->and(array_keys($fields))->toBe(['loginUri', 'welcomePage', 'economyUrl', 'aboutPage', 'registerPage', 'helpPage', 'passwordPage', 'gridStatusPage', 'gridStatusRss', 'webProfileUrl', 'webSearchUrl'])
+            // Set here, as a page of the site, the helpers, or another server
+            ->and($fields['helpPage'])->toMatchArray(['type' => 'web-address', 'label' => 'setting_help', 'ways' => ['page' => 'web_address_page', 'url' => 'web_address_url']])
+            ->and($fields['gridStatusPage'])->toMatchArray(['type' => 'web-address', 'defaultWay' => 'helpers'])
+            // Set on a page of its own: shown, read only, with where
+            ->and($fields['welcomePage'])->toMatchArray(['type' => 'url', 'readOnly' => true, 'place' => ['part' => ['kind' => 'settings', 'group' => 'splash'], 'field' => 'welcomePage']])
+            ->and($fields['registerPage']['place']['part'])->toBe(['kind' => 'settings', 'group' => 'avatars'])
+            ->and($read['welcomePage'])->toBe('https://play.example.org/splash')
+            ->and($read['helpPage']['way'])->toBe('')
+            ->and($said('help'))->toBe('https://play.example.org/help')
+            // The web site of the grid by default, written with the first change of the page
+            ->and($said('about'))->toBe('https://play.example.org')
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['settings_menu_grid_info'])->toBe('Grid info');
+    });
+});
+
 describe('The registration page of the grid', function () {
     test('is set with the avatars, as a page of the site or a custom URL, while the grid takes new avatars; empty, the site shows it where its profiles are', function () {
         $field = array_column(GridSettings::form('avatars')['fields'], null, 'name')['registerPage'];

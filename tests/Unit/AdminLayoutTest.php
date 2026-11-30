@@ -47,7 +47,7 @@ describe('The admin of a site', function () {
         $admin = Contract::document()['x-admin'];
         $pages = $admin['pages'];
 
-        expect(admin_names($pages))->toBe('dashboard grid[connection] simulators regions[map] avatars[models posts settings] services[helpers search guide splash economy offline assets] site[links shortcodes] health')
+        expect(admin_names($pages))->toBe('dashboard grid[connection info] simulators regions[map] avatars[models posts settings] services[helpers search guide splash economy offline assets] site[links shortcodes] health')
             ->and($admin)->toBe(Admin::document())
             // A page shows parts, has pages under it, or both; a heading has pages only. Nothing says how a client draws them
             ->and(array_filter($pages, static fn(array $page): bool => !isset($page['parts']) && !isset($page['children'])))->toBe([])
@@ -271,8 +271,8 @@ describe('The admin of a site', function () {
         expect($place(0, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['grid']], 'field' => 'gridName'])
             ->and($place(0, 1))->toBe(['part' => ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']], 'field' => 'webProfileUrl'])
             ->and($place(0, 2))->toBe(['part' => ['kind' => 'settings', 'group' => 'splash'], 'field' => 'welcomePage'])
-            // A page of the site, which no form sets: nothing
-            ->and($place(0, 4))->toBe([])
+            // A page of the site the grid announces: set on its grid info
+            ->and($place(0, 4))->toBe(['part' => ['kind' => 'settings', 'group' => 'gridinfo'], 'field' => 'aboutPage'])
             ->and($place(0, 3))->toBe(['part' => ['kind' => 'settings', 'group' => 'search'], 'field' => 'webSearchUrl'])
             // What follows the search without a field of its own: the page alone
             ->and($place(1, 0))->toBe(['part' => ['kind' => 'settings', 'group' => 'search']])

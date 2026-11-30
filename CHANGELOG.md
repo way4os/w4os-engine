@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (admin): Grid info, every address the grid announces, set there or shown with where it is set
 - change (admin): the grid's settings in Grid, the site's in Site, the avatars' own with them; sections as tabs; a bridge's part
 - fix (avatars): the registration opened again keeps its page as it was, none when it had none
 - new (avatars): a name an account of the site holds (held) refused with another email (name-held)
