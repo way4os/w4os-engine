@@ -133,6 +133,8 @@ final class Admin
             // Where a visitor signs in: a page of the site, chosen with the chooser of the site; none chosen, the page of its profiles
             ['group' => 'avatars', 'name' => 'loginPage', 'type' => 'page', 'label' => 'site_login_page', 'description' => 'site_login_page_help', 'default' => 'profile'],
             // A level of OpenSimulator, never one in between: the setting opens the admin, each page still asks its own level
+            // The page a visitor agrees to before registering (the terms of the site, x-account register `site: terms`); none: no terms
+            ['group' => 'avatars', 'name' => 'termsPage', 'type' => 'page', 'label' => 'site_terms_page', 'description' => 'site_terms_page_help'],
             ['group' => 'avatars', 'name' => 'adminLevel', 'type' => 'select', 'label' => 'site_admin_level', 'description' => 'site_admin_level_help', 'default' => '100',
                 // Avatar::ROLES by their level, each the key of its role (Catalog::roleKey())
                 'options' => ['0' => 'role_resident', '1' => 'role_god_like', '100' => 'role_customer_service', '150' => 'role_liaison', '200' => 'role_god', '250' => 'role_maintenance']],

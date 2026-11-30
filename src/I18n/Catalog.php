@@ -44,6 +44,7 @@ final class Catalog
     public const PENDING = [
         'ask_restart_instance', 'restart_choice_wait', 'restart_choice_now',
         'site_confirm_email', 'site_confirm_email_help',
+        'site_terms_page', 'site_terms_page_help',
         'parcels_count', 'parcels_search',
         'site_hypergrid_examples', 'site_hypergrid_examples_help', 'site_hypergrid_count', 'site_hypergrid_count_help', 'shortcode_tp_link', 'shortcode_tp_link_help',
         'shortcode_getting_started_help', 'shortcode_hypergrid_visit_help', 'shortcode_option_content', 'shortcode_option_footer', 'shortcode_option_destination', 'shortcode_option_label',
@@ -586,6 +587,8 @@ final class Catalog
         'site_send_mail' => 'Emails',
         'site_send_mail_help' => 'Send confirmation and password reset emails',
         'site_confirm_email' => 'Confirm the email',
+        'site_terms_page' => 'Terms page',
+        'site_terms_page_help' => 'A page of the site a visitor agrees to before registering; none: no terms to agree to',
         'site_hypergrid_examples' => 'Grids to name as examples',
         'site_hypergrid_examples_help' => 'Grids an avatar may come from, a few of them named by the visit from another grid ([hypergrid-visit]); empty: no names',
         'site_hypergrid_count' => 'Grids named at a time',

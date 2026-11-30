@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: 1d8a237
+  version: 85f3a04
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -22,7 +22,7 @@ info:
 
     What the viewers, the simulators and the visitors of a site call needs none (the message of the day, the guide, the pictures, the status of the grid, the pages): the operations marked as open. The calls in a format of OpenSimulator and the viewers (search, registration, offline messages, currency, land tools) are protected by what the protocol has: the secure session of an avatar, the secret of a region, the key of the money server.
 
-    The forms a visitor fills for their own account are said once (`x-account`, at the root): `register`, `signIn`, `forgot`, `reset` and `confirm` (with `resend`, the way to another link), each for an operation of this contract (`operation`, `method`, `path`), with its `title`, `description`, `fields` in their order (as any form here: `name`, `type`, `label`, `required`, `pattern`, `maxLength`, `description`, `autocomplete`), `submit`, what the site adds to what it sends (`sends`: `link` is the address of the page of the site that shows the form it names, `{token}` in it; `confirmEmail` asks the email to be confirmed first, where the site confirms emails, its setting `confirmEmail` of `x-admin.site`, else the avatar is active at once), and the texts it says after, by outcome (`done`); `links`, the other forms its page leads to (`form`, the key of its `label` and of the `intro` said before it; `guest`: only when nobody is signed in, `open`: only while the grid takes new avatars), a page showing one form, never two; `for` (`no-avatar`: never shown to someone who has an avatar); `quiet`, the codes of the problems its visitor is never told (a forgotten password for a name nobody has: the site says the same as when it is done). The site's part is said on the field: `confirms` (typed to check another field, never sent; `mismatch` when they differ), `site` (about a page of the site, `terms`: shown when the site has it, never sent; `refused` when not agreed), `from` (`query`: the value comes with the address of the page, never typed; `missing` without it).
+    The forms a visitor fills for their own account are said once (`x-account`, at the root): `register`, `signIn`, `forgot`, `reset` and `confirm` (with `resend`, the way to another link), each for an operation of this contract (`operation`, `method`, `path`), with its `title`, `description`, `fields` in their order (as any form here: `name`, `type`, `label`, `required`, `pattern`, `maxLength`, `description`, `autocomplete`), `submit`, what the site adds to what it sends (`sends`: `link` is the address of the page of the site that shows the form it names, `{token}` in it; `confirmEmail` asks the email to be confirmed first, where the site confirms emails, its setting `confirmEmail` of `x-admin.site`, else the avatar is active at once), and the texts it says after, by outcome (`done`); `links`, the other forms its page leads to (`form`, the key of its `label` and of the `intro` said before it; `guest`: only when nobody is signed in, `open`: only while the grid takes new avatars), a page showing one form, never two; `for` (`no-avatar`: never shown to someone who has an avatar); `quiet`, the codes of the problems its visitor is never told (a forgotten password for a name nobody has: the site says the same as when it is done). The site's part is said on the field: `confirms` (typed to check another field, never sent; `mismatch` when they differ), `site` (about a page of the site, `terms`: shown when the site has it, its `termsPage` of `x-admin.site`, never sent; `refused` when not agreed), `from` (`query`: the value comes with the address of the page, never typed; `missing` without it).
 
     The shortcodes a site offers are said once (`x-shortcodes`, at the root): each its `name`, the `block` of the helpers, the `value` or the `part` of the site it shows (`start` the steps of a newcomer, `teleport` a teleport link, `hypergrid` the visit from another grid, its grids named by the `hypergridExamples` and `hypergridCount` of `x-admin.site`: each drawn by the site from the shared views), its `title` and `description` (keys of the catalog), its `parameters` (`name` as it is written, `type`, `label`, `options`, `default`, and `argument`, the name the block takes it by when it is another; a boolean written alone is on), the other names it was written by (`aliases`) and the arguments of a short `preview`. A site registers and renders them its own way.
 
@@ -13913,6 +13913,12 @@ x-admin:
         label: site_login_page
         description: site_login_page_help
         default: profile
+      -
+        group: avatars
+        name: termsPage
+        type: page
+        label: site_terms_page
+        description: site_terms_page_help
       -
         group: avatars
         name: adminLevel

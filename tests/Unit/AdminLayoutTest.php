@@ -120,7 +120,9 @@ describe('The admin of a site', function () {
             in_array($key, ['label', 'description', 'title', 'submit', 'saved', 'bundled', 'remote'], true) && is_string($value) && ($texts[] = $value);
         });
 
-        expect(array_keys($fields))->toBe(['engine', 'loginUri', 'database', 'apiUrl', 'apiKey', 'grid', 'helpersUrl', 'loginPage', 'adminLevel', 'confirmEmail', 'sendMail', 'hypergridExamples', 'hypergridCount'])
+        expect(array_keys($fields))->toBe(['engine', 'loginUri', 'database', 'apiUrl', 'apiKey', 'grid', 'helpersUrl', 'loginPage', 'termsPage', 'adminLevel', 'confirmEmail', 'sendMail', 'hypergridExamples', 'hypergridCount'])
+            // The page a visitor agrees to before registering: a page of the site, chosen as the login page is, none by default
+            ->and($fields['termsPage'])->toBe(['group' => 'avatars', 'name' => 'termsPage', 'type' => 'page', 'label' => 'site_terms_page', 'description' => 'site_terms_page_help'])
             // The grids the visit from another grid names, a few each day: on the page of the shortcodes
             ->and([$fields['hypergridExamples']['group'], $fields['hypergridExamples']['type'], $fields['hypergridExamples']['multiple'], $fields['hypergridCount']['type'], $fields['hypergridCount']['default']])->toBe(['shortcodes', 'string', true, 'integer', 3])
             ->and(count($fields['hypergridExamples']['default']))->toBe(10)
