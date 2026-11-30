@@ -223,7 +223,7 @@ describe('The engine API for the sites of this machine', function () {
     });
 
     test('the pools written by one function, into the pools of the newest PHP-FPM, only when they change', function () {
-        $etc = sys_get_temp_dir() . '/pools-' . getmypid();
+        $etc = test_tmp() . '/pools-' . getmypid();
         mkdir("$etc/8.2/fpm/pool.d", 0o755, true);
         mkdir("$etc/8.4/fpm/pool.d", 0o755, true);
         file_put_contents("$etc/8.4/fpm/pool.d/www.conf", "[www]\nuser = www-data\ngroup = magic\nlisten = /run/php/php8.4-fpm.sock\n");
@@ -243,13 +243,13 @@ describe('The engine API for the sites of this machine', function () {
     });
 
     test('without PHP-FPM there is no folder of pools, and nothing is written', function () {
-        expect(PhpPools::folder(sys_get_temp_dir() . '/no-php-' . getmypid()))->toBe('');
+        expect(PhpPools::folder(test_tmp() . '/no-php-' . getmypid()))->toBe('');
     });
 
     test('the files of the helpers point at their pool once it is installed, else at the socket given', function () {
-        $etc = sys_get_temp_dir() . '/pools-render-' . getmypid();
+        $etc = test_tmp() . '/pools-render-' . getmypid();
         mkdir("$etc/8.4/fpm/pool.d", 0o755, true);
-        $grid = sys_get_temp_dir() . '/grid-render-' . getmypid();
+        $grid = test_tmp() . '/grid-render-' . getmypid();
         mkdir($grid, 0o755, true);
         putenv("W4OS_PHP_ETC=$etc");
         $before = Snippets::render('caddy', 'test_grid', $grid, socket: '/run/php/php8.4-fpm.sock');

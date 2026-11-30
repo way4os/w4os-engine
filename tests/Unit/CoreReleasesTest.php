@@ -41,7 +41,7 @@ function core_releases(string $folder, int &$downloads): CoreReleases
 
 describe('The releases of OpenSimulator', function () {
     test('say a failure themselves: what the commands say of it is never written with what the engine answers', function () {
-        $folder = sys_get_temp_dir() . '/core-releases-' . bin2hex(random_bytes(4));
+        $folder = test_tmp() . '/core-releases-' . bin2hex(random_bytes(4));
         mkdir($folder, 0o755, true);
         $page = '<a href="opensim-0.9.3.0.tar.gz">x</a>';
         // An archive that is none: tar refuses it, and says so on its own
@@ -60,7 +60,7 @@ describe('The releases of OpenSimulator', function () {
     });
 
     test('are the binary archives of its site, the newest first, one unpacked under a core root and kept when it is there', function () {
-        $folder = sys_get_temp_dir() . '/core-releases-' . bin2hex(random_bytes(4));
+        $folder = test_tmp() . '/core-releases-' . bin2hex(random_bytes(4));
         mkdir($folder, 0o755, true);
         $downloads = 0;
         $releases = core_releases($folder, $downloads);
@@ -94,7 +94,7 @@ describe('The releases of OpenSimulator', function () {
 
     test('are offered by the setup of a machine that has no core, the one chosen unpacked before its questions', function () {
         $machine = new Machine();
-        $folder = sys_get_temp_dir() . '/core-setup-' . bin2hex(random_bytes(4));
+        $folder = test_tmp() . '/core-setup-' . bin2hex(random_bytes(4));
         mkdir($folder, 0o755, true);
         // A machine without a core: its root empty
         rename($machine->core, "$folder/kept");
@@ -137,7 +137,7 @@ describe('The releases of OpenSimulator', function () {
 
     test('are offered before a migration on a machine that has no core, never for an install taken where it is', function () {
         $machine = new Machine();
-        $folder = sys_get_temp_dir() . '/core-migrate-' . bin2hex(random_bytes(4));
+        $folder = test_tmp() . '/core-migrate-' . bin2hex(random_bytes(4));
         mkdir($folder, 0o755, true);
         rename($machine->core, "$folder/kept");
         $downloads = 0;

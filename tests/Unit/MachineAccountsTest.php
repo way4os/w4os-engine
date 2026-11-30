@@ -6,7 +6,7 @@ use W4OS\Engine\Provisioning\DatabaseService;
 
 describe('The accounts of the machine', function () {
     test('are read before a person\'s own file, which wins; the administrator\'s only by who can read it', function () {
-        $base = sys_get_temp_dir() . '/machine-rc-' . bin2hex(random_bytes(4));
+        $base = test_tmp() . '/machine-rc-' . bin2hex(random_bytes(4));
         mkdir("$base/etc", 0o755, true);
         mkdir("$base/home");
         file_put_contents("$base/etc/database.rc", "export OPENSIM_DB_USER=machine_user\nexport OPENSIM_DB_PASS=machine-pass\n");
@@ -31,7 +31,7 @@ describe('The accounts of the machine', function () {
     });
 
     test('give way to what the run was given: a variable typed before the command wins over every file, the others are read from them', function () {
-        $base = sys_get_temp_dir() . '/machine-rc-' . bin2hex(random_bytes(4));
+        $base = test_tmp() . '/machine-rc-' . bin2hex(random_bytes(4));
         mkdir("$base/etc", 0o755, true);
         mkdir("$base/home");
         file_put_contents("$base/etc/database.rc", "export OPENSIM_DB_USER=machine_user\nexport OPENSIM_DB_PASS=machine-pass\n");

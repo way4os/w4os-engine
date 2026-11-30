@@ -27,11 +27,46 @@ W4OS\Engine\Provisioning\QuickSetup::$managesOwn = static fn(): bool => false;
 // The start at boot is installed already, whatever the machine: a test of it says otherwise
 W4OS\Engine\Provisioning\QuickSetup::$boot = static fn(): string => 'installed';
 
-/** The temporary folder by its real path (macOS: /var is a link to /private/var, the paths the code finds are not the same). */
+/**
+ * The folder of this run, where every test makes its files: one folder in the temporary folder (by its real path: macOS has /var
+ * as a link to /private/var), removed when the run ends, whatever ends it; the ones a run killed left are removed at the start of
+ * the next one.
+ */
 function test_tmp(): string
 {
-    return realpath(sys_get_temp_dir()) ?: sys_get_temp_dir();
+    static $run = null;
+    if ($run !== null) {
+        return $run;
+    }
+    $base = realpath(sys_get_temp_dir()) ?: sys_get_temp_dir();
+    foreach (glob("$base/w4os-engine-tests-*", GLOB_ONLYDIR) ?: [] as $left) {
+        (int) @filemtime($left) < time() - 3600 && test_remove($left);
+    }
+    $run = "$base/w4os-engine-tests-" . getmypid() . '-' . bin2hex(random_bytes(3));
+    mkdir($run, 0o700, true);
+    register_shutdown_function(static fn() => test_remove($run));
+
+    return $run;
 }
+
+/** Remove a folder and everything in it, links as links (never what they lead to), a file it cannot remove left. */
+function test_remove(string $path): void
+{
+    if (is_link($path) || is_file($path)) {
+        @unlink($path);
+
+        return;
+    }
+    if (!is_dir($path)) {
+        return;
+    }
+    @chmod($path, 0o700);
+    foreach (scandir($path) ?: [] as $entry) {
+        $entry === '.' || $entry === '..' || test_remove("$path/$entry");
+    }
+    @rmdir($path);
+}
+W4OS\Engine\Testing\Machine::$tmp = test_tmp();
 
 /**
  * The database the tests use, as `tests/.env` says it (`TEST_DATABASE=<PDO dsn>`); null when it says none, and the tests that need

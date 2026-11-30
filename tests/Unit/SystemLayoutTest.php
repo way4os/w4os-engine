@@ -20,7 +20,7 @@ function system_layout_roots(string $base): Layout
 
 describe('The system layout', function () {
     test('gives the folders to the caller where no account can be made, the core root with them, and names the caller in w4os.conf', function () {
-        $base = sys_get_temp_dir() . '/syslayout-caller-' . bin2hex(random_bytes(4));
+        $base = test_tmp() . '/syslayout-caller-' . bin2hex(random_bytes(4));
         $commands = [];
         $ui = new NullUi();
         $before = getenv('SUDO_USER');
@@ -47,7 +47,7 @@ describe('The system layout', function () {
     });
 
     test('writes the folders a person placed in w4os.conf, in the profile in use too, and refuses what is not one', function () {
-        $base = sys_get_temp_dir() . '/syslayout-roots-' . bin2hex(random_bytes(4));
+        $base = test_tmp() . '/syslayout-roots-' . bin2hex(random_bytes(4));
         mkdir($base, 0o755, true);
         $conf = "$base/w4os.conf";
         file_put_contents($conf, "[Defaults]\nDefaultProfile = opensim-0.9.3.0\nEtcRoot = /etc/opensim\nDataRoot = /var/lib/opensim/data\nSystemUser = opensim\n\n[opensim-0.9.3.0]\nDataRoot = /var/lib/opensim/data\n");
@@ -73,7 +73,7 @@ describe('The system layout', function () {
     });
 
     test('is needed when the place of the grids cannot be written', function () {
-        $base = sys_get_temp_dir() . '/syslayout-' . getmypid();
+        $base = test_tmp() . '/syslayout-' . getmypid();
         mkdir($base, 0o555);
         $needed = SystemLayout::needed(system_layout_roots($base));
         chmod($base, 0o755);
@@ -81,11 +81,11 @@ describe('The system layout', function () {
 
         // A folder that cannot be written (unless root) needs the layout; one that can does not
         expect($needed)->toBe(function_exists('posix_geteuid') && posix_geteuid() === 0 ? false : true)
-            ->and(SystemLayout::needed(new Layout(['EtcRoot' => sys_get_temp_dir() . '/zz-new/etc'])))->toBeFalse();
+            ->and(SystemLayout::needed(new Layout(['EtcRoot' => test_tmp() . '/zz-new/etc'])))->toBeFalse();
     });
 
     test('makes the account, the folders and w4os.conf', function () {
-        $base = sys_get_temp_dir() . '/syslayout-ok-' . getmypid();
+        $base = test_tmp() . '/syslayout-ok-' . getmypid();
         $commands = [];
         $ui = new NullUi();
         $made = (new SystemLayout($ui, function (string $c) use (&$commands): int {
@@ -105,7 +105,7 @@ describe('The system layout', function () {
     });
 
     test('keeps a w4os.conf that is there, and does not make an account that exists', function () {
-        $base = sys_get_temp_dir() . '/syslayout-keep-' . getmypid();
+        $base = test_tmp() . '/syslayout-keep-' . getmypid();
         mkdir("$base/etc/w4os", 0o755, true);
         file_put_contents("$base/etc/w4os/w4os.conf", "[Defaults]\nSystemUser = mine\n");
         $commands = [];
@@ -122,7 +122,7 @@ describe('The system layout', function () {
     });
 
     test('moves the opensim.conf of before w4os to its place, and takes its settings', function () {
-        $base = sys_get_temp_dir() . '/syslayout-move-' . getmypid();
+        $base = test_tmp() . '/syslayout-move-' . getmypid();
         mkdir("$base/etc/opensim", 0o755, true);
         file_put_contents("$base/etc/opensim/opensim.conf", "[Defaults]\nSystemUser = mine\n\n[Grid oldgrid]\nRobustIni = /opt/old/bin/Robust.HG.ini\n");
         $commands = [];
@@ -142,7 +142,7 @@ describe('The system layout', function () {
     });
 
     test('does not modify membership when the system user is already in the web group', function () {
-        $base = sys_get_temp_dir() . '/syslayout-group-' . getmypid();
+        $base = test_tmp() . '/syslayout-group-' . getmypid();
         $commands = [];
         $made = (new SystemLayout(
             new NullUi(),

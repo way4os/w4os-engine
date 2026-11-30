@@ -13,7 +13,7 @@ use W4OS\Engine\Testing\Machine;
 /** A config file in a temporary folder. */
 function instance_ports_file(string $name, string $text): string
 {
-    $dir = sys_get_temp_dir() . '/instance-ports-' . bin2hex(random_bytes(4));
+    $dir = test_tmp() . '/instance-ports-' . bin2hex(random_bytes(4));
     mkdir($dir . '/regions', 0o755, true);
     file_put_contents("$dir/$name", $text);
 

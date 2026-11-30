@@ -9,7 +9,7 @@ use W4OS\Engine\Archives\Oar;
 /** A folder laid out as the content of an archive. */
 function oar_source(): string
 {
-    $dir = sys_get_temp_dir() . '/oar-' . bin2hex(random_bytes(4));
+    $dir = test_tmp() . '/oar-' . bin2hex(random_bytes(4));
     foreach (['assets', 'landdata', 'objects', 'settings', 'terrains'] as $folder) {
         mkdir("$dir/$folder", 0o755, true);
     }
@@ -104,28 +104,28 @@ test('finds what is wrong in an archive', function () {
 });
 
 test('refuses what is not an archive', function () {
-    $file = tempnam(sys_get_temp_dir(), 'oar');
+    $file = tempnam(test_tmp(), 'oar');
     file_put_contents($file, 'plain text');
 
     expect(fn() => Oar::entries($file))->toThrow(RuntimeException::class)->and(Oar::check($file))->not->toBe([]);
 });
 
 test('refuses a folder without a control file', function () {
-    $dir = sys_get_temp_dir() . '/oar-empty-' . bin2hex(random_bytes(4));
+    $dir = test_tmp() . '/oar-empty-' . bin2hex(random_bytes(4));
     mkdir($dir);
 
     expect(fn() => Oar::pack($dir, "$dir.oar"))->toThrow(RuntimeException::class);
 });
 
 test('refuses an entry that goes out of the folder', function () {
-    $tar = tempnam(sys_get_temp_dir(), 'oar') . '.tar';
+    $tar = tempnam(test_tmp(), 'oar') . '.tar';
     $archive = new PharData($tar);
     $archive->addFromString('archive.xml', '<archive major_version="0" minor_version="8" />');
     $archive->addFromString('../evil.txt', 'x');
     $archive->compress(Phar::GZ);
     $oar = "$tar.gz";
 
-    expect(fn() => Oar::unpack($oar, sys_get_temp_dir() . '/oar-safe-' . bin2hex(random_bytes(4))))
+    expect(fn() => Oar::unpack($oar, test_tmp() . '/oar-safe-' . bin2hex(random_bytes(4))))
         ->toThrow(RuntimeException::class)
         ->and(Oar::check($oar))
         ->toContain('unsafe entry: ../evil.txt');

@@ -185,7 +185,7 @@ describe('The pictures of a guide', function () {
 
 describe('A list of destinations of another server', function () {
     test('is asked once while it is fresh, its last copy given when the server does not answer, a failure kept too', function () {
-        $folder = sys_get_temp_dir() . '/guide-' . bin2hex(random_bytes(4));
+        $folder = test_tmp() . '/guide-' . bin2hex(random_bytes(4));
         $asked = 0;
         $answer = "Welcome\nPlaza|hop://grid.example:8002/Plaza\n";
         $http = static function (string $url) use (&$asked, &$answer): ?string {

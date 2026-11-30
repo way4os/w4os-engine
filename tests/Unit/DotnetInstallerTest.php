@@ -161,7 +161,7 @@ describe('.NET runtime', function () {
     });
 
     test('is installed beside a newer one, never taken for it, a newer package neither', function () {
-        $links = sys_get_temp_dir() . '/dotnet-links-' . bin2hex(random_bytes(4));
+        $links = test_tmp() . '/dotnet-links-' . bin2hex(random_bytes(4));
         mkdir($links);
         [$capture, $run, $ran] = dotnet_machine(
             dotnet_tools([
@@ -182,7 +182,7 @@ describe('.NET runtime', function () {
     });
 
     test('bounds the downloads of the script of Microsoft, and says so when it fails: a download that stalls is stopped', function () {
-        $links = sys_get_temp_dir() . '/dotnet-links-' . bin2hex(random_bytes(4));
+        $links = test_tmp() . '/dotnet-links-' . bin2hex(random_bytes(4));
         mkdir($links);
         [$capture, $run, $ran] = dotnet_machine(
             dotnet_tools(['/apt-cache policy .dotnet-runtime-8.0./' => "dotnet-runtime-8.0:\n  Candidate: (none)\n"]),
@@ -230,7 +230,7 @@ describe('.NET runtime', function () {
     test(
         'is installed with the script of Microsoft when the system has no package, in a folder for everybody as root, then linked',
         function () {
-            $links = sys_get_temp_dir() . '/dotnet-links-' . bin2hex(random_bytes(4));
+            $links = test_tmp() . '/dotnet-links-' . bin2hex(random_bytes(4));
             mkdir($links);
             [$capture, $run, $ran] = dotnet_machine(
                 dotnet_tools([
@@ -297,7 +297,7 @@ describe('.NET runtime', function () {
     );
 
     test('is the one a person has installed elsewhere, linked, when they say where', function () {
-        $dir = sys_get_temp_dir() . '/dotnet-elsewhere-' . bin2hex(random_bytes(4));
+        $dir = test_tmp() . '/dotnet-elsewhere-' . bin2hex(random_bytes(4));
         mkdir($dir);
         file_put_contents("$dir/dotnet", "#!/bin/sh\n");
         chmod("$dir/dotnet", 0o755);

@@ -31,7 +31,7 @@ describe('The access to the databases a site gives', function () {
     });
 
     test('is applied to every database of a grid by its config, whatever the file or the section', function () {
-        $site = sys_get_temp_dir() . '/site-' . bin2hex(random_bytes(4));
+        $site = test_tmp() . '/site-' . bin2hex(random_bytes(4));
         $access = new DatabaseAccess('db.site.example', 3307, 'site', 's3cret');
         $environment = Environment::system(new Layout(['EtcRoot' => "$site/etc"]), databases: $access);
         $config = new GridConfig([

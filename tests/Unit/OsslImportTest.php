@@ -12,7 +12,7 @@ use W4OS\Engine\Provisioning\Import\OsslImport;
 
 function ossl_fixture(): array
 {
-    $base = sys_get_temp_dir() . '/ossl-' . bin2hex(random_bytes(4));
+    $base = test_tmp() . '/ossl-' . bin2hex(random_bytes(4));
     foreach (["$base/old/etc", "$base/core/bin/config-include", "$base/grid/config-include"] as $dir) {
         mkdir($dir, 0o755, true);
     }

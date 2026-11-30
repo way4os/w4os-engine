@@ -15,7 +15,7 @@ use W4OS\Engine\Config\GridConfig;
  */
 function config_folder(array $files): string
 {
-    $dir = sys_get_temp_dir() . '/engine-config-' . bin2hex(random_bytes(4));
+    $dir = test_tmp() . '/engine-config-' . bin2hex(random_bytes(4));
     mkdir($dir);
     foreach ($files as $name => $content) {
         is_dir(dirname("$dir/$name")) || mkdir(dirname("$dir/$name"), 0o755, true);

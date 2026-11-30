@@ -64,7 +64,7 @@ function portmapping_ports(string $ini): array
  */
 function portmapping_setup(string $config): array
 {
-    $root = sys_get_temp_dir() . '/portmapping-' . bin2hex(random_bytes(4));
+    $root = test_tmp() . '/portmapping-' . bin2hex(random_bytes(4));
     $grid = "$root/grids/demo";
     mkdir("$grid/sims/demo_sim/regions", 0o755, true);
     file_put_contents("$grid/demo.conf", "[Grid]\n$config");

@@ -45,7 +45,7 @@ describe('The page of the grid', function () {
             ['webProfileUrl', 'avatars'], ['excludeFromStats', 'avatars'],
             ['linkFormatBrowser', 'links'], ['linkFormatViewer', 'links'],
         ])
-            ->and(array_map(static fn(array $group): string => $en($group['label']), $form['groups']))->toBe(['Grid Info', 'Robust', 'Services', 'Avatars', 'Teleport links'])
+            ->and(array_map(static fn(array $group): string => $en($group['label']), $form['groups']))->toBe(['Grid', 'Robust', 'Services', 'Avatars', 'Teleport links'])
             ->and(array_map(static fn(array $field): string => $en($field['label']), $form['fields']))->toBe([
                 'Login URI', 'Grid Name', 'Grid Nickname', 'Welcome Message', 'Robust URI', 'ROBUST Database', 'Console User', 'Console Password', 'Console Port',
                 'Assets Service URI', 'Profile Service URI', 'Profile Page', 'Exclude from stats',

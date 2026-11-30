@@ -11,7 +11,7 @@ use W4OS\Engine\Config\Layout;
 /** A w4os.conf in a temporary folder. */
 function layout_conf(string $text): string
 {
-    $dir = sys_get_temp_dir() . '/layout-' . bin2hex(random_bytes(4));
+    $dir = test_tmp() . '/layout-' . bin2hex(random_bytes(4));
     mkdir($dir);
     file_put_contents("$dir/w4os.conf", $text);
 
@@ -78,7 +78,7 @@ describe('layout of an install', function () {
     });
 
     test('has the core of its CoreDirectory, else the latest one of its core root', function () {
-        $root = sys_get_temp_dir() . '/layout-cores-' . bin2hex(random_bytes(4));
+        $root = test_tmp() . '/layout-cores-' . bin2hex(random_bytes(4));
         foreach (['0.9.2.2', '0.9.3.0'] as $version) {
             mkdir("$root/$version/bin", 0o755, true);
             touch("$root/$version/bin/OpenSim.dll");

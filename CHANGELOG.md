@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (tests): every run of the suite makes its files in one folder of its own, removed when it ends
 - new (admin): Grid info, every address the grid announces, set there or shown with where it is set
 - change (admin): the grid's settings in Grid, the site's in Site, the avatars' own with them; sections as tabs; a bridge's part
 - fix (avatars): the registration opened again keeps its page as it was, none when it had none

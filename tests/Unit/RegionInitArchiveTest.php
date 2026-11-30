@@ -11,7 +11,7 @@ test('the initialization object of a new region is in the engine and packs into 
 
     expect($sources)->not->toBe([]);
 
-    $archive = sys_get_temp_dir() . '/region-init-' . getmypid() . '.oar';
+    $archive = test_tmp() . '/region-init-' . getmypid() . '.oar';
     defined('OPENSIM_ENGINE') || define('OPENSIM_ENGINE', true);
     Oar::pack($sources[0], $archive);
 

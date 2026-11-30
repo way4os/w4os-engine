@@ -2924,6 +2924,10 @@ msgctxt "grid_info_intro"
 msgid "The pages the grid announces to the viewers, shown in their grid manager: set each one here, or on its own page."
 msgstr ""
 
+msgctxt "setting_set_on_page"
+msgid "Set on its own page"
+msgstr ""
+
 msgctxt "setting_about_help"
 msgid "Detailed info page on your website, via a link displayed on the viewer login page."
 msgstr ""

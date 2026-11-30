@@ -10,7 +10,7 @@ use W4OS\Engine\Health\Health;
 /** A web server that answers the code its path says: /200, /404, /500, /redirect (to /200), /redirect404 (to /404); /needs-data refuses (400) what has no data; /block/NAME shows the block NAME of the helpers, far in the page; /latin1/get_grid_info a grid info in Latin-1, as OpenSim 0.9.3 writes an accent. */
 function code_server(int $workers = 1): array
 {
-    $dir = sys_get_temp_dir() . '/code-server-' . bin2hex(random_bytes(4));
+    $dir = test_tmp() . '/code-server-' . bin2hex(random_bytes(4));
     mkdir($dir);
     file_put_contents(
         "$dir/router.php",
@@ -359,7 +359,7 @@ describe('What a grid says', function () {
 describe('An address with a certificate this server does not trust', function () {
     test('answers its code, the check of the certificate said apart: what counts is the answer', function () {
         $openssl = trim((string) shell_exec('command -v openssl 2>/dev/null'));
-        $dir = sys_get_temp_dir() . '/tls-' . bin2hex(random_bytes(4));
+        $dir = test_tmp() . '/tls-' . bin2hex(random_bytes(4));
         mkdir($dir);
         exec(
             escapeshellarg($openssl) .
@@ -873,7 +873,7 @@ describe('sections of a grid', function () {
 
 describe('What an install needs', function () {
     test('is said by what it is, each its own fields and its own words: an extension installed, a folder writable, a file readable', function () {
-        $dir = sys_get_temp_dir() . '/health-' . bin2hex(random_bytes(4));
+        $dir = test_tmp() . '/health-' . bin2hex(random_bytes(4));
         mkdir($dir);
         file_put_contents("$dir/Robust.ini", '');
         $extensions = array_column(Health::extensions(), null, 'label');
@@ -895,7 +895,7 @@ describe('What an install needs', function () {
     });
 
     test('a file this process cannot read names the account it runs as and its groups', function () {
-        $dir = sys_get_temp_dir() . '/health-' . bin2hex(random_bytes(4));
+        $dir = test_tmp() . '/health-' . bin2hex(random_bytes(4));
         mkdir($dir);
         file_put_contents("$dir/Robust.HG.ini", '');
         chmod("$dir/Robust.HG.ini", 0o000);
@@ -923,7 +923,7 @@ describe('What an install needs', function () {
     });
 
     test('says of each pool of the suite whether the web server reaches its socket, by the account it runs as', function () {
-        $etc = sys_get_temp_dir() . '/health-pools-' . bin2hex(random_bytes(4));
+        $etc = test_tmp() . '/health-pools-' . bin2hex(random_bytes(4));
         mkdir("$etc/8.4/fpm/pool.d", 0o755, true);
         $socket = "$etc/w4os-site.sock";
         touch($socket);
@@ -1197,7 +1197,7 @@ describe('The helpers of a grid', function () {
     });
 
     test('a grid with none is healthy, nothing of them asked; one set and down is an error', function () {
-        $dir = sys_get_temp_dir() . '/health-' . bin2hex(random_bytes(4));
+        $dir = test_tmp() . '/health-' . bin2hex(random_bytes(4));
         mkdir($dir);
         file_put_contents("$dir/Robust.ini", "[GridInfoService]\n gridname = \"Bare\"\n");
         $bare = Health::answers([...Health::grid(['config' => GridConfig::fromFolder($dir)]), ['file' => 'pages', 'title' => '', 'rows' => Health::pages([['page' => 'helpers', 'url' => 'https://bare.example.org/helpers', 'source' => 'default', 'servedBy' => 'helpers']])]]);

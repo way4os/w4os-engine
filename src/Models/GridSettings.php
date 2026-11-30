@@ -43,7 +43,7 @@ final class GridSettings
         'grid' => [
             'title' => 'settings_grid',
             'menu' => 'settings_menu_grid',
-            'groups' => [['name' => 'grid', 'label' => 'group_grid_info'], ['name' => 'robust', 'label' => 'group_robust'], ['name' => 'services', 'label' => 'group_services'], ['name' => 'avatars', 'label' => 'group_avatars'], ['name' => 'links', 'label' => 'group_links']],
+            'groups' => [['name' => 'grid', 'label' => 'settings_menu_grid'], ['name' => 'robust', 'label' => 'group_robust'], ['name' => 'services', 'label' => 'group_services'], ['name' => 'avatars', 'label' => 'group_avatars'], ['name' => 'links', 'label' => 'group_links']],
         ],
         'models' => [
             'title' => 'settings_models',
@@ -279,7 +279,8 @@ final class GridSettings
 
     /**
      * The grid info: every address the grid announces at get_grid_info, in the order of its [GridInfoService]; the ones of this
-     * page as their fields, the others read only, with the place they are set (`place`: their page, their field there).
+     * page as their fields, the others read only, with the place they are set (`place`: their page, their field there; a link to it
+     * says setting_set_on_page).
      *
      * @param list<array<string,mixed>> $own
      * @return list<array<string,mixed>>

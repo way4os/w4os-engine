@@ -14,7 +14,7 @@ use W4OS\Engine\Provisioning\OptionTemplate;
 /** A folder with a file, its ._ twin and a .DS_Store, in itself and in a folder of its own. */
 function foreign_folder(array $files): string
 {
-    $dir = sys_get_temp_dir() . '/foreign-' . bin2hex(random_bytes(4));
+    $dir = test_tmp() . '/foreign-' . bin2hex(random_bytes(4));
     foreach ($files as $file => $text) {
         is_dir(dirname("$dir/$file")) || mkdir(dirname("$dir/$file"), 0o755, true);
         file_put_contents("$dir/$file", $text);
@@ -41,7 +41,7 @@ describe('The files another system leaves', function () {
 
     test('are not copied with the files of a folder', function () {
         $from = foreign_folder(['Regions.ini.example' => "x\n", 'addon/Module.xml' => "<x/>\n"]);
-        $to = sys_get_temp_dir() . '/foreign-to-' . bin2hex(random_bytes(4));
+        $to = test_tmp() . '/foreign-to-' . bin2hex(random_bytes(4));
         mkdir($to);
         GridFileService::copyTree($from, $to, true);
         $copied = [];

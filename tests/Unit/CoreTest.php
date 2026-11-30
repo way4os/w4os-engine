@@ -11,7 +11,7 @@ use W4OS\Engine\Runtime\Core;
 /** A folder of cores: name => assembly file name in its bin. */
 function cores_root(array $cores): string
 {
-    $root = sys_get_temp_dir() . '/cores-' . bin2hex(random_bytes(4));
+    $root = test_tmp() . '/cores-' . bin2hex(random_bytes(4));
     foreach ($cores as $name => $assembly) {
         mkdir("$root/$name/bin", 0o755, true);
         touch("$root/$name/bin/$assembly");

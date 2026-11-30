@@ -178,7 +178,7 @@ describe('the cache of a grid', function () {
         $db = new OSPDO(['driver' => 'sqlite', 'name' => ':memory:']);
         // A table it cannot write in (the columns of another)
         $db->exec('CREATE TABLE oshelpers_cache (other INT)');
-        $log = tempnam(sys_get_temp_dir(), 'cache-log-');
+        $log = tempnam(test_tmp(), 'cache-log-');
         $previous = ini_set('error_log', $log);
         Cache::flush();
         $cache = new Cache(new DatabaseCacheStore($db), new ClockFake());

@@ -15,7 +15,7 @@ use W4OS\Engine\Runtime\SystemProcessTable;
 /** A core that asks for .NET 8. */
 function probe_core(string $name = '0.9.3.0'): Core
 {
-    $root = sys_get_temp_dir() . '/probe-' . bin2hex(random_bytes(4));
+    $root = test_tmp() . '/probe-' . bin2hex(random_bytes(4));
     mkdir("$root/$name/bin", 0o755, true);
     touch("$root/$name/bin/OpenSim.dll");
     file_put_contents(
@@ -58,7 +58,7 @@ describe('runtime of a core', function () {
     });
 
     test('is Mono for a release before 0.9.3.0', function () {
-        $root = sys_get_temp_dir() . '/probe-' . bin2hex(random_bytes(4));
+        $root = test_tmp() . '/probe-' . bin2hex(random_bytes(4));
         mkdir("$root/0.9.2.2/bin", 0o755, true);
         touch("$root/0.9.2.2/bin/OpenSim.exe");
 
@@ -78,7 +78,7 @@ describe('runtime of a core', function () {
 
 describe('native libraries', function () {
     test('are found in the usual folders, a link that leads nowhere is not one', function () {
-        $dir = sys_get_temp_dir() . '/libs-' . bin2hex(random_bytes(4));
+        $dir = test_tmp() . '/libs-' . bin2hex(random_bytes(4));
         mkdir($dir);
         touch("$dir/libgdiplus.so.0.0.0");
         symlink("$dir/libgdiplus.so.0.0.0", "$dir/libgdiplus.so.0");
@@ -105,7 +105,7 @@ describe('modules of an install', function () {
     /** A folder of modules: the files of gloebit and opensimsearch for the core 0.9.3.0. */
     function modules_root(): string
     {
-        $root = sys_get_temp_dir() . '/modules-' . bin2hex(random_bytes(4));
+        $root = test_tmp() . '/modules-' . bin2hex(random_bytes(4));
         foreach (['gloebit' => 'Gloebit.dll', 'opensimsearch' => 'OpenSimSearch.Modules.dll'] as $module => $file) {
             mkdir("$root/0.9.3.0/$module", 0o755, true);
             touch("$root/0.9.3.0/$module/$file");
@@ -116,7 +116,7 @@ describe('modules of an install', function () {
 
     test('are linked in the addins of the registry of the instance', function () {
         $root = modules_root();
-        $addins = sys_get_temp_dir() . '/addins-' . bin2hex(random_bytes(4));
+        $addins = test_tmp() . '/addins-' . bin2hex(random_bytes(4));
 
         ModuleLinker::sync($addins, probe_core('0.9.3.0'), ['gloebit', 'opensimsearch', 'absent'], $root);
 
@@ -129,8 +129,8 @@ describe('modules of an install', function () {
     test('have the config they copy at their start in the folder of the instance, empty, so that nothing is written in the core', function () {
         $root = modules_root();
         file_put_contents("$root/0.9.3.0/gloebit/Gloebit.ini.example", "[Gloebit]\nGLBEnvironment = production\n");
-        $addins = sys_get_temp_dir() . '/addins-' . bin2hex(random_bytes(4));
-        $configs = sys_get_temp_dir() . '/configs-' . bin2hex(random_bytes(4));
+        $addins = test_tmp() . '/addins-' . bin2hex(random_bytes(4));
+        $configs = test_tmp() . '/configs-' . bin2hex(random_bytes(4));
 
         ModuleLinker::sync($addins, probe_core('0.9.3.0'), ['gloebit', 'opensimsearch'], $root, $configs);
         file_put_contents("$configs/Gloebit.ini", "; mine\n");
@@ -145,7 +145,7 @@ describe('modules of an install', function () {
 
     test('that are not enabled any more are unlinked, the other files of the folder are not touched', function () {
         $root = modules_root();
-        $addins = sys_get_temp_dir() . '/addins-' . bin2hex(random_bytes(4));
+        $addins = test_tmp() . '/addins-' . bin2hex(random_bytes(4));
         ModuleLinker::sync($addins, probe_core('0.9.3.0'), ['gloebit', 'opensimsearch'], $root);
         touch("$addins/Mine.dll");
 
@@ -216,7 +216,7 @@ describe('processes', function () {
     });
 
     test('write the log their arguments tell', function () {
-        $dir = sys_get_temp_dir() . '/log-' . bin2hex(random_bytes(4));
+        $dir = test_tmp() . '/log-' . bin2hex(random_bytes(4));
         mkdir($dir);
         file_put_contents(
             "$dir/alpha.LogConfig",

@@ -12,7 +12,7 @@ use W4OS\Engine\Provisioning\Import\LegacyInstall;
 /** An install of before the kit in a folder: a grid W4osDemoGrid, a simulator, its cron, a unit, a process for each config. */
 function legacy_install_fixture(): array
 {
-    $base = sys_get_temp_dir() . '/legacy-' . bin2hex(random_bytes(4));
+    $base = test_tmp() . '/legacy-' . bin2hex(random_bytes(4));
     $root = "$base/opt/opensim";
     foreach (["$root/lib", "$root/etc/robust.d", "$root/etc/opensim.d", "$base/cron", "$base/systemd", "$base/proc/101", "$base/proc/102"] as $dir) {
         mkdir($dir, 0o755, true);
@@ -57,13 +57,13 @@ describe('An install of before the kit', function () {
     });
 
     test('is not there when neither its library nor a cron naming it is', function () {
-        $base = sys_get_temp_dir() . '/legacy-none-' . bin2hex(random_bytes(4));
+        $base = test_tmp() . '/legacy-none-' . bin2hex(random_bytes(4));
 
         expect((new LegacyInstall("$base/opt/opensim", "$base/cron/opensim", [], "$base/proc"))->found())->toBeFalse();
     });
 
     test('is given by its location: its bin folder, its Robust file there or elsewhere, each refused with why', function () {
-        $base = sys_get_temp_dir() . '/legacy-bin-' . bin2hex(random_bytes(4));
+        $base = test_tmp() . '/legacy-bin-' . bin2hex(random_bytes(4));
         $bin = "$base/home/ada/opensim/bin";
         mkdir($bin, 0o755, true);
         mkdir("$base/etc", 0o755, true);

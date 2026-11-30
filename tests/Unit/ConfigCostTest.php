@@ -23,7 +23,7 @@ test('the paths of the helpers of a grid read each file of its chain once', func
 });
 
 test('a file changed since it was read is read again', function () {
-    $file = sys_get_temp_dir() . '/cost-' . bin2hex(random_bytes(4)) . '.ini';
+    $file = test_tmp() . '/cost-' . bin2hex(random_bytes(4)) . '.ini';
     file_put_contents($file, "[A]\nkey = one\n");
     $first = ConfigReader::file($file)['A']['key'];
     file_put_contents($file, "[A]\nkey = two, longer\n");

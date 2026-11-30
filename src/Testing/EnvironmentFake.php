@@ -25,7 +25,7 @@ final class EnvironmentFake
 
         return new Environment(
             // The cache of a test is its own: what a test keeps is not what another finds
-            new Layout($layout + ['CacheRoot' => sys_get_temp_dir() . '/environment-fake-' . bin2hex(random_bytes(4))], $file),
+            new Layout($layout + ['CacheRoot' => (Machine::$tmp ?? sys_get_temp_dir()) . '/environment-fake-' . bin2hex(random_bytes(4))], $file),
             $processes,
             new LauncherFake($processes),
             new ConsoleFactoryFake(),

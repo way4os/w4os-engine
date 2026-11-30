@@ -81,7 +81,7 @@ describe('The scenario of an install of before the kit', function () {
             return $importer($action, $args);
         };
         QuickSetup::through($doubles);
-        $base = sys_get_temp_dir() . '/legacy-at-' . bin2hex(random_bytes(4));
+        $base = test_tmp() . '/legacy-at-' . bin2hex(random_bytes(4));
         mkdir("$base/opensim/bin", 0o755, true);
         mkdir("$base/etc", 0o755, true);
         file_put_contents("$base/opensim/bin/OpenSim.dll", '');

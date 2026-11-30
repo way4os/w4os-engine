@@ -16,7 +16,7 @@ use W4OS\Engine\Runtime\Environment;
 
 describe('The API of a site', function () {
     test('serves the grids the site gives, read from nowhere on the machine', function () {
-        $site = sys_get_temp_dir() . '/site-' . bin2hex(random_bytes(4));
+        $site = test_tmp() . '/site-' . bin2hex(random_bytes(4));
         mkdir($site);
         $environment = Environment::system(new Layout(['EtcRoot' => "$site/etc", 'CacheRoot' => "$site/cache", 'TasksRoot' => "$site/tasks", 'StateRoot' => "$site/state"]));
         $far = Grid::described($environment, ['nick' => 'far', 'name' => 'Far', 'remote' => true, 'baseHostname' => 'far.example.org', 'publicPort' => 8002]);
@@ -41,7 +41,7 @@ describe('The API of a site', function () {
 
 describe('A grid described by a site', function () {
     test('reads its settings in the config the site gives, as a grid on the machine reads its files', function () {
-        $site = sys_get_temp_dir() . '/site-' . bin2hex(random_bytes(4));
+        $site = test_tmp() . '/site-' . bin2hex(random_bytes(4));
         $environment = Environment::system(new Layout(['EtcRoot' => "$site/etc", 'CacheRoot' => "$site/cache"]));
         $config = new GridConfig([
             'Robust' => [

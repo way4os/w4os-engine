@@ -19,7 +19,7 @@ function client_bundled_description(array $config): array
 
 describe('The engine a site bundles', function () {
     test('describes a grid that runs elsewhere from its login address and its database', function () {
-        $root = sys_get_temp_dir().'/client-bundled-'.bin2hex(random_bytes(4));
+        $root = test_tmp().'/client-bundled-'.bin2hex(random_bytes(4));
         $asked = [];
         $bundled = new Bundled(
             ['login' => 'http://grid.example.org:8002/', 'database' => ['host' => 'db.example.org', 'name' => 'robust', 'user' => 'opensim', 'password' => 'secret']],
@@ -41,7 +41,7 @@ describe('The engine a site bundles', function () {
     });
 
     test('describes the grid again when its login address changes in the settings, its cache dropped; the same login keeps both', function () {
-        $root = sys_get_temp_dir().'/client-bundled-'.bin2hex(random_bytes(4));
+        $root = test_tmp().'/client-bundled-'.bin2hex(random_bytes(4));
         $settings = ['login' => 'http://grid.example.org:8002/', 'database' => ['host' => 'db.example.org', 'name' => 'robust', 'user' => 'opensim', 'password' => 'secret']];
         $says = fn (string $login) => fn (string $url) => "<gridinfo><gridname>Demo World</gridname><gridnick>demo</gridnick><login>$login</login></gridinfo>";
         (new Bundled($settings, $root, $says('http://grid.example.org:8002/'), "$root/cache"))->nick();
@@ -65,7 +65,7 @@ describe('The engine a site bundles', function () {
     });
 
     test('takes the nick a wrong one stands for, as the engine does (a warning, never a failure that stops the site)', function () {
-        $root = sys_get_temp_dir().'/client-bundled-'.bin2hex(random_bytes(4));
+        $root = test_tmp().'/client-bundled-'.bin2hex(random_bytes(4));
         $bundled = new Bundled(
             ['login' => 'http://grid.example.org:8002/', 'database' => ['host' => 'db.example.org:3307', 'name' => 'robust', 'user' => 'opensim', 'password' => 'secret']],
             $root,
@@ -79,7 +79,7 @@ describe('The engine a site bundles', function () {
     });
 
     test('tells the helpers of a described grid their base, when the site serves them: nothing else does', function () {
-        $root = sys_get_temp_dir().'/client-bundled-'.bin2hex(random_bytes(4));
+        $root = test_tmp().'/client-bundled-'.bin2hex(random_bytes(4));
         $says = fn (string $url) => '<gridinfo><gridname>Demo World</gridname><gridnick>demo</gridnick><login>http://grid.example.org:8002/</login><search>https://example.org/helpers/search</search></gridinfo>';
         $settings = ['login' => 'http://grid.example.org:8002/', 'database' => ['host' => 'db.example.org', 'name' => 'robust', 'user' => 'opensim', 'password' => 'secret']];
         $without = new Bundled($settings, "$root/a", $says);
@@ -95,7 +95,7 @@ describe('The engine a site bundles', function () {
     });
 
     test('shows the settings of the grid it cannot change, each with why: the grid has no files here, never a page that cannot be read', function () {
-        $root = sys_get_temp_dir().'/client-bundled-'.bin2hex(random_bytes(4));
+        $root = test_tmp().'/client-bundled-'.bin2hex(random_bytes(4));
         $says = fn (string $url) => '<gridinfo><gridname>Demo World</gridname><gridnick>demo</gridnick><login>http://grid.example.org:8002/</login></gridinfo>';
         $bundled = new Bundled(['login' => 'http://grid.example.org:8002/', 'database' => ['host' => 'db.example.org', 'name' => 'robust', 'user' => 'opensim', 'password' => 'secret']], $root, $says);
         $read = $bundled->route('GET', '/grids/demo/settings/avatars');
@@ -123,7 +123,7 @@ describe('The engine a site bundles', function () {
     });
 
     test('never reads a folder of config, the one the settings name or the one of the machine', function () {
-        $root = sys_get_temp_dir().'/client-bundled-'.bin2hex(random_bytes(4));
+        $root = test_tmp().'/client-bundled-'.bin2hex(random_bytes(4));
         mkdir("$root/etc/grids/demo", 0700, true);
         file_put_contents("$root/etc/grids/demo/demo.conf", "[Grid]\nGridName = Demo Grid\n");
         file_put_contents("$root/etc/grids/demo/Robust.HG.ini", "[Const]\n    BaseURL = \"http://grid.example.org\"\n");
@@ -136,7 +136,7 @@ describe('The engine a site bundles', function () {
     });
 
     test('builds its grid from the description the engine of the machine gives, its databases with the access the site gives', function () {
-        $root = sys_get_temp_dir().'/client-bundled-'.bin2hex(random_bytes(4));
+        $root = test_tmp().'/client-bundled-'.bin2hex(random_bytes(4));
         $bundled = new Bundled(['grid' => 'demo', 'database' => ['host' => 'db.example.org:3307', 'user' => 'site', 'password' => 'secret']], "$root/site", fn () => null, "$root/site/cache",
             describe: fn () => client_bundled_description(['Robust' => ['DatabaseService' => ['ConnectionString' => 'Data Source=;Database=demo_robust;']]]));
         $grid = $bundled->grid();
@@ -154,7 +154,7 @@ describe('The engine a site bundles', function () {
 
 
     test('answers the web only what the engine says is public (a picture), never the rest of its API', function () {
-        $root = sys_get_temp_dir().'/client-bundled-'.bin2hex(random_bytes(4));
+        $root = test_tmp().'/client-bundled-'.bin2hex(random_bytes(4));
         $bundled = new Bundled(
             ['login' => 'http://grid.example.org:8002/', 'database' => ['host' => 'db.example.org', 'name' => 'robust', 'user' => 'opensim', 'password' => 'secret']],
             $root,
@@ -171,7 +171,7 @@ describe('The engine a site bundles', function () {
     });
 
     test('sends a picture to the external web assets service of the grid when nothing here reads JPEG 2000, as the engine says', function () {
-        $root = sys_get_temp_dir().'/client-bundled-'.bin2hex(random_bytes(4));
+        $root = test_tmp().'/client-bundled-'.bin2hex(random_bytes(4));
         $bundled = new Bundled(['grid' => 'demo'], "$root/site", fn () => null, "$root/site/cache",
             describe: fn () => client_bundled_description(['Helpers' => ['Helpers' => ['HelpersURL' => 'https://play.example.org/helpers', 'AssetsURL' => 'https://assets.example.org/a']]]));
         [$status, , $headers] = $bundled->publicRoute('GET', '/grids/demo/assets/cb2052ae-d161-43e9-b11b-c834217823cd.jpg');
