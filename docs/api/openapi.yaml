@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: b429455
+  version: 003c511
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -14994,6 +14994,9 @@ components:
                 - string
                 - 'null'
               description: 'Its hop:// address on the grid; null for a link to a region of another grid'
+            links:
+              type: object
+              description: 'Its links for each client (`browser`, `viewer`), as a site draws its teleport link: a list, each its `format`, `link`, the key of its `label` in the catalog and its `action` (teleport, map, copy, addgrid)'
             sources:
               type: array
               description: 'The grid, the config of a simulator, the search'
@@ -15060,6 +15063,9 @@ components:
                 - string
                 - 'null'
               description: 'Its hop:// address, to the point of its URI'
+            links:
+              type: object
+              description: 'Its links for each client (`browser`, `viewer`), as a site draws its teleport link: a list, each its `format`, `link`, the key of its `label` in the catalog and its `action` (teleport, map, copy, addgrid)'
             description:
               type:
                 - string

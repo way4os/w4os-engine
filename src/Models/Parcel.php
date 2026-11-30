@@ -305,6 +305,8 @@ final class Parcel extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
             'slug' => $this->slug(),
             'uri' => $this->uri(),
             'teleport' => $this->teleport(),
+            // Its links for both clients: the teleport link a site draws, in a list too
+            'links' => $this->tpPlace(),
             'description' => $row['Description'] ?? '',
             'region' => $this->region(),
             'regionName' => $row['regionName'] ?? null,

@@ -1781,17 +1781,11 @@ final class Api
         } catch (\Throwable $error) {
             return Response::problem(Problem::from($error, $instance));
         }
-        $links = static fn (array $links): array => array_map(static fn (int $format, array $link): array => ['format' => $format] + $link, array_keys($links), $links);
-
         return Response::document([
             'data' => [
                 'type' => 'place',
                 'id' => $uri,
-                'attributes' => [
-                    'tpUri' => $uri,
-                    'browser' => $links($place->tpLinks('browser')),
-                    'viewer' => $links($place->tpLinks('viewer')),
-                ],
+                'attributes' => ['tpUri' => $uri] + $place->tpPlace(),
                 'links' => ['self' => $instance],
             ],
         ]);

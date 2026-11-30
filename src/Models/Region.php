@@ -442,6 +442,8 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
             'prims' => $this->content['prims'] ?? null,
             'scripts' => $this->content['scripts'] ?? null,
             'teleport' => $this->teleport(),
+            // Its links for both clients: the teleport link a site draws, in a list too
+            'links' => $this->tpPlace(),
             'sources' => $this->sources(),
             'simulator' => $this->simulator() ?: null,
             'file' => $this->file() ?: null,

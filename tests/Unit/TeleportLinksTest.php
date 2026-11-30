@@ -65,7 +65,13 @@ describe('The link of a grid, a region, a parcel or a place', function () {
             ->and(array_intersect_key($parcel->tpLinks('browser') + $parcel->tpLinks('viewer'), [Destination::HOP_APPTP => 1, Destination::HOP_MAP => 1]))->toBe([])
             ->and($place->tpUri())->toBe('far.example.org:8002/Far Away/1/2/3')
             ->and($place->tpLink(Destination::HOP))->toBe("hop://far.example.org:8002/Far{$space}Away/1/2/3")
-            ->and((new Place(''))->tpLink())->toBeNull();
+            ->and((new Place(''))->tpLink())->toBeNull()
+            // Its links for both clients, as a list a site draws its teleport link from (each its format), in a row of a list too
+            ->and(array_column($region->tpPlace()['browser'], 'link'))->toContain("hop://play.example.org:8002/Quiet{$space}Harbour")
+            ->and(array_column($region->tpPlace()['browser'], 'format'))->toBe(array_keys($region->tpLinks('browser')))
+            ->and(array_keys($parcel->tpPlace()))->toBe(['browser', 'viewer'])
+            ->and($region->detail()['links'] ?? null)->toBe($region->tpPlace())
+            ->and($parcel->detail()['links'] ?? null)->toBe($parcel->tpPlace());
     });
 
     test('of a grid alone is the grid itself, a place of it named by its region alone', function () {

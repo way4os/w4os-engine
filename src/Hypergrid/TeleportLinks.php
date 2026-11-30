@@ -31,6 +31,19 @@ trait TeleportLinks
         return $uri === null || trim($uri) === '' ? [] : Destination::links($uri, $this->tpContext($context + ($grid === null ? [] : ['grid' => $grid])));
     }
 
+    /**
+     * Its links for both clients, as a site draws its teleport link from them (TeleportLink of the views): by client, a list of
+     * links, each its `format`, `link`, the key of its `label` and its `action`; none without an address.
+     *
+     * @return array{browser: list<array<string,mixed>>, viewer: list<array<string,mixed>>}
+     */
+    public function tpPlace(array $context = []): array
+    {
+        $listed = static fn (array $links): array => array_map(static fn (int $format, array $link): array => ['format' => $format] + $link, array_keys($links), $links);
+
+        return ['browser' => $listed($this->tpLinks('browser', $context)), 'viewer' => $listed($this->tpLinks('viewer', $context))];
+    }
+
     /** Its login URI when it is a grid alone, which its links offer to add to the viewer (Destination::ADDGRID); null otherwise. */
     protected function tpGrid(): ?string
     {
