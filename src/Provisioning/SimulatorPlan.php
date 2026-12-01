@@ -176,7 +176,16 @@ final class SimulatorPlan
             'console_screen' => $this->consolePort > 0 && $this->consoleMode !== 'rest' ? 'true' : '',
             'standalone_owner' => $this->standalone && $this->createOwner ? 'true' : '',
             'lsl_host' => SimulatorConfig::lslHost($this),
+            // Robust on this machine: its private port reached here, whatever its public address leads to (a container, NAT)
+            'priv_url' => $this->robustHere() ? 'http://127.0.0.1' : '${Const|BaseURL}',
+            'master_robust_here' => SimulatorMaster::exists($this->gridDir) && $this->robustHere() ? 'true' : '',
         ];
+    }
+
+    /** The Robust of the grid runs on this machine: the grid is here, neither a standalone nor joined by a preset. */
+    public function robustHere(): bool
+    {
+        return $this->gridHere && !$this->standalone && $this->preset === '';
     }
 
     /** The plan as plain values, to hand it to the process that writes it. */

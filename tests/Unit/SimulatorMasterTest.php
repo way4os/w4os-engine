@@ -801,3 +801,30 @@ describe('An option enabled on a grid that runs elsewhere', function () {
             ->toContain('[Groups]', 'Enabled = true');
     });
 });
+
+describe('the private port of Robust, for a simulator', function () {
+    test('of a grid of this machine is reached on this machine, with a master or without', function () {
+        $machine = master_machine();
+        $whole = (new SimulatorConfig())->render(master_plan($machine->grid, $machine->core));
+        (new SimulatorMaster())->ensure($machine->grid, $machine->core . '/bin');
+        $layered = (new SimulatorConfig())->render(master_plan($machine->grid, $machine->core));
+
+        foreach ([$whole, $layered] as $text) {
+            expect(substr_count($text, 'PrivURL ='))->toBe(1)
+                ->and($text)->toContain('PrivURL = "http://127.0.0.1"');
+        }
+    });
+
+    test('of a grid of another machine is reached at the address of the grid', function () {
+        $machine = master_machine();
+        $plan = master_plan($machine->grid, $machine->core);
+        $plan->gridHere = false;
+        $whole = (new SimulatorConfig())->render($plan);
+        (new SimulatorMaster())->ensure($machine->grid, $machine->core . '/bin');
+        $layered = (new SimulatorConfig())->render($plan);
+
+        expect($whole)->toContain('PrivURL = "${Const|BaseURL}"')
+            ->and($whole)->not->toContain('127.0.0.1')
+            ->and($layered)->not->toContain('PrivURL');
+    });
+});
