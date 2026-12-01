@@ -53,7 +53,7 @@ class RuntimeProbe
     /** The .NET major a process runs on, from the runtime it loaded; null when it is not a .NET process or cannot be read. */
     public function runningMajor(int $pid): ?int
     {
-        $maps = @file_get_contents("{$this->proc}/$pid/maps");
+        $maps = is_readable("{$this->proc}/$pid/maps") ? @file_get_contents("{$this->proc}/$pid/maps") : false;
 
         return is_string($maps) && preg_match('#Microsoft\.NETCore\.App/(\d+)\.#', $maps, $m) === 1 ? (int) $m[1] : null;
     }

@@ -66,7 +66,7 @@ final class CoreReleases
             // What the commands say of a failure is never part of what this answers: the failure is said here
             $done = ($this->download ?? static fn(string $url, string $file): bool => ShellService::capture('curl -fsSL ' . ShellService::arg($url) . ' -o ' . ShellService::arg("$file.part"))[0] === 0 && rename("$file.part", $file))($release, $archive);
             if (!$done || !is_file($archive)) {
-                @unlink("$archive.part");
+                is_file("$archive.part") && @unlink("$archive.part");
                 @rmdir($directory);
 
                 throw new \RuntimeException(sprintf(_('Could not download %s.'), $release));
