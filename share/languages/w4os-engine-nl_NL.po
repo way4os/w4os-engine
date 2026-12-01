@@ -4222,8 +4222,16 @@ msgid "its server did not answer at %s"
 msgstr "de server antwoordde niet op %s"
 
 msgctxt "health_guide_none"
-msgid "no copy yet"
-msgstr "nog geen kopie"
+msgid ""
+"no copy yet: the site keeps one from this source once the guide is shown"
+msgstr ""
+
+#, php-format
+msgctxt "health_guide_unreachable"
+msgid ""
+"no copy: the source did not answer at %s, the guide shows the places of the "
+"search instead; check its address and that its server answers"
+msgstr ""
 
 msgctxt "health_pool_unreached"
 msgid "not reached by the web server"
@@ -5369,6 +5377,10 @@ msgstr "De configuratie van het grid zegt niet waar deze database is."
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "De database is niet bereikbaar."
+
+#~ msgctxt "health_guide_none"
+#~ msgid "no copy yet"
+#~ msgstr "nog geen kopie"
 
 #~ msgctxt "shortcode_option_title"
 #~ msgid "Bloc title"

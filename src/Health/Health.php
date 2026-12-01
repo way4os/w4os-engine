@@ -788,21 +788,26 @@ class Health
     }
 
     /**
-     * The copy of the guide of another server (DestinationList::cached()): its source, when the copy was fetched, when its server last
-     * failed: a copy older than a day, or none, is an error, one kept while its server fails a warning (slow).
+     * The copy of the guide of another server (DestinationList::cached()), by the setting that gives its source (GuideSource): when
+     * the copy was fetched, when its server last failed. The copy is made when the guide is shown (a page, a block, the API): none
+     * yet, or an old one, is a guide not shown since, no error; a server that fails is a warning while a copy is kept, an error
+     * without one (the guide shows the places of the search instead).
      *
      * @param array{source:string,fetched:?int,failed:?int} $state
      */
-    public static function guideCopy(array $state, int $now): array
+    public static function guideCopy(array $state): array
     {
+        $setting = Settings::named('guideSource');
         $when = static fn(int $time): string => gmdate('Y-m-d H:i', $time) . ' UTC';
         $fetched = $state['fetched'];
         $failing = $state['failed'] !== null && ($fetched === null || $state['failed'] > $fetched);
-        $level = $fetched === null || $fetched < $now - 86400 ? 'error' : ($failing ? 'slow' : 'ok');
-        $status = $fetched === null ? self::say('health_guide_none') : self::say('health_guide_copy', [$when($fetched)]);
-        $failing && ($status .= '; ' . self::say('health_guide_failed', [$when((int) $state['failed'])]));
+        [$level, $status] = match (true) {
+            $fetched !== null => [$failing ? 'slow' : 'ok', self::say('health_guide_copy', [$when($fetched)]) . ($failing ? '; ' . self::say('health_guide_failed', [$when((int) $state['failed'])]) : '')],
+            $failing => ['error', self::say('health_guide_unreachable', [$when((int) $state['failed'])])],
+            default => ['none', self::say('health_guide_none')],
+        };
 
-        return ['label' => 'guide', 'kind' => 'value', 'text' => $state['source'], 'level' => $level, 'status' => $status];
+        return ['label' => (string) $setting['key'], 'name' => (string) $setting['label'], 'kind' => 'value', 'text' => $state['source'], 'level' => $level, 'status' => $status];
     }
 
     public static function valueRow($label, $value)

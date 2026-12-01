@@ -4230,8 +4230,16 @@ msgid "its server did not answer at %s"
 msgstr "il suo server non ha risposto il %s"
 
 msgctxt "health_guide_none"
-msgid "no copy yet"
-msgstr "ancora nessuna copia"
+msgid ""
+"no copy yet: the site keeps one from this source once the guide is shown"
+msgstr ""
+
+#, php-format
+msgctxt "health_guide_unreachable"
+msgid ""
+"no copy: the source did not answer at %s, the guide shows the places of the "
+"search instead; check its address and that its server answers"
+msgstr ""
 
 msgctxt "health_pool_unreached"
 msgid "not reached by the web server"
@@ -5379,6 +5387,10 @@ msgstr ""
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "Il database non è raggiungibile."
+
+#~ msgctxt "health_guide_none"
+#~ msgid "no copy yet"
+#~ msgstr "ancora nessuna copia"
 
 #~ msgctxt "shortcode_option_title"
 #~ msgid "Bloc title"

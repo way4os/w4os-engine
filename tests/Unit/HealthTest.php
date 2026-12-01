@@ -915,17 +915,22 @@ describe('What an install needs', function () {
             ->and($account)->toBe("$user (groups " . implode(', ', $groups) . ')');
     })->skip(fn() => posix_geteuid() === 0, 'root reads every file');
 
-    test('says of the copy of a guide of another server its source, its age and the last failure of its server', function () {
+    test('says of the copy of a guide of another server its source by the setting that gives it, its age and the last failure of its server; no copy yet is no error', function () {
         $now = 1_800_000_000;
-        $fresh = Health::guideCopy(['source' => 'https://2do.directory/destinations/guide', 'fetched' => $now - 60, 'failed' => null], $now);
-        $kept = Health::guideCopy(['source' => 'https://2do.directory/destinations/guide', 'fetched' => $now - 3600, 'failed' => $now - 60], $now);
-        $old = Health::guideCopy(['source' => 'https://2do.directory/destinations/guide', 'fetched' => $now - 8 * 86400, 'failed' => $now - 60], $now);
-        $none = Health::guideCopy(['source' => 'https://2do.directory/destinations/guide', 'fetched' => null, 'failed' => null], $now);
+        $source = 'https://2do.directory/destinations/guide';
+        $fresh = Health::guideCopy(['source' => $source, 'fetched' => $now - 60, 'failed' => null]);
+        $kept = Health::guideCopy(['source' => $source, 'fetched' => $now - 3600, 'failed' => $now - 60]);
+        $old = Health::guideCopy(['source' => $source, 'fetched' => $now - 8 * 86400, 'failed' => null]);
+        $none = Health::guideCopy(['source' => $source, 'fetched' => null, 'failed' => null]);
+        $unreachable = Health::guideCopy(['source' => $source, 'fetched' => null, 'failed' => $now - 60]);
 
-        expect([$fresh['level'], $kept['level'], $old['level'], $none['level']])->toBe(['ok', 'slow', 'error', 'error'])
-            ->and($fresh)->toMatchArray(['label' => 'guide', 'text' => 'https://2do.directory/destinations/guide', 'status' => 'copy of ' . gmdate('Y-m-d H:i', $now - 60) . ' UTC'])
+        // Made when the guide is shown: a copy of a week ago is a guide nobody opened since, none yet one never opened here
+        expect([$fresh['level'], $kept['level'], $old['level'], $none['level'], $unreachable['level']])->toBe(['ok', 'slow', 'ok', 'none', 'error'])
+            ->and($fresh)->toMatchArray(['label' => 'GuideSource', 'name' => 'setting_guide_source', 'text' => $source, 'status' => 'copy of ' . gmdate('Y-m-d H:i', $now - 60) . ' UTC'])
             ->and($kept['status'])->toContain('its server did not answer at ' . gmdate('Y-m-d H:i', $now - 60) . ' UTC')
-            ->and($none['status'])->toBe('no copy yet');
+            ->and($none['status'])->toBe('no copy yet: the site keeps one from this source once the guide is shown')
+            ->and($unreachable['status'])->toBe('no copy: the source did not answer at ' . gmdate('Y-m-d H:i', $now - 60) . ' UTC, the guide shows the places of the search instead; check its address and that its server answers')
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['setting_guide_source'])->toBe('Source');
     });
 
     test('says of each pool of the suite whether the web server reaches its socket, by the account it runs as', function () {

@@ -3791,7 +3791,12 @@ msgid "its server did not answer at %s"
 msgstr ""
 
 msgctxt "health_guide_none"
-msgid "no copy yet"
+msgid "no copy yet: the site keeps one from this source once the guide is shown"
+msgstr ""
+
+#, php-format
+msgctxt "health_guide_unreachable"
+msgid "no copy: the source did not answer at %s, the guide shows the places of the search instead; check its address and that its server answers"
 msgstr ""
 
 msgctxt "health_pool_unreached"
