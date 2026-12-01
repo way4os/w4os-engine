@@ -915,21 +915,22 @@ describe('What an install needs', function () {
             ->and($account)->toBe("$user (groups " . implode(', ', $groups) . ')');
     })->skip(fn() => posix_geteuid() === 0, 'root reads every file');
 
-    test('says of the copy of a guide of another server its source by the setting that gives it, its age and the last failure of its server; no copy yet is no error', function () {
+    test('asks the source of a guide of another server, by the setting that gives it; its cached copy a detail, never an error while the source answers', function () {
+        [$process, $port] = code_server();
         $now = 1_800_000_000;
-        $source = 'https://2do.directory/destinations/guide';
-        $fresh = Health::guideCopy(['source' => $source, 'fetched' => $now - 60, 'failed' => null]);
-        $kept = Health::guideCopy(['source' => $source, 'fetched' => $now - 3600, 'failed' => $now - 60]);
-        $old = Health::guideCopy(['source' => $source, 'fetched' => $now - 8 * 86400, 'failed' => null]);
-        $none = Health::guideCopy(['source' => $source, 'fetched' => null, 'failed' => null]);
-        $unreachable = Health::guideCopy(['source' => $source, 'fetched' => null, 'failed' => $now - 60]);
+        $at = gmdate('Y-m-d H:i', $now - 60) . ' UTC';
+        $row = static fn(string $path, ?int $fetched) => Health::guideCopy(['source' => "http://127.0.0.1:$port/$path", 'fetched' => $fetched, 'failed' => null]);
+        $groups = Health::answers([['file' => 'guide', 'title' => '', 'rows' => [$row('200', $now - 60), $row('200', null), $row('404', $now - 60), $row('404', null)]]]);
+        proc_terminate($process);
+        [$cached, $none, $down, $lost] = $groups[0]['rows'];
 
-        // Made when the guide is shown: a copy of a week ago is a guide nobody opened since, none yet one never opened here
-        expect([$fresh['level'], $kept['level'], $old['level'], $none['level'], $unreachable['level']])->toBe(['ok', 'slow', 'ok', 'none', 'error'])
-            ->and($fresh)->toMatchArray(['label' => 'GuideSource', 'name' => 'setting_guide_source', 'text' => $source, 'status' => 'copy of ' . gmdate('Y-m-d H:i', $now - 60) . ' UTC'])
-            ->and($kept['status'])->toContain('its server did not answer at ' . gmdate('Y-m-d H:i', $now - 60) . ' UTC')
-            ->and($none['status'])->toBe('no copy yet: the site keeps one from this source once the guide is shown')
-            ->and($unreachable['status'])->toBe('no copy: the source did not answer at ' . gmdate('Y-m-d H:i', $now - 60) . ' UTC, the guide shows the places of the search instead; check its address and that its server answers')
+        expect($row('200', null))->toMatchArray(['label' => 'GuideSource', 'name' => 'setting_guide_source', 'kind' => 'address', 'url' => "http://127.0.0.1:$port/200", 'method' => 'get'])
+            ->and([$cached['level'], $none['level'], $down['level'], $lost['level']])->toBe(['ok', 'ok', 'error', 'error'])
+            ->and($cached['detail'])->toBe("cached copy of $at")
+            ->and($none['detail'])->toBe('no cached copy yet: the site keeps a copy of this list, made the first time the guide is shown; open the guide to make it now')
+            ->and($down['detail'])->toBe("its cached copy of $at is shown meanwhile; check the address and that its server answers")
+            ->and($lost['detail'])->toBe('no cached copy: the guide shows the places of the search instead; check the address and that its server answers')
+            ->and($cached)->not->toHaveKey('copy')
             ->and(W4OS\Engine\I18n\Catalog::MESSAGES['setting_guide_source'])->toBe('Source');
     });
 

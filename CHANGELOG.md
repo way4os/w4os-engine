@@ -3,7 +3,7 @@
 ### Unreleased
 
 - fix (health): a report kept by another version of the engine checked anew, never shown as it was
-- fix (health): the copy of the guide named by its setting (GuideSource); none yet is no error, a source that fails without one is
+- fix (health): the source of the guide asked as an address, by its setting (GuideSource); its cached copy a detail, never an error
 - fix (search): every register of the simulators on the grid's site served, 2do.directory's first or not
 - change (search): the time of an event in its list short: day, short month, 24 hours, never its year
 - change (admin): page › sections (tabs) › headings: inside a tab plain titles, never tabs; the site's platform its own tab

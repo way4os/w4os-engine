@@ -4222,28 +4222,6 @@ msgctxt "health_pool_reached"
 msgid "reached by the web server"
 msgstr "vom Webserver erreichbar"
 
-#, php-format
-msgctxt "health_guide_copy"
-msgid "copy of %s"
-msgstr "Kopie vom %s"
-
-#, php-format
-msgctxt "health_guide_failed"
-msgid "its server did not answer at %s"
-msgstr "sein Server hat am %s nicht geantwortet"
-
-msgctxt "health_guide_none"
-msgid ""
-"no copy yet: the site keeps one from this source once the guide is shown"
-msgstr ""
-
-#, php-format
-msgctxt "health_guide_unreachable"
-msgid ""
-"no copy: the source did not answer at %s, the guide shows the places of the "
-"search instead; check its address and that its server answers"
-msgstr ""
-
 msgctxt "health_pool_unreached"
 msgid "not reached by the web server"
 msgstr "vom Webserver nicht erreichbar"
@@ -4279,6 +4257,30 @@ msgstr "nicht beschreibbar"
 msgctxt "health_jp2_reads"
 msgid "reads JPEG 2000"
 msgstr "liest JPEG 2000"
+
+#, php-format
+msgctxt "health_guide_cached"
+msgid "cached copy of %s"
+msgstr ""
+
+msgctxt "health_guide_cached_none"
+msgid ""
+"no cached copy yet: the site keeps a copy of this list, made the first time "
+"the guide is shown; open the guide to make it now"
+msgstr ""
+
+#, php-format
+msgctxt "health_guide_cached_meanwhile"
+msgid ""
+"its cached copy of %s is shown meanwhile; check the address and that its "
+"server answers"
+msgstr ""
+
+msgctxt "health_guide_cached_missing"
+msgid ""
+"no cached copy: the guide shows the places of the search instead; check the "
+"address and that its server answers"
+msgstr ""
 
 msgctxt "health_jp2_reads_detail"
 msgid "required by the web assets service: world pictures (JPEG 2000)"
@@ -5397,6 +5399,16 @@ msgstr "Die Konfiguration des Grids sagt nicht, wo diese Datenbank ist."
 msgctxt "notice_database_unreachable"
 msgid "The database cannot be reached."
 msgstr "Die Datenbank ist nicht erreichbar."
+
+#, php-format
+#~ msgctxt "health_guide_copy"
+#~ msgid "copy of %s"
+#~ msgstr "Kopie vom %s"
+
+#, php-format
+#~ msgctxt "health_guide_failed"
+#~ msgid "its server did not answer at %s"
+#~ msgstr "sein Server hat am %s nicht geantwortet"
 
 #~ msgctxt "health_guide_none"
 #~ msgid "no copy yet"

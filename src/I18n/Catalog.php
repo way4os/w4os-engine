@@ -42,7 +42,7 @@ final class Catalog
      * @var list<string>
      */
     public const PENDING = [
-        'notice_locked_setting', 'notice_login_uri_alias', 'admin_platform', 'account_menu', 'menu_when_signed_in', 'menu_signed_in', 'menu_signed_out', 'menu_when_avatar', 'menu_with_avatar', 'menu_without_avatar', 'menu_when_level', 'health_restart_removed', 'health_guide_none', 'health_guide_unreachable', 'value_set_on', 'error_search_engine_needed', 'site_login_page_help', 'provide_search', 'search_engine_required',
+        'notice_locked_setting', 'notice_login_uri_alias', 'admin_platform', 'account_menu', 'menu_when_signed_in', 'menu_signed_in', 'menu_signed_out', 'menu_when_avatar', 'menu_with_avatar', 'menu_without_avatar', 'menu_when_level', 'health_restart_removed', 'health_guide_cached', 'health_guide_cached_none', 'health_guide_cached_meanwhile', 'health_guide_cached_missing', 'value_set_on', 'error_search_engine_needed', 'site_login_page_help', 'provide_search', 'search_engine_required',
         'ask_restart_instance', 'restart_choice_wait', 'restart_choice_now',
         'site_confirm_email', 'site_confirm_email_help',
         'site_terms_page', 'site_terms_page_help',
@@ -1128,10 +1128,6 @@ final class Catalog
         'health_readable' => 'readable',
         'health_not_readable' => 'not readable',
         'health_pool_reached' => 'reached by the web server',
-        'health_guide_copy' => 'copy of %s',
-        'health_guide_failed' => 'its server did not answer at %s',
-        'health_guide_none' => 'no copy yet: the site keeps one from this source once the guide is shown',
-        'health_guide_unreachable' => 'no copy: the source did not answer at %s, the guide shows the places of the search instead; check its address and that its server answers',
         'health_pool_unreached' => 'not reached by the web server',
         'health_helpers' => 'helpers',
         'health_site' => 'site',
@@ -1141,6 +1137,10 @@ final class Catalog
         'health_can_be_made' => 'can be made',
         'health_not_writable' => 'not writable',
         'health_jp2_reads' => 'reads JPEG 2000',
+        'health_guide_cached' => 'cached copy of %s',
+        'health_guide_cached_none' => 'no cached copy yet: the site keeps a copy of this list, made the first time the guide is shown; open the guide to make it now',
+        'health_guide_cached_meanwhile' => 'its cached copy of %s is shown meanwhile; check the address and that its server answers',
+        'health_guide_cached_missing' => 'no cached copy: the guide shows the places of the search instead; check the address and that its server answers',
         'health_jp2_reads_detail' => 'required by the web assets service: world pictures (JPEG 2000)',
         'health_jp2_external' => 'external web assets service',
         'health_jp2_external_detail' => "world pictures are converted by the grid's web assets service (%s)",

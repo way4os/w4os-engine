@@ -788,26 +788,34 @@ class Health
     }
 
     /**
-     * The copy of the guide of another server (DestinationList::cached()), by the setting that gives its source (GuideSource): when
-     * the copy was fetched, when its server last failed. The copy is made when the guide is shown (a page, a block, the API): none
-     * yet, or an old one, is a guide not shown since, no error; a server that fails is a warning while a copy is kept, an error
-     * without one (the guide shows the places of the search instead).
+     * The source of the guide of another server, by the setting that gives it (GuideSource): an address asked as the others, its
+     * copy kept in the cache (DestinationList::cached(), made when the guide is shown) said beside what it answers (copyDetail()).
      *
      * @param array{source:string,fetched:?int,failed:?int} $state
      */
     public static function guideCopy(array $state): array
     {
         $setting = Settings::named('guideSource');
-        $when = static fn(int $time): string => gmdate('Y-m-d H:i', $time) . ' UTC';
-        $fetched = $state['fetched'];
-        $failing = $state['failed'] !== null && ($fetched === null || $state['failed'] > $fetched);
-        [$level, $status] = match (true) {
-            $fetched !== null => [$failing ? 'slow' : 'ok', self::say('health_guide_copy', [$when($fetched)]) . ($failing ? '; ' . self::say('health_guide_failed', [$when((int) $state['failed'])]) : '')],
-            $failing => ['error', self::say('health_guide_unreachable', [$when((int) $state['failed'])])],
-            default => ['none', self::say('health_guide_none')],
-        };
 
-        return ['label' => (string) $setting['key'], 'name' => (string) $setting['label'], 'kind' => 'value', 'text' => $state['source'], 'level' => $level, 'status' => $status];
+        return ['label' => (string) $setting['key'], 'name' => (string) $setting['label'], 'kind' => 'address', 'url' => $state['source'], 'method' => 'get', 'copy' => $state];
+    }
+
+    /**
+     * What the cached copy of a list of another server is, by whether its source answers: a cache, never an error by itself.
+     *
+     * @param array{source:string,fetched:?int,failed:?int} $copy
+     */
+    private static function copyDetail(array $copy, bool $answers): string
+    {
+        $fetched = $copy['fetched'];
+        $when = $fetched !== null ? gmdate('Y-m-d H:i', $fetched) . ' UTC' : '';
+
+        return match (true) {
+            $answers && $fetched !== null => self::say('health_guide_cached', [$when]),
+            $answers => self::say('health_guide_cached_none'),
+            $fetched !== null => self::say('health_guide_cached_meanwhile', [$when]),
+            default => self::say('health_guide_cached_missing'),
+        };
     }
 
     public static function valueRow($label, $value)
@@ -1023,6 +1031,11 @@ class Health
                         $verdict['level'] = 'error';
                         $verdict['detail'] = self::say('health_grid_info_broken', [$defect]);
                     }
+                    // The cached copy of a list of another server, beside what its source answers
+                    if (isset($row['copy'])) {
+                        $copy = self::copyDetail((array) $row['copy'], ($verdict['level'] ?? '') !== 'error');
+                        $verdict['detail'] = isset($verdict['detail']) ? $verdict['detail'] . '; ' . $copy : $copy;
+                    }
                     // A redirection that does not lead where it must is wrong
                     if (($verdict['level'] ?? '') === 'ok' && ($row['leadsTo'] ?? '') !== '' && !self::sameAddress((string) ($verdict['location'] ?? ''), $row['leadsTo'])) {
                         $verdict['level'] = 'error';
@@ -1041,6 +1054,7 @@ class Health
                     'leadsTo' => 0,
                     'contains' => 0,
                     'gridInfo' => 0,
+                    'copy' => 0,
                 ]) +
                     ($address ? $verdict + ['ms' => null] : $verdict);
             }
