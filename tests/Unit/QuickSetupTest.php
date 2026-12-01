@@ -1080,7 +1080,7 @@ describe('quick setup, the scenario', function () {
         $review = quick_step($machine, quick_until($machine, 'checks'), ['helpers' => false]);
 
         expect($review['kind'])->toBe('review')
-            ->and(implode("\n", array_map(static fn(array $row): string => implode(' ', array_map('strval', $row)), $review['rows'] ?? [])))->toContain('2do.directory');
+            ->and(implode("\n", array_map(static fn(array $row): string => implode(' ', array_map(static fn($value): string => is_array($value) ? (string) json_encode($value) : (string) $value, $row)), $review['rows'] ?? [])))->toContain('2do.directory');
     });
 
     test('starts with what can be set up, the choices not implemented said and kept in the list', function () {

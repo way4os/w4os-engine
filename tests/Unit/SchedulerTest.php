@@ -279,7 +279,7 @@ describe('The scheduler', function () {
         ini_set('error_log', (string) $before);
 
         expect($ticks)->toBe([])
-            ->and((string) @file_get_contents($log))->toBe('');
+            ->and(is_file($log) ? (string) file_get_contents($log) : '')->toBe('');
     });
 
     test('says once in the log that it cannot keep the state of its tasks, and tells whether it can', function () {
