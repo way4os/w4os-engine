@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (logos): the long logo and the flat mark of OpenSimulator, for light and dark pages (from the OSCC 2026 banner)
 - fix (health): a report kept by another version of the engine checked anew, never shown as it was
 - fix (health): the source of the guide asked as an address, by its setting (GuideSource); its cached copy a detail, never an error
 - fix (search): every register of the simulators on the grid's site served, 2do.directory's first or not

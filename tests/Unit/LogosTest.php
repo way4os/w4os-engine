@@ -28,8 +28,17 @@ describe('The logos of w4os and OpenSimulator', function () {
                 'cropped-w4os-logo-v1-square-180x180.png' => '180x180',
                 'cropped-w4os-logo-v1-square-192x192.png' => '192x192',
                 'opensimulator-logo-24x14.png' => '24x14',
+                // The mark and the name of OpenSimulator, cut from the OSCC 2026 banner: for a light page, and a dark one
+                'opensimulator-logo-long.png' => '1669x275',
+                'opensimulator-logo-long-388x64.png' => '388x64',
+                'opensimulator-logo-long-dark.png' => '1669x275',
+                'opensimulator-logo-long-dark-388x64.png' => '388x64',
+                'opensimulator-mark.png' => '439x275',
+                'opensimulator-mark-102x64.png' => '102x64',
+                'opensimulator-mark-dark.png' => '439x275',
+                'opensimulator-mark-dark-102x64.png' => '102x64',
             ])
-            ->and(array_map(Logos::file(...), [Logos::W4OS_LONG, Logos::W4OS_SQUARE, Logos::W4OS_ICON, Logos::OPENSIMULATOR]))
+            ->and(array_map(Logos::file(...), [Logos::W4OS_LONG, Logos::W4OS_SQUARE, Logos::W4OS_ICON, Logos::OPENSIMULATOR, Logos::OPENSIMULATOR_LONG, Logos::OPENSIMULATOR_LONG_DARK, Logos::OPENSIMULATOR_MARK, Logos::OPENSIMULATOR_MARK_DARK]))
             ->not->toContain(null)
             ->and(Logos::file('w4os-icon-v1.png'))
             ->toBe(Logos::all()['w4os-icon-v1.png'])

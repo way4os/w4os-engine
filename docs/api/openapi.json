@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "OpenSim engine",
-        "version": "cb66c281",
+        "version": "aaebc9b8",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -10279,7 +10279,15 @@
                                 "cropped-w4os-logo-v1-square-180x180.png",
                                 "cropped-w4os-logo-v1-square-192x192.png",
                                 "opensimulator-logo.png",
-                                "opensimulator-logo-24x14.png"
+                                "opensimulator-logo-24x14.png",
+                                "opensimulator-logo-long.png",
+                                "opensimulator-logo-long-388x64.png",
+                                "opensimulator-logo-long-dark.png",
+                                "opensimulator-logo-long-dark-388x64.png",
+                                "opensimulator-mark.png",
+                                "opensimulator-mark-102x64.png",
+                                "opensimulator-mark-dark.png",
+                                "opensimulator-mark-dark-102x64.png"
                             ]
                         }
                     }
