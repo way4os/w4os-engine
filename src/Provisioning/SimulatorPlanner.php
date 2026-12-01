@@ -214,7 +214,7 @@ final class SimulatorPlanner
             'slug' => $slug,
             'core' => $core,
             'http_port' => $http,
-            'external_host' => $text('external_host', 'SYSTEMIP'),
+            'external_host' => $text('external_host', self::regionsHost($grid)),
             'console' => $text('console', $current === null || $current->consoleUser() !== null ? 'rest' : 'screen'),
             'console_port' =>
                 (int) ($answers['console_port'] ?? ($http === $http0 ? $console0 : $this->consoleFor($http))),
@@ -307,6 +307,19 @@ final class SimulatorPlanner
         }
 
         return $problems;
+    }
+
+    /**
+     * The address the regions of a new simulator announce: the address of its grid when the grid runs on this machine, so that
+     * viewers reach them there behind NAT or in a container; SYSTEMIP (the address of this machine) when the grid has none, a
+     * loopback one, or runs elsewhere.
+     */
+    private static function regionsHost(Grid $grid): string
+    {
+        $host = trim($grid->baseHostname());
+        $loopback = in_array(strtolower($host), ['', 'localhost', 'systemip', '::1'], true) || str_starts_with($host, '127.');
+
+        return $grid->isRemote() || $grid->preset() !== '' || $loopback ? 'SYSTEMIP' : $host;
     }
 
     /** The plan of the simulator these answers describe. The region is added by RegionPlanner::apply(). */

@@ -435,3 +435,19 @@ describe('A simulator of a standalone', function () {
             ->not->toHaveKey('name');
     });
 });
+
+describe('the address the regions of a new simulator announce', function () {
+    test('is the address of a grid of this machine', function () {
+        $planner = simulator_planner(['grid' => sim_grid(['baseHostname' => 'grid.example.org'])]);
+
+        expect($planner->plan()->externalHost)->toBe('grid.example.org')
+            ->and($planner->plan(['external_host' => 'sims.example.org'])->externalHost)->toBe('sims.example.org');
+    });
+
+    test('is SYSTEMIP when the grid has no address, or is on another machine', function () {
+        expect(simulator_planner()->plan()->externalHost)->toBe('SYSTEMIP')
+            ->and(simulator_planner(['grid' => sim_grid(['baseHostname' => 'localhost'])])->plan()->externalHost)->toBe('SYSTEMIP')
+            ->and(simulator_planner(['grid' => sim_grid(['baseHostname' => 'far.example.org', 'remote' => true])])->plan()->externalHost)
+            ->toBe('SYSTEMIP');
+    });
+});
