@@ -43,7 +43,7 @@ final class GridSettings
         'grid' => [
             'title' => 'settings_grid',
             'menu' => 'settings_menu_grid',
-            'groups' => [['name' => 'robust', 'label' => 'group_robust'], ['name' => 'services', 'label' => 'group_grid_services'], ['name' => 'login', 'label' => 'group_login_addresses'], ['name' => 'links', 'label' => 'group_links']],
+            'groups' => [['name' => 'robust', 'label' => 'group_robust'], ['name' => 'services', 'label' => 'group_grid_services'], ['name' => 'login', 'label' => 'group_login_service'], ['name' => 'links', 'label' => 'group_links']],
         ],
         'models' => [
             'title' => 'settings_models',

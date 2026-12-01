@@ -2050,7 +2050,7 @@ final class Api
      * simulators of the grid too; `robust` false: them alone), the question asked before (`ask`, a key of the catalog: what restarts,
      * who is sent away) and who may (`access`, the one of the operation).
      *
-     * @return array{label:string,method:string,path:string,operation:string,name:string,attributes:array<string,bool>,ask:string,access:array{level:?int,self:bool},choices?:list<array<string,mixed>>,choicesHelp?:string}
+     * @return array{label:string,method:string,path:string,operation:string,name:string,attributes:array<string,bool>,ask:string,access:array{level:?int,self:bool},labelParams?:list<string>,choices?:list<array<string,mixed>>,choicesHelp?:string}
      */
     public static function restartAction(string $scope, string $name): array
     {
@@ -2059,7 +2059,7 @@ final class Api
             'robust' => [['simulators' => false], 'ask_restart_robust', 'action_restart_robust'],
             'grid' => [['simulators' => true], 'ask_restart_grid', 'action_restart_grid'],
             'simulators' => [['simulators' => true, 'robust' => false], 'ask_restart_simulators', 'action_restart_simulators'],
-            'simulator' => [[], 'ask_restart_instance', 'action_restart_simulator'],
+            'simulator' => [[], 'ask_restart_instance', 'action_restart_named'],
             default => throw new \InvalidArgumentException("'$scope' is not what a restart is of"),
         };
         $access = Access::of('POST', '/instances/{name}/restart', 'restartInstance');
@@ -2067,6 +2067,8 @@ final class Api
         return ['label' => $label, 'method' => 'POST', 'path' => '/instances/{name}/restart', 'operation' => 'restartInstance',
             'name' => $name, 'attributes' => $attributes, 'ask' => $ask, 'access' => ['level' => $access['level'], 'self' => $access['self']]]
             // Simulators stopped: their avatars warned first, or immediately; what warning does said once above the choices
+            // One simulator by its name
+            + ($scope === 'simulator' ? ['labelParams' => [$name]] : [])
             + ($scope === 'robust' ? [] : ['choices' => Listing::RESTART_CHOICES, 'choicesHelp' => Listing::RESTART_HELP]);
     }
 

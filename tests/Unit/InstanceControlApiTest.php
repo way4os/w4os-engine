@@ -118,8 +118,8 @@ describe('A notice of a restart', function () {
             ])
             ->and($simulator['action'])->toMatchArray(['name' => 'alpha', 'attributes' => []])
             // The button names what restarts
-            ->and(array_map(static fn(string $scope): string => W4OS\Engine\I18n\Catalog::MESSAGES[W4OS\Engine\Api\Api::restartAction($scope, 'demo')['label']], ['robust', 'grid', 'simulators', 'simulator']))
-                ->toBe(['Restart Robust', 'Restart grid', 'Restart simulators', 'Restart simulator'])
+            ->and(array_map(static fn(string $scope): string => vsprintf(W4OS\Engine\I18n\Catalog::MESSAGES[W4OS\Engine\Api\Api::restartAction($scope, 'alpha')['label']], W4OS\Engine\Api\Api::restartAction($scope, 'alpha')['labelParams'] ?? []), ['robust', 'grid', 'simulators', 'simulator']))
+                ->toBe(['Restart Robust', 'Restart grid and simulators', 'Restart simulators', 'Restart alpha'])
             ->and($simulator['action']['ask'])->toBe('ask_restart_instance')
             // Each scope the question it is asked before: what restarts, who is sent away
             ->and(array_map(static fn(string $scope): string => W4OS\Engine\Api\Api::restartAction($scope, 'demo')['ask'], ['robust', 'grid', 'simulators', 'simulator']))

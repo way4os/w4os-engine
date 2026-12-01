@@ -58,7 +58,7 @@ describe('The admin of a site', function () {
         $admin = Contract::document()['x-admin'];
         $pages = $admin['pages'];
 
-        expect(admin_names($pages))->toBe('dashboard grid[connection grid-services] simulators regions[map] avatars[models posts settings] services[helpers search guide splash economy offline assets] site[platform links shortcodes] health')
+        expect(admin_names($pages))->toBe('dashboard grid[connection login-service] simulators regions[map] avatars[models posts settings] services[helpers search guide splash economy offline assets] site[platform links shortcodes] health')
             ->and($admin)->toBe(Admin::document())
             // A page shows parts, has pages under it, or both; a heading has pages only. Nothing says how a client draws them
             ->and(array_filter($pages, static fn(array $page): bool => !isset($page['parts']) && !isset($page['children'])))->toBe([])
@@ -77,7 +77,7 @@ describe('The admin of a site', function () {
         // The grid: its grid info (what it is, every address it announces), the connection of the site to it, its Robust
         // Grid Info the page itself; its connection and its Robust a page beside it, a main tab as before
         expect($pages['grid']['parts'])->toBe([['kind' => 'settings', 'group' => 'gridinfo']])
-            ->and($under('grid')['connection'])->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]])
+            ->and($under('grid')['connection'])->toBe([['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust', 'services']]])
             // Among the pages under it, the page itself named for what it shows; a list's own entry named by the client
             ->and(array_column($pages, 'own', 'name'))->toBe(['grid' => 'group_grid_info', 'site' => 'admin_settings'])
             // The settings of the site named as its own page (no section Avatars: they are the site's); the bridge's own a tab beside
@@ -95,8 +95,9 @@ describe('The admin of a site', function () {
             ->and($pages)->not->toHaveKey('connection')
             // The address of the helpers with the services of the helpers; the services of the grid (Robust) on the page of the grid
             ->and($under('services')['helpers'])->toBe([['kind' => 'site', 'section' => 'helpers']])
-            ->and($under('grid')['grid-services'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['services', 'login']]])
-            ->and(Catalog::MESSAGES[array_column($pages['grid']['children'], 'label', 'name')['grid-services']])->toBe('Grid services')
+            // The addresses the login gives, a section of the page of the grid: one field for each service
+            ->and($under('grid')['login-service'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['login']]])
+            ->and(Catalog::MESSAGES[array_column($pages['grid']['children'], 'label', 'name')['login-service']])->toBe('Login Service')
             // The settings of the avatars alone with the avatars: the registration, several avatars for an email, the names forbidden
             ->and($under('avatars')['settings'])->toBe([['kind' => 'settings', 'group' => 'avatars']])
             ->and($pages['regions']['parts'])->toBe([['kind' => 'list', 'type' => 'regions']])

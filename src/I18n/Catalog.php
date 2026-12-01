@@ -42,7 +42,7 @@ final class Catalog
      * @var list<string>
      */
     public const PENDING = [
-        'notice_locked_setting', 'notice_login_uri_alias', 'admin_platform', 'account_menu', 'menu_when_signed_in', 'menu_signed_in', 'menu_signed_out', 'menu_when_avatar', 'menu_with_avatar', 'menu_without_avatar', 'menu_when_level', 'health_restart_removed', 'group_grid_services', 'group_login_addresses', 'uri_empty_login', 'service_home', 'service_im', 'health_guide_cached', 'health_guide_cached_none', 'health_guide_cached_meanwhile', 'health_guide_cached_missing', 'value_set_on', 'error_search_engine_needed', 'site_login_page_help', 'provide_search', 'search_engine_required',
+        'notice_locked_setting', 'notice_login_uri_alias', 'admin_platform', 'account_menu', 'menu_when_signed_in', 'menu_signed_in', 'menu_signed_out', 'menu_when_avatar', 'menu_with_avatar', 'menu_without_avatar', 'menu_when_level', 'health_restart_removed', 'group_grid_services', 'group_login_service', 'uri_empty_login', 'service_home', 'service_im', 'health_guide_cached', 'health_guide_cached_none', 'health_guide_cached_meanwhile', 'health_guide_cached_missing', 'value_set_on', 'error_search_engine_needed', 'site_login_page_help', 'provide_search', 'search_engine_required',
         'ask_restart_instance', 'restart_choice_wait', 'restart_choice_now',
         'site_confirm_email', 'site_confirm_email_help',
         'site_terms_page', 'site_terms_page_help',
@@ -71,7 +71,7 @@ final class Catalog
         // Another avatar, by someone who has one
         'another_title', 'another_text', 'another_button', 'another_made',
         // What must restart for changes of the config to apply, and the button that does it
-        'action_restart_robust', 'action_restart_grid', 'action_restart_simulators', 'action_restart_simulator', 'restart_choices_help', 'ask_restart_robust', 'ask_restart_grid', 'ask_restart_simulators',
+        'action_restart_robust', 'action_restart_grid', 'action_restart_simulators', 'action_restart_named', 'restart_choices_help', 'ask_restart_robust', 'ask_restart_grid', 'ask_restart_simulators',
         'notice_restart_robust', 'notice_restart_grid', 'notice_restart_simulators', 'notice_restart_simulator',
         // The pages of an account
         'setting_register_default', 'site_login_page',
@@ -240,7 +240,7 @@ final class Catalog
         'group_robust' => 'Robust',
         'group_services' => 'Services',
         'group_grid_services' => 'Grid services',
-        'group_login_addresses' => 'Addresses given at login',
+        'group_login_service' => 'Login Service',
         'group_avatars' => 'Avatars',
         'setting_robust_uri' => 'Robust URI',
         'setting_robust_uri_help' => "Robust's private address, which the simulators call for the grid services.",
@@ -677,9 +677,9 @@ final class Catalog
         'restart_choice_now' => 'Immediately',
         'restart_choices_help' => 'Warn avatars to give them time to leave the regions. Simulators will be restarted as soon as they are empty or after 2 minutes.',
         'action_restart_robust' => 'Restart Robust',
-        'action_restart_grid' => 'Restart grid',
+        'action_restart_grid' => 'Restart grid and simulators',
         'action_restart_simulators' => 'Restart simulators',
-        'action_restart_simulator' => 'Restart simulator',
+        'action_restart_named' => 'Restart %s',
         'action_reset' => 'Send a password reset link',
         'action_view' => 'View profile',
         'action_view_item' => 'View',

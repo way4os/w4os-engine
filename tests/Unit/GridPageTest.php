@@ -48,7 +48,7 @@ describe('The page of the grid', function () {
             ['linkFormatBrowser', 'links'], ['linkFormatViewer', 'links'],
         ])
             // The services of the grid, never named as the Services of the helpers
-            ->and(array_map(static fn(array $group): string => $en($group['label']), $form['groups']))->toBe(['Robust', 'Grid services', 'Addresses given at login', 'Teleport links'])
+            ->and(array_map(static fn(array $group): string => $en($group['label']), $form['groups']))->toBe(['Robust', 'Grid services', 'Login Service', 'Teleport links'])
             ->and(array_map(static fn(array $field): string => $en($field['label']), $form['fields']))->toBe([
                 'Robust URI', 'ROBUST Database', 'Console User', 'Console Password', 'Console Port',
                 'Assets Service URI', 'Profile Service URI',

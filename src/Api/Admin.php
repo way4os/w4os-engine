@@ -78,9 +78,10 @@ final class Admin
         // The grid, the first page of settings: what it is and every address it announces (Grid Info, each chosen there); the
         // connection of the site to it and its Robust, a page of their own beside it
         ['name' => 'grid', 'label' => 'settings_menu_grid', 'own' => 'group_grid_info', 'parts' => [['kind' => 'settings', 'group' => 'gridinfo']], 'children' => [
-            ['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
-            // The services of the grid (Robust) that may run at an address of their own: the ones the simulators call, the ones the login gives
-            ['name' => 'grid-services', 'label' => 'group_grid_services', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['services', 'login']]]],
+            // The connection to the grid: the site's, its Robust, the services of Robust the simulators call at an address of their own
+            ['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust', 'services']]]],
+            // The addresses the login service gives the viewers, each service its own
+            ['name' => 'login-service', 'label' => 'group_login_service', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['login']]]],
         ]],
         ['name' => 'simulators', 'label' => 'simulators_title', 'parts' => [['kind' => 'list', 'type' => 'simulators']]],
         ['name' => 'regions', 'label' => 'regions_title', 'parts' => [['kind' => 'list', 'type' => 'regions']], 'children' => [

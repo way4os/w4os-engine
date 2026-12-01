@@ -457,8 +457,8 @@ msgctxt "group_grid_services"
 msgid "Grid services"
 msgstr ""
 
-msgctxt "group_login_addresses"
-msgid "Addresses given at login"
+msgctxt "group_login_service"
+msgid "Login Service"
 msgstr ""
 
 msgctxt "group_avatars"
@@ -2280,15 +2280,16 @@ msgid "Restart Robust"
 msgstr ""
 
 msgctxt "action_restart_grid"
-msgid "Restart grid"
+msgid "Restart grid and simulators"
 msgstr ""
 
 msgctxt "action_restart_simulators"
 msgid "Restart simulators"
 msgstr ""
 
-msgctxt "action_restart_simulator"
-msgid "Restart simulator"
+#, php-format
+msgctxt "action_restart_named"
+msgid "Restart %s"
 msgstr ""
 
 msgctxt "action_reset"
