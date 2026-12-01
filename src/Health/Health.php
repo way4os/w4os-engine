@@ -279,7 +279,7 @@ class Health
     /** What a service answers to a call with nothing in it, or with the wrong method (401: it asks who calls, as the helpers do). */
     const BARE = [400, 401, 405];
 
-    /** @var array{register?:string,helpers?:?callable,offlineByRobust?:bool} the site of the grid being checked (grid()), and whether Robust keeps its offline messages (V2) */
+    /** @var array{helpers?:?callable,offlineByRobust?:bool} the site of the grid being checked (grid()), and whether Robust keeps its offline messages (V2) */
     private static $site = [];
 
     /** What an address that sends elsewhere answers. */
@@ -350,7 +350,6 @@ class Health
      *   - live:   what the grid says at /get_grid_info, key => value
      *   - login:  the login address
      *   - owner:  the name (Firstname.Lastname) of an avatar of the grid, to ask a profile for
-     *   - register:        the registration page of the grid, where a site sends a profile asked signed out
      *   - servedByHelpers: callable(string):bool, whether an address is under the helpers of the grid
      * @return list<array{file:string,title:string,rows:list<array<string,mixed>>}>
      */
@@ -360,7 +359,7 @@ class Health
         $live = array_filter($in['live'] ?? [], 'is_string');
         $login = (string) ($in['login'] ?? '');
         $owner = $in['owner'] ?? null;
-        self::$site = ['register' => (string) ($in['register'] ?? ($live['register'] ?? ($config?->find('GridInfoService', 'register') ?? ''))), 'helpers' => $in['servedByHelpers'] ?? null, 'offlineByRobust' => self::offlineByRobust($config)];
+        self::$site = ['helpers' => $in['servedByHelpers'] ?? null, 'offlineByRobust' => self::offlineByRobust($config)];
         $file = self::names($config);
         $groups = [];
 
@@ -587,16 +586,12 @@ class Health
             if ($variants) {
                 return [$owner === null ? self::valueRow($key, $value) : self::profileRow($key, $page, $owner) + ['display' => $value]];
             }
-            $bare = [
-                'label' => $key,
-                'kind' => 'address',
-                'url' => rtrim((string) preg_replace('#\[AGENT_NAME\].*$#', '', $page), '/'),
-                'method' => 'get',
-                'expect' => self::REDIRECTS,
-                'stay' => true,
-                'refuse' => true,
-                'tag' => self::say('health_signed_out'),
-            ];
+            $address = self::bareProfile($page);
+            $helpers = is_callable(self::$site['helpers'] ?? null) && (self::$site['helpers'])($address);
+            $bare = $helpers
+                // The profiles without a name: not a page of the helpers (a teapot), or no such profile
+                ? self::page($key, $address) + ['expect' => [404, 418]]
+                : self::signedOut($key, $address, self::say('health_signed_out'));
             $named = $owner === null ? null : Avatar::profileAt($page, $owner);
 
             return $named === null ? [$bare] : [['url' => $named, 'display' => $value] + $row, $bare];
@@ -836,6 +831,45 @@ class Health
     }
 
     /**
+     * The address of a profile without the name of an avatar: cut where the name is, the whole query when the name is in it
+     * (`/profile/?name=[AGENT_NAME]&session_id=...` is `/profile`).
+     */
+    public static function bareProfile($url)
+    {
+        $url = (string) $url;
+        if (str_contains((string) parse_url($url, PHP_URL_QUERY), '[AGENT_NAME]')) {
+            $url = (string) strstr($url, '?', true);
+        }
+
+        return rtrim((string) preg_replace('#\[AGENT_NAME\].*$#', '', $url), '/');
+    }
+
+    /**
+     * The profile without a name, asked signed out on a site: its redirections followed, it ends on a page of the site that shows
+     * the form to sign in, the profile page itself or a page of its own (a registration alone shows none: it asks an email).
+     */
+    public static function signedOut($label, $url, $tag = null)
+    {
+        return self::page($label, $url, $tag) + ['signIn' => true];
+    }
+
+    /**
+     * Whether a page shows a form to sign in: a form with one password field and no email field (a registration asks an email, and
+     * the password twice).
+     */
+    public static function signInForm($html)
+    {
+        preg_match_all('#<form\b.*?</form>#is', (string) $html, $forms);
+        foreach ($forms[0] as $form) {
+            if (preg_match_all('#<input\b[^>]*\btype\s*=\s*["\']?password\b#i', $form) === 1 && preg_match('#<input\b[^>]*\btype\s*=\s*["\']?email\b#i', $form) !== 1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * A service that answers XML-RPC, asked twice: with nothing, it must refuse, and with a request that makes sense (and asks
      * for nothing: an avatar that does not exist...) it must answer 200.
      *
@@ -971,7 +1005,7 @@ class Health
         $unique = [];
         $same = [];
         foreach ($requests as $id => $row) {
-            $key = json_encode([$row['probe'] ?? $row['url'], $row['method'] ?? 'get', $row['body'] ?? null, !empty($row['stay']), $row['contains'] ?? null, !empty($row['gridInfo'])]);
+            $key = json_encode([$row['probe'] ?? $row['url'], $row['method'] ?? 'get', $row['body'] ?? null, !empty($row['stay']), $row['contains'] ?? null, !empty($row['gridInfo']) || !empty($row['signIn'])]);
             $same[$id] = $unique[$key] ??= $id;
         }
         $results = self::ask(array_intersect_key($requests, array_flip($unique)), $timeout);
@@ -1017,14 +1051,23 @@ class Health
                 if ($result !== null && !isset($row['level']) && !isset($row['skip'])) {
                     $verdict += self::expectation($row);
                     $location = !empty($row['stay']) ? $result['redirect'] : $result['effective'];
-                    // The redirections of the same site on the way (a slash taken away) lead where it sends to, as the other rows follow theirs
-                    !empty($row['stay']) && ($row['leadsTo'] ?? '') !== '' && $location !== '' && ($location = self::onSite((string) ($row['probe'] ?? $row['url']), $location, $timeout));
                     $asked = (string) ($row['probe'] ?? $row['url']);
                     $location !== '' && rtrim($location, '/') !== rtrim($asked, '/') && ($verdict['location'] = $location);
                     // A page that does not show the block it must is wrong, whatever it answers
                     if (($verdict['level'] ?? '') === 'ok' && isset($row['contains']) && !($result['contains'] ?? false)) {
                         $verdict['level'] = 'error';
                         $verdict['detail'] = self::say('health_block_missing', [(string) ($row['block'] ?? '')]);
+                    }
+                    // The profile asked signed out ends on its site, on a page with the form to sign in
+                    if (($verdict['level'] ?? '') === 'ok' && !empty($row['signIn'])) {
+                        $end = (string) $result['effective'];
+                        if (strtolower(self::origin($end)) !== strtolower(self::origin($asked))) {
+                            $verdict['level'] = 'error';
+                            $verdict['detail'] = self::say('health_sends_elsewhere', [$end, $asked]);
+                        } elseif (!self::signInForm((string) ($result['body'] ?? ''))) {
+                            $verdict['level'] = 'error';
+                            $verdict['detail'] = self::say('health_block_missing', ['login']);
+                        }
                     }
                     // A grid info a viewer cannot read is a grid it refuses, whatever it answers
                     if (($verdict['level'] ?? '') === 'ok' && !empty($row['gridInfo']) && ($defect = \W4OS\Engine\Network\GridInfoReader::defect((string) ($result['body'] ?? ''))) !== null) {
@@ -1036,11 +1079,6 @@ class Health
                         $copy = self::copyDetail((array) $row['copy'], ($verdict['level'] ?? '') !== 'error');
                         $verdict['detail'] = isset($verdict['detail']) ? $verdict['detail'] . '; ' . $copy : $copy;
                     }
-                    // A redirection that does not lead where it must is wrong
-                    if (($verdict['level'] ?? '') === 'ok' && ($row['leadsTo'] ?? '') !== '' && !self::sameAddress((string) ($verdict['location'] ?? ''), $row['leadsTo'])) {
-                        $verdict['level'] = 'error';
-                        $verdict['detail'] = self::say('health_sends_elsewhere', [$verdict['location'] ?? '', $row['leadsTo']]);
-                    }
                 }
                 $address = ($row['kind'] ?? 'address') === 'address';
                 $groups[$g]['rows'][$r] = array_diff_key($row, [
@@ -1051,9 +1089,9 @@ class Health
                     'refuse' => 0,
                     'body' => 0,
                     'stay' => 0,
-                    'leadsTo' => 0,
                     'contains' => 0,
                     'gridInfo' => 0,
+                    'signIn' => 0,
                     'copy' => 0,
                 ]) +
                     ($address ? $verdict + ['ms' => null] : $verdict);
@@ -1061,29 +1099,6 @@ class Health
         }
 
         return $groups;
-    }
-
-    /**
-     * Where a redirection of an address leads, its next ones followed while they stay on the site of the address (its scheme, host
-     * and port), a few at most: the last address of that site, or the first one of another.
-     */
-    private static function onSite(string $asked, string $location, float $timeout): string
-    {
-        $site = static fn(string $url): string => strtolower((string) parse_url($url, PHP_URL_SCHEME) . '://' . parse_url($url, PHP_URL_HOST) . ':' . (parse_url($url, PHP_URL_PORT) ?? ''));
-        if ($site($location) !== $site($asked)) {
-            return $location;
-        }
-        for ($hop = 0; $hop < 5; ++$hop) {
-            $handle = self::handle(['url' => $location, 'stay' => true], $timeout);
-            curl_exec($handle);
-            $next = (string) curl_getinfo($handle, CURLINFO_REDIRECT_URL);
-            if ($next === '' || $site($next) !== $site($asked)) {
-                return $next !== '' ? $next : $location;
-            }
-            $location = $next;
-        }
-
-        return $location;
     }
 
     /**
@@ -1108,9 +1123,10 @@ class Health
                 $id = (string) array_key_first($waiting);
                 $row = array_shift($waiting);
                 $body = new \ArrayObject(['text' => '']);
-                $handle = self::handle($row, $timeout, isset($row['contains']) || !empty($row['gridInfo']) ? $body : null);
+                $kept = !empty($row['gridInfo']) || !empty($row['signIn']);
+                $handle = self::handle($row, $timeout, isset($row['contains']) || $kept ? $body : null);
                 curl_multi_add_handle($multi, $handle);
-                $running[spl_object_id($handle)] = [$id, $handle, $row['contains'] ?? null, $body, !empty($row['gridInfo'])];
+                $running[spl_object_id($handle)] = [$id, $handle, $row['contains'] ?? null, $body, $kept];
             }
             curl_multi_exec($multi, $active);
             $active && curl_multi_select($multi, 0.2);
@@ -1329,14 +1345,13 @@ class Health
     /**
      * The pages of a grid for people, as SitePages::rows() gives them: each page the grid sets (Robust), asked at its address with
      * the code it must answer; one it does not set is not asked; the base of the helpers is no page of the grid. The profile
-     * without a name is not a page: the helpers answer it as a teapot (or a 404), a site sends whoever is signed
-     * out, as the check is, to its registration (`register`).
+     * without a name is not a page: the helpers answer it as a teapot (or a 404), a site shows whoever is signed out, as the check
+     * is, the form to sign in (signedOut()).
      *
      * @param  list<array{page:string,url:?string,source?:?string,servedBy:?string,helpersDefault?:?string}> $pages
-     * @param  ?string $register the registration page of the grid (register of [GridInfoService])
      * @return list<array<string,mixed>>
      */
-    public static function pages($pages, $register = null)
+    public static function pages($pages)
     {
         $rows = [];
         foreach ($pages as $page) {
@@ -1359,16 +1374,10 @@ class Health
                 $rows[] = self::page($page['page'], $url, $tag) + $block;
                 continue;
             }
-            $bare = rtrim((string) preg_replace('#\[AGENT_NAME\].*$#', '', $url), '/');
+            $bare = self::bareProfile($url);
             $rows[] = ($page['servedBy'] ?? '') === 'site'
-                // The profile of whoever asks, signed out: the registration of the site
-                ? self::page($page['page'], $bare, self::say($helpers ? 'health_helpers_signed_out' : 'health_site_signed_out')) + [
-                    'stay' => true,
-                    'refuse' => true,
-                    'expect' => self::REDIRECTS,
-                    'leadsTo' => (string) $register,
-                    'display' => $url,
-                ]
+                // The profile of whoever asks, signed out: the sign-in of the site
+                ? self::signedOut($page['page'], $bare, self::say($helpers ? 'health_helpers_signed_out' : 'health_site_signed_out')) + ['display' => $url]
                 // The profiles without a name: not a page (a teapot for the helpers), or no such profile
                 : self::page($page['page'], $bare, $tag) + ['expect' => [404, 418], 'display' => $url];
         }
@@ -1627,7 +1636,7 @@ class Health
      * What a row must answer: its codes (`2xx` for a page, the ones expected of it), and where a redirection must send to.
      *
      * @param array<string,mixed> $row
-     * @return array{expectedStatus:string,expectedLocation?:string}
+     * @return array{expectedStatus:string}
      */
     private static function expectation($row)
     {
@@ -1635,7 +1644,7 @@ class Health
         $codes = !empty($row['refuse']) ? $codes : ['2xx', ...$codes];
         $codes === array_map('strval', self::REDIRECTS) && ($codes = ['3xx']);
 
-        return ['expectedStatus' => implode(', ', $codes)] + (($row['leadsTo'] ?? '') !== '' ? ['expectedLocation' => $row['leadsTo']] : []);
+        return ['expectedStatus' => implode(', ', $codes)];
     }
 
     /** Whether two addresses are the same page: scheme, host, port and path, whatever follows (?return=...). */

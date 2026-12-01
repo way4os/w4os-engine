@@ -21,6 +21,17 @@ function code_server(int $workers = 1): array
         if ($path === "profile-slash") { header("Location: /profile-chain", true, 301); return; }
         if ($path === "profile-chain") { header("Location: /to-register", true, 301); return; }
         if (str_starts_with($path, "chain-away")) { header("Location: /elsewhere", true, 301); return; }
+        $signIn = "<form method=\"post\" action=\"/profile\" class=\"login-form\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"></form>";
+        $join = "<form method=\"post\"><input type=\"email\" name=\"email\"><input type=\"password\" name=\"password\"><input type=\"password\" name=\"password2\"></form>";
+        if ($path === "profile-login") { echo "<h1>Login</h1>" . $signIn; return; }
+        if ($path === "profile-to-login") { header("Location: /login-page", true, 302); return; }
+        if ($path === "login-page") { echo "<h1>Login</h1>" . $signIn; return; }
+        if ($path === "wp-profile") { header("Location: /wp-profile-slash", true, 301); return; }
+        if ($path === "wp-profile-slash") { echo "<form name=\"loginform\" id=\"loginform\" method=\"post\"><input type=\"text\" name=\"log\"><input type=\"password\" name=\"pwd\"></form>"; return; }
+        if ($path === "q-profile") { if (!empty($_SERVER["QUERY_STRING"])) { header("Location: /404", true, 301); return; } echo $signIn; return; }
+        if ($path === "no-form") { echo "<h1>Profile</h1>"; return; }
+        if ($path === "join") { echo $join; return; }
+        if ($path === "profile-to-join") { header("Location: /join", true, 302); return; }
         if ($path === "redirect404") { header("Location: /404", true, 308); return; }
         if ($path === "latin1/get_grid_info") { header("Content-Type: application/xml"); echo "<gridinfo><gridname>Kimb\xE9 R\xE8d</gridname><login>http://play.example.org:8002/</login></gridinfo>"; return; }
         if ($path === "get_grid_info") { header("Content-Type: text/xml"); echo "<gridinfo><gridname>Alpha</gridname><login>http://play.example.org:8002/</login></gridinfo>"; return; }
@@ -283,7 +294,7 @@ describe('An address', function () {
 });
 
 describe('The pages of a grid', function () {
-    test('are the ones the grid declares, each with what it must answer and what it answered: the profile of a site sends to its registration', function () {
+    test('are the ones the grid declares, each with what it must answer and what it answered: the profile of a site signs in', function () {
         [$process, $port] = code_server();
         $url = fn(string $path) => "http://127.0.0.1:$port/$path";
         $rows = Health::pages([
@@ -292,10 +303,10 @@ describe('The pages of a grid', function () {
             // Not declared: the default of the helpers is not what the grid tells, nothing to ask
             ['page' => 'guide', 'url' => $url('404'), 'source' => 'default', 'servedBy' => 'helpers', 'helpersDefault' => $url('404')],
             ['page' => 'welcome', 'url' => $url('404'), 'source' => 'config', 'servedBy' => 'helpers'],
-            ['page' => 'profile', 'url' => $url('to-register/[AGENT_NAME]'), 'source' => 'config', 'servedBy' => 'site'],
+            ['page' => 'profile', 'url' => $url('profile-to-login/[AGENT_NAME]'), 'source' => 'config', 'servedBy' => 'site'],
             ['page' => 'directory', 'url' => null, 'servedBy' => null],
-        ], $url('register'));
-        $wrong = Health::pages([['page' => 'profile', 'url' => $url('elsewhere/[AGENT_NAME]'), 'source' => 'config', 'servedBy' => 'site']], $url('register'));
+        ]);
+        $wrong = Health::pages([['page' => 'profile', 'url' => $url('elsewhere/[AGENT_NAME]'), 'source' => 'config', 'servedBy' => 'site']]);
         $groups = Health::answers([['file' => 'pages', 'title' => '', 'rows' => $rows], ['file' => 'pages', 'title' => '', 'rows' => $wrong]]);
         proc_terminate($process);
         $by = array_column($groups[0]['rows'], null, 'label');
@@ -308,17 +319,17 @@ describe('The pages of a grid', function () {
             ->and(array_intersect_key($by['search'], ['expectedStatus' => 1, 'status' => 1]))
             ->toBe(['status' => '200', 'expectedStatus' => '2xx'])
             ->and(array_intersect_key($by['profile'], ['expectedStatus' => 1, 'expectedLocation' => 1, 'status' => 1, 'location' => 1]))
-            ->toBe(['status' => '302', 'expectedStatus' => '3xx', 'expectedLocation' => $url('register'), 'location' => $url('register?return=profile')])
+            ->toBe(['status' => '200', 'expectedStatus' => '2xx', 'location' => $url('login-page')])
             ->and($by['profile']['tag'] ?? '')
             ->toContain('signed out')
-            // A profile that sends elsewhere than the registration is wrong
+            // A profile that ends on a page without the form to sign in is wrong
             ->and($groups[1]['rows'][0])
             ->toMatchArray(['level' => 'error', 'location' => $url('200')]);
     });
 });
 
 describe('The profile the grid tells', function () {
-    test('is asked with the name of an avatar, its profile, and without a name, which sends to the signing in', function () {
+    test('is asked with the name of an avatar, its profile, and without a name, which ends on the signing in', function () {
         [$process, $port] = code_server();
         $url = fn(string $path) => "http://127.0.0.1:$port/$path";
         $ask = static fn(string $profile, ?string $owner) => array_values(array_filter(
@@ -326,17 +337,17 @@ describe('The profile the grid tells', function () {
             static fn(array $row): bool => $row['label'] === 'web_profile_url',
         ));
         // A site: the profile of the avatar a page, the address alone sends to its signing in
-        $site = $ask($url('to-register/[AGENT_NAME]'), 'Jane.Doe');
+        $site = $ask($url('profile-to-login/[AGENT_NAME]'), 'Jane.Doe');
         $wrong = $ask($url('404/[AGENT_NAME]'), 'Jane.Doe');
         // No avatar to ask it with: the address alone
-        $nobody = $ask($url('to-register/[AGENT_NAME]'), null);
+        $nobody = $ask($url('profile-to-login/[AGENT_NAME]'), null);
         proc_terminate($process);
 
         expect(array_map(static fn(array $row): array => [$row['url'], $row['level']], $site))
-            ->toBe([[$url('to-register/Jane.Doe'), 'ok'], [$url('to-register'), 'ok']])
-            ->and([$site[0]['display'], $site[1]['status'], $site[1]['tag']])->toBe([$url('to-register/[AGENT_NAME]'), '302', 'signed out'])
+            ->toBe([[$url('profile-to-login/Jane.Doe'), 'ok'], [$url('profile-to-login'), 'ok']])
+            ->and([$site[0]['display'], $site[1]['status'], $site[1]['tag']])->toBe([$url('profile-to-login/[AGENT_NAME]'), '200', 'signed out'])
             ->and(array_column($wrong, 'level'))->toBe(['error', 'error'])
-            ->and(array_map(static fn(array $row): string => $row['url'], $nobody))->toBe([$url('to-register')]);
+            ->and(array_map(static fn(array $row): string => $row['url'], $nobody))->toBe([$url('profile-to-login')]);
     });
 });
 
@@ -484,7 +495,7 @@ describe('sections of a grid', function () {
             ->toMatchArray(['url' => 'https://play.example.org/profile/Jane.Doe', 'display' => 'https://play.example.org/profile/[AGENT_NAME]'])
             ->not->toHaveKey('expect')
             ->and($says[1])
-            ->toMatchArray(['url' => 'https://play.example.org/profile', 'expect' => Health::REDIRECTS, 'stay' => true]);
+            ->toMatchArray(['url' => 'https://play.example.org/profile', 'signIn' => true]);
     });
 
     test(
@@ -1316,7 +1327,7 @@ describe('The health of the kimbe copy', function () {
         $nobody = $profile(['live' => ['web_profile_url' => 'https://kimbe.example.org/opensim/profile']]);
 
         expect([$named[0]['url'], $named[0]['display']])->toBe(['https://kimbe.example.org/opensim/profile/Jane.Doe', 'https://kimbe.example.org/opensim/profile'])
-            ->and([$named[1]['url'], $named[1]['expect']])->toBe(['https://kimbe.example.org/opensim/profile', Health::REDIRECTS])
+            ->and([$named[1]['url'], $named[1]['signIn'] ?? false])->toBe(['https://kimbe.example.org/opensim/profile', true])
             // No avatar to ask it with: the address alone, for its redirection
             ->and(array_column($nobody, 'url'))->toBe(['https://kimbe.example.org/opensim/profile']);
     });
@@ -1327,5 +1338,49 @@ describe('The health of the kimbe copy', function () {
         expect(Health::BARE)->toContain(400, 401, 405)
             ->and(array_column($rows(['live' => [], 'config' => $config]), 'label'))->not->toContain('MoneyScriptAccessKey')
             ->and(Health::served(['http://127.0.0.1:1/nothing']))->toBe(['http://127.0.0.1:1/nothing' => false]);
+    });
+});
+
+describe('The profile asked signed out', function () {
+    test('ends on a page of the site with the form to sign in, the profile page itself or a page of its own; never a registration alone', function () {
+        [$process, $port] = code_server();
+        $url = fn(string $path) => "http://127.0.0.1:$port/$path";
+        $profile = static fn(string $address): array => ['page' => 'profile', 'url' => $address, 'source' => 'config', 'servedBy' => 'site'];
+        $rows = Health::pages([
+            ['page' => 'same', 'url' => $url('profile-login/[AGENT_NAME]'), 'source' => 'config', 'servedBy' => 'site'],
+            ['page' => 'separate', 'url' => $url('profile-to-login/[AGENT_NAME]'), 'source' => 'config', 'servedBy' => 'site'],
+            ['page' => 'slash', 'url' => $url('wp-profile/[AGENT_NAME]'), 'source' => 'config', 'servedBy' => 'site'],
+            ['page' => 'query', 'url' => $url('q-profile/?name=[AGENT_NAME]&session_id=[SESSION_ID]'), 'source' => 'config', 'servedBy' => 'site'],
+            ['page' => 'noform', 'url' => $url('no-form/[AGENT_NAME]'), 'source' => 'config', 'servedBy' => 'site'],
+            ['page' => 'join', 'url' => $url('profile-to-join/[AGENT_NAME]'), 'source' => 'config', 'servedBy' => 'site'],
+        ]);
+        $by = array_column(Health::answers([['file' => 'pages', 'title' => '', 'rows' => $rows]])[0]['rows'], null, 'label');
+        proc_terminate($process);
+
+        expect(array_map(static fn(array $row): string => $row['level'], $by))
+            ->toBe(['same' => 'ok', 'separate' => 'ok', 'slash' => 'ok', 'query' => 'ok', 'noform' => 'error', 'join' => 'error'])
+            ->and([$by['separate']['status'], $by['separate']['location'] ?? null])->toBe(['200', $url('login-page')])
+            // The query that carries the name left out whole: the page alone is asked
+            ->and($by['query']['url'])->toBe($url('q-profile'))
+            ->and($by['query']['display'])->toBe($url('q-profile/?name=[AGENT_NAME]&session_id=[SESSION_ID]'))
+            ->and($by['noform']['detail'] ?? '')->toContain('login')
+            // A registration alone asks an email: no form to sign in
+            ->and($by['join']['detail'] ?? '')->toContain('login');
+    });
+
+    test('is asked the same way in what the grid tells, unless the helpers serve it (a teapot)', function () {
+        [$process, $port] = code_server();
+        $url = fn(string $path) => "http://127.0.0.1:$port/$path";
+        $bare = static function (string $profile, bool $helpers) use ($url): array {
+            $rows = Health::answers(Health::grid(['live' => ['web_profile_url' => $profile], 'servedByHelpers' => static fn(string $u): bool => $helpers]))[0]['rows'];
+
+            return array_values(array_filter($rows, static fn(array $row): bool => $row['label'] === 'web_profile_url'))[0];
+        };
+        $site = $bare($url('profile-login/[AGENT_NAME]'), false);
+        $helpers = $bare($url('418/[AGENT_NAME]'), true);
+        proc_terminate($process);
+
+        expect([$site['url'], $site['level'], $site['status']])->toBe([$url('profile-login'), 'ok', '200'])
+            ->and([$helpers['url'], $helpers['level']])->toBe([$url('418'), 'ok']);
     });
 });

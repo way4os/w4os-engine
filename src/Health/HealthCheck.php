@@ -120,19 +120,16 @@ final class HealthCheck
     private static function lines(Grid $grid, ?GridConfig $config, string $tasks): array
     {
         $live = $grid->gridInfo();
-        // Where a site sends a profile asked signed out, as the check is
-        $register = (string) ($live['register'] ?? ($config?->find('GridInfoService', 'register') ?? ''));
         $groups = [
             ...Health::grid([
                 'config' => $config,
                 'live' => $live,
                 'login' => (string) $grid->loginUrl(),
-                'register' => $register,
                 'owner' => self::owner($config),
                 'servedByHelpers' => static fn(string $url): bool => $grid->servedByHelpers($url),
             ]),
             // The pages for people the grid declares: the helpers' under their base, the site's elsewhere
-            ['file' => 'pages', 'title' => '', 'rows' => Health::pages(Health::configured(SitePages::rows($grid), self::urls($config), static fn(string $url): bool => $grid->servedByHelpers($url)), $register)],
+            ['file' => 'pages', 'title' => '', 'rows' => Health::pages(Health::configured(SitePages::rows($grid), self::urls($config), static fn(string $url): bool => $grid->servedByHelpers($url)))],
         ];
         // The web assets service needs JPEG 2000 here, unless the grid sets an external one
         $groups[] = ['file' => 'PHP', 'title' => '', 'rows' => Health::extensions(WebAssets::external($grid), \W4OS\Engine\Config\Settings::where('assetsUrl', $config))];
