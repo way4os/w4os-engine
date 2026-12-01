@@ -35,10 +35,8 @@ describe('The logos of w4os and OpenSimulator', function () {
                 'opensimulator-logo-long-dark-388x64.png' => '388x64',
                 'opensimulator-mark.png' => '439x275',
                 'opensimulator-mark-102x64.png' => '102x64',
-                'opensimulator-mark-dark.png' => '439x275',
-                'opensimulator-mark-dark-102x64.png' => '102x64',
             ])
-            ->and(array_map(Logos::file(...), [Logos::W4OS_LONG, Logos::W4OS_SQUARE, Logos::W4OS_ICON, Logos::OPENSIMULATOR, Logos::OPENSIMULATOR_LONG, Logos::OPENSIMULATOR_LONG_DARK, Logos::OPENSIMULATOR_MARK, Logos::OPENSIMULATOR_MARK_DARK]))
+            ->and(array_map(Logos::file(...), [Logos::W4OS_LONG, Logos::W4OS_SQUARE, Logos::W4OS_ICON, Logos::OPENSIMULATOR, Logos::OPENSIMULATOR_LONG, Logos::OPENSIMULATOR_LONG_DARK, Logos::OPENSIMULATOR_MARK]))
             ->not->toContain(null)
             ->and(Logos::file('w4os-icon-v1.png'))
             ->toBe(Logos::all()['w4os-icon-v1.png'])

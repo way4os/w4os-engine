@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: aaebc9b8
+  version: 984b5cac
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -7350,8 +7350,6 @@ paths:
               - opensimulator-logo-long-dark-388x64.png
               - opensimulator-mark.png
               - opensimulator-mark-102x64.png
-              - opensimulator-mark-dark.png
-              - opensimulator-mark-dark-102x64.png
       responses:
         200:
           description: 'The logo'

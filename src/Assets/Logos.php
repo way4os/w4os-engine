@@ -34,14 +34,11 @@ final class Logos
     /** The mark and the name of OpenSimulator, for a footer on a light page (1669x275; 388x64 in `-388x64`). */
     public const OPENSIMULATOR_LONG = 'opensimulator-logo-long.png';
 
-    /** The same on a dark page: the name and the figures in white (1669x275; 388x64 in `-388x64`). */
+    /** The same on a dark page: the name in white, the mark in its own colours (1669x275; 388x64 in `-388x64`). */
     public const OPENSIMULATOR_LONG_DARK = 'opensimulator-logo-long-dark.png';
 
-    /** The mark of OpenSimulator alone, flat, on a light page (439x275; 102x64 in `-102x64`). */
+    /** The mark of OpenSimulator alone, flat, the same on any page: its figures are never white (439x275; 102x64 in `-102x64`). */
     public const OPENSIMULATOR_MARK = 'opensimulator-mark.png';
-
-    /** The mark alone on a dark page (439x275; 102x64 in `-102x64`). */
-    public const OPENSIMULATOR_MARK_DARK = 'opensimulator-mark-dark.png';
 
     /** The logos, by their file names. */
     public const FILES = [
@@ -60,8 +57,6 @@ final class Logos
         'opensimulator-logo-long-dark-388x64.png',
         'opensimulator-mark.png',
         'opensimulator-mark-102x64.png',
-        'opensimulator-mark-dark.png',
-        'opensimulator-mark-dark-102x64.png',
     ];
 
     /** The folder the logos are in, null when the kit has none. */
