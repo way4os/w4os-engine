@@ -79,7 +79,7 @@ final class SimulatorMaster
         $ini->overlay($this->grid($gridDir, $binDir, $configDir, $option));
         // The options of the grid, under what it decided: a grid joined by a preset says only what the preset says
         $this->environment === null || $ini->overlay((new GridOptions(Grid::at($this->environment, $gridDir)))->layer());
-        $ini->overlay($this->decisions($configDir, $binDir));
+        $ini->overlay(self::decisions($configDir, $binDir));
 
         return $option->text('header.txt', []) . $ini->toString();
     }
@@ -128,7 +128,7 @@ final class SimulatorMaster
     }
 
     /** What the OpenSim.ini of the grid adds to the one of the core: the decisions of the grid, for its simulators. */
-    private function decisions(string $gridDir, string $binDir): string
+    public static function decisions(string $gridDir, string $binDir): string
     {
         $file = "$gridDir/OpenSim.ini";
         if (!is_file($file)) {

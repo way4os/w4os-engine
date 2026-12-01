@@ -114,14 +114,24 @@ class GridConfig
     }
 
     /**
-     * The OpenSim.ini of a grid as its simulators read it: OpenSimulator loads it, then the file of the simulator, and replaces the
-     * constants at the end, so the constants of the simulator replace its own (the ones of the core template, 127.0.0.1 and 9000).
+     * The OpenSim.ini of a grid as its simulators read it: OpenSimulator loads it (or the master of the grid, which carries it,
+     * SimulatorMaster), then the file of the simulator, and replaces the constants at the end, so the constants of the simulator
+     * replace its own (the ones of the core template, 127.0.0.1 and 9000).
      *
      * @param array<string,string> $robust the constants of Robust
      */
     private static function asSimulatorsRead(string $path, array $robust, ?string $simulator): array
     {
-        $raw = ConfigReader::load($path, $robust, false);
+        $master = \W4OS\Engine\Provisioning\SimulatorMaster::path(dirname($path));
+        $raw = ConfigReader::load(is_file($master) ? $master : $path, $robust, false);
+        if (is_file($master)) {
+            // The simulators start with the master: what the OpenSim.ini of the grid decides since it was made, laid over it as the
+            // next one will have it; its constants are the master's
+            $bin = trim((string) ($raw['Const']['BinDirectory'] ?? ''), " \t\"");
+            foreach (ConfigReader::parse(\W4OS\Engine\Provisioning\SimulatorMaster::decisions(dirname($path), $bin)) as $section => $values) {
+                $section === 'Const' || ($raw[$section] = array_merge($raw[$section] ?? [], $values));
+            }
+        }
         $theirs = $simulator !== null && is_file($simulator) ? ConfigReader::load($simulator, $robust, false)['Const'] ?? [] : [];
         // Its own constants, the simulator's value where it has one; the ones of Robust only resolve what neither defines
         $raw['Const'] = array_merge($raw['Const'] ?? [], array_intersect_key($theirs, $raw['Const'] ?? []));
