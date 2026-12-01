@@ -2,7 +2,7 @@
 
 ### Unreleased
 
-- change (admin): the services of Robust on the page of the grid, the addresses the login gives (SRV_) its Login Service section
+- change (admin): the services of Robust on the page of the grid, the addresses the login gives (SRV_) its Login Service section, the login URI their placeholder
 - change (notices): a restart offers short choices under one line that explains them, its button naming what restarts
 - new (logos): the long logo of OpenSimulator for light and dark pages, and its flat mark (from the OSCC 2026 banner)
 - fix (health): a report kept by another version of the engine checked anew, never shown as it was

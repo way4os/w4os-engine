@@ -42,7 +42,7 @@ final class Catalog
      * @var list<string>
      */
     public const PENDING = [
-        'notice_locked_setting', 'notice_login_uri_alias', 'admin_platform', 'account_menu', 'menu_when_signed_in', 'menu_signed_in', 'menu_signed_out', 'menu_when_avatar', 'menu_with_avatar', 'menu_without_avatar', 'menu_when_level', 'health_restart_removed', 'group_grid_services', 'group_login_service', 'uri_empty_login', 'service_home', 'service_im', 'health_guide_cached', 'health_guide_cached_none', 'health_guide_cached_meanwhile', 'health_guide_cached_missing', 'value_set_on', 'error_search_engine_needed', 'site_login_page_help', 'provide_search', 'search_engine_required',
+        'notice_locked_setting', 'notice_login_uri_alias', 'admin_platform', 'account_menu', 'menu_when_signed_in', 'menu_signed_in', 'menu_signed_out', 'menu_when_avatar', 'menu_with_avatar', 'menu_without_avatar', 'menu_when_level', 'health_restart_removed', 'group_grid_services', 'group_login_service', 'login_service_help', 'service_home', 'service_im', 'health_guide_cached', 'health_guide_cached_none', 'health_guide_cached_meanwhile', 'health_guide_cached_missing', 'value_set_on', 'error_search_engine_needed', 'site_login_page_help', 'provide_search', 'search_engine_required',
         'ask_restart_instance', 'restart_choice_wait', 'restart_choice_now',
         'site_confirm_email', 'site_confirm_email_help',
         'site_terms_page', 'site_terms_page_help',
@@ -252,7 +252,7 @@ final class Catalog
         'setting_profile_service_uri' => 'Profile Service URI',
         'uri_default_robust' => 'Default: the address of Robust.',
         'uri_default_login' => 'Default: the login URI.',
-        'uri_empty_login' => 'Leave empty to use the login URI.',
+        'login_service_help' => 'The addresses the login gives the viewers, one for each service. Leave a field empty to use the login URI.',
         'setting_profile_page' => 'Profile Page',
         'setting_exclude_from_stats' => 'Exclude from stats',
         'setting_exclude_from_stats_help' => 'Accounts without email address are usually test or service accounts, created from the console. Uncheck only if you have real avatars without email address.',

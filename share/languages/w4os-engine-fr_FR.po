@@ -508,8 +508,10 @@ msgctxt "uri_default_login"
 msgid "Default: the login URI."
 msgstr "Par défaut : l'URI de connexion."
 
-msgctxt "uri_empty_login"
-msgid "Leave empty to use the login URI."
+msgctxt "login_service_help"
+msgid ""
+"The addresses the login gives the viewers, one for each service. Leave a "
+"field empty to use the login URI."
 msgstr ""
 
 msgctxt "setting_profile_page"

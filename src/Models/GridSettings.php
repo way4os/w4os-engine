@@ -43,7 +43,7 @@ final class GridSettings
         'grid' => [
             'title' => 'settings_grid',
             'menu' => 'settings_menu_grid',
-            'groups' => [['name' => 'robust', 'label' => 'group_robust'], ['name' => 'services', 'label' => 'group_grid_services'], ['name' => 'login', 'label' => 'group_login_service'], ['name' => 'links', 'label' => 'group_links']],
+            'groups' => [['name' => 'robust', 'label' => 'group_robust'], ['name' => 'services', 'label' => 'group_grid_services'], ['name' => 'login', 'label' => 'group_login_service', 'description' => 'login_service_help'], ['name' => 'links', 'label' => 'group_links']],
         ],
         'models' => [
             'title' => 'settings_models',
@@ -143,14 +143,14 @@ final class GridSettings
             // The services that may be in Robust instances of their own
             'assetServerUri' => ['group' => 'services', 'label' => 'setting_assets_service_uri', 'description' => ['uri_default_robust']],
             'profileServiceUrl' => ['group' => 'services', 'label' => 'setting_profile_service_uri', 'description' => ['uri_default_login']],
-            // The addresses the login gives the viewers, each its service where it runs apart, else the login URI
-            'srvHomeUri' => ['group' => 'login', 'description' => ['uri_empty_login']],
-            'srvInventoryServerUri' => ['group' => 'login', 'description' => ['uri_empty_login']],
-            'srvAssetServerUri' => ['group' => 'login', 'description' => ['uri_empty_login']],
-            'srvProfileServerUri' => ['group' => 'login', 'description' => ['uri_empty_login']],
-            'srvFriendsServerUri' => ['group' => 'login', 'description' => ['uri_empty_login']],
-            'srvImServerUri' => ['group' => 'login', 'description' => ['uri_empty_login']],
-            'srvGroupsServerUri' => ['group' => 'login', 'description' => ['uri_empty_login']],
+            // The addresses the login gives the viewers, each its service where it runs apart, else the login URI: said once by their group
+            'srvHomeUri' => ['group' => 'login', 'description' => []],
+            'srvInventoryServerUri' => ['group' => 'login', 'description' => []],
+            'srvAssetServerUri' => ['group' => 'login', 'description' => []],
+            'srvProfileServerUri' => ['group' => 'login', 'description' => []],
+            'srvFriendsServerUri' => ['group' => 'login', 'description' => []],
+            'srvImServerUri' => ['group' => 'login', 'description' => []],
+            'srvGroupsServerUri' => ['group' => 'login', 'description' => []],
             'linkFormatBrowser' => ['group' => 'links'],
             'linkFormatViewer' => ['group' => 'links'],
         ],
@@ -1357,6 +1357,23 @@ final class GridSettings
     }
 
     /**
+     * What a field of a page left empty is, by its name, for a site to show it there (`placeholders`): the login URI of the grid
+     * for an address of the login (emptyWrites).
+     *
+     * @return array<string,string>
+     */
+    private function placeholders(string $page): array
+    {
+        $login = rtrim((string) $this->grid->loginUrl(), '/');
+        $placeholders = [];
+        foreach (self::entries($page) as $entry) {
+            isset($entry['emptyWrites']) && $login !== '' && ($placeholders[$entry['name']] = $login);
+        }
+
+        return $placeholders;
+    }
+
+    /**
      * Who handles the requests of the service of a page, for a site to route them: `base` the site (its web address), `helpers` the
      * base of the helpers, `handledBy` the helpers (its address under their base), the site (elsewhere on it: a page of the site
      * that shows `block`, or the operation of the engine `endpoint`), elsewhere (another server, Provide off), null when it has none.
@@ -1370,8 +1387,10 @@ final class GridSettings
             $notices = $page === 'map' && ($notice = $this->warp3dNotice()) !== null ? [$notice] : [];
 
             $locked = $this->locked($page);
+            $placeholders = $this->placeholders($page);
 
-            return ($fixed === [] ? [] : ['fixed' => $fixed]) + ($locked === [] ? [] : ['locked' => $locked]) + ($notices === [] ? [] : ['notices' => $notices]);
+            return ($fixed === [] ? [] : ['fixed' => $fixed]) + ($locked === [] ? [] : ['locked' => $locked]) + ($notices === [] ? [] : ['notices' => $notices])
+                + ($placeholders === [] ? [] : ['placeholders' => $placeholders]);
         }
         $provide = self::PROVIDE[$page];
         $url = $this->address($page);

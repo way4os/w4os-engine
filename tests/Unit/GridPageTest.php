@@ -55,8 +55,10 @@ describe('The page of the grid', function () {
                 'Home URI', 'Inventory service', 'Assets service', 'Profiles service', 'Friends service', 'Instant messages service', 'Groups service',
                 'Links in a web browser', 'Links in the viewer',
             ])
-            // Each address the login service gives the viewers, the login URI when it is left empty
-            ->and(array_unique(array_map(static fn(array $field): string => $en($field['description'][0] ?? ''), array_filter($form['fields'], static fn(array $field): bool => ($field['group'] ?? '') === 'login'))))->toBe([7 => 'Leave empty to use the login URI.'])
+            // Each address the login service gives the viewers, the login URI when it is left empty: said once for the section, no
+            // help on each field
+            ->and(array_column(array_filter($form['fields'], static fn(array $field): bool => ($field['group'] ?? '') === 'login'), 'description'))->toBe([])
+            ->and($en(array_column($form['groups'], 'description', 'name')['login'] ?? ''))->toBe('The addresses the login gives the viewers, one for each service. Leave a field empty to use the login URI.')
             // The link of the places, GRID by default in both (the only one seen working in every place tried, 2026-11)
             ->and([$fields['linkFormatBrowser']['default'], $fields['linkFormatViewer']['default']])->toBe(['HOP', 'GRID'])
             ->and($fields['consolePass']['type'])->toBe('secret')
@@ -117,12 +119,18 @@ describe('The page of the grid', function () {
         $robust = $machine->grid . '/Robust.HG.ini';
         file_put_contents($robust, (string) file_get_contents($robust) . "\n[LoginService]\n    SRV_HomeURI = \"\${Const|BaseURL}:\${Const|PublicPort}\"\n    SRV_AssetServerURI = \"https://assets.example.org\"\n");
 
-        $read = $router->get('/grids/demo/settings/grid')->document['data']['attributes'];
+        $document = $router->get('/grids/demo/settings/grid')->document;
+        $read = $document['data']['attributes'];
+        $login = rtrim((string) W4OS\Engine\Models\Grid::find($machine->environment, 'demo')->loginUrl(), '/');
         $saved = address_patch($router, 'grid', ['srvAssetServerUri' => '', 'srvImServerUri' => 'https://im.example.org']);
         $ini = ConfigReader::load($robust, expand: false)['LoginService'];
         $entry = Settings::named('srvHomeUri');
 
         expect([$read['srvHomeUri'], $read['srvAssetServerUri'], $read['srvFriendsServerUri']])->toBe([null, 'https://assets.example.org', null])
+            // The login URI of the grid shown in each field left empty, what it means
+            ->and($login)->not->toBe('')
+            ->and($document['meta']['placeholders'] ?? [])->toMatchArray(['srvHomeUri' => $login, 'srvGroupsServerUri' => $login])
+            ->and($document['meta']['placeholders'] ?? [])->toHaveCount(7)
             ->and($saved->status)->toBe(200)
             ->and([$ini['SRV_AssetServerURI'] ?? null, $ini['SRV_HomeURI'] ?? null, $ini['SRV_IMServerURI'] ?? null])->toBe(['${Const|BaseURL}:${Const|PublicPort}', '${Const|BaseURL}:${Const|PublicPort}', 'https://im.example.org'])
             // Robust reads them: it restarts for them, the health names them by their setting
