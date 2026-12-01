@@ -112,12 +112,14 @@ describe('A notice of a restart', function () {
         // Each scope its operation: the name of the instance, what its body asks, the question asked before, who may
         expect($robust['code'])->toBe('restart-robust')
             ->and($robust['action'])->toBe([
-                'label' => 'action_restart_now', 'method' => 'POST', 'path' => '/instances/{name}/restart', 'operation' => 'restartInstance',
+                'label' => 'action_restart_robust', 'method' => 'POST', 'path' => '/instances/{name}/restart', 'operation' => 'restartInstance',
                 'name' => 'demo', 'attributes' => ['simulators' => false], 'ask' => 'ask_restart_robust',
                 'access' => ['level' => W4OS\Engine\Models\Avatar::GOD_FULL, 'self' => false],
             ])
             ->and($simulator['action'])->toMatchArray(['name' => 'alpha', 'attributes' => []])
-            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['action_restart_now'])->toBe('Restart now')
+            // The button names what restarts
+            ->and(array_map(static fn(string $scope): string => W4OS\Engine\I18n\Catalog::MESSAGES[W4OS\Engine\Api\Api::restartAction($scope, 'demo')['label']], ['robust', 'grid', 'simulators', 'simulator']))
+                ->toBe(['Restart Robust', 'Restart grid', 'Restart simulators', 'Restart simulator'])
             ->and($simulator['action']['ask'])->toBe('ask_restart_instance')
             // Each scope the question it is asked before: what restarts, who is sent away
             ->and(array_map(static fn(string $scope): string => W4OS\Engine\Api\Api::restartAction($scope, 'demo')['ask'], ['robust', 'grid', 'simulators', 'simulator']))
@@ -125,8 +127,12 @@ describe('A notice of a restart', function () {
             // The whole grid, its simulators alone: the body says it
             ->and(W4OS\Engine\Api\Api::restartAction('grid', 'demo')['attributes'])->toBe(['simulators' => true])
             ->and(W4OS\Engine\Api\Api::restartAction('simulators', 'demo')['attributes'])->toBe(['simulators' => true, 'robust' => false])
-            // A restart that stops simulators: when the avatars have left (they are warned, the default), or at once
+            // A restart that stops simulators: the avatars warned first (the default), or immediately; one line says what warning
+            // does, the choices are short (never a description in a choice)
             ->and(W4OS\Engine\Api\Api::restartAction('simulator', 'demo')['choices'])->toBe(W4OS\Engine\Data\Listing::RESTART_CHOICES)
+            ->and(W4OS\Engine\Api\Api::restartAction('grid', 'demo')['choicesHelp'])->toBe('restart_choices_help')
+            ->and(array_map(static fn(array $choice): string => W4OS\Engine\I18n\Catalog::MESSAGES[$choice['label']], W4OS\Engine\Data\Listing::RESTART_CHOICES))->toBe(['Warn avatars before', 'Immediately'])
+            ->and(W4OS\Engine\I18n\Catalog::MESSAGES['restart_choices_help'])->toBe('Warn avatars to give them time to leave the regions. Simulators will be restarted as soon as they are empty or after 2 minutes.')
             ->and(W4OS\Engine\Data\Listing::RESTART_CHOICES)->toBe([
                 ['name' => 'wait', 'label' => 'restart_choice_wait', 'attributes' => ['now' => false], 'default' => true],
                 ['name' => 'now', 'label' => 'restart_choice_now', 'attributes' => ['now' => true]],

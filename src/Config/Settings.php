@@ -23,6 +23,7 @@ use W4OS\Engine\I18n\Catalog;
  * without giving their address (the login: Robust serves it); `info` the key of get_grid_info that tells it; `hypergrid` only in
  * Robust.HG.ini; `secret` never shown, masked; `multiple` several values; `prefix` a family of keys that begin with the key (`*`);
  * `admin` the settings page a site edits it on (GridSettings), `readOnly` shown there, changed elsewhere (an option of the grid);
+ * `emptyWrites` what an address left empty writes, and is shown empty when it says it (the login URI of an address of the login);
  * `readers` who reads it: `grid` (Robust, the simulators, the money server: its files only), `helpers` (the helpers and the site: the
  * settings the application keeps do, when its files cannot be written; the money key, the helpers tie the quotes with it);
  * `example` a value shown as one in an empty field, never taken (the default is shown as it is); `placeholder` the key of a text
@@ -35,6 +36,9 @@ use W4OS\Engine\I18n\Catalog;
  */
 final class Settings
 {
+    /** The login URI as Robust writes it, what an address of the login service is unless a service runs elsewhere (`emptyWrites`). */
+    public const LOGIN_URI = '${Const|BaseURL}:${Const|PublicPort}';
+
     /** What replaces a secret that is set, when it is shown; given back, it keeps the secret as it is. */
     public const MASK = '********';
 
@@ -102,6 +106,14 @@ final class Settings
                 'SearchURL' => ['name' => 'loginSearchUrl', 'type' => 'url', 'label' => 'setting_web_search', 'service' => 'search', 'health' => 'login-search'],
                 'WelcomeMessage' => ['name' => 'welcomeMessage', 'type' => 'text', 'label' => 'setting_welcome_message', 'admin' => 'gridinfo'],
                 'Currency' => ['name' => 'currencySymbol', 'type' => 'text', 'label' => 'setting_currency_symbol', 'example' => 'YC$', 'admin' => 'economy'],
+                // The addresses of the services the login gives the viewers, each the login URI unless a service runs elsewhere
+                'SRV_HomeURI' => ['name' => 'srvHomeUri', 'type' => 'url', 'label' => 'service_home', 'admin' => 'grid', 'emptyWrites' => self::LOGIN_URI],
+                'SRV_InventoryServerURI' => ['name' => 'srvInventoryServerUri', 'type' => 'url', 'label' => 'service_inventory', 'admin' => 'grid', 'emptyWrites' => self::LOGIN_URI],
+                'SRV_AssetServerURI' => ['name' => 'srvAssetServerUri', 'type' => 'url', 'label' => 'service_asset', 'admin' => 'grid', 'emptyWrites' => self::LOGIN_URI],
+                'SRV_ProfileServerURI' => ['name' => 'srvProfileServerUri', 'type' => 'url', 'label' => 'service_profile', 'admin' => 'grid', 'emptyWrites' => self::LOGIN_URI],
+                'SRV_FriendsServerURI' => ['name' => 'srvFriendsServerUri', 'type' => 'url', 'label' => 'service_friends', 'admin' => 'grid', 'emptyWrites' => self::LOGIN_URI],
+                'SRV_IMServerURI' => ['name' => 'srvImServerUri', 'type' => 'url', 'label' => 'service_im', 'admin' => 'grid', 'emptyWrites' => self::LOGIN_URI],
+                'SRV_GroupsServerURI' => ['name' => 'srvGroupsServerUri', 'type' => 'url', 'label' => 'service_groups', 'admin' => 'grid', 'emptyWrites' => self::LOGIN_URI],
             ],
         ],
         'opensim' => [

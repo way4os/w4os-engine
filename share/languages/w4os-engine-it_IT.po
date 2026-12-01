@@ -454,6 +454,14 @@ msgctxt "group_services"
 msgid "Services"
 msgstr "Servizi"
 
+msgctxt "group_grid_services"
+msgid "Grid services"
+msgstr ""
+
+msgctxt "group_login_addresses"
+msgid "Addresses given at login"
+msgstr ""
+
 msgctxt "group_avatars"
 msgid "Avatars"
 msgstr "Avatar"
@@ -500,6 +508,10 @@ msgstr "Predefinito: l'indirizzo di Robust."
 msgctxt "uri_default_login"
 msgid "Default: the login URI."
 msgstr "Predefinito: l'URI di accesso."
+
+msgctxt "uri_empty_login"
+msgid "Leave empty to use the login URI."
+msgstr ""
 
 msgctxt "setting_profile_page"
 msgid "Profile Page"
@@ -2260,15 +2272,33 @@ msgid ""
 msgstr ""
 
 msgctxt "restart_choice_wait"
-msgid "When the avatars have left (they are warned, two minutes at most)"
+msgid "Warn avatars before"
 msgstr ""
 
 msgctxt "restart_choice_now"
-msgid "At once, without warning the avatars"
+msgid "Immediately"
 msgstr ""
 
-msgctxt "action_restart_now"
-msgid "Restart now"
+msgctxt "restart_choices_help"
+msgid ""
+"Warn avatars to give them time to leave the regions. Simulators will be "
+"restarted as soon as they are empty or after 2 minutes."
+msgstr ""
+
+msgctxt "action_restart_robust"
+msgid "Restart Robust"
+msgstr ""
+
+msgctxt "action_restart_grid"
+msgid "Restart grid"
+msgstr ""
+
+msgctxt "action_restart_simulators"
+msgid "Restart simulators"
+msgstr ""
+
+msgctxt "action_restart_simulator"
+msgid "Restart simulator"
 msgstr ""
 
 msgctxt "action_reset"
@@ -3921,6 +3951,14 @@ msgstr "Le texture baked degli avatar, condivise tra i simulatori."
 msgctxt "service_groups"
 msgid "Groups service"
 msgstr "Servizio gruppi"
+
+msgctxt "service_home"
+msgid "Home URI"
+msgstr ""
+
+msgctxt "service_im"
+msgid "Instant messages service"
+msgstr ""
 
 msgctxt "service_groups_help"
 msgid "The groups of the avatars, their members, roles and notices."

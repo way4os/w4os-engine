@@ -58,7 +58,7 @@ describe('The admin of a site', function () {
         $admin = Contract::document()['x-admin'];
         $pages = $admin['pages'];
 
-        expect(admin_names($pages))->toBe('dashboard grid[connection] simulators regions[map] avatars[models posts settings] services[helpers search guide splash economy offline assets] site[platform links shortcodes] health')
+        expect(admin_names($pages))->toBe('dashboard grid[connection grid-services] simulators regions[map] avatars[models posts settings] services[helpers search guide splash economy offline assets] site[platform links shortcodes] health')
             ->and($admin)->toBe(Admin::document())
             // A page shows parts, has pages under it, or both; a heading has pages only. Nothing says how a client draws them
             ->and(array_filter($pages, static fn(array $page): bool => !isset($page['parts']) && !isset($page['children'])))->toBe([])
@@ -93,8 +93,10 @@ describe('The admin of a site', function () {
             ->and(array_column($pages['avatars']['children'], 'label', 'name')['settings'])->toBe('admin_settings')
             // The connection on the page of the grid, no page of its own
             ->and($pages)->not->toHaveKey('connection')
-            // The address of the helpers with the services, apart
-            ->and($under('services')['helpers'])->toBe([['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]])
+            // The address of the helpers with the services of the helpers; the services of the grid (Robust) on the page of the grid
+            ->and($under('services')['helpers'])->toBe([['kind' => 'site', 'section' => 'helpers']])
+            ->and($under('grid')['grid-services'])->toBe([['kind' => 'settings', 'group' => 'grid', 'sections' => ['services', 'login']]])
+            ->and(Catalog::MESSAGES[array_column($pages['grid']['children'], 'label', 'name')['grid-services']])->toBe('Grid services')
             // The settings of the avatars alone with the avatars: the registration, several avatars for an email, the names forbidden
             ->and($under('avatars')['settings'])->toBe([['kind' => 'settings', 'group' => 'avatars']])
             ->and($pages['regions']['parts'])->toBe([['kind' => 'list', 'type' => 'regions']])

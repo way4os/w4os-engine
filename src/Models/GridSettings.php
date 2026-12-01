@@ -43,7 +43,7 @@ final class GridSettings
         'grid' => [
             'title' => 'settings_grid',
             'menu' => 'settings_menu_grid',
-            'groups' => [['name' => 'robust', 'label' => 'group_robust'], ['name' => 'services', 'label' => 'group_services'], ['name' => 'links', 'label' => 'group_links']],
+            'groups' => [['name' => 'robust', 'label' => 'group_robust'], ['name' => 'services', 'label' => 'group_grid_services'], ['name' => 'login', 'label' => 'group_login_addresses'], ['name' => 'links', 'label' => 'group_links']],
         ],
         'models' => [
             'title' => 'settings_models',
@@ -122,7 +122,7 @@ final class GridSettings
         'guide' => ['destinationGuide', 'guideSource'],
         'avatars' => ['registration', 'registerPage', 'allowMultipleAvatars', 'reservedNames', 'excludeFromStats'],
         'map' => ['mapImageModule', 'textureOnMapTile', 'drawPrimOnMapTile', 'texturePrims', 'renderMeshes', 'maptileRefresh'],
-        'grid' => ['gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort', 'assetServerUri', 'profileServiceUrl', 'linkFormatBrowser', 'linkFormatViewer'],
+        'grid' => ['gridServerUri', 'database', 'consoleUser', 'consolePass', 'consolePort', 'assetServerUri', 'profileServiceUrl', 'srvHomeUri', 'srvInventoryServerUri', 'srvAssetServerUri', 'srvProfileServerUri', 'srvFriendsServerUri', 'srvImServerUri', 'srvGroupsServerUri', 'linkFormatBrowser', 'linkFormatViewer'],
     ];
 
     /**
@@ -143,6 +143,14 @@ final class GridSettings
             // The services that may be in Robust instances of their own
             'assetServerUri' => ['group' => 'services', 'label' => 'setting_assets_service_uri', 'description' => ['uri_default_robust']],
             'profileServiceUrl' => ['group' => 'services', 'label' => 'setting_profile_service_uri', 'description' => ['uri_default_login']],
+            // The addresses the login gives the viewers, each its service where it runs apart, else the login URI
+            'srvHomeUri' => ['group' => 'login', 'description' => ['uri_empty_login']],
+            'srvInventoryServerUri' => ['group' => 'login', 'description' => ['uri_empty_login']],
+            'srvAssetServerUri' => ['group' => 'login', 'description' => ['uri_empty_login']],
+            'srvProfileServerUri' => ['group' => 'login', 'description' => ['uri_empty_login']],
+            'srvFriendsServerUri' => ['group' => 'login', 'description' => ['uri_empty_login']],
+            'srvImServerUri' => ['group' => 'login', 'description' => ['uri_empty_login']],
+            'srvGroupsServerUri' => ['group' => 'login', 'description' => ['uri_empty_login']],
             'linkFormatBrowser' => ['group' => 'links'],
             'linkFormatViewer' => ['group' => 'links'],
         ],
@@ -820,7 +828,10 @@ final class GridSettings
             }
             $file = $where['file'];
             $ini = is_file($file) ? IniEditor::load($file) : new IniEditor('');
-            if ($default) {
+            if ($default && isset($entry['emptyWrites'])) {
+                // What the instance reads when nothing else is set: written, never left out (Robust gives nothing then)
+                $ini->set($entry['section'], $entry['key'], self::quoted((string) $entry['emptyWrites']));
+            } elseif ($default) {
                 $ini->remove($entry['section'], $entry['key']);
             } elseif (isset($entry['parts'])) {
                 foreach (self::partsOf($entry, self::partsValue($entry, $value), static fn(string $key): ?string => $ini->get($entry['section'], $key)) as $key => $text) {
@@ -1574,8 +1585,9 @@ final class GridSettings
             return self::parts($entry, $config);
         }
         $said = $config->find($entry['section'], $entry['key']);
-        // Empty, or its quotes only: the file says nothing
-        $said = $said === null || trim($said, " \t\"") === '' ? null : trim($said, " \t\"");
+        // Empty, or its quotes only, or what it is when left empty (emptyWrites, its constants as the file has them): the file says nothing
+        $blank = isset($entry['emptyWrites']) ? [$entry['emptyWrites'], \W4OS\Engine\Config\ConfigReader::replaceConstants((string) $entry['emptyWrites'], $config->section('Const'))] : [];
+        $said = $said === null || trim($said, " \t\"") === '' || in_array(trim($said, " \t\""), $blank, true) ? null : trim($said, " \t\"");
         if (($codec = Settings::type($entry['type'])) !== null) {
             $value = $said === null ? null : $codec->decode($said);
 

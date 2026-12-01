@@ -43,14 +43,20 @@ describe('The page of the grid', function () {
         expect(array_map(static fn(array $field): array => [$field['name'], $field['group'] ?? null], $form['fields']))->toBe([
             ['gridServerUri', 'robust'], ['database', 'robust'], ['consoleUser', 'robust'], ['consolePass', 'robust'], ['consolePort', 'robust'],
             ['assetServerUri', 'services'], ['profileServiceUrl', 'services'],
+            ['srvHomeUri', 'login'], ['srvInventoryServerUri', 'login'], ['srvAssetServerUri', 'login'], ['srvProfileServerUri', 'login'],
+            ['srvFriendsServerUri', 'login'], ['srvImServerUri', 'login'], ['srvGroupsServerUri', 'login'],
             ['linkFormatBrowser', 'links'], ['linkFormatViewer', 'links'],
         ])
-            ->and(array_map(static fn(array $group): string => $en($group['label']), $form['groups']))->toBe(['Robust', 'Services', 'Teleport links'])
+            // The services of the grid, never named as the Services of the helpers
+            ->and(array_map(static fn(array $group): string => $en($group['label']), $form['groups']))->toBe(['Robust', 'Grid services', 'Addresses given at login', 'Teleport links'])
             ->and(array_map(static fn(array $field): string => $en($field['label']), $form['fields']))->toBe([
                 'Robust URI', 'ROBUST Database', 'Console User', 'Console Password', 'Console Port',
                 'Assets Service URI', 'Profile Service URI',
+                'Home URI', 'Inventory service', 'Assets service', 'Profiles service', 'Friends service', 'Instant messages service', 'Groups service',
                 'Links in a web browser', 'Links in the viewer',
             ])
+            // Each address the login service gives the viewers, the login URI when it is left empty
+            ->and(array_unique(array_map(static fn(array $field): string => $en($field['description'][0] ?? ''), array_filter($form['fields'], static fn(array $field): bool => ($field['group'] ?? '') === 'login'))))->toBe([7 => 'Leave empty to use the login URI.'])
             // The link of the places, GRID by default in both (the only one seen working in every place tried, 2026-11)
             ->and([$fields['linkFormatBrowser']['default'], $fields['linkFormatViewer']['default']])->toBe(['HOP', 'GRID'])
             ->and($fields['consolePass']['type'])->toBe('secret')
@@ -104,6 +110,24 @@ describe('The page of the grid', function () {
             ->and([$saved->document['data']['attributes']['assetServerUri'], $saved->document['data']['attributes']['profileServiceUrl']])->toBe([null, null])
             ->and(array_key_exists('AssetServerURI', $ini['AssetService'] ?? []))->toBeFalse()
             ->and(array_key_exists('ProfileServiceURL', $ini['UserProfiles'] ?? []))->toBeFalse();
+    });
+
+    test('gives the addresses of the login service, none while each is the login URI; one left empty writes the login URI again, never nothing', function () {
+        [$machine, $router] = provided_grid();
+        $robust = $machine->grid . '/Robust.HG.ini';
+        file_put_contents($robust, (string) file_get_contents($robust) . "\n[LoginService]\n    SRV_HomeURI = \"\${Const|BaseURL}:\${Const|PublicPort}\"\n    SRV_AssetServerURI = \"https://assets.example.org\"\n");
+
+        $read = $router->get('/grids/demo/settings/grid')->document['data']['attributes'];
+        $saved = address_patch($router, 'grid', ['srvAssetServerUri' => '', 'srvImServerUri' => 'https://im.example.org']);
+        $ini = ConfigReader::load($robust, expand: false)['LoginService'];
+        $entry = Settings::named('srvHomeUri');
+
+        expect([$read['srvHomeUri'], $read['srvAssetServerUri'], $read['srvFriendsServerUri']])->toBe([null, 'https://assets.example.org', null])
+            ->and($saved->status)->toBe(200)
+            ->and([$ini['SRV_AssetServerURI'] ?? null, $ini['SRV_HomeURI'] ?? null, $ini['SRV_IMServerURI'] ?? null])->toBe(['${Const|BaseURL}:${Const|PublicPort}', '${Const|BaseURL}:${Const|PublicPort}', 'https://im.example.org'])
+            // Robust reads them: it restarts for them, the health names them by their setting
+            ->and(array_column($saved->document['meta']['reminders'] ?? [], 'code'))->toContain('restart-robust')
+            ->and([$entry['instance'], $entry['section'], $entry['key']])->toBe(['robust', 'LoginService', 'SRV_HomeURI']);
     });
 
     test('leaves out of the numbers what it says: the models and the accounts without email by default, the visitors too when asked', function () {

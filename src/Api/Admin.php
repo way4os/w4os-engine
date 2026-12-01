@@ -79,6 +79,8 @@ final class Admin
         // connection of the site to it and its Robust, a page of their own beside it
         ['name' => 'grid', 'label' => 'settings_menu_grid', 'own' => 'group_grid_info', 'parts' => [['kind' => 'settings', 'group' => 'gridinfo']], 'children' => [
             ['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
+            // The services of the grid (Robust) that may run at an address of their own: the ones the simulators call, the ones the login gives
+            ['name' => 'grid-services', 'label' => 'group_grid_services', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['services', 'login']]]],
         ]],
         ['name' => 'simulators', 'label' => 'simulators_title', 'parts' => [['kind' => 'list', 'type' => 'simulators']]],
         ['name' => 'regions', 'label' => 'regions_title', 'parts' => [['kind' => 'list', 'type' => 'regions']], 'children' => [
@@ -90,9 +92,9 @@ final class Admin
             ['name' => 'posts', 'label' => 'flux_menu', 'parts' => [['kind' => 'list', 'type' => 'posts']]],
             ['name' => 'settings', 'label' => 'admin_settings', 'parts' => [['kind' => 'settings', 'group' => 'avatars']]],
         ]],
-        // The services: the address of the helpers and the services of the grid first, then each service of the helpers
+        // The services of the helpers: their address first, then each of them
         ['name' => 'services', 'label' => 'group_services', 'children' => [
-            ['name' => 'helpers', 'label' => 'site_helpers', 'parts' => [['kind' => 'site', 'section' => 'helpers'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]]],
+            ['name' => 'helpers', 'label' => 'site_helpers', 'parts' => [['kind' => 'site', 'section' => 'helpers']]],
             ['name' => 'search', 'label' => 'settings_menu_search', 'parts' => [['kind' => 'settings', 'group' => 'search']]],
             ['name' => 'guide', 'label' => 'settings_menu_guide', 'parts' => [['kind' => 'settings', 'group' => 'guide']]],
             ['name' => 'splash', 'label' => 'settings_splash', 'parts' => [['kind' => 'settings', 'group' => 'splash']]],

@@ -412,13 +412,17 @@ final class Listing
     }
 
     /**
-     * The ways a restart that stops simulators is done, for whoever asks it (an action's `choices`): when the avatars of their
-     * regions have left, warned first (two minutes at most, the default), or at once; each what it adds to the body of the action.
+     * The ways a restart that stops simulators is done, for whoever asks it (an action's `choices`): the avatars of their regions
+     * warned first (the default), or immediately; each what it adds to the body of the action. Short choices; what warning does
+     * is said once above them (`choicesHelp`: RESTART_HELP).
      */
     public const RESTART_CHOICES = [
         ['name' => 'wait', 'label' => 'restart_choice_wait', 'attributes' => ['now' => false], 'default' => true],
         ['name' => 'now', 'label' => 'restart_choice_now', 'attributes' => ['now' => true]],
     ];
+
+    /** What the choices of a restart do, said once above them. */
+    public const RESTART_HELP = 'restart_choices_help';
 
     /**
      * A page of one item of a list, where its form is filled (the `x-form` of its operation, which says who reaches the page:

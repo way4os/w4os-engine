@@ -551,7 +551,7 @@ final class Simulator extends InstalledModel
                 // At its instance (its slug, the name opensim start takes); stopping sends the avatars of its regions away: asked first
                 Listing::action('start', 'action_start', 'POST', '/instances/{slug}/start', when: ['running' => [false], 'enabled' => [true]], requires: ['slug']),
                 Listing::action('stop', 'action_stop', 'POST', '/instances/{slug}/stop', when: ['running' => [true]], requires: ['slug'], more: ['ask' => 'ask_stop_instance']),
-                Listing::action('restart', 'action_restart', 'POST', '/instances/{slug}/restart', when: ['running' => [true]], requires: ['slug'], more: ['ask' => 'ask_restart_instance', 'choices' => Listing::RESTART_CHOICES]),
+                Listing::action('restart', 'action_restart', 'POST', '/instances/{slug}/restart', when: ['running' => [true]], requires: ['slug'], more: ['ask' => 'ask_restart_instance', 'choices' => Listing::RESTART_CHOICES, 'choicesHelp' => Listing::RESTART_HELP]),
             ],
             // The port, on the page of a simulator, still sorts the list
             moreSorts: ['port'],
