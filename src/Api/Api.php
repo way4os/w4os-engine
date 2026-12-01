@@ -1898,8 +1898,10 @@ final class Api
             $found = $this->grid($grid) ?? throw NotFound::for("grid called '$grid'", 'grids');
             $config = ($this->config)($found);
             $tasks = $this->scheduler?->directory() ?? $this->environment->layout->tasksRoot();
-            $last = $refresh ? null : HealthCheck::last($this->environment, $found, $config);
-            $check = $last === null ? HealthCheck::refresh($this->environment, $found, $config, $tasks) : $last;
+            // The last check kept, unless a change of the config or another engine made it untrue (HealthCheck::current())
+            $kept = $refresh ? null : HealthCheck::last($this->environment, $found, $config);
+            $check = ($refresh ? null : HealthCheck::current($this->environment, $found, $config, $tasks)) ?? HealthCheck::refresh($this->environment, $found, $config, $tasks);
+            $last = $kept !== null && ($kept['checkedAt'] ?? null) === ($check['checkedAt'] ?? null) ? $kept : null;
         } catch (\Throwable $error) {
             return Response::problem(Problem::from($error, $instance));
         }

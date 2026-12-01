@@ -1114,6 +1114,24 @@ describe('The last check of the health', function () {
             ->and(array_column($scheduler->status(), 'id'))
             ->toContain('health.demo');
     });
+
+    test('is checked anew when it was made by another version of the engine: what the command line and a site show is never an old report', function () {
+        $machine = new W4OS\Engine\Testing\Machine();
+        $machine->clock->now = 1_800_000_000.0;
+        $search = new W4OS\Engine\Data\OSPDO(['driver' => 'sqlite', 'name' => ':memory:']);
+        W4OS\Engine\Data\Connections::using(static fn() => $search);
+        $router = new W4OS\Engine\Api\Router(new W4OS\Engine\Api\Api($machine->environment));
+        $attributes = static fn() => $router->get('/grids/demo/health')->document['data']['attributes'];
+        $first = $attributes();
+        // The report kept as an engine before this one made it
+        $cache = W4OS\Engine\Data\Cache::for($machine->environment, W4OS\Engine\Models\Grid::find($machine->environment, 'demo')->config());
+        $cache->set('health.demo', ['engine' => '0.0.1-old'] + $cache->get('health.demo'), 0);
+        $machine->clock->now += 600;
+        $after = $attributes();
+        W4OS\Engine\Data\Connections::using(null);
+
+        expect([$first['cached'], $after['cached'], $after['checkedAt']])->toBe([false, false, 1_800_000_600]);
+    });
 });
 
 describe('The same address', function () {

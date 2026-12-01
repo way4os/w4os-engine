@@ -107,7 +107,7 @@ describe('What a row of the health shows', function () {
     test('is the same as text, for the command line: the report with its counts, each group, each row its cells under the heads of the columns', function () {
         $machine = new W4OS\Engine\Testing\Machine();
         $grid = W4OS\Engine\Models\Grid::find($machine->environment, 'demo');
-        W4OS\Engine\Data\Cache::for($machine->environment, $grid->config())->set('health.demo', ['level' => 'error', 'checkedAt' => 1, 'groups' => [
+        W4OS\Engine\Data\Cache::for($machine->environment, $grid->config())->set('health.demo', ['level' => 'error', 'checkedAt' => 1, 'stamp' => $grid->configStamp(), 'engine' => W4OS\Engine\Support\Versions::engine(), 'groups' => [
             ['file' => 'Robust.HG.ini', 'title' => '[LoginService]', 'rows' => [
                 ['id' => 'a1', 'label' => 'DestinationGuide', 'kind' => 'address', 'url' => 'https://example.org/guide', 'level' => 'error', 'status' => '404 Not Found', 'expectedStatus' => '2xx', 'snippet' => "[LoginService]\n    DestinationGuide = x"],
                 ['id' => 's1', 'label' => 'MoneyScriptAccessKey', 'kind' => 'secret', 'set' => true, 'level' => 'ok'],
