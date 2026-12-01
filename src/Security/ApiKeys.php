@@ -142,8 +142,8 @@ final class ApiKeys implements Authenticator
         }
         @chmod($this->file, 0o640);
         // The web server reads it as its group: root may give it, and the account of the instances, which is a member
-        if ($this->group !== '' && function_exists('posix_getgrnam') && posix_getgrnam($this->group) !== false) {
-            @chgrp($this->file, $this->group);
+        if ($this->group !== '' && function_exists('posix_getgrnam') && ($group = posix_getgrnam($this->group)) !== false) {
+            \W4OS\Engine\Config\GridFileService::giveGroup($this->file, (int) $group['gid']);
         }
     }
 

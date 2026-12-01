@@ -73,10 +73,33 @@ final class GridFileService
     {
         $gid = $group ? self::webGroup() : null;
         // Mode 640 in any case: nobody else reads what may hold a password
-        $done = $gid === null || @chgrp($file, $gid) || self::chgrpAnew($file, $gid);
+        $done = $gid === null || self::giveGroup($file, $gid) || self::chgrpAnew($file, $gid);
         @chmod($file, 0o640);
 
         return $done;
+    }
+
+    /**
+     * A file given to a group, when this account may: it has it already, or root, or its owner and a member of the group (what
+     * chgrp() allows); false without asking when it may not.
+     */
+    public static function giveGroup(string $file, int $gid): bool
+    {
+        $current = @filegroup($file);
+        if ($current === $gid) {
+            return true;
+        }
+        if ($current === false || !function_exists('posix_geteuid')) {
+            return false;
+        }
+        $euid = posix_geteuid();
+        $may = $euid === 0 || (@fileowner($file) === $euid && in_array($gid, [posix_getegid(), ...(posix_getgroups() ?: [])], true));
+
+        $given = $may && @chgrp($file, $gid);
+        // What is read of the file next is its new group, not the one read here
+        clearstatcache(true, $file);
+
+        return $given;
     }
 
     /**
