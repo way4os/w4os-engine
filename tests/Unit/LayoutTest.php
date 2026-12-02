@@ -200,6 +200,13 @@ describe('layouts of an install', function () {
             ->and((new Layout(['EtcRoot' => '/etc/opensim', 'BackupRoot' => '/var/backups/localhost/opensim/']))->backupRoot())
             ->toBe('/var/backups/localhost/opensim');
     });
+
+    test('lay the large temporary files of backups beside them, or where StageRoot says', function () {
+        expect((new Layout(['EtcRoot' => '/etc/opensim', 'BackupRoot' => '/var/backups/grid/opensim']))->stageRoot())
+            ->toBe('/var/backups/grid/opensim')
+            ->and((new Layout(['EtcRoot' => '/etc/opensim', 'StageRoot' => '/srv/stage/']))->stageRoot())
+            ->toBe('/srv/stage');
+    });
 });
 
 describe('The grids of an existing install, in the config of the suite', function () {

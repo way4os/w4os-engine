@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (backups): large temporary files of backups, restores and OARs beside the backups (StageRoot), never in the system temp
 - fix (settings): a grid joined by a preset written in its simulators, never the preset; read as they run
 - change (presets): Speculoos draws its map in 3D; the master keeps the simple map where a core cannot
 - change (admin): the services of Robust on the page of the grid, the addresses the login gives (SRV_) its Login Service section, the login URI their placeholder

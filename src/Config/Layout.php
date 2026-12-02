@@ -116,6 +116,7 @@ final class Layout
         'TasksRoot',
         'DataRoot',
         'BackupRoot',
+        'StageRoot',
         'SystemUser',
         'WebUser',
         'WebGroup',
@@ -281,6 +282,15 @@ final class Layout
         return $this->etcRoot() === '/etc/opensim'
             ? '/var/backups/opensim'
             : dirname(rtrim($this->dataRoot() !== '' ? $this->dataRoot() : $this->stateRoot(), '/')) . '/backups';
+    }
+
+    /**
+     * Where backups, restores and archives lay their large temporary files: StageRoot, else the backup root (never the temporary
+     * folder of the system, often kept in memory).
+     */
+    public function stageRoot(): string
+    {
+        return ($root = $this->get('StageRoot')) !== '' ? rtrim($root, '/') : $this->backupRoot();
     }
 
     /** The folder for what the engine writes while running (state, caches): the var root, else the data one. */

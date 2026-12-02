@@ -60,7 +60,7 @@ class Oar
         sort($others);
         $files = array_merge($files, $others);
 
-        $base = tempnam(sys_get_temp_dir(), 'oar');
+        $base = tempnam(dirname($oar), '.oar');
         unlink($base);
         $tar = $base . '.tar';
         try {

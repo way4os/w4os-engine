@@ -33,6 +33,7 @@ final class SourceBackup
         public readonly array $files,
         public readonly array $databases,
         public readonly array $remote = [],
+        public readonly string $stageRoot = '',
     ) {}
 
     /**
@@ -67,7 +68,7 @@ final class SourceBackup
         $part = Archives::part($simulator);
         $file = sprintf('%s/%s/%s/%s-%s-%s-source.tar.gz', $environment->layout->backupRoot(), $grid, $part, $grid, $part, Archives::stamp());
 
-        return new self($config, $file, $files, array_values($databases), array_values($remote));
+        return new self($config, $file, $files, array_values($databases), array_values($remote), $environment->layout->stageRoot());
     }
 
     /** Whether a database server is this machine: localhost, a socket, or its own name or address. */
@@ -110,7 +111,8 @@ final class SourceBackup
         $folder = dirname($this->file);
         is_dir($folder) || @mkdir($folder, 0o750, true) || is_dir($folder) || throw new \RuntimeException("cannot make the folder $folder");
         is_file($this->file) && throw new \RuntimeException("{$this->file} exists already");
-        $stage = sys_get_temp_dir() . '/opensim-source-' . bin2hex(random_bytes(6));
+        // Its dumps are as large as its databases: laid beside the backups, never in the temporary folder of the system
+        $stage = ($this->stageRoot !== '' ? $this->stageRoot : $folder) . '/.opensim-source-' . bin2hex(random_bytes(6));
         mkdir("$stage/db", 0o700, true);
         try {
             foreach ($this->databases as $db) {

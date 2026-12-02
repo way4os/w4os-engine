@@ -66,7 +66,7 @@ final class BackupRestore
         $uuids = [];
         $simulator = is_string($manifest['simulator'] ?? null) && $manifest['simulator'] !== '' ? $manifest['simulator'] : null;
         if ($simulator !== null) {
-            $stage = sys_get_temp_dir() . '/opensim-restore-' . bin2hex(random_bytes(6));
+            $stage = $environment->layout->stageRoot() . '/.opensim-restore-' . bin2hex(random_bytes(6));
             mkdir($stage, 0o700, true);
             try {
                 self::tar(['-xzf', $file, '-C', $stage, 'etc']);
@@ -167,7 +167,7 @@ final class BackupRestore
     public function apply(?\Closure $load = null): void
     {
         $load ??= self::loader(...);
-        $stage = sys_get_temp_dir() . '/opensim-restore-' . bin2hex(random_bytes(6));
+        $stage = $this->environment->layout->stageRoot() . '/.opensim-restore-' . bin2hex(random_bytes(6));
         mkdir($stage, 0o700, true);
         try {
             self::tar(['-xzf', $this->file, '-C', $stage]) ?? throw new \RuntimeException("cannot read {$this->file}");

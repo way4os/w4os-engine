@@ -126,8 +126,8 @@ final class SimulatorImports
         }
         $dump ??= \W4OS\Engine\Archives\DatabaseDump::write(...);
         // A database several of them name (the estates, a module of the grid) is dumped once, each backup keeping a copy of it
-        $cache = sys_get_temp_dir() . '/opensim-dumps-' . bin2hex(random_bytes(6));
-        mkdir($cache, 0o700);
+        $cache = $environment->layout->stageRoot() . '/.opensim-dumps-' . bin2hex(random_bytes(6));
+        mkdir($cache, 0o700, true);
         $dumped = [];
         $once = static function (array $db, string $file) use ($dump, $cache, &$dumped): void {
             $key = strtolower("{$db['host']}/{$db['name']}");

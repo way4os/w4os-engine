@@ -47,6 +47,20 @@ function fake_dump(): Closure
 }
 
 describe('A simulator imported', function () {
+    test('dumps its databases in the stage root of the install (its backups), never the temporary folder of the system', function () {
+        $machine = new Machine();
+        $source = scripts_install($machine);
+        $files = [];
+        $import = SimulatorImport::prepare($machine->environment, $source, 'demo');
+        $import->apply($machine->environment, new NullUi(), static function (array $db, string $file) use (&$files): void {
+            $files[] = $file;
+            file_put_contents($file, gzencode("-- dump of {$db['name']}\n"));
+        });
+
+        expect($files)->not->toBeEmpty()
+            ->and(array_filter($files, static fn(string $file): bool => !str_starts_with($file, $machine->environment->layout->stageRoot() . '/')))->toBe([]);
+    });
+
     test('is planned first: what is written and where, its database and its region kept, nothing written', function () {
         $machine = new Machine();
         $import = SimulatorImport::prepare($machine->environment, old_install($machine), 'demo');
