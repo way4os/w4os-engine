@@ -1012,7 +1012,7 @@ describe('An avatar that is made', function () {
             ->and(
                 (int) $pdo->get_var('SELECT COUNT(*) FROM inventoryfolders WHERE agentID = :id', ['id' => $new->id()]),
             )
-            ->toBe(21)
+            ->toBe(23)
             ->and((int) $pdo->get_var('SELECT COUNT(*) FROM inventoryitems WHERE avatarID = :id', ['id' => $new->id()]))
             ->toBe(12);
     });
@@ -1195,7 +1195,7 @@ describe('An avatar made in a grid whose services have their own databases', fun
             ->and($auth->get_var('SELECT UUID FROM auth'))
             ->toBe($new->id())
             ->and((int) $inventory->get_var('SELECT COUNT(*) FROM inventoryfolders'))
-            ->toBe(21);
+            ->toBe(23);
     });
 })->skip(fn() => !extension_loaded('pdo_sqlite'), 'pdo_sqlite is missing');
 
