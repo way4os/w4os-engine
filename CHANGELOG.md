@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- fix (settings): a grid joined by a preset written in its simulators, never the preset; read as they run
+- change (presets): Speculoos draws its map in 3D; the master keeps the simple map where a core cannot
 - change (admin): the services of Robust on the page of the grid, the addresses the login gives (SRV_) its Login Service section, the login URI their placeholder
 - change (notices): a restart offers short choices under one line that explains them, its button naming what restarts
 - new (logos): the long logo of OpenSimulator for light and dark pages, and its flat mark (from the OSCC 2026 banner)

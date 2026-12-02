@@ -809,9 +809,11 @@ final class GridSettings
             // false: the key commented out, as w4os-wp leaves the register the grid does not use
             if ($value === false) {
                 ($where['store'] ?? false) && $this->grid->environment()->settings->set($entry['section'], $entry['key'], '');
-                if (isset($where['file']) && is_file($where['file'])) {
-                    $ini = IniEditor::load($where['file']);
-                    $ini->comment($entry['section'], $entry['key']) && $ini->save($where['file']);
+                foreach ($where['files'] ?? (isset($where['file']) ? [$where['file']] : []) as $file) {
+                    if (is_file($file)) {
+                        $ini = IniEditor::load($file);
+                        $ini->comment($entry['section'], $entry['key']) && $ini->save($file);
+                    }
                 }
                 continue;
             }
@@ -826,22 +828,23 @@ final class GridSettings
                 }
                 continue;
             }
-            $file = $where['file'];
-            $ini = is_file($file) ? IniEditor::load($file) : new IniEditor('');
-            if ($default && isset($entry['emptyWrites'])) {
-                // What the instance reads when nothing else is set: written, never left out (Robust gives nothing then)
-                $ini->set($entry['section'], $entry['key'], self::quoted((string) $entry['emptyWrites']));
-            } elseif ($default) {
-                $ini->remove($entry['section'], $entry['key']);
-            } elseif (isset($entry['parts'])) {
-                foreach (self::partsOf($entry, self::partsValue($entry, $value), static fn(string $key): ?string => $ini->get($entry['section'], $key)) as $key => $text) {
-                    $ini->set($entry['section'], $key, $text);
+            foreach ($where['files'] ?? [$where['file']] as $file) {
+                $ini = is_file($file) ? IniEditor::load($file) : new IniEditor('');
+                if ($default && isset($entry['emptyWrites'])) {
+                    // What the instance reads when nothing else is set: written, never left out (Robust gives nothing then)
+                    $ini->set($entry['section'], $entry['key'], self::quoted((string) $entry['emptyWrites']));
+                } elseif ($default) {
+                    $ini->remove($entry['section'], $entry['key']);
+                } elseif (isset($entry['parts'])) {
+                    foreach (self::partsOf($entry, self::partsValue($entry, $value), static fn(string $key): ?string => $ini->get($entry['section'], $key)) as $key => $text) {
+                        $ini->set($entry['section'], $key, $text);
+                    }
+                } else {
+                    $current = $ini->get($entry['section'], $entry['key']);
+                    $ini->set($entry['section'], $entry['key'], $this->withConstants($entry, self::checked($entry, $value, $current), $current));
                 }
-            } else {
-                $current = $ini->get($entry['section'], $entry['key']);
-                $ini->set($entry['section'], $entry['key'], $this->withConstants($entry, self::checked($entry, $value, $current), $current));
+                $ini->save($file);
             }
-            $ini->save($file);
         }
 
         return $this->read($page);
@@ -930,7 +933,7 @@ final class GridSettings
      * (`readers` helpers); else nowhere here, with the reason (`reason`, a notice, and the file the grid reads it in, `file`).
      *
      * @param array<string,mixed> $entry
-     * @return array{file?:?string,store?:bool,reason?:array{code:string,params:array<string,string|int>,detail:string}}
+     * @return array{file?:?string,files?:list<string>,store?:bool,reason?:array{code:string,params:array<string,string|int>,detail:string}}
      */
     private function destination(array $entry): array
     {
@@ -939,6 +942,20 @@ final class GridSettings
         // A grid in place: what only the helpers read goes to its section of the config of the suite, never in a file of the install
         if ($kept && $this->grid->in(Grid::IN_PLACE)) {
             return ['store' => true];
+        }
+        // A grid joined by a preset: the preset is never written, a setting of the simulators goes in the config of each of them
+        if ($entry['instance'] === 'opensim' && in_array('files', $this->grid->access(), true) && \W4OS\Engine\Provisioning\SimulatorMaster::presetDir($this->grid->directory()) !== null) {
+            $files = $this->simulatorFiles();
+            if ($files === []) {
+                return ['file' => null, 'reason' => Notice::of('setting-no-files')];
+            }
+            foreach ($files as $file) {
+                if (!self::canWrite($file)) {
+                    return ['file' => $file, 'reason' => Notice::of('setting-file-unwritable', ['file' => basename($file)])];
+                }
+            }
+
+            return ['file' => $files[0], 'files' => $files];
         }
         // A grid whose files are here, the one of the setting among them: a grid a site describes has a folder, but no config of
         // Robust in it
@@ -1836,6 +1853,22 @@ final class GridSettings
             'helpers' => HelpersConfig::path($dir),
             default => $dir . '/' . Settings::INSTANCES[$entry['instance']]['file'],
         };
+    }
+
+    /**
+     * The config of each simulator of the grid, the file it starts with.
+     *
+     * @return list<string>
+     */
+    private function simulatorFiles(): array
+    {
+        $config = $this->config();
+        $files = [];
+        foreach (array_keys($config->tree()['simulators'] ?? []) as $name) {
+            ($file = $config->file("simulators/$name")) !== null && ($files[] = $file);
+        }
+
+        return $files;
     }
 
     /** The config of the grid as it reads it: its files on this machine, or the one an application gives (Grid::config()). */

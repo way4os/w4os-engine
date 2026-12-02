@@ -21,7 +21,8 @@ use W4OS\Engine\Models\Grid;
  *  4. the options the grid has (GridOptions::layer(): the profiles, the groups... the ones on by default when it says none), so that
  *     every simulator has them, whatever the grid is (of this machine, joined by a preset, run elsewhere) and whenever it was made;
  *  5. what the grid decided: the settings its OpenSim.ini adds to the one of the core (the search, the offline messages, the
- *     economy, the profiles... see GridOptions), which the helpers read in the same file, over the options.
+ *     economy, the profiles... see GridOptions), which the helpers read in the same file, over the options;
+ *  6. the simple map in place of the 3D one where the simulators could not write its tiles (MapRenderer).
  *
  * A grid joined by a preset (a grid that runs elsewhere, OSGrid...) has the same: its folder is `<etc>/grids/<nick>` for the
  * description of the grid and its simulators, and the folder of its preset (`<etc>/presets/<name>`, the structure of a grid's folder)
@@ -80,6 +81,12 @@ final class SimulatorMaster
         // The options of the grid, under what it decided: a grid joined by a preset says only what the preset says
         $this->environment === null || $ini->overlay((new GridOptions(Grid::at($this->environment, $gridDir)))->layer());
         $ini->overlay(self::decisions($configDir, $binDir));
+        // The 3D map only where the simulators can write its tiles: it would stop them elsewhere (MapRenderer)
+        $module = (string) $ini->get('Map', 'MapImageModule');
+        $account = $this->environment?->layout->systemUser() ?? '';
+        if (RetiredSettings::why('Map', 'MapImageModule', $module, dirname($binDir), ['folder' => (string) $ini->get('Map', 'MapTilesDirectory'), 'account' => $account]) !== null) {
+            $ini->set('Map', 'MapImageModule', '"' . MapRenderer::SIMPLE . '"');
+        }
 
         return $option->text('header.txt', []) . $ini->toString();
     }

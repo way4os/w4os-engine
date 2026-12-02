@@ -182,7 +182,10 @@ final class Grid extends InstalledModel implements \W4OS\Engine\Hypergrid\Reacha
     {
         $parts = [];
         if ($this->directory !== '') {
-            foreach ([...(glob("$this->directory/*") ?: []), ...(glob("$this->directory/*/*") ?: []), ...(glob("$this->directory/sims/*/*") ?: [])] as $file) {
+            // The folder of its preset too: the OpenSim.ini its simulators read is there
+            $preset = \W4OS\Engine\Provisioning\SimulatorMaster::presetDir($this->directory);
+            $more = $preset === null ? [] : (glob("$preset/*") ?: []);
+            foreach ([...(glob("$this->directory/*") ?: []), ...(glob("$this->directory/*/*") ?: []), ...(glob("$this->directory/sims/*/*") ?: []), ...$more] as $file) {
                 $stat = @stat($file);
                 $stat !== false && ($parts[] = "$file:{$stat['mtime']}:{$stat['size']}:{$stat['ino']}");
             }

@@ -18,7 +18,9 @@ namespace W4OS\Engine\Config;
  *
  * The files of a grid folder (`/etc/opensim/grids/<grid>/` with the kit) are the roles of the tree, in the order of their
  * authority: Robust (Robust.HG.ini or Robust.ini), OpenSim (OpenSim.ini), simulators (one entry each),
- * MoneyServer (MoneyServer.ini), then the extra files an application names (the helpers have Helpers.ini).
+ * MoneyServer (MoneyServer.ini), then the extra files an application names (the helpers have Helpers.ini). A grid joined by a
+ * preset has no OpenSim.ini of its own: its simulators come first, then the OpenSim.ini of the preset as the master gives it to
+ * them, a layer with no file (the preset is never written).
  */
 class GridConfig
 {
@@ -90,7 +92,9 @@ class GridConfig
                 break;
             }
         }
-        if (is_file("$dir/OpenSim.ini")) {
+        // A grid joined by a preset: its simulators read the OpenSim.ini of the preset through the master, after their own file
+        $preset = \W4OS\Engine\Provisioning\SimulatorMaster::presetDir($dir);
+        if ($preset === null && is_file("$dir/OpenSim.ini")) {
             $add('OpenSim', "$dir/OpenSim.ini");
         }
         // The simulators: each reads its own file, and the files it includes
@@ -98,6 +102,10 @@ class GridConfig
         sort($simulators);
         foreach ($simulators as $path) {
             $add('simulators/' . basename($path, '.ini'), $path);
+        }
+        // The preset is read, never written: a layer of the tree after the simulators, not a file of the grid
+        if ($preset !== null && is_file("$preset/OpenSim.ini")) {
+            $tree['OpenSim'] = self::asSimulatorsRead($dir, "$preset/OpenSim.ini", $tree['Robust']['Const'] ?? [], $simulators[0] ?? null);
         }
         // The MoneyServer reads only its own file, beside Robust.ini and OpenSim.ini
         if (is_file("$dir/MoneyServer.ini")) {
@@ -108,7 +116,7 @@ class GridConfig
                 $add($role, "$dir/$name");
             }
         }
-        isset($files['OpenSim']) && ($tree['OpenSim'] = self::asSimulatorsRead($files['OpenSim'], $tree['Robust']['Const'] ?? [], $simulators[0] ?? null));
+        isset($files['OpenSim']) && ($tree['OpenSim'] = self::asSimulatorsRead($dir, $files['OpenSim'], $tree['Robust']['Const'] ?? [], $simulators[0] ?? null));
 
         return new static($tree, $files);
     }
@@ -118,11 +126,13 @@ class GridConfig
      * SimulatorMaster), then the file of the simulator, and replaces the constants at the end, so the constants of the simulator
      * replace its own (the ones of the core template, 127.0.0.1 and 9000).
      *
+     * @param string $dir the folder of the grid, where its master is
+     * @param string $path its OpenSim.ini, the one of its preset for a grid joined by one
      * @param array<string,string> $robust the constants of Robust
      */
-    private static function asSimulatorsRead(string $path, array $robust, ?string $simulator): array
+    private static function asSimulatorsRead(string $dir, string $path, array $robust, ?string $simulator): array
     {
-        $master = \W4OS\Engine\Provisioning\SimulatorMaster::path(dirname($path));
+        $master = \W4OS\Engine\Provisioning\SimulatorMaster::path($dir);
         $raw = ConfigReader::load(is_file($master) ? $master : $path, $robust, false);
         if (is_file($master)) {
             // The simulators start with the master: what the OpenSim.ini of the grid decides since it was made, laid over it as the
