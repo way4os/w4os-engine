@@ -1237,6 +1237,7 @@ describe('quick setup, the scenario', function () {
         $done = quick_step($machine, $website);
         $failed = quick_step($machine, $website, ['error_text' => 'Caddy refuses it'], 'failed');
         $skipped = quick_step($machine, $failed, ['error' => 'skip']);
+        $back = quick_step($machine, $failed, [], 'back');
         $grid = W4OS\Engine\Models\Grid::find($machine->environment, 'magic_grid');
 
         // The website the last step of the run, the client's as root by its name; the summary once it is done, or without it
@@ -1244,7 +1245,13 @@ describe('quick setup, the scenario', function () {
             ->and($website['step'])->toMatchArray(['name' => 'install-website', 'root' => true, 'number' => 4, 'count' => 4, 'args' => ['grid' => 'magic_grid']])
             ->and($done['action'])->toBe('quit')
             ->and($failed['kind'])->toBe('menu')
+            // The problem, then the two choices, each said once
+            ->and($failed['title'])->toBe('Website not installed')
+            ->and($failed['text'])->toBe('Caddy refuses it')
+            ->and(array_column($failed['items'], 'label'))->toBe(['Retry', 'Skip: set up the website later'])
+            ->and($failed['buttons'])->toBe(['next' => 'OK', 'back' => 'Back'])
             ->and($skipped['message'])->toContain('Website    not installed: a rerun installs it')
+            ->and($back['message'])->toContain('Website    not installed: a rerun installs it')
             ->and($grid?->siteAddress())->toEndWith('/opensim/')
             ->and($grid?->detail()['site'] ?? null)->toBe($grid?->siteAddress())
             ->and($done['message'])->toContain('Website    ' . $grid?->siteAddress());

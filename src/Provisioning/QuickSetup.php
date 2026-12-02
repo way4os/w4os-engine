@@ -2738,13 +2738,14 @@ final class QuickSetup
         if ($button === 'failed' && ($website['unattended'] ?? false)) {
             return ['action' => 'abort', 'code' => 1, 'error' => sprintf("[%d/%d] Website: %s. %s\nsudo opensim web %s site --install", (int) ($website['number'] ?? 1), (int) ($website['count'] ?? 1), rtrim(trim((string) ($request['answers']['error_text'] ?? _('the step failed'))), '.'), _('The grid is set up.'), (string) ($website['grid'] ?? 'GRID'))];
         }
-        if ($button === 'failed' || $choice === 'skip' || $choice === 'abort') {
+        if ($button === 'failed' || $button === 'back' || $choice === 'skip' || $choice === 'abort') {
             if ($button === 'failed') {
+                // The problem, then the two choices; Back leaves the website out, as Skip
                 return [
-                    'action' => 'screen', 'kind' => 'menu', 'name' => 'error', 'title' => _('Website failed'),
+                    'action' => 'screen', 'kind' => 'menu', 'name' => 'error', 'title' => _('Website not installed'),
                     'text' => (string) ($request['answers']['error_text'] ?? _('the step failed')), 'notice' => '',
-                    'items' => [['key' => 'retry', 'label' => _('Retry'), 'note' => ''], ['key' => 'skip', 'label' => _('Skip'), 'note' => '']],
-                    'value' => 'retry', 'buttons' => ['next' => _('OK'), 'back' => _('Skip')], 'state' => self::encode('website', $website),
+                    'items' => [['key' => 'retry', 'label' => _('Retry'), 'note' => ''], ['key' => 'skip', 'label' => _('Skip: set up the website later'), 'note' => '']],
+                    'value' => 'retry', 'buttons' => ['next' => _('OK'), 'back' => _('Back')], 'state' => self::encode('website', $website),
                 ];
             }
 
