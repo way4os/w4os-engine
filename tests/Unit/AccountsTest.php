@@ -168,13 +168,29 @@ describe('statements of an account', function () {
     test('makes the inventory', function () {
         $made = accounts_writer()->statements('Jane', 'Doe', '', 'secret');
 
-        expect(substr_count($made['sql'], 'INSERT INTO inventoryfolders'))->toBe(1 + 18 + 2);
+        expect(substr_count($made['sql'], 'INSERT INTO inventoryfolders'))->toBe(1 + 20 + 2);
         expect($made['sql'])->toContain("'My Inventory', 8");
         expect($made['sql'])->toContain("'Current Outfit', 46");
+        // The folders the viewer waits for at the first login are there: Firestorm would make them, and crash meanwhile
+        foreach (W4OS\Engine\Provisioning\GridAccounts::VIEWER_FOLDERS as [$name, $type]) {
+            expect($made['sql'])->toContain("'$name', $type");
+        }
         expect(substr_count($made['sql'], 'INSERT INTO inventoryitems'))->toBe(12);
         expect($made['sql'])->toContain("'Default Skin'");
         // The links point to the items, with the type of a link
         expect($made['sql'])->toMatch('/VALUES \(\'00000000-0000-4000-8000-0000000000(\d+)\', 24, \'Default Eyes\'/');
+    });
+
+    test('made through the console of Robust get the folders the viewer waits for, only those they lack', function () {
+        $sql = W4OS\Engine\Provisioning\GridAccounts::viewerFoldersSql('11111111-2222-3333-4444-555555555555', fn() => '99999999-9999-4999-8999-999999999999');
+
+        expect(substr_count($sql, 'INSERT INTO inventoryfolders'))->toBe(3)
+            ->and($sql)->toContain("SELECT 'My Outfits', 48, 1, '99999999-9999-4999-8999-999999999999', r.agentID, r.folderID")
+            ->and($sql)->toContain("'Received Items', 50")
+            ->and($sql)->toContain("'Materials', 57")
+            // Under the root of the account, and not twice
+            ->and($sql)->toContain("r.agentID = '11111111-2222-3333-4444-555555555555' AND r.type = 8")
+            ->and($sql)->toContain('AND NOT EXISTS (SELECT 1 FROM inventoryfolders f WHERE f.agentID = \'11111111-2222-3333-4444-555555555555\' AND f.type = 48 AND f.parentFolderID = r.folderID)');
     });
 
     test('have no home when the grid has no default region yet', function () {

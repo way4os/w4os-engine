@@ -20,6 +20,15 @@ final class GridAccounts
     /** The level of the first account of a grid, the one of its administrator: the viewers show the tools of a god from 200. */
     public const FIRST_LEVEL = 200;
 
+    /**
+     * The system folders a viewer expects under the root of an inventory that Robust does not make (name, FolderType). Firestorm
+     * makes the missing ones at the first login and, while it waits for them, may update the outfit without knowing the Current
+     * Outfit folder: it then removes the body parts of the account and crashes.
+     *
+     * @var list<array{0:string,1:int}>
+     */
+    public const VIEWER_FOLDERS = [['My Outfits', 48], ['Received Items', 50], ['Materials', 57]];
+
     /** The home position Robust gives to a new account. */
     private const ROBUST_HOME_POSITION = '<128,128,0>';
 
@@ -234,6 +243,48 @@ final class GridAccounts
         return $this->database->select($grid->databasePlan('AuthenticationService'), self::passwordSql($id[0], $password, AccountWriter::salt())) !== null;
     }
 
+    /**
+     * The statements that give an account the VIEWER_FOLDERS it lacks under the root of its inventory; a folder of that type it
+     * has is kept.
+     *
+     * @param \Closure():string $uuid a new UUID
+     */
+    public static function viewerFoldersSql(string $userId, \Closure $uuid): string
+    {
+        $user = AccountWriter::quote($userId);
+        $sql = [];
+        foreach (self::VIEWER_FOLDERS as [$name, $type]) {
+            $sql[] = 'INSERT INTO inventoryfolders (folderName, type, version, folderID, agentID, parentFolderID) SELECT ' .
+                AccountWriter::quote($name) . ", $type, 1, " . AccountWriter::quote($uuid()) . ', r.agentID, r.folderID ' .
+                "FROM inventoryfolders r WHERE r.agentID = $user AND r.type = 8 AND r.parentFolderID = '00000000-0000-0000-0000-000000000000' " .
+                "AND NOT EXISTS (SELECT 1 FROM inventoryfolders f WHERE f.agentID = $user AND f.type = $type AND f.parentFolderID = r.folderID)";
+        }
+
+        return implode(";\n", $sql);
+    }
+
+    /**
+     * Give an account the VIEWER_FOLDERS it lacks.
+     *
+     * @return bool|null whether it could be written, false when the account is not found, null when it cannot be told
+     */
+    public function addViewerFolders(Grid $grid, string $name): ?bool
+    {
+        if (Avatar::validateName($name) !== null) {
+            return false;
+        }
+        [$first, $last] = explode(' ', $name);
+        $id = $this->database->select(
+            $grid->databasePlan('UserAccountService'),
+            'SELECT PrincipalID FROM UserAccounts WHERE FirstName = ' . AccountWriter::quote($first) . ' AND LastName = ' . AccountWriter::quote($last),
+        );
+        if ($id === null || $id === []) {
+            return $id === null ? null : false;
+        }
+
+        return $this->database->select($grid->databasePlan('InventoryService'), self::viewerFoldersSql($id[0], AccountWriter::uuid(...))) !== null;
+    }
+
     /** The statement that moves a home from the position Robust gives to HOME_POSITION, and leaves any other home. */
     public static function raiseHomeSql(string $userId): string
     {
@@ -277,6 +328,7 @@ final class GridAccounts
         for ($i = 0; $i < 24; $i++) {
             if ($this->exists($grid, $name) === true) {
                 $this->raiseHome($grid, $name);
+                $this->addViewerFolders($grid, $name);
                 $this->publish($grid, $name);
                 $level > 0 && $this->setLevel($grid, $name, $level);
                 $typed === $password || $this->setPassword($grid, $name, $password);

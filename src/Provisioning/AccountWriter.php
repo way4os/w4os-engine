@@ -55,6 +55,9 @@ final class AccountWriter
         ['Trash', 14],
         ['Settings', 56],
         ['Materials', 57],
+        // Not made by Robust: the viewer makes them at the first login (GridAccounts::VIEWER_FOLDERS)
+        ['My Outfits', 48],
+        ['Received Items', 50],
     ];
 
     /**
