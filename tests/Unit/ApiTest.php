@@ -605,8 +605,8 @@ describe('The contract', function () {
                 $avatars['x-list']['columns'][9]['indicators'],
             ))
             ->toBe([
-                ['accountState', 'account', ['online' => 'ok', 'status_active' => 'ok', 'status_pending' => 'off', 'status_disabled' => 'off', 'status_banned' => 'failed'], ['enable', 'disable']],
-                ['ban', 'ban', ['state_grid_banned' => 'failed', 'state_estate_banned' => 'warning'], []],
+                ['accountState', 'user', ['online' => 'ok', 'status_active' => 'ok', 'status_pending' => 'off', 'status_disabled' => 'off', 'status_banned' => 'failed'], ['enable', 'disable']],
+                ['ban', 'world-cancel', ['state_grid_banned' => 'failed', 'state_estate_banned' => 'warning'], []],
             ])
             ->and($avatars['x-list']['columns'][9]['sort'])
             ->toBe('active')

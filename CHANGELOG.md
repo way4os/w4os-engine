@@ -3,6 +3,7 @@
 ### Unreleased
 
 - fix (admin): the back button of an item page says where it leads (Back to simulators, regions, avatars)
+- change (lists): the icons of the indicators by their names in Tabler Icons, the set every site draws them with (player-play, world-cancel...)
 
 ### 3.0.0-beta.16
 

@@ -401,11 +401,11 @@ describe('Regions', function () {
             ))
             ->toBe([
                 ['enabled', 'power', ['state_enabled' => 'ok', 'state_disabled' => 'off'], ['enable', 'disable']],
-                ['online', 'online', ['online' => 'ok', 'offline' => 'off'], []],
+                ['online', 'world-check', ['online' => 'ok', 'offline' => 'off'], []],
             ])
             // In the world or not: a globe, a crossed one, never the color alone
             ->and(array_column($listing->columns[10]['indicators'][1]['states'], 'icon', 'label'))
-            ->toBe(['online' => 'online', 'offline' => 'offline'])
+            ->toBe(['online' => 'world-check', 'offline' => 'world-x'])
             ->and(array_column($listing->columns, 'name'))
             ->not->toContain('online')
             ->and($listing->keys())

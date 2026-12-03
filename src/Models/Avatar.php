@@ -1817,15 +1817,15 @@ final class Avatar extends Model
             Listing::column('status', 'column_status', 'indicators', 'active', ['indicators' => [
                 // Its account and its presence in one icon (accountState): a user with a check while it is in the world; a banned account
                 // has an icon of its own, a difference that matters is never the color alone
-                Listing::indicator('accountState', 'account', 'status', [
-                    ['online', 'online', 'ok', 'account-online'],
+                Listing::indicator('accountState', 'user', 'status', [
+                    ['online', 'online', 'ok', 'user-check'],
                     ['active', 'status_active', 'ok'],
                     ['pending', 'status_pending', 'off'],
                     ['disabled', 'status_disabled', 'off'],
-                    ['banned', 'status_banned', 'failed', 'account-banned'],
+                    ['banned', 'status_banned', 'failed', 'user-cancel'],
                 ], ['enable', 'disable']),
                 // The sign of a ban, for both: a hard one (red), else the ban lists of some estates (orange)
-                Listing::indicator('ban', 'ban', 'status_banned', [['hard', 'state_grid_banned', 'failed'], ['estates', 'state_estate_banned', 'warning']]),
+                Listing::indicator('ban', 'world-cancel', 'status_banned', [['hard', 'state_grid_banned', 'failed'], ['estates', 'state_estate_banned', 'warning']]),
             ]]),
         ];
         $statuses = array_combine(self::STATUSES, array_map(Catalog::statusKey(...), self::STATUSES));

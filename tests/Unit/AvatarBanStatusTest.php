@@ -80,7 +80,7 @@ describe('The account of an avatar in a list', function () {
         expect($states)
             ->toBe(['Ada Love' => 'online', 'Bob Root' => 'active', 'Cy Gone' => 'disabled'])
             ->and($icons)
-            ->toBe(['online' => 'account-online', 'banned' => 'account-banned'])
+            ->toBe(['online' => 'user-check', 'banned' => 'user-cancel'])
             ->and(array_column(end($columns)['indicators'], 'name'))
             ->toBe(['accountState', 'ban'])
             // The presence is still a filter of the list
@@ -142,14 +142,14 @@ describe('The list of the avatars', function () {
         // A difference that matters is never the color alone: the account of a banned avatar has its own icon, the sign of the ban
         // shows for both bans, red and said banned for a hard one, orange and said banned from estates for those of estates
         expect(array_column($indicators['accountState']['states'], null, 'value')['banned'])
-            ->toBe(['value' => 'banned', 'label' => 'status_banned', 'tone' => 'failed', 'icon' => 'account-banned'])
+            ->toBe(['value' => 'banned', 'label' => 'status_banned', 'tone' => 'failed', 'icon' => 'user-cancel'])
             ->and(array_map(static fn(array $state): array => [$state['label'], $state['tone']], array_column($indicators['ban']['states'], null, 'value')))
             ->toBe(['hard' => ['state_grid_banned', 'failed'], 'estates' => ['state_estate_banned', 'warning']])
             // Not the words of the status beside it
             ->and(W4OS\Engine\I18n\Catalog::messages('fr_FR')['state_grid_banned'])
             ->toBe('Banni de la grille')
             ->and($indicators['ban']['icon'])
-            ->toBe('ban')
+            ->toBe('world-cancel')
             ->and(array_map(static fn(string $name): array => [$actions[$name]['body'], $actions[$name]['level'] ?? null, isset($actions[$name]['ask'])], ['ban', 'unban', 'estateBan', 'estateUnban']))
             ->toBe([
                 [['banned' => true], 200, true],

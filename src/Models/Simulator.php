@@ -32,7 +32,7 @@ final class Simulator extends InstalledModel
     use HasName;
 
     /** The icon of each way to it in the list (Listing::ICONS). */
-    private const ICONS = ['console' => 'console', 'screen' => 'screen', 'config' => 'file', 'regions' => 'files', 'mysql' => 'database', 'sqlite' => 'database'];
+    private const ICONS = ['console' => 'terminal-2', 'screen' => 'device-desktop', 'config' => 'file-text', 'regions' => 'files', 'mysql' => 'database', 'sqlite' => 'database'];
 
     /** The rule of the name of a simulator: letters, digits, space and hyphen, no dot. */
     private const NAME = ['punctuation' => '-'];
@@ -566,11 +566,11 @@ final class Simulator extends InstalledModel
                 Listing::column('status', 'column_status', 'indicators', more: ['indicators' => [
                     Listing::indicator('enabled', 'power', 'column_enabled', [[true, 'state_enabled', 'ok'], [false, 'state_disabled', 'off']], ['enable', 'disable']),
                     // Play while it runs, pause while it does not, red when it should answer and does not
-                    Listing::indicator('state', 'play', 'column_running', [
-                        [self::RUNNING, 'state_running', 'ok', 'play'],
-                        [self::STOPPED, 'state_stopped', 'off', 'pause'],
-                        [self::UNRESPONSIVE, 'state_unresponsive', 'failed', 'play'],
-                        [self::CRASHED, 'state_crashed', 'failed', 'pause'],
+                    Listing::indicator('state', 'player-play', 'column_running', [
+                        [self::RUNNING, 'state_running', 'ok', 'player-play'],
+                        [self::STOPPED, 'state_stopped', 'off', 'player-pause'],
+                        [self::UNRESPONSIVE, 'state_unresponsive', 'failed', 'player-play'],
+                        [self::CRASHED, 'state_crashed', 'failed', 'player-pause'],
                     ], ['start', 'stop']),
                     ...array_map(
                         // Each state says it all: the thing alone while it is there (configured, or tried and reached), with what is wrong

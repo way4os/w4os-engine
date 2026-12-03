@@ -40,14 +40,17 @@ describe('The list of the simulators', function () {
             ->and(array_keys($indicators))
             ->toBe(['enabled', 'state', 'connections.console', 'connections.screen', 'connections.config', 'connections.regions', 'connections.mysql', 'connections.sqlite'])
             ->and($indicators['state'])
-            ->toMatchArray(['icon' => 'play', 'actions' => ['start', 'stop']])
+            ->toMatchArray(['icon' => 'player-play', 'actions' => ['start', 'stop']])
+            // Each icon by its name in Tabler Icons, the set the sites draw
+            ->and(array_map(static fn(array $indicator): string => $indicator['icon'], $indicators))
+            ->toBe(['enabled' => 'power', 'state' => 'player-play', 'connections.console' => 'terminal-2', 'connections.screen' => 'device-desktop', 'connections.config' => 'file-text', 'connections.regions' => 'files', 'connections.mysql' => 'database', 'connections.sqlite' => 'database'])
             // Play while it runs, pause while it does not; red when it should answer and does not
             ->and($indicators['state']['states'])
             ->toBe([
-                ['value' => 'running', 'label' => 'state_running', 'tone' => 'ok', 'icon' => 'play'],
-                ['value' => 'stopped', 'label' => 'state_stopped', 'tone' => 'off', 'icon' => 'pause'],
-                ['value' => 'unresponsive', 'label' => 'state_unresponsive', 'tone' => 'failed', 'icon' => 'play'],
-                ['value' => 'crashed', 'label' => 'state_crashed', 'tone' => 'failed', 'icon' => 'pause'],
+                ['value' => 'running', 'label' => 'state_running', 'tone' => 'ok', 'icon' => 'player-play'],
+                ['value' => 'stopped', 'label' => 'state_stopped', 'tone' => 'off', 'icon' => 'player-pause'],
+                ['value' => 'unresponsive', 'label' => 'state_unresponsive', 'tone' => 'failed', 'icon' => 'player-play'],
+                ['value' => 'crashed', 'label' => 'state_crashed', 'tone' => 'failed', 'icon' => 'player-pause'],
             ])
             ->and(W4OS\Engine\Data\Listing::TONES)
             ->toBe(['ok', 'off', 'warning', 'failed'])

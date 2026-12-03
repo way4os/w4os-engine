@@ -98,14 +98,15 @@ final class Listing
     public const USAGE = ['warning' => 70, 'critical' => 90];
 
     /**
-     * The icons of the indicators, by what they mean: a site gives each the icon of its own library. `power` enabled or not, `run`
-     * running or not, `online` in the world (a globe with a check), `offline` out of it (a crossed globe), `console` a remote console, `screen` a screen session, `file` a config file,
-     * `files` config files, `database` a database, `server` a server or its config, `account` an account, `account-online` one in the world (a user with a check), `account-banned` a banned one,
-     * `ban` the sign of a ban, `play` and `pause` running or not (a state may have its own icon).
+     * The icons of the indicators, by their names in Tabler Icons (tabler.io/icons, MIT), the set every site draws them with:
+     * `power` enabled or not, `player-play` and `player-pause` running or not, `world-check` in the world, `world-x` out of it,
+     * `terminal-2` a remote console, `device-desktop` a screen session, `file-text` a config file, `files` config files,
+     * `database` a database, `server` a server or its config, `user` an account, `user-check` one in the world, `user-cancel` a
+     * banned one, `world-cancel` the sign of a ban (a state may have its own icon).
      *
      * A difference between states that matters changes the icon or the text, never the tone alone.
      */
-    public const ICONS = ['power', 'run', 'play', 'pause', 'online', 'offline', 'console', 'screen', 'file', 'files', 'database', 'server', 'account', 'account-online', 'account-banned', 'ban'];
+    public const ICONS = ['power', 'player-play', 'player-pause', 'world-check', 'world-x', 'terminal-2', 'device-desktop', 'file-text', 'files', 'database', 'server', 'user', 'user-check', 'user-cancel', 'world-cancel'];
 
     /**
      * The tones of the states of an indicator: `ok` (green: all is well), `off` (grey: off as it normally is), `warning` (orange: a

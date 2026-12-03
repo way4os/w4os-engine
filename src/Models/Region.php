@@ -1595,7 +1595,7 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
                 // Enabled, the button that changes it where its file is (the control of w4os-wp), then online
                 Listing::column('status', 'column_status', 'indicators', more: ['indicators' => [
                     Listing::indicator('enabled', 'power', 'column_enabled', [[true, 'state_enabled', 'ok'], [false, 'state_disabled', 'off']], ['enable', 'disable']),
-                    Listing::indicator('online', 'online', 'online', [[true, 'online', 'ok', 'online'], [false, 'offline', 'off', 'offline']]),
+                    Listing::indicator('online', 'world-check', 'online', [[true, 'online', 'ok', 'world-check'], [false, 'offline', 'off', 'world-x']]),
                 ]]),
             ],
             [
