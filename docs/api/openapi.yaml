@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: f46bd966
+  version: 293f8b86
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -982,7 +982,7 @@ paths:
             after: back
             back:
               to: list
-              label: simulators_title
+              label: back_to_simulators
         title: simulators_title
         menu: simulators_title
         placeholder: simulators_search
@@ -2296,7 +2296,7 @@ paths:
             after: back
             back:
               to: list
-              label: avatars_menu
+              label: back_to_avatars
           mine:
             label: edit_profile
             method: PATCH
@@ -3534,7 +3534,7 @@ paths:
             after: back
             back:
               to: list
-              label: regions_menu
+              label: back_to_regions
             lists:
               -
                 type: parcels

@@ -54,7 +54,7 @@ describe('The texts of a list', function () {
         // one came from: the list, its filters too), the way back
         expect($avatars['edit'])->toBe([
             'label' => 'action_edit', 'title' => 'profile_title', 'method' => 'PATCH', 'path' => '/grids/{grid}/avatars/{id}', 'operation' => 'updateAvatar',
-            'after' => 'back', 'back' => ['to' => 'list', 'label' => 'avatars_menu'],
+            'after' => 'back', 'back' => ['to' => 'list', 'label' => 'back_to_avatars'],
         ])
             ->and($avatars['mine'])->toBe([
                 'label' => 'edit_profile', 'method' => 'PATCH', 'path' => '/grids/{grid}/avatars/{id}', 'operation' => 'updateAvatar', 'own' => true,
@@ -64,19 +64,21 @@ describe('The texts of a list', function () {
             ])
             ->and($avatars['edit'])->not->toHaveKey('sends')
             ->and([$en($avatars['edit']['label']), $en($avatars['edit']['back']['label']), $en($avatars['mine']['label']), $en($avatars['mine']['back']['label'])])
-                ->toBe(['Edit', 'Avatars', 'Edit profile', 'Profile'])
+                ->toBe(['Edit', 'Back to avatars', 'Edit profile', 'Profile'])
+            // The way back of each list says where it leads
+            ->and(array_map($en, ['back_to_regions', 'back_to_simulators']))->toBe(['Back to regions', 'Back to simulators'])
             // The operation is one of the contract, the one of its path, whose access a visitor has on their own item for a page of their own
             ->and($paths['/grids/{grid}/avatars/{id}']['patch'])->toMatchArray(['operationId' => 'updateAvatar'])
             ->and($paths['/grids/{grid}/avatars/{id}']['patch']['x-access']['self'])->toBeTrue()
             // A region and a simulator: the page a manager changes them on, none of one's own
             ->and(array_keys(list_of('regions')['pages']))->toBe(['edit'])
             ->and(array_unique(array_column([list_of('regions')['pages']['edit'], $paths['/simulators']['get']['x-list']['pages']['edit']], 'after')))->toBe(['back'])
-            ->and(list_of('regions')['pages']['edit'])->toMatchArray(['operation' => 'updateRegion', 'title' => 'column_region', 'back' => ['to' => 'list', 'label' => 'regions_menu']])
+            ->and(list_of('regions')['pages']['edit'])->toMatchArray(['operation' => 'updateRegion', 'title' => 'column_region', 'back' => ['to' => 'list', 'label' => 'back_to_regions']])
             // The lists of its own the page of a region shows, as tabs: its parcels, the list of the parcels kept to the region
             ->and(list_of('regions')['pages']['edit']['lists'])->toBe([['type' => 'parcels', 'filter' => 'region']])
             ->and(array_column(list_of('parcels')['filters'], 'name'))->toContain('region')
             ->and(list_of('avatars')['pages']['edit'])->not->toHaveKey('lists')
-            ->and($paths['/simulators']['get']['x-list']['pages']['edit'])->toMatchArray(['operation' => 'updateSimulator', 'path' => '/simulators/{id}', 'back' => ['to' => 'list', 'label' => 'simulators_title']])
+            ->and($paths['/simulators']['get']['x-list']['pages']['edit'])->toMatchArray(['operation' => 'updateSimulator', 'path' => '/simulators/{id}', 'back' => ['to' => 'list', 'label' => 'back_to_simulators']])
             // A list whose items are not changed has none
             ->and(list_of('posts'))->not->toHaveKey('pages');
     });

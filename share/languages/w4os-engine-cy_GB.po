@@ -4613,6 +4613,18 @@ msgctxt "detail_up"
 msgid "Back to the list"
 msgstr ""
 
+msgctxt "back_to_avatars"
+msgid "Back to avatars"
+msgstr "Yn ôl i'r afatarau"
+
+msgctxt "back_to_regions"
+msgid "Back to regions"
+msgstr "Yn ôl i'r rhanbarthau"
+
+msgctxt "back_to_simulators"
+msgid "Back to simulators"
+msgstr "Yn ôl i'r efelychwyr"
+
 #, php-format
 msgctxt "posts_count"
 msgid "%d post"

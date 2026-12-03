@@ -1894,7 +1894,7 @@ final class Avatar extends Model
             priorities: ['shownRole' => 2, 'lastSeen' => 2, 'email' => 3, 'type' => 3, 'created' => 3, 'estates' => 4, 'regions' => 4, 'parcels' => 4],
             // Its pages: the one a manager changes an avatar on, from its row, and the one an avatar changes its own on, from its profile
             pages: [
-                'edit' => Listing::page('action_edit', $method, $path, 'updateAvatar', 'back', 'list', 'avatars_menu', 'profile_title'),
+                'edit' => Listing::page('action_edit', $method, $path, 'updateAvatar', 'back', 'list', 'back_to_avatars', 'profile_title'),
                 // A new email of one's own waits for its confirmation where the site confirms emails; a manager changes it at once
                 'mine' => Listing::page('edit_profile', $method, $path, 'updateAvatar', 'profile', 'profile', 'profile_title', own: true, sends: ['confirmEmail' => true, 'link' => ['form' => 'confirm']]),
             ],

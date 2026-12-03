@@ -4588,6 +4588,18 @@ msgctxt "detail_up"
 msgid "Back to the list"
 msgstr ""
 
+msgctxt "back_to_avatars"
+msgid "Back to avatars"
+msgstr "Voltar aos avatares"
+
+msgctxt "back_to_regions"
+msgid "Back to regions"
+msgstr "Voltar às regiões"
+
+msgctxt "back_to_simulators"
+msgid "Back to simulators"
+msgstr "Voltar aos simuladores"
+
 #, php-format
 msgctxt "posts_count"
 msgid "%d post"

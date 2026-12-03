@@ -4620,6 +4620,18 @@ msgctxt "detail_up"
 msgid "Back to the list"
 msgstr ""
 
+msgctxt "back_to_avatars"
+msgid "Back to avatars"
+msgstr "Zurück zu den Avataren"
+
+msgctxt "back_to_regions"
+msgid "Back to regions"
+msgstr "Zurück zu den Regionen"
+
+msgctxt "back_to_simulators"
+msgid "Back to simulators"
+msgstr "Zurück zu den Simulatoren"
+
 #, php-format
 msgctxt "posts_count"
 msgid "%d post"
