@@ -476,9 +476,9 @@ final class Simulator extends InstalledModel
             $options,
             static fn(
                 self $simulator,
-            ): string => "{$simulator->slug()} {$simulator->uri()} {$simulator->grid()?->name()}",
+            ): string => "{$simulator->instance()} {$simulator->uri()} {$simulator->grid()?->name()}",
             [
-                'name' => static fn(self $simulator): string => $simulator->slug() ?: (string) $simulator->uri(),
+                'name' => static fn(self $simulator): string => (string) ($simulator->instance() ?: $simulator->uri()),
                 'port' => static fn(self $simulator): int => (int) $simulator->httpPort(),
                 'regions' => static fn(self $simulator): int => $simulator->regionsAndArea()[0],
                 'area' => static fn(self $simulator): int => $simulator->regionsAndArea()[1],
@@ -640,6 +640,8 @@ final class Simulator extends InstalledModel
                 'uri' => $this->uri(),
                 'name' => $this->displayName(),
                 'slug' => null,
+                // Its instance on its machine, as it gave it with its console
+                'instance' => $this->instance(),
                 'grid' => $this->grid()?->nick(),
                 'ini' => null,
                 'link' => null,
@@ -675,6 +677,7 @@ final class Simulator extends InstalledModel
             'uri' => $this->uri(),
             'name' => $this->displayName(),
             'slug' => $this->slug(),
+            'instance' => $this->slug(),
             'grid' => $this->grid()?->nick(),
             'ini' => $this->ini(),
             'link' => $this->link(),
@@ -880,11 +883,17 @@ final class Simulator extends InstalledModel
 
     /**
      * The name to show: the one given to it, without its grid ("Test North" for friendly_fowl.test_north); of a simulator of
-     * another machine, whose name is in its own files only, the one of its regions (nameOfRegions()), else its address.
+     * another machine, the one of its instance there when it gave it (instance()), else the one of its regions (nameOfRegions()),
+     * else its address.
      */
     public function displayName(): string
     {
         if ($this->elsewhere !== null) {
+            $instance = $this->instance();
+            if ($instance !== null) {
+                return self::displayNameOf($instance, $this->grid()?->nick());
+            }
+
             return self::nameOfRegions($this->elsewhere['names'] ?? []) ?: $this->elsewhere['uri'];
         }
 
@@ -914,6 +923,21 @@ final class Simulator extends InstalledModel
             : (str_contains($instance, Slug::SEPARATOR) ? substr($instance, strpos($instance, Slug::SEPARATOR) + 1) : $instance);
 
         return Slug::nameOf($own);
+    }
+
+    /**
+     * The name of its instance: its slug here; of a simulator of another machine, the one it gave with its console (`speculoos.lab`),
+     * null when it gave none.
+     */
+    public function instance(): ?string
+    {
+        if ($this->elsewhere === null) {
+            return $this->slug();
+        }
+        $directory = (string) $this->grid()?->directory();
+        $kept = $directory !== '' ? \W4OS\Engine\Console\SimulatorConsoles::in($directory)->get($this->elsewhere['uri']) : null;
+
+        return isset($kept['instance']) && $kept['instance'] !== '' ? (string) $kept['instance'] : null;
     }
 
     /** The name for a path or a command: its own, which has its grid in it (`vonda.welcome`, not `welcome`: every grid has one). */

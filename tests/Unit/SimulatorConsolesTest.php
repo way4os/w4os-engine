@@ -33,7 +33,7 @@ describe('The consoles of the simulators of other machines', function () {
 
         expect($put->status)->toBe(200)
             ->and($put->document['data']['id'])->toBe('sim.example.org:9100')
-            ->and($put->document['data']['attributes'])->toBe(['host' => 'sim.example.org', 'port' => 9104, 'user' => 'console-hal', 'password' => Settings::MASK, 'reachable' => false])
+            ->and($put->document['data']['attributes'])->toBe(['host' => 'sim.example.org', 'port' => 9104, 'user' => 'console-hal', 'password' => Settings::MASK, 'instance' => null, 'reachable' => false])
             ->and(json_encode($put->document))->not->toContain('c0nsole-s3cret')
             ->and(SimulatorConsoles::in($machine->grid)->get('sim.example.org:9100'))->toMatchArray(['port' => 9104, 'user' => 'console-hal', 'password' => 'c0nsole-s3cret'])
             ->and(fileperms($file) & 0o777)->toBe(0o640);
@@ -48,10 +48,11 @@ describe('The consoles of the simulators of other machines', function () {
         $port = simulator_console_put($router, 'sim.example.org:9100', ['port' => 'nine', 'user' => 'x', 'password' => 'y']);
         $address = simulator_console_put($router, 'no-port', ['port' => 9104, 'user' => 'x', 'password' => 'y']);
         $none = simulator_console_put($router, 'other.example.org:9000', ['port' => 9004, 'user' => 'x']);
+        $name = simulator_console_put($router, 'sim.example.org:9100', ['port' => 9105, 'user' => 'console-hal', 'instance' => 'not an instance']);
 
         expect($again->status)->toBe(200)
             ->and(SimulatorConsoles::in($machine->grid)->get('sim.example.org:9100'))->toMatchArray(['port' => 9105, 'password' => 'c0nsole-s3cret'])
-            ->and([$port->status, $address->status, $none->status])->toBe([400, 400, 400])
+            ->and([$port->status, $address->status, $none->status, $name->status])->toBe([400, 400, 400, 400])
             ->and($none->document['detail'])->toContain('password');
 
         return $machine;
@@ -82,7 +83,7 @@ describe('The consoles of the simulators of other machines', function () {
 afterEach(fn() => Connections::using(null));
 
 describe('The grid that knows a simulator by its IP', function () {
-    test('keeps its console under the address its regions give it, reached at that address, when its machine names itself otherwise', function () {
+    test('keeps its console under the address its regions give it, reached at that address, and shows the name of its instance', function () {
         $machine = new Machine();
         $db = new OSPDO(['driver' => 'sqlite', 'name' => ':memory:']);
         $db->exec('CREATE TABLE regions (uuid VARCHAR(36), regionHandle BIGINT, regionName VARCHAR(128), locX INT, locY INT, sizeX INT DEFAULT 0, sizeY INT DEFAULT 0, serverIP VARCHAR(64), serverPort INT, serverURI VARCHAR(255), flags INT DEFAULT 0)');
@@ -90,13 +91,17 @@ describe('The grid that knows a simulator by its IP', function () {
         Connections::using(static fn() => $db);
         $router = new Router(new Api($machine->environment));
 
-        $put = simulator_console_put($router, 'hal-not-resolved.invalid:9000', ['host' => 'hal-not-resolved.invalid', 'port' => 9004, 'user' => 'console-lab', 'password' => 'lab-s3cret', 'addresses' => ['10.1.1.1', '192.0.2.7']]);
+        $before = Simulator::elsewhere($machine->environment, Grid::find($machine->environment, 'demo'), '192.0.2.7:9000', true, names: ['Lab', 'Something'])->displayName();
+        $put = simulator_console_put($router, 'hal-not-resolved.invalid:9000', ['host' => 'hal-not-resolved.invalid', 'port' => 9004, 'user' => 'console-lab', 'password' => 'lab-s3cret', 'instance' => 'demo.lab', 'addresses' => ['10.1.1.1', '192.0.2.7']]);
         $lab = Simulator::elsewhere($machine->environment, Grid::find($machine->environment, 'demo'), '192.0.2.7:9000', true);
 
         expect($put->status)->toBe(200)
             ->and($put->document['data']['id'])->toBe('192.0.2.7:9000')
             ->and($put->document['data']['attributes']['host'])->toBe('192.0.2.7')
-            ->and([$lab->detail()['consoleUser'], $lab->detail()['consolePort']])->toBe(['console-lab', 9004]);
+            ->and($put->document['data']['attributes']['instance'])->toBe('demo.lab')
+            ->and([$lab->detail()['consoleUser'], $lab->detail()['consolePort']])->toBe(['console-lab', 9004])
+            // Named by its instance there once it gave it, by its regions before
+            ->and([$before, $lab->displayName(), $lab->detail()['instance'], $lab->detail()['slug']])->toBe(['Lab, Something', 'Lab', 'demo.lab', null]);
     });
 });
 
@@ -120,7 +125,7 @@ describe('A simulator that joins a grid of another machine', function () {
         expect($given->status)->toBe(200)
             ->and($given->document['data']['attributes'])->toMatchArray(['simulator' => 'alpha', 'uri' => strtolower($uri), 'grid' => 'demo', 'port' => 9004, 'user' => 'u', 'reachable' => false])
             ->and($asked)->toBe([['PUT', 'http://grid.example.org:8005/api/grids/demo/simulator-consoles/' . rawurlencode($uri), 'Bearer osk_test-key']])
-            ->and(SimulatorConsoles::in($grid->grid)->get($uri))->toMatchArray(['port' => 9004, 'user' => 'u', 'password' => 'p'])
+            ->and(SimulatorConsoles::in($grid->grid)->get($uri))->toMatchArray(['port' => 9004, 'user' => 'u', 'password' => 'p', 'instance' => 'alpha'])
             ->and(json_encode($given->document))->not->toContain('osk_test-key')->not->toContain('"p"');
     });
 

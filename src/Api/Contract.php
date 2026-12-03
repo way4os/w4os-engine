@@ -90,6 +90,7 @@ final class Contract
                 'uri' => ['string', 'Its address, host:port of its HTTP port: what identifies it'],
                 'name' => ['string', 'The name shown'],
                 'slug' => ['string?', 'Its grid, an underscore, its own slug; none for a simulator of another machine'],
+                'instance' => ['string?', 'The name of its instance: its slug; of a simulator of another machine, the one it gave with its console, none before'],
                 'grid' => ['string?', 'The nick of its grid'],
                 'ini' => ['string?', 'Its config'],
                 'link' => ['string?', 'The link that enables it'],

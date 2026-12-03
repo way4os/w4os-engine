@@ -1192,6 +1192,7 @@ final class Api
                 'port' => $kept['port'],
                 'user' => $kept['user'],
                 'password' => \W4OS\Engine\Config\Settings::MASK,
+                'instance' => $kept['instance'] ?? null,
                 'reachable' => $reachable,
             ]],
             'links' => ['self' => $instance],
@@ -1261,6 +1262,8 @@ final class Api
                 'port' => $console['port'],
                 'user' => $console['user'],
                 'password' => $console['password'],
+                // Its name here, the one the grid shows
+                'instance' => $simulator->slug(),
                 // The addresses of this machine: the grid knows the simulator by the one it registered with
                 'addresses' => self::machineAddresses(),
             ]]);

@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "OpenSim engine",
-        "version": "a8de47f8",
+        "version": "0e2c6d07",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -14352,6 +14352,10 @@
                                                         "type": "string",
                                                         "description": "`ConsolePass` of `[Network]`; `********` keeps the one kept"
                                                     },
+                                                    "instance": {
+                                                        "type": "string",
+                                                        "description": "The name of its instance on its machine (`speculoos.lab`): its page and the list of the simulators name it by it, rather than by its regions; left out keeps the one kept"
+                                                    },
                                                     "addresses": {
                                                         "type": "array",
                                                         "items": {
@@ -14370,7 +14374,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "What the grid keeps: `host`, `port`, `user`, `password` masked, `reachable`"
+                        "description": "What the grid keeps: `host`, `port`, `user`, `password` masked, `instance`, `reachable`"
                     },
                     "400": {
                         "description": "Not the address of a simulator, a port that is not one, no user or no password (`invalid-request`)",
@@ -14416,7 +14420,7 @@
                     "Setup"
                 ],
                 "summary": "Give the console of a simulator to the engine of its grid",
-                "description": "A simulator of this machine whose grid runs on another machine gives that grid its remote console (its port, user and password of `[Network]`, at the host it listens on, else the host of its address), through the engine API of the grid: `api` its address (`http://host:port/api`), `key` one of its keys (`opensim api-key create` on the machine of the grid), `grid` the nick of the grid there (by default the one of the simulator's grid). It is `PUT /grids/{grid}/simulator-consoles/{id}` there; the import and the setup of a simulator that joins a grid call it in the same run. The IP addresses of this machine go with it (`addresses`): the grid keeps the console under the address its regions give the simulator. The answer says what the grid keeps (`uri`, the address the grid has of it, `host`, `port`, `user`) and whether it reached the console (`reachable`), never the password, never the key.",
+                "description": "A simulator of this machine whose grid runs on another machine gives that grid its remote console (its port, user and password of `[Network]`, at the host it listens on, else the host of its address) and the name of its instance here, which the grid shows, through the engine API of the grid: `api` its address (`http://host:port/api`), `key` one of its keys (`opensim api-key create` on the machine of the grid), `grid` the nick of the grid there (by default the one of the simulator's grid). It is `PUT /grids/{grid}/simulator-consoles/{id}` there; the import and the setup of a simulator that joins a grid call it in the same run. The IP addresses of this machine go with it (`addresses`): the grid keeps the console under the address its regions give the simulator. The answer says what the grid keeps (`uri`, the address the grid has of it, `host`, `port`, `user`) and whether it reached the console (`reachable`), never the password, never the key.",
                 "parameters": [
                     {
                         "name": "id",
@@ -21741,6 +21745,13 @@
                                     "null"
                                 ],
                                 "description": "Its grid, an underscore, its own slug; none for a simulator of another machine"
+                            },
+                            "instance": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The name of its instance: its slug; of a simulator of another machine, the one it gave with its console, none before"
                             },
                             "grid": {
                                 "type": [
