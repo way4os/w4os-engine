@@ -30,7 +30,8 @@ use W4OS\Engine\Models\Grid;
  * its simulators.
  *
  * The config of a simulator then holds what makes it its own (see SimulatorConfig). The master is generated, never edited: it is made
- * again, when it differs, each time a simulator starts. A grid with no master keeps the config of its simulators whole.
+ * again, when it differs, each time a simulator starts, with the options of the grid laid over the files of config-include its
+ * simulators read after it (GridOptions::layIncludes()). A grid with no master keeps the config of its simulators whole.
  */
 final class SimulatorMaster
 {
@@ -59,6 +60,8 @@ final class SimulatorMaster
      */
     public function ensure(string $gridDir, string $binDir): ?string
     {
+        // The files the simulators read after the master have the options of the grid too (the estates of Robust...)
+        $this->environment === null || (new GridOptions(Grid::at($this->environment, $gridDir)))->layIncludes();
         $path = self::path($gridDir);
         $text = $this->render($gridDir, $binDir);
         if (is_file($path) && TextFileService::read($path) === $text) {

@@ -240,6 +240,20 @@ describe('estates of the grid', function () {
             ->and(Estate::find(estate_config(true), '101')?->name())
             ->toBe('My Estate');
     });
+
+    test('give a new simulator its estate: the first of the grid, never one a simulator keeps, else the one the grid says', function () {
+        $environment = W4OS\Engine\Testing\EnvironmentFake::with();
+        $grid = static fn(GridConfig $config, string $dir = ''): W4OS\Engine\Models\Grid => W4OS\Engine\Models\Grid::described($environment, ['nick' => 'demo', 'name' => 'Demo', 'directory' => $dir], $config);
+        estate_connections(['accounts' => estate_accounts(), 'robust' => estate_database([102 => 'Annex', 100 => 'Speculoos'])]);
+        $central = W4OS\Engine\Provisioning\SimulatorPlanner::mainEstate($grid(estate_config(true)));
+        estate_connections(['accounts' => estate_accounts(), 'alpha_db' => estate_database([101 => 'Alpha Land'])]);
+        $kept = W4OS\Engine\Provisioning\SimulatorPlanner::mainEstate($grid(estate_config()));
+        $said = test_tmp() . '/estates-said-' . bin2hex(random_bytes(4));
+        mkdir($said, 0o755, true);
+        file_put_contents("$said/OpenSim.ini", "[Estates]\n    DefaultEstateName = \"Mainland\"\n");
+
+        expect([$central, $kept, W4OS\Engine\Provisioning\SimulatorPlanner::mainEstate($grid(estate_config(), $said))])->toBe(['Speculoos', null, 'Mainland']);
+    });
 })->skip(fn() => !extension_loaded('pdo_sqlite'), 'pdo_sqlite is missing');
 
 describe('ban list', function () {

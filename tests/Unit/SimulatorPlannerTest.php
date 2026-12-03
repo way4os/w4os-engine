@@ -55,6 +55,11 @@ function simulator_planner(array $more = []): SimulatorPlanner
 }
 
 describe('A new simulator', function () {
+    test('joins the estate of the grid when it is known, a new one named after the grid otherwise', function () {
+        expect([simulator_planner(['estate' => 'Speculoos'])->resolve()['estate_name'], simulator_planner()->resolve()['estate_name']])
+            ->toBe(['Speculoos', 'Demo World Estate']);
+    });
+
     test(
         'is proposed in the first free block of ports, with the account of the grid, the estate of the grid, its first account',
         function () {

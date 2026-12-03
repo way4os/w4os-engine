@@ -85,7 +85,7 @@ final class SimulatorImporter
         } else {
             $plan->consoleMode = 'screen';
         }
-        $plan->estateName = $ini['Estates']['DefaultEstateName'] ?? "{$grid->name()} Estate";
+        $plan->estateName = $ini['Estates']['DefaultEstateName'] ?? (\W4OS\Engine\Provisioning\SimulatorPlanner::mainEstate($grid) ?? "{$grid->name()} Estate");
         $plan->estateOwner = $ini['Estates']['DefaultEstateOwnerName'] ?? '';
         $plan->createRegion = false;
         $plan->enable = false;

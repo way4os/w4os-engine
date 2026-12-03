@@ -881,6 +881,28 @@ final class GridOptions
     }
 
     /**
+     * Lay the options the grid has over the files of config-include its simulators read (in the folder of the grid, or of its
+     * preset for a grid of another machine), which come after the master and the architecture: the estates of Robust, the
+     * OSSL... A file the folder does not have is left to its making (GridShared).
+     *
+     * @return list<string> the files written
+     */
+    public function layIncludes(): array
+    {
+        $result = self::RESULT;
+        $variables = $this->variables();
+        foreach ($this->enabled() as $name) {
+            $option = $this->template($name);
+            if ($option === null || $name === 'config-include') {
+                continue;
+            }
+            $this->lay($option, true, $variables, $result, true);
+        }
+
+        return $result['files'];
+    }
+
+    /**
      * Enable an option of the grid.
      *
      * @param  array{prefix?:string} $params the address of the services of the helpers (`<prefix>/query.php`) for an option that
@@ -1130,10 +1152,13 @@ final class GridOptions
      * @param array<string,string> $variables
      * @param array{error:?string,simulators:list<string>,grid:bool,robust:bool,files:list<string>,notes:list<string>} $result
      */
-    private function lay(OptionTemplate $option, bool $on, array $variables, array &$result): void
+    private function lay(OptionTemplate $option, bool $on, array $variables, array &$result, bool $includesOnly = false): void
     {
         $fact = fn(string $word): bool => $this->fact($word, '');
         foreach ($option->files() as $file) {
+            if ($includesOnly && !str_starts_with($file, 'config-include/')) {
+                continue;
+            }
             $simulators = $file === 'OpenSim.ini';
             $services = preg_match('/^Robust(\.HG)?\.ini$/i', $file) === 1;
             $path = null;
@@ -1145,7 +1170,7 @@ final class GridOptions
                 }
                 $path = $this->root() . "/$name";
                 if (!is_file($path)) {
-                    $on && $this->copy($option, $file, $path, $variables, $fact, $result);
+                    $on && !$includesOnly && $this->copy($option, $file, $path, $variables, $fact, $result);
 
                     continue;
                 }

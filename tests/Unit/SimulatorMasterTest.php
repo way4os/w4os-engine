@@ -679,6 +679,29 @@ describe('The options a grid has by default', function () {
     });
 });
 
+describe('The estates of a grid', function () {
+    /** The architecture of a grid as the core has it: its own estates, the ones of Robust left commented in GridCommon.ini. */
+    function estates_architecture(Machine $machine, string $folder): void
+    {
+        $machine->write("$folder/config-include/GridHypergrid.ini", "[Includes]\n    Include-Common = \"$folder/config-include/GridCommon.ini\"\n\n[EstateDataStore]\n    LocalServiceModule = \"OpenSim.Services.EstateService.dll:EstateDataService\"\n");
+        $machine->write("$folder/config-include/GridCommon.ini", "[EstateDataStore]\n    ;LocalServiceModule = \"OpenSim.Services.Connectors.dll:EstateDataRemoteConnector\"\n\n[EstateService]\n    EstateServerURI = \"\${Const|PrivURL}:\${Const|PrivatePort}\"\n");
+    }
+
+    test('are asked of Robust by every simulator, the ones of a grid of another machine and of this one, over the architecture', function () {
+        [$machine, $grid, $preset] = preset_machine();
+        estates_architecture($machine, $preset);
+        $local = master_machine();
+        estates_architecture($local, $local->grid);
+
+        (new SimulatorMaster($machine->environment))->ensure($grid, $machine->core . '/bin');
+        (new SimulatorMaster($local->environment))->ensure($local->grid, $local->core . '/bin');
+        $read = static fn(string $folder): ?string => ConfigReader::load("$folder/config-include/GridHypergrid.ini", expand: false)['EstateDataStore']['LocalServiceModule'] ?? null;
+
+        expect([$read($preset), $read($local->grid)])->toBe(array_fill(0, 2, 'OpenSim.Services.Connectors.dll:EstateDataRemoteConnector'))
+            ->and(file_get_contents("$preset/config-include/GridCommon.ini"))->toContain('EstateServerURI = "${Const|PrivURL}:${Const|PrivatePort}"');
+    });
+});
+
 describe('The repair of the options', function () {
     test('says the options of its grid each simulator misses, then lays them in their files, through the API too', function () {
         $machine = new W4OS\Engine\Testing\Machine();

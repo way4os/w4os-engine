@@ -51,6 +51,7 @@ final class SimulatorPlanner
             'current' => null, // the simulator, when it exists: its settings are the ones proposed
             'sibling' => null, // another simulator of the grid, whose database account is proposed
             'accounts' => null, // the accounts of the grid, null when they are not known here
+            'estate' => null, // the estate the regions of the grid join (mainEstate()), null when none is known: "<grid> Estate"
             'hasAccount' => null, // Closure(string $name): ?bool, whether a grid on another machine has the account (default: asks it)
             'nextPort' => null, // Closure(int $min): int, the first free port from there (default: Ports::next)
             'random' => null, // Closure(int $length, bool $letters): string (default: random_int)
@@ -100,9 +101,35 @@ final class SimulatorPlanner
             'accounts' => $grid->isRemote()
                 ? null
                 : (new GridAccounts($database, $ui))->names($grid) ?? ($grid->isStandalone() ? [] : null),
+            'estate' => self::mainEstate($grid),
         ];
 
         return $planner->with($context)->forSimulator($simulatorName ?? $context['defaultName']);
+    }
+
+    /**
+     * The estate the regions of a grid join, by its name: the first one of the estates of the grid (the lowest number, its
+     * mainland), else the one its simulators are told to join (`[Estates] DefaultEstateName` of the OpenSim.ini of the grid or of
+     * its preset); null when neither is known here. Never the estates a simulator keeps in its own database.
+     */
+    public static function mainEstate(Grid $grid): ?string
+    {
+        try {
+            $config = $grid->config();
+            $estates = $config === null ? [] : array_filter(
+                \W4OS\Engine\Models\Estate::all($config, ['sort' => 'id'])->items(),
+                static fn(\W4OS\Engine\Models\Estate $estate): bool => $estate->simulator() === null,
+            );
+            if ($estates !== []) {
+                return reset($estates)->name();
+            }
+        } catch (\Throwable) {
+            // No database of estates reached: what the grid says
+        }
+        $folder = SimulatorMaster::presetDir($grid->directory()) ?? $grid->directory();
+        $said = trim((string) (\W4OS\Engine\Config\ConfigReader::file("$folder/OpenSim.ini")['Estates']['DefaultEstateName'] ?? ''), " \t\"");
+
+        return $said !== '' ? $said : null;
     }
 
     /** A planner with this context, for the tests and for the callers that know it. */
@@ -240,7 +267,7 @@ final class SimulatorPlanner
                             ? $grid->databasePassword()
                             : $this->secret('database_password', 20, false))),
             ),
-            'estate_name' => $text('estate_name', $current?->estateName() ?? "{$grid->name()} Estate"),
+            'estate_name' => $text('estate_name', $current?->estateName() ?? ($c['estate'] ?? "{$grid->name()} Estate")),
             'estate_owner' => $owner,
             'new_name' => $text('new_name', ''),
             'new_password' => (string) ($answers['new_password'] ?? ''),
