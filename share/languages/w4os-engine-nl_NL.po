@@ -5398,8 +5398,8 @@ msgstr ""
 
 msgctxt "settings_set_by_hand"
 msgid ""
-"Enable API access in {link} to make direct modifications, or apply these "
-"settings in config files."
+"Enable API access under {link} to make direct changes, or apply these "
+"settings in the corresponding configuration files."
 msgstr ""
 
 msgctxt "notice_setting_no_files_unkept"
