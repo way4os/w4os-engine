@@ -25,8 +25,8 @@ function archive_files(): array
     $data = rtrim($grid->dataDirectory(), '/');
     $machine->write("$data/backups/iar/demo-ada-love-noassets-20261019-101500.iar", 'iar');
     $machine->write("$data/backups/oar/demo-alpha-Plaza-perm_CM-publish-20261019-111500.oar", 'oar');
-    $machine->write("$data/backups/oar/demo-alpha-20261019-121500.oar", 'oar');
     $backups = $machine->environment->layout->backupRoot();
+    $machine->write("$backups/demo/oar/demo-alpha-20261019-121500.oar", 'oar');
     $machine->write("$backups/demo/alpha/demo-alpha-20261019-131500-logs.tar.gz", 'tgz');
     $machine->write("$backups/other/other-20261019-131500.tar.gz", 'tgz');
 
@@ -35,7 +35,7 @@ function archive_files(): array
 
 describe('Archives', function () {
     test(
-        'are the inventories and regions of the data folder of their grid, and the backups of the setup, by their names',
+        'are the inventories and regions of the backup root and of the earlier data folder of their grid, and the backups of the setup, by their names',
         function () {
             [$machine, $found] = archive_files();
             $by = [];

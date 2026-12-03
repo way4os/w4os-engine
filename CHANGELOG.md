@@ -8,6 +8,7 @@
 - new (admin): each page of the admin its icon, and the icons every page shares (health levels, view, edit, create, more, unlock, check), in Tabler Icons
 - fix (avatars): online is what Presence says, as the grid counts it, never a flag GridUser kept since a crash
 - change (avatars): the view Active of the list is a login in the last 30 days, as the active members of the grid
+- fix (archives): save oar and save iar write under the backup root, never in the data of the grid; earlier archives still load
 
 ### 3.0.0-beta.16
 

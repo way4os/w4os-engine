@@ -115,7 +115,8 @@ final class ArchiveRunner
             $options['region'] = $named;
         }
         $slug ??= $this->pickSimulator($grid, $kind === 'oar');
-        $directory = rtrim($grid->dataDirectory(), '/') . "/backups/$kind";
+        $directory = Archives::directory($this->environment->layout->backupRoot(), $grid->nick(), $kind);
+        $earlier = Archives::earlierDirectory($grid->dataDirectory(), $kind);
 
         $lines = [];
         $region = null;
@@ -139,7 +140,7 @@ final class ArchiveRunner
             $arguments = [$given['first'], $given['last'], $given['path'], $this->password($given)];
         }
 
-        $file = $this->file($verb, $kind, $given['file'] ?? null, $directory, $name, $prefix);
+        $file = $this->file($verb, $kind, $given['file'] ?? null, $directory, $name, $prefix, $earlier);
         $arguments[] = $file;
         $lines[] = Archives::line($verb, $kind, $options, $arguments);
 
@@ -304,10 +305,12 @@ final class ArchiveRunner
         string $directory,
         ?string $name,
         string $prefix,
+        string $earlier,
     ): string {
         if ($given !== null) {
             if (!str_contains($given, '/')) {
-                $given = "$directory/$given";
+                // A bare name loads from the earlier place what the folder of the archives does not have
+                $given = $verb === 'load' && !is_file("$directory/$given") && is_file("$earlier/$given") ? "$earlier/$given" : "$directory/$given";
             } elseif (!str_starts_with($given, '/')) {
                 $given = getcwd() . '/' . $given;
             }
@@ -316,7 +319,8 @@ final class ArchiveRunner
         } else {
             $given =
                 Archives::newest($directory, $prefix, $kind) ??
-                throw new \RuntimeException("no $kind archive starting with $prefix in $directory.\nGive the file");
+                (Archives::newest($earlier, $prefix, $kind) ??
+                throw new \RuntimeException("no $kind archive starting with $prefix in $directory.\nGive the file"));
             ($this->say)("the newest archive is $given");
         }
         if ($verb === 'save') {

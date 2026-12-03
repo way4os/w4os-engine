@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace W4OS\Engine\Models;
 
+use W4OS\Engine\Archives\Archives;
 use W4OS\Engine\Data\Listing;
 use W4OS\Engine\Data\Collection;
 use W4OS\Engine\Runtime\Environment;
 
 /**
  * The archives and the backups of the grids of the machine: the inventories (`iar`) and the regions (`oar`) the consoles of the
- * simulators saved, in the data folder of their grid, and the backups of the setup, in its folder of backups. A file tells what is in
+ * simulators saved, in the folder of backups (and earlier in the data folder of their grid), and the backups of the setup. A file tells what is in
  * it by its name (see Archives\Archives): this reads the names, it opens nothing.
  *
  *     Archive::all($environment, ['filters' => ['kind' => 'oar'], 'sort' => 'modified desc']);
@@ -51,8 +52,14 @@ final class Archive extends InstalledModel
         foreach (Grid::all($environment)->items() as $grid) {
             $nicks[] = $grid->nick();
             foreach ([self::IAR, self::OAR] as $kind) {
-                foreach (glob(rtrim($grid->dataDirectory(), '/') . "/backups/$kind/*.$kind") ?: [] as $file) {
-                    $archives[] = self::named($environment, $grid->nick(), $kind, $file);
+                $folders = [
+                    Archives::directory($backups, $grid->nick(), $kind),
+                    Archives::earlierDirectory($grid->dataDirectory(), $kind),
+                ];
+                foreach ($folders as $folder) {
+                    foreach (glob("$folder/*.$kind") ?: [] as $file) {
+                        $archives[] = self::named($environment, $grid->nick(), $kind, $file);
+                    }
                 }
             }
         }

@@ -241,6 +241,21 @@ final class Archives
     }
 
     /**
+     * The folder of the archives of a kind (iar, oar) saved for a grid: under the backup root of the install, never in
+     * the data of the grid.
+     */
+    public static function directory(string $backupRoot, string $nick, string $kind): string
+    {
+        return rtrim($backupRoot, '/') . "/$nick/$kind";
+    }
+
+    /** The folder where the archives of a kind were saved before, in the data of the grid: still read, never written. */
+    public static function earlierDirectory(string $dataDirectory, string $kind): string
+    {
+        return rtrim($dataDirectory, '/') . "/backups/$kind";
+    }
+
+    /**
      * The newest archive of a folder whose name starts with the prefix (the stamps sort as the dates do), null when none.
      * Between the prefix and the stamp there are only the modes: a longer region name does not borrow the archives of a
      * shorter one.

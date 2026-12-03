@@ -225,7 +225,7 @@ describe('opensim save and load', function () {
         expect($code)
             ->toBe(0)
             ->and($file)
-            ->toStartWith("{$profile['DataRoot']}/alpha/backups/oar/alpha-sim1-Welcome-")
+            ->toStartWith("{$profile['root']}/backups/alpha/oar/alpha-sim1-Welcome-")
             ->and($file)
             ->toContain('-noassets-2')
             ->and(is_file($file))
@@ -257,7 +257,8 @@ describe('opensim save and load', function () {
 
     test('removes the older archives of the series with --keep, and does not send it', function () {
         $profile = archive_install();
-        $directory = "{$profile['DataRoot']}/alpha/backups/oar";
+        $directory = "{$profile['root']}/backups/alpha/oar";
+        mkdir($directory, 0o755, true);
         foreach (['20200101-000000', '20200102-000000'] as $stamp) {
             touch("$directory/alpha-sim2-South-$stamp.oar");
         }
@@ -276,14 +277,14 @@ describe('opensim save and load', function () {
             'alpha-sim2-South-20200102-000000.oar',
             basename((string) $file),
             'alpha-sim2-South-noassets-20200101-000000.oar',
-            'old.oar', // there from the start, no stamp: not of a series
         ]);
         expect($sent[0][1])->not->toContain('keep');
     })->depends('saves a region with a telling name');
 
     test('removes nothing without --keep', function () {
         $profile = archive_install();
-        $directory = "{$profile['DataRoot']}/alpha/backups/oar";
+        $directory = "{$profile['root']}/backups/alpha/oar";
+        mkdir($directory, 0o755, true);
         foreach (['20200101-000000', '20200102-000000', '20200103-000000'] as $stamp) {
             touch("$directory/alpha-sim2-South-$stamp.oar");
         }
@@ -333,9 +334,11 @@ describe('opensim save and load', function () {
 
     test('load the newest archive of a region when no file is given', function () {
         $profile = archive_install();
-        $dir = "{$profile['DataRoot']}/alpha/backups/oar";
+        $dir = "{$profile['root']}/backups/alpha/oar";
+        mkdir($dir, 0o755, true);
         touch("$dir/alpha-sim1-Welcome-20261001-100000.oar");
         touch("$dir/alpha-sim1-Welcome-20261002-100000.oar");
+        touch("{$profile['DataRoot']}/alpha/backups/oar/alpha-sim1-Welcome-20261003-100000.oar"); // the earlier place
         $sent = [];
         [$code, $file] = archive_runner($profile, $sent, 'Successfully loaded archive')->run('load', [
             'oar',
@@ -351,6 +354,24 @@ describe('opensim save and load', function () {
             ->and($sent[0][1])
             ->toBe("change region Welcome\nload oar --merge $file\n");
     })->depends('saves a region with a telling name');
+
+    test('load from the earlier place, in the data of the grid, what the backup root does not have', function () {
+        $profile = archive_install();
+        touch("{$profile['DataRoot']}/alpha/backups/oar/alpha-sim1-Welcome-20261001-100000.oar");
+        $sent = [];
+        $runner = archive_runner($profile, $sent, 'Successfully loaded archive');
+        [$newest, $file] = $runner->run('load', ['oar', 'alpha', 'sim1']);
+        [$named, $old] = $runner->run('load', ['oar', 'alpha', 'sim1', 'old.oar']);
+
+        expect($newest)
+            ->toBe(0)
+            ->and($file)
+            ->toBe("{$profile['DataRoot']}/alpha/backups/oar/alpha-sim1-Welcome-20261001-100000.oar")
+            ->and($named)
+            ->toBe(0)
+            ->and($old)
+            ->toBe("{$profile['DataRoot']}/alpha/backups/oar/old.oar");
+    })->depends('load the newest archive of a region when no file is given');
 
     test('saves an inventory', function () {
         $profile = archive_install();
@@ -403,7 +424,9 @@ describe('opensim save and load', function () {
         $profile = archive_install();
         $sent = [];
         $runner = archive_runner($profile, $sent, 'Finished writing out OAR');
-        $existing = "{$profile['DataRoot']}/alpha/backups/oar/old.oar";
+        $existing = "{$profile['root']}/backups/alpha/oar/old.oar";
+        mkdir(dirname($existing), 0o755, true);
+        file_put_contents($existing, 'archive of the administrator');
 
         expect($runner->run('save', ['oar', 'alpha', 'sim1', 'old.oar'])[0])
             ->toBe(1)

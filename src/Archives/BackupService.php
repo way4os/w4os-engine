@@ -17,7 +17,7 @@ use W4OS\Engine\Config\GridConfig;
  *   etc/              the configuration: the folder of the grid (its simulators, their regions, the web examples), the
  *                     links that enable them, w4os.conf
  *   var/              the persistent data: what the grid and its simulators keep in the data folder, without the archives
- *                     of the users (backups/iar and oar, with --archives) which are backups already
+ *                     saved there before (backups/iar and oar, with --archives) which are backups already
  *   db/               a dump of each database, of Robust and of the simulators
  *   logs/             the logs of the grid and its simulators (with --logs)
  *
