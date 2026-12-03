@@ -219,6 +219,7 @@ final class Endpoints
                     'port' => ['type' => 'integer', 'description' => 'The port of its console (`console_port` of `[Network]`)'],
                     'user' => ['type' => 'string', 'description' => '`ConsoleUser` of `[Network]`'],
                     'password' => ['type' => 'string', 'description' => '`ConsolePass` of `[Network]`; `********` keeps the one kept'],
+                    'addresses' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'The IP addresses of its machine: when the grid does not know the simulator by `id` (its machine names itself `hal`, its regions registered as `176.9.57.247:9000`), the console is kept under the one of these its regions give, at the same port, and reached there when `host` does not resolve here'],
                 ]],
             ]]]]]]],
             'responses' => [
@@ -232,7 +233,7 @@ final class Endpoints
             'operationId' => 'handOverSimulatorConsole',
             'tags' => ['Setup'],
             'summary' => 'Give the console of a simulator to the engine of its grid',
-            'description' => 'A simulator of this machine whose grid runs on another machine gives that grid its remote console (its port, user and password of `[Network]`, at the host it listens on, else the host of its address), through the engine API of the grid: `api` its address (`http://host:port/api`), `key` one of its keys (`opensim api-key create` on the machine of the grid), `grid` the nick of the grid there (by default the one of the simulator\'s grid). It is `PUT /grids/{grid}/simulator-consoles/{id}` there; the import and the setup of a simulator that joins a grid call it in the same run. The answer says what the grid keeps (`uri`, `host`, `port`, `user`) and whether it reached the console (`reachable`), never the password, never the key.',
+            'description' => 'A simulator of this machine whose grid runs on another machine gives that grid its remote console (its port, user and password of `[Network]`, at the host it listens on, else the host of its address), through the engine API of the grid: `api` its address (`http://host:port/api`), `key` one of its keys (`opensim api-key create` on the machine of the grid), `grid` the nick of the grid there (by default the one of the simulator\'s grid). It is `PUT /grids/{grid}/simulator-consoles/{id}` there; the import and the setup of a simulator that joins a grid call it in the same run. The IP addresses of this machine go with it (`addresses`): the grid keeps the console under the address its regions give the simulator. The answer says what the grid keeps (`uri`, the address the grid has of it, `host`, `port`, `user`) and whether it reached the console (`reachable`), never the password, never the key.',
             'parameters' => [['name' => 'id', 'in' => 'path', 'required' => true, 'description' => 'The simulator, by its slug or its address', 'schema' => ['type' => 'string']]],
             'requestBody' => ['required' => true, 'content' => [Response::JSON_API => ['schema' => ['type' => 'object', 'properties' => ['data' => ['type' => 'object', 'properties' => [
                 'type' => ['const' => 'console-handovers'],

@@ -11,6 +11,8 @@ use W4OS\Engine\Api\Api;
 use W4OS\Engine\Api\Router;
 use W4OS\Engine\Config\Settings;
 use W4OS\Engine\Console\SimulatorConsoles;
+use W4OS\Engine\Data\Connections;
+use W4OS\Engine\Data\OSPDO;
 use W4OS\Engine\Models\Grid;
 use W4OS\Engine\Models\Simulator;
 use W4OS\Engine\Testing\Machine;
@@ -77,6 +79,27 @@ describe('The consoles of the simulators of other machines', function () {
     })->depends('keep the password when the mask or nothing is sent back, and refuse what is not a console');
 });
 
+afterEach(fn() => Connections::using(null));
+
+describe('The grid that knows a simulator by its IP', function () {
+    test('keeps its console under the address its regions give it, reached at that address, when its machine names itself otherwise', function () {
+        $machine = new Machine();
+        $db = new OSPDO(['driver' => 'sqlite', 'name' => ':memory:']);
+        $db->exec('CREATE TABLE regions (uuid VARCHAR(36), regionHandle BIGINT, regionName VARCHAR(128), locX INT, locY INT, sizeX INT DEFAULT 0, sizeY INT DEFAULT 0, serverIP VARCHAR(64), serverPort INT, serverURI VARCHAR(255), flags INT DEFAULT 0)');
+        $db->exec("INSERT INTO regions VALUES ('aaaaaaaa-0000-0000-0000-000000000009', 9, 'Lab', 1, 1, 256, 256, '192.0.2.7', 9001, 'http://192.0.2.7:9000/', 4)");
+        Connections::using(static fn() => $db);
+        $router = new Router(new Api($machine->environment));
+
+        $put = simulator_console_put($router, 'hal-not-resolved.invalid:9000', ['host' => 'hal-not-resolved.invalid', 'port' => 9004, 'user' => 'console-lab', 'password' => 'lab-s3cret', 'addresses' => ['10.1.1.1', '192.0.2.7']]);
+        $lab = Simulator::elsewhere($machine->environment, Grid::find($machine->environment, 'demo'), '192.0.2.7:9000', true);
+
+        expect($put->status)->toBe(200)
+            ->and($put->document['data']['id'])->toBe('192.0.2.7:9000')
+            ->and($put->document['data']['attributes']['host'])->toBe('192.0.2.7')
+            ->and([$lab->detail()['consoleUser'], $lab->detail()['consolePort']])->toBe(['console-lab', 9004]);
+    });
+});
+
 describe('A simulator that joins a grid of another machine', function () {
     test('gives its own console to the engine of the grid, through its API, never saying the password nor the key', function () {
         $here = new Machine();
@@ -95,7 +118,7 @@ describe('A simulator that joins a grid of another machine', function () {
         $uri = Simulator::find($here->environment, 'alpha')->uri();
 
         expect($given->status)->toBe(200)
-            ->and($given->document['data']['attributes'])->toMatchArray(['simulator' => 'alpha', 'uri' => $uri, 'grid' => 'demo', 'port' => 9004, 'user' => 'u', 'reachable' => false])
+            ->and($given->document['data']['attributes'])->toMatchArray(['simulator' => 'alpha', 'uri' => strtolower($uri), 'grid' => 'demo', 'port' => 9004, 'user' => 'u', 'reachable' => false])
             ->and($asked)->toBe([['PUT', 'http://grid.example.org:8005/api/grids/demo/simulator-consoles/' . rawurlencode($uri), 'Bearer osk_test-key']])
             ->and(SimulatorConsoles::in($grid->grid)->get($uri))->toMatchArray(['port' => 9004, 'user' => 'u', 'password' => 'p'])
             ->and(json_encode($given->document))->not->toContain('osk_test-key')->not->toContain('"p"');

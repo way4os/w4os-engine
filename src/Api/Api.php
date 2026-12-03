@@ -1179,8 +1179,8 @@ final class Api
         try {
             $found = $this->grid($grid) ?? throw NotFound::for("grid called '$grid'", 'grids');
             in_array('files', $found->access(), true) || throw ChannelUnavailable::because("keep the console of a simulator of $grid", 'options-no-files');
-            $key = \W4OS\Engine\Console\SimulatorConsoles::key($id);
-            $kept = \W4OS\Engine\Console\SimulatorConsoles::in($found->directory())->put($key, $attributes, (int) $this->environment->clock->time());
+            [$key, $host] = self::knownSimulator($found, \W4OS\Engine\Console\SimulatorConsoles::key($id), $attributes);
+            $kept = \W4OS\Engine\Console\SimulatorConsoles::in($found->directory())->put($key, ['host' => $host] + $attributes, (int) $this->environment->clock->time());
         } catch (\Throwable $error) {
             return Response::problem(Problem::from($error, $instance));
         }
@@ -1196,6 +1196,40 @@ final class Api
             ]],
             'links' => ['self' => $instance],
         ]);
+    }
+
+    /**
+     * The address the grid has of a simulator (the one its regions give it, `host:port`) and the host to reach its console at: the
+     * address given when the grid knows it, else one of the `addresses` of its machine (its own name for itself, `hal`, is not
+     * the one it registers with, its IP) at the same port. The host given is kept when it resolves here.
+     *
+     * @param array<string,mixed> $attributes
+     * @return array{0:string,1:string}
+     */
+    private static function knownSimulator(Grid $grid, string $key, array $attributes): array
+    {
+        $port = substr($key, (int) strrpos($key, ':') + 1);
+        $host = strtolower(trim((string) ($attributes['host'] ?? '')));
+        try {
+            $known = array_map(static fn(array $server): string => strtolower($server['id']), Region::elsewhere(GridConfig::fromFolder($grid->directory(), ['Helpers' => 'Helpers.ini'])));
+        } catch (\Throwable) {
+            $known = [];
+        }
+        $addresses = array_values(array_filter(array_map(static fn(mixed $address): string => strtolower(trim((string) $address)), (array) ($attributes['addresses'] ?? [])), 'strlen'));
+        if (!in_array($key, $known, true)) {
+            foreach ($addresses as $address) {
+                if (in_array("$address:$port", $known, true)) {
+                    $key = "$address:$port";
+                    break;
+                }
+            }
+        }
+        $resolves = static fn(string $name): bool => $name !== '' && (filter_var($name, FILTER_VALIDATE_IP) !== false || gethostbyname($name) !== $name);
+        if (!$resolves($host)) {
+            $host = $resolves(substr($key, 0, (int) strrpos($key, ':'))) ? substr($key, 0, (int) strrpos($key, ':')) : ($addresses[0] ?? $host);
+        }
+
+        return [$key, $host];
     }
 
     /**
@@ -1227,6 +1261,8 @@ final class Api
                 'port' => $console['port'],
                 'user' => $console['user'],
                 'password' => $console['password'],
+                // The addresses of this machine: the grid knows the simulator by the one it registered with
+                'addresses' => self::machineAddresses(),
             ]]);
         } catch (\W4OS\Engine\Client\EngineException $error) {
             return Response::problem(Problem::coded(
@@ -1245,7 +1281,7 @@ final class Api
         return Response::document([
             'data' => ['type' => 'console-handovers', 'id' => $simulator->slug(), 'attributes' => [
                 'simulator' => $simulator->slug(),
-                'uri' => $uri,
+                'uri' => (string) ($answer['data']['id'] ?? $uri),
                 'grid' => $nick,
                 'api' => $api,
                 'host' => $given['host'] ?? $host,
@@ -2257,6 +2293,27 @@ final class Api
             ],
             $ok ? 200 : 500,
         );
+    }
+
+    /**
+     * The IP addresses of this machine that others may reach it at: neither loopback nor link-local.
+     *
+     * @return list<string>
+     */
+    private static function machineAddresses(): array
+    {
+        $addresses = [];
+        foreach (function_exists('net_get_interfaces') ? (net_get_interfaces() ?: []) : [] as $interface) {
+            foreach ((array) ($interface['unicast'] ?? []) as $unicast) {
+                $address = (string) ($unicast['address'] ?? '');
+                if (filter_var($address, FILTER_VALIDATE_IP) === false || str_starts_with($address, '127.') || $address === '::1' || str_starts_with(strtolower($address), 'fe80:') || str_starts_with($address, '169.254.')) {
+                    continue;
+                }
+                $addresses[] = str_contains($address, ':') ? "[$address]" : $address;
+            }
+        }
+
+        return array_values(array_unique($addresses));
     }
 
     /**
