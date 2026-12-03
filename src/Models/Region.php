@@ -25,6 +25,7 @@ use W4OS\Engine\Hypergrid\Destination;
 use W4OS\Engine\Hypergrid\Reachable;
 use W4OS\Engine\Hypergrid\TeleportLinks;
 use W4OS\Engine\Provisioning\Slug;
+use W4OS\Engine\Runtime\Environment;
 use W4OS\Engine\Text\Notice;
 
 /**
@@ -1063,10 +1064,11 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
      *
      * @throws ChannelUnavailable when the database of the grid service cannot be reached
      */
-    public static function all(GridConfig $config, array $options = []): Collection
+    public static function all(GridConfig $config, array $options = [], ?Environment $environment = null): Collection
     {
         self::listing()->check($options);
         $pdo = self::connect($config, 'GridService', null, 'read the regions');
+        $silent = self::silent($pdo, $environment);
         [$sortName, $direction] = array_pad(
             preg_split('/\s+/', trim((string) ($options['sort'] ?? 'name'))) ?: [],
             2,
@@ -1101,8 +1103,8 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
         $asked = (array) ($options['filters'] ?? []);
         $applied = [];
         // The conditions of the filters a list is counted by (counts()), by filter then value
-        $counted = ['status' => self::statusConditions()];
-        // Online or offline: whether the grid has it running (the flag RegionOnline, as isOnline() reads it)
+        $counted = ['status' => self::statusConditions($pdo, $silent)];
+        // Online or offline: the flag RegionOnline, as isOnline() reads it, and its simulator answering when it was asked
         $status = (string) ($asked['status'] ?? '');
         $filtered = [];
         if ($status !== '') {
@@ -1180,7 +1182,7 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
         if ($perPage > 0 && $ofDetail === null) {
             $sql .= ' LIMIT ' . $perPage . ' OFFSET ' . ($page - 1) * $perPage;
         }
-        $rows = self::withServerNames(self::withOwnerNames($config, $pdo->get_results($sql, $params, \PDO::FETCH_ASSOC)), $servers);
+        $rows = self::withServerNames(self::withOwnerNames($config, self::offline($pdo->get_results($sql, $params, \PDO::FETCH_ASSOC), $silent)), $servers);
         $regions = self::withFiles($config, array_map(static fn(array $row): self => new self($config, $row), $rows));
         if ($ofDetail !== null) {
             $regions = self::sortedBy($regions, $ofDetail, $direction);
@@ -1279,10 +1281,56 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
         return array_values(array_unique($owners, SORT_REGULAR));
     }
 
-    /** @return array{online:string,offline:string} the condition of each status: the flag RegionOnline */
-    private static function statusConditions(): array
+    /**
+     * @param list<string> $silent the addresses of the simulators that do not answer (silent())
+     * @return array{online:string,offline:string} the condition of each status: the flag RegionOnline, its simulator answering
+     */
+    private static function statusConditions(\PDO $pdo, array $silent = []): array
     {
-        return ['online' => '(r.flags & ' . self::REGION_ONLINE . ') <> 0', 'offline' => '(r.flags & ' . self::REGION_ONLINE . ') = 0'];
+        $online = '(r.flags & ' . self::REGION_ONLINE . ') <> 0';
+        if ($silent !== []) {
+            $online .= ' AND r.serverURI NOT IN (' . implode(', ', array_map(static fn(string $uri): string => (string) $pdo->quote($uri), $silent)) . ')';
+        }
+
+        return ['online' => $online, 'offline' => "NOT ($online)"];
+    }
+
+    /**
+     * The addresses of the simulators the grid says have regions online and that do not answer: stopped without saying it. None
+     * when there is no environment to ask them from.
+     *
+     * @return list<string>
+     */
+    private static function silent(\PDO $pdo, ?Environment $environment): array
+    {
+        if ($environment === null) {
+            return [];
+        }
+        $uris = array_values(array_filter(array_map('strval', $pdo->query(
+            'SELECT DISTINCT serverURI FROM regions WHERE (flags & ' . self::REGION_ONLINE . ') <> 0 AND (flags & ' . self::HYPERLINK . ') = 0',
+        )->fetchAll(\PDO::FETCH_COLUMN))));
+
+        return array_keys(array_filter(Simulator::answering($environment, $uris), static fn(bool $answers): bool => !$answers));
+    }
+
+    /**
+     * The rows with the flag RegionOnline taken off where their simulator does not answer.
+     *
+     * @param list<array<string,mixed>> $rows
+     * @param list<string> $silent
+     * @return list<array<string,mixed>>
+     */
+    private static function offline(array $rows, array $silent): array
+    {
+        if ($silent === []) {
+            return $rows;
+        }
+
+        return array_map(static function (array $row) use ($silent): array {
+            in_array((string) ($row['serverURI'] ?? ''), $silent, true) && ($row['flags'] = (int) ($row['flags'] ?? 0) & ~self::REGION_ONLINE);
+
+            return $row;
+        }, $rows);
     }
 
     /**
@@ -1491,7 +1539,7 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
     }
 
     /** A region by its UUID or its name. */
-    public static function find(GridConfig $config, string $id): ?static
+    public static function find(GridConfig $config, string $id, ?Environment $environment = null): ?static
     {
         $pdo = self::optional($config, 'GridService', null, "read the region $id");
         if ($pdo === null) {
@@ -1509,7 +1557,7 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
             ['id' => $isUuid ? strtolower($id) : $id],
             \PDO::FETCH_ASSOC,
         );
-        $rows = $rows === [] ? [] : self::withServerNames(self::withOwnerNames($config, $rows), self::servers($config, $pdo));
+        $rows = $rows === [] ? [] : self::withServerNames(self::withOwnerNames($config, self::offline($rows, self::silent($pdo, $environment))), self::servers($config, $pdo));
         if (!isset($rows[0])) {
             return null;
         }

@@ -237,6 +237,8 @@ final class Api
                 isset(self::RESOURCES[$type]) => $class::all($this->environment, $options),
                 // A result of the search on its grid: its picture read through it (SearchResult::realPicture())
                 is_subclass_of($class, \W4OS\Engine\Models\SearchResult::class) => $class::all($this->gridConfig((string) $grid), $options, $this->grid((string) $grid)),
+                // The regions say online only when their simulator answers: asked from here
+                $class === Region::class => Region::all($this->gridConfig((string) $grid), $options, $this->environment),
                 default => $class::all($this->gridConfig((string) $grid), $options),
             };
         } catch (\Throwable $error) {
@@ -2207,6 +2209,7 @@ final class Api
             $type === 'grids' => $this->grid($id),
             isset(self::RESOURCES[$type]) => $class::find($this->environment, $id),
             is_subclass_of($class, \W4OS\Engine\Models\SearchResult::class) => $class::find($this->gridConfig((string) $grid), $id, $this->grid((string) $grid)),
+            $class === Region::class => Region::find($this->gridConfig((string) $grid), $id, $this->environment),
             default => $class::find($this->gridConfig((string) $grid), $id),
         };
         if ($model === null) {

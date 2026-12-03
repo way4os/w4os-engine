@@ -203,6 +203,30 @@ describe('Regions', function () {
             ->toBe(1700000000);
     });
 
+    test('are offline when their simulator does not answer, though the grid says they are online; counted and filtered so', function () {
+        Connections::using(static fn() => region_database());
+        $config = region_config();
+        $silent = new \W4OS\Engine\Testing\Machine();
+        $answering = new \W4OS\Engine\Testing\Machine();
+        $answering->http['http://10.0.0.1:9000/simstatus/'] = 'OK';
+        $online = static fn(\W4OS\Engine\Testing\Machine $machine): array => array_column(
+            array_filter(Region::all($config, [], $machine->environment)->array(), static fn(array $region): bool => $region['online']),
+            'name',
+        );
+
+        expect($online($answering))
+            ->toBe(['Garden', 'Welcome'])
+            ->and($online($silent))
+            ->toBe([])
+            ->and(Region::all($config, ['filters' => ['status' => 'offline']], $silent->environment)->counts()['status'])
+            ->toBe(['online' => 0, 'offline' => 3])
+            ->and(Region::find($config, 'Welcome', $silent->environment)?->isOnline())
+            ->toBeFalse()
+            // Without a machine to ask from, the grid's word
+            ->and(Region::find($config, 'Welcome')?->isOnline())
+            ->toBeTrue();
+    });
+
     test('are filtered by their flags, any of the ones asked, a link to another grid only when asked', function () {
         Connections::using(static fn() => region_database());
         $config = region_config();
