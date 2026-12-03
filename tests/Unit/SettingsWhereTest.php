@@ -62,7 +62,7 @@ describe('A setting of a grid whose files this process cannot write', function (
         chmod($machine->grid, 0o755);
 
         expect([$refused->status, $refused->document['code'] ?? null, $same->status])->toBe([503, 'channel-unavailable', 200])
-            ->and($refused->document['detail'])->toContain('Robust.HG.ini')->toContain('by hand')
+            ->and($refused->document['detail'])->toContain('Robust.HG.ini')
             // The reason, a notice: its code and its values, for a site to say it in its language
             ->and($refused->document['reason'])->toMatchArray(['code' => 'setting-file-unwritable', 'params' => ['file' => 'Robust.HG.ini']])
             ->and($store->all())->toBe([])

@@ -58,7 +58,7 @@ final class Catalog
         'notice_restore_estate_missing', 'notice_restore_estate_unchecked', 'notice_restore_start',
         'notice_robust_config_elsewhere', 'notice_robust_config_line', 'notice_robust_config_remove',
         'notice_robust_restart_roles', 'notice_setting_file_unwritable', 'notice_setting_file_unwritable_unkept',
-        'notice_setting_no_files', 'notice_start_simulator', 'notice_start_simulator_regions', 'registered_not_sent',
+        'notice_setting_no_files', 'settings_set_by_hand', 'notice_start_simulator', 'notice_start_simulator_regions', 'registered_not_sent',
         // The admin of a site, new
         'setting_reserved_names_help', 'admin_settings', 'admin_connection', 'admin_site', 'admin_shortcodes', 'site_helpers', 'action_show', 'action_hide',
         // The pages of the services, after their review
@@ -1388,9 +1388,10 @@ final class Catalog
         'notice_registered' => 'The avatar {name} is ready: sign in with its name and its password.',
         'notice_registered_confirm' => 'A mail was sent to {email}: the account is made once the link it holds is followed.',
         'notice_registered_mail_failed' => "The registration is kept, but the mail to {email} could not be sent.\nAsk for it again later",
-        'notice_setting_file_unwritable' => "This server cannot write {file}, where the grid reads it.\nSet it there by hand",
-        'notice_setting_file_unwritable_unkept' => "This server cannot write {file}, and the application keeps no settings for the grid.\nSet it there by hand",
-        'notice_setting_no_files' => "The grid has no files on this machine: it reads this setting in its files.\nSet it there by hand",
+        'notice_setting_file_unwritable' => 'This server cannot write {file}.',
+        'notice_setting_file_unwritable_unkept' => 'This server cannot write {file}, and the application keeps no settings for the grid.',
+        'notice_setting_no_files' => 'The grid has no files on this machine.',
+        'settings_set_by_hand' => 'Set them by hand in the files of the grid: their lines are at the end of the page, by file.',
         'notice_setting_no_files_unkept' => 'The grid has no files on this machine, and the application keeps no settings for it.',
         'notice_options_no_files' => 'The grid has no files on this machine: its options are repaired where its config is kept.',
         'notice_database_unsaid' => 'The config of the grid does not say where this database is.',
