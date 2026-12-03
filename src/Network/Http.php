@@ -61,6 +61,30 @@ final class Http
         return [is_string($answer) ? (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE) : 0, is_string($answer) ? $answer : ''];
     }
 
+    /**
+     * A request of any method and its answer, whatever its status: the transport of Client\Engine.
+     *
+     * @param array<string,string> $headers by name
+     * @return array{0:int,1:string}
+     * @throws \RuntimeException when nothing answers
+     */
+    public static function send(string $method, string $url, array $headers = [], ?string $body = null, int $timeout = 15): array
+    {
+        $handle = curl_init($url);
+        $handle !== false || throw new \RuntimeException("not an address: $url");
+        curl_setopt_array($handle, [
+            CURLOPT_CUSTOMREQUEST => strtoupper($method),
+            CURLOPT_HTTPHEADER => array_map(static fn(string $name, string $value): string => "$name: $value", array_keys($headers), $headers),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => min(5, $timeout),
+            CURLOPT_TIMEOUT => $timeout,
+        ] + ($body !== null ? [CURLOPT_POSTFIELDS => $body] : []));
+        $answer = curl_exec($handle);
+        is_string($answer) || throw new \RuntimeException(curl_error($handle) ?: 'no answer');
+
+        return [(int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE), $answer];
+    }
+
     public static function get(string $url, int $timeout = 5): ?string
     {
         $handle = curl_init($url);

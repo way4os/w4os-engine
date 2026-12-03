@@ -119,6 +119,14 @@ final class Simulator extends InstalledModel
     {
         $states = array_fill_keys(self::CONNECTIONS, 'none');
         if ($this->elsewhere !== null) {
+            // Its console only, when the grid keeps it: tried by signing in to it, while it runs
+            $console = $this->remoteConsole();
+            $states['console'] = match (true) {
+                $console === null => 'none',
+                !$this->probed || !$this->elsewhere['online'] => 'configured',
+                default => (new \W4OS\Engine\Console\RestConsole($console['port'], $console['user'], $console['password'], $console['host']))->available() ? 'ok' : 'failed',
+            };
+
             return $states;
         }
         $state = fn(bool $configured, \Closure $reached): string => !$configured
@@ -626,6 +634,7 @@ final class Simulator extends InstalledModel
     public function detail(): array
     {
         if ($this->elsewhere !== null) {
+            $console = $this->remoteConsole();
             return [
                 'id' => $this->id(),
                 'uri' => $this->uri(),
@@ -653,7 +662,12 @@ final class Simulator extends InstalledModel
                 'memory' => null,
                 'memoryUsed' => null,
                 'memoryTotal' => null,
-            ] + array_fill_keys(['consolePort', 'consoleUser', 'consolePass', 'database', 'console', 'databaseHost', 'databaseName', 'databaseUser', 'estateDatabaseName', 'estateName', 'estateOwner', 'regionsDirectory', 'core'], null);
+                // Its console as the grid keeps it (SimulatorConsoles), its password masked
+                'consolePort' => $console['port'] ?? null,
+                'consoleUser' => $console['user'] ?? null,
+                'consolePass' => $console !== null ? Settings::MASK : null,
+                'console' => $console !== null ? 'rest' : null,
+            ] + array_fill_keys(['database', 'databaseHost', 'databaseName', 'databaseUser', 'estateDatabaseName', 'estateName', 'estateOwner', 'regionsDirectory', 'core'], null);
         }
 
         return [
@@ -738,7 +752,11 @@ final class Simulator extends InstalledModel
      */
     public function update(array $values): void
     {
-        $this->elsewhere === null || throw InvalidValue::because('invalid-request', 'a simulator of another machine is changed there');
+        if ($this->elsewhere !== null) {
+            $this->updateConsoleElsewhere($values);
+
+            return;
+        }
         $ini = IniEditor::load($this->ini());
         foreach ($values as $name => $value) {
             if ($name === 'database') {
@@ -755,6 +773,36 @@ final class Simulator extends InstalledModel
             $ini->set('Network', $key, in_array($name, ['consoleUser', 'consolePass'], true) ? '"' . $text . '"' : $text);
         }
         $ini->save($this->ini());
+    }
+
+    /**
+     * The console of a simulator of another machine, kept by its grid (SimulatorConsoles): the rest of it is changed there.
+     *
+     * @param array<string,mixed> $values
+     * @throws InvalidValue for anything else than its console
+     */
+    private function updateConsoleElsewhere(array $values): void
+    {
+        $values = array_filter($values, static fn(mixed $value): bool => $value !== null);
+        $other = array_diff(array_keys($values), ['consoleUser', 'consolePass', 'consolePort']);
+        $other === [] || throw InvalidValue::because('invalid-request', 'a simulator of another machine is changed there, its console only here (' . implode(', ', $other) . ')');
+        if ($values === []) {
+            return;
+        }
+        $this->consoles()->put($this->elsewhere['uri'], [
+            'port' => $values['consolePort'] ?? null,
+            'user' => $values['consoleUser'] ?? null,
+            'password' => $values['consolePass'] ?? null,
+        ], (int) $this->environment->clock->time());
+    }
+
+    /** The consoles its grid keeps of its simulators of other machines. */
+    private function consoles(): \W4OS\Engine\Console\SimulatorConsoles
+    {
+        $directory = (string) $this->grid()?->directory();
+        $directory !== '' || throw \W4OS\Engine\Exceptions\ChannelUnavailable::for('keep the console of the simulator', 'its grid has no folder on this machine');
+
+        return \W4OS\Engine\Console\SimulatorConsoles::in($directory);
     }
 
     /** Its own database written in its file, or the default one when `useDefault` is sent. */
@@ -1072,9 +1120,21 @@ final class Simulator extends InstalledModel
         return $this->controller->core();
     }
 
-    /** @return ?array{port:int,user:string,password:string} its remote console, null when it runs in a screen session */
+    /**
+     * Its remote console, null when it runs in a screen session; for a simulator of another machine, the one its grid keeps, with
+     * its host.
+     *
+     * @return ?array{port:int,user:string,password:string,host?:string}
+     */
     public function remoteConsole(): ?array
     {
+        if ($this->elsewhere !== null) {
+            $directory = (string) $this->grid()?->directory();
+            $kept = $directory !== '' ? \W4OS\Engine\Console\SimulatorConsoles::in($directory)->get($this->elsewhere['uri']) : null;
+
+            return $kept === null ? null : ['port' => $kept['port'], 'user' => $kept['user'], 'password' => $kept['password'], 'host' => $kept['host']];
+        }
+
         return $this->controller->remoteConsole();
     }
 

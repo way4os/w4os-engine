@@ -2616,11 +2616,13 @@ final class QuickSetup
             ];
         }
         $notes = array_column(array_filter($ui->said, static fn(array $said): bool => $said[0] === 'warn'), 1);
+        // The simulator made, and whether its grid runs on another machine: its client gives that grid its console (console-handover)
+        $made = ['simulator' => $simulator->slug, 'remote' => $plan === null && (bool) $grid?->isRemote()];
         if ($simulator->existingRegionConfig !== '') {
             return [
                 'action' => 'quit',
                 'message' => sprintf(_('Simulator %s imported and left disabled. Restore its database and files, stop the source, then enable and start it.'), $simulator->slug),
-            ];
+            ] + $made;
         }
 
         // What there is now, in a few lines: the grid, its login, its website and the way in of its owner when it has one
@@ -2635,14 +2637,14 @@ final class QuickSetup
             ...(isset($answers['boot_skipped']) ? self::bootLeft() : []),
         ];
         if ($site === '') {
-            return ['action' => 'quit', 'message' => implode("\n", [...$head, sprintf('Owner      %s', $simulator->estateOwner)])];
+            return ['action' => 'quit', 'message' => implode("\n", [...$head, sprintf('Owner      %s', $simulator->estateOwner)])] + $made;
         }
         $done = [sprintf('Website    %s', $site), sprintf('Admin      %slogin (%s)', $site, $simulator->estateOwner)];
         // The website, the last step of the run: the client's, as root, by its name; left out beside Apache without its line
         $left = self::lineLeft($site, $answers);
 
         return $left !== ''
-            ? ['action' => 'quit', 'message' => implode("\n", [...$head, "Website    not installed: $left"])]
+            ? ['action' => 'quit', 'message' => implode("\n", [...$head, "Website    not installed: $left"])] + $made
             : self::websiteStep(['grid' => (string) $plan?->gridNick, 'site' => $site, 'head' => $head, 'done' => $done, 'number' => $steps, 'count' => $steps]);
     }
 

@@ -42,7 +42,7 @@ final class Catalog
      * @var list<string>
      */
     public const PENDING = [
-        'notice_locked_setting', 'notice_login_uri_alias', 'admin_platform', 'account_menu', 'menu_when_signed_in', 'menu_signed_in', 'menu_signed_out', 'menu_when_avatar', 'menu_with_avatar', 'menu_without_avatar', 'menu_when_level', 'health_restart_removed', 'group_grid_services', 'group_login_service', 'login_service_help', 'service_home', 'service_im', 'health_guide_cached', 'health_guide_cached_none', 'health_guide_cached_meanwhile', 'health_guide_cached_missing', 'value_set_on', 'error_search_engine_needed', 'site_login_page_help', 'provide_search', 'search_engine_required',
+        'notice_locked_setting', 'notice_login_uri_alias', 'admin_platform', 'account_menu', 'menu_when_signed_in', 'menu_signed_in', 'menu_signed_out', 'menu_when_avatar', 'menu_with_avatar', 'menu_without_avatar', 'menu_when_level', 'health_restart_removed', 'group_grid_services', 'group_login_service', 'login_service_help', 'service_home', 'service_im', 'health_guide_cached', 'health_guide_cached_none', 'health_guide_cached_meanwhile', 'health_guide_cached_missing', 'value_set_on', 'error_search_engine_needed', 'error_grid_api_refused', 'site_login_page_help', 'provide_search', 'search_engine_required',
         'ask_restart_instance', 'restart_choice_wait', 'restart_choice_now',
         'site_confirm_email', 'site_confirm_email_help',
         'site_terms_page', 'site_terms_page_help',
@@ -1339,6 +1339,7 @@ final class Catalog
         'error_config_not_writable' => 'This cannot be changed from here: the grid files belong to its server.',
         'error_instance_user_required' => 'This cannot be done from here: the simulators are started and stopped on their server.',
         'error_search_engine_needed' => 'The web search page of the helpers needs their search engine: provide it on the Search Engine settings page, or choose another web search page in Grid Info.',
+        'error_grid_api_refused' => 'The engine of the grid, on its own server, refused or did not answer: check its address and its API key.',
         'error_page_set_elsewhere' => "This page has its address from elsewhere, the grid it came from or a manager: the site does not replace it.",
         'error_restore_conflict' => 'This backup holds what this server has already: nothing was replaced.',
         'error_source_not_readable' => "The server cannot read some files of the older install.\nGive it read access to them first",

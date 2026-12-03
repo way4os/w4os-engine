@@ -220,6 +220,7 @@ final class Router
                         'sign-ins',
                         'password-resets',
                         'email-confirmations',
+                        'simulator-consoles',
                     ],
                     true,
                 ))
@@ -332,6 +333,18 @@ final class Router
                 'GET' => fn() => $this->api->sitePage($grid, $tail[1]),
                 'PUT' => fn() => $this->check($body, $parsed, $path, 'site-pages') ??
                     $this->api->declareSitePage($grid, $tail[1], $this->attributes($body, $parsed)),
+            ];
+        } elseif ($grid !== null && count($tail) === 2 && $tail[0] === 'simulator-consoles') {
+            $template = '/grids/{grid}/simulator-consoles/{id}';
+            $routes = [
+                'PUT' => fn() => $this->check($body, $parsed, $path, 'simulator-consoles') ??
+                    $this->api->putSimulatorConsole($grid, $tail[1], $this->attributes($body, $parsed)),
+            ];
+        } elseif ($grid === null && count($segments) === 3 && $segments[0] === 'simulators' && $segments[2] === 'console-handover') {
+            $template = '/simulators/{id}/console-handover';
+            $routes = [
+                'POST' => fn() => $this->check($body, $parsed, $path, 'console-handovers') ??
+                    $this->api->handOverSimulatorConsole($segments[1], $this->attributes($body, $parsed)),
             ];
         } elseif ($grid !== null && $tail === ['site-description']) {
             $template = '/grids/{grid}/site-description';

@@ -4585,6 +4585,10 @@ msgctxt "error_search_engine_needed"
 msgid "The web search page of the helpers needs their search engine: provide it on the Search Engine settings page, or choose another web search page in Grid Info."
 msgstr ""
 
+msgctxt "error_grid_api_refused"
+msgid "The engine of the grid, on its own server, refused or did not answer: check its address and its API key."
+msgstr ""
+
 msgctxt "error_page_set_elsewhere"
 msgid "This page has its address from elsewhere, the grid it came from or a manager: the site does not replace it."
 msgstr ""

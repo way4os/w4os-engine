@@ -206,6 +206,50 @@ final class Endpoints
                 ],
             ],
         ];
+        $paths['/grids/{grid}/simulator-consoles/{id}']['put'] = [
+            'operationId' => 'putSimulatorConsole',
+            'tags' => ['Setup'],
+            'summary' => 'Keep the console of a simulator of another machine',
+            'description' => 'The remote console of a simulator that runs on another machine, kept by the grid (in its folder, the file `simulator-consoles.json`, mode 640): the engine of the grid reaches it with it, its page shows it (`consoleUser`, `consolePort`, the password masked, `connections.console`). `id` is its address as the regions of the grid give it (`host:port`, the http port). Each simulator has its own: what the import or the setup of the simulator sends from its machine (`POST /simulators/{id}/console-handover` there), or what a manager types in its page (`PATCH /simulators/{id}`). `host` is where its console listens (by default the host of its address), `port`, `user` and `password` the ones of `[Network]` of its file; a password left out or `********` keeps the one kept. The answer says whether the console takes them now (`reachable`: a session opened and closed; false while the simulator is stopped, or its port closed to this machine), never the password.',
+            'parameters' => [Contract::gridParameter(), ['name' => 'id', 'in' => 'path', 'required' => true, 'description' => 'The address of the simulator, `host:port`', 'schema' => ['type' => 'string']]],
+            'requestBody' => ['required' => true, 'content' => [Response::JSON_API => ['schema' => ['type' => 'object', 'properties' => ['data' => ['type' => 'object', 'properties' => [
+                'type' => ['const' => 'simulator-consoles'],
+                'attributes' => ['type' => 'object', 'required' => ['port', 'user', 'password'], 'properties' => [
+                    'host' => ['type' => 'string', 'description' => 'Where its console listens, by default the host of its address'],
+                    'port' => ['type' => 'integer', 'description' => 'The port of its console (`console_port` of `[Network]`)'],
+                    'user' => ['type' => 'string', 'description' => '`ConsoleUser` of `[Network]`'],
+                    'password' => ['type' => 'string', 'description' => '`ConsolePass` of `[Network]`; `********` keeps the one kept'],
+                ]],
+            ]]]]]]],
+            'responses' => [
+                '200' => ['description' => 'What the grid keeps: `host`, `port`, `user`, `password` masked, `reachable`'],
+                '400' => Contract::problem('Not the address of a simulator, a port that is not one, no user or no password (`invalid-request`)'),
+                '404' => Contract::problem('The grid is not known here'),
+                '503' => Contract::problem('The grid has no files on this machine, or its folder cannot be written (`channel-unavailable`)'),
+            ],
+        ];
+        $paths['/simulators/{id}/console-handover']['post'] = [
+            'operationId' => 'handOverSimulatorConsole',
+            'tags' => ['Setup'],
+            'summary' => 'Give the console of a simulator to the engine of its grid',
+            'description' => 'A simulator of this machine whose grid runs on another machine gives that grid its remote console (its port, user and password of `[Network]`, at the host it listens on, else the host of its address), through the engine API of the grid: `api` its address (`http://host:port/api`), `key` one of its keys (`opensim api-key create` on the machine of the grid), `grid` the nick of the grid there (by default the one of the simulator\'s grid). It is `PUT /grids/{grid}/simulator-consoles/{id}` there; the import and the setup of a simulator that joins a grid call it in the same run. The answer says what the grid keeps (`uri`, `host`, `port`, `user`) and whether it reached the console (`reachable`), never the password, never the key.',
+            'parameters' => [['name' => 'id', 'in' => 'path', 'required' => true, 'description' => 'The simulator, by its slug or its address', 'schema' => ['type' => 'string']]],
+            'requestBody' => ['required' => true, 'content' => [Response::JSON_API => ['schema' => ['type' => 'object', 'properties' => ['data' => ['type' => 'object', 'properties' => [
+                'type' => ['const' => 'console-handovers'],
+                'attributes' => ['type' => 'object', 'required' => ['api', 'key'], 'properties' => [
+                    'api' => ['type' => 'string', 'format' => 'uri', 'description' => 'The address of the engine API of the grid'],
+                    'key' => ['type' => 'string', 'description' => 'A key of that API'],
+                    'grid' => ['type' => 'string', 'description' => 'The nick of the grid there'],
+                ]],
+            ]]]]]]],
+            'responses' => [
+                '200' => ['description' => 'What the grid keeps: `simulator`, `uri`, `grid`, `api`, `host`, `port`, `user`, `reachable`'],
+                '400' => Contract::problem('No address or no key of the API of the grid, a simulator of another machine, one that runs in a screen session (no remote console) (`invalid-request`)'),
+                '404' => Contract::problem('The simulator is not known here'),
+                '502' => Contract::problem('The engine of the grid refused (its key, the grid, a value) (`grid-api-refused`)'),
+                '503' => Contract::problem('The engine of the grid does not answer at that address (`grid-api-refused`)'),
+            ],
+        ];
         $paths['/grids/{grid}/options/repair']['post'] = [
             'operationId' => 'repairOptions',
             'tags' => ['Setup'],

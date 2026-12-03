@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace W4OS\Engine\Console;
 
 /**
- * The remote console of an instance (opensim-rest-php), reached at the local address whatever its config says: this is for
- * the instances of this machine.
+ * The remote console of an instance (opensim-rest-php), reached at the local address whatever its config says (the instances of
+ * this machine), or at the host given (a simulator of another machine, SimulatorConsoles).
  */
 final class RestConsole implements ConsoleInterface
 {
@@ -32,9 +32,13 @@ final class RestConsole implements ConsoleInterface
         return $rest->connected() ? $rest : null;
     }
 
+    /** Whether it answers and takes its user and password: a session opened, then closed. */
     public function available(): bool
     {
-        return $this->session() !== null;
+        $session = $this->session();
+        $session?->close();
+
+        return $session !== null;
     }
 
     public function send(string $line): bool

@@ -5062,6 +5062,12 @@ msgid ""
 "Info."
 msgstr ""
 
+msgctxt "error_grid_api_refused"
+msgid ""
+"The engine of the grid, on its own server, refused or did not answer: check "
+"its address and its API key."
+msgstr ""
+
 msgctxt "error_page_set_elsewhere"
 msgid ""
 "This page has its address from elsewhere, the grid it came from or a "

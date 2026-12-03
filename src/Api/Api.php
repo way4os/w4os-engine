@@ -1166,6 +1166,97 @@ final class Api
         return $this->sitePageDocument($grid, $page, $attributes);
     }
 
+    /**
+     * Keep the console of a simulator of another machine (`host:port`, the address the regions of the grid give it): its `port`,
+     * `user`, `password` and `host`, what the engine of the grid reaches it with. The answer says whether it takes them now
+     * (`reachable`), never the password.
+     *
+     * @param array<string,mixed> $attributes
+     */
+    public function putSimulatorConsole(string $grid, string $id, array $attributes): Response
+    {
+        $instance = self::path('grids', $grid, null) . '/simulator-consoles/' . rawurlencode($id);
+        try {
+            $found = $this->grid($grid) ?? throw NotFound::for("grid called '$grid'", 'grids');
+            in_array('files', $found->access(), true) || throw ChannelUnavailable::because("keep the console of a simulator of $grid", 'options-no-files');
+            $key = \W4OS\Engine\Console\SimulatorConsoles::key($id);
+            $kept = \W4OS\Engine\Console\SimulatorConsoles::in($found->directory())->put($key, $attributes, (int) $this->environment->clock->time());
+        } catch (\Throwable $error) {
+            return Response::problem(Problem::from($error, $instance));
+        }
+        $reachable = (new \W4OS\Engine\Console\RestConsole($kept['port'], $kept['user'], $kept['password'], $kept['host']))->available();
+
+        return Response::document([
+            'data' => ['type' => 'simulator-consoles', 'id' => $key, 'attributes' => [
+                'host' => $kept['host'],
+                'port' => $kept['port'],
+                'user' => $kept['user'],
+                'password' => \W4OS\Engine\Config\Settings::MASK,
+                'reachable' => $reachable,
+            ]],
+            'links' => ['self' => $instance],
+        ]);
+    }
+
+    /**
+     * Give the console of a simulator of this machine to the engine of its grid, on another machine: its own port, user and
+     * password, through the API of that engine (`api`, with one of its keys, `key`), at the address the grid has of it. `grid` is
+     * the nick of the grid there, the one of the simulator's grid by default. Never says the password.
+     *
+     * @param array<string,mixed> $attributes
+     */
+    public function handOverSimulatorConsole(string $id, array $attributes, ?\Closure $send = null): Response
+    {
+        $instance = self::path('simulators', $id) . '/console-handover';
+        try {
+            $simulator = Simulator::find($this->environment, $id) ?? throw NotFound::for("simulator called '$id'", 'simulators');
+            $simulator->isElsewhere() && throw InvalidValue::because('invalid-request', "the simulator $id runs on another machine: its console is given from there");
+            $api = trim((string) ($attributes['api'] ?? ''));
+            $apiKey = trim((string) ($attributes['key'] ?? ''));
+            preg_match('#^https?://#i', $api) === 1 || throw InvalidValue::because('invalid-request', 'api: the address of the engine API of the grid (http://host:port/api)');
+            $apiKey !== '' || throw InvalidValue::because('invalid-request', 'key: a key of the engine API of the grid (opensim api-key create on its machine)');
+            $console = $simulator->remoteConsole() ?? throw InvalidValue::because('invalid-request', "the simulator $id runs in a screen session, it has no remote console to give");
+            $uri = $simulator->uri() ?? throw InvalidValue::because('invalid-request', "the simulator $id does not say its address (its http port)");
+            $nick = trim((string) ($attributes['grid'] ?? '')) ?: (string) $simulator->grid()?->nick();
+            // The host the grid reaches its console at: the one it listens on when it names one, else the one of its address
+            $host = strtolower(trim((string) $simulator->consoleHost()));
+            in_array($host, ['', '0.0.0.0', '::', '*', 'localhost', '127.0.0.1', '::1'], true) && ($host = substr($uri, 0, (int) strrpos($uri, ':')));
+            $engine = new \W4OS\Engine\Client\Engine($api, $apiKey, $nick, $send ?? \Closure::fromCallable([\W4OS\Engine\Network\Http::class, 'send']));
+            $answer = $engine->call('PUT', '/simulator-consoles/' . rawurlencode($uri), ['type' => 'simulator-consoles', 'attributes' => [
+                'host' => $host,
+                'port' => $console['port'],
+                'user' => $console['user'],
+                'password' => $console['password'],
+            ]]);
+        } catch (\W4OS\Engine\Client\EngineException $error) {
+            return Response::problem(Problem::coded(
+                $error->status === 503 ? 503 : 502,
+                'The engine of the grid refused',
+                'grid-api-refused',
+                "The engine of the grid answered $error->status: {$error->getMessage()}",
+                'urn:opensim:problem:grid-api-refused',
+                $instance,
+            ));
+        } catch (\Throwable $error) {
+            return Response::problem(Problem::from($error, $instance));
+        }
+        $given = (array) ($answer['data']['attributes'] ?? []);
+
+        return Response::document([
+            'data' => ['type' => 'console-handovers', 'id' => $simulator->slug(), 'attributes' => [
+                'simulator' => $simulator->slug(),
+                'uri' => $uri,
+                'grid' => $nick,
+                'api' => $api,
+                'host' => $given['host'] ?? $host,
+                'port' => $given['port'] ?? $console['port'],
+                'user' => $given['user'] ?? $console['user'],
+                'reachable' => (bool) ($given['reachable'] ?? false),
+            ]],
+            'links' => ['self' => $instance],
+        ]);
+    }
+
     /** @param ?array<string,mixed> $attributes the declaration, null to read */
     private function sitePageDocument(string $grid, string $page, ?array $attributes): Response
     {

@@ -67,6 +67,7 @@ final class Problem
         'no-confirmation-pending' => 'The avatar does not wait for the confirmation of its email',
         'mail-failed' => 'The mail could not be sent',
         'search-engine-needed' => 'The web search page of the helpers needs their search engine: neither switched off under it, nor chosen without it',
+        'grid-api-refused' => 'The engine API of the grid on another machine refused or did not answer (the key, its address): the detail says its answer',
     ];
 
     /** The status of a refusal that is not a wrong value of the request: it is right, this process cannot do it. */
