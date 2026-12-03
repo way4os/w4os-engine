@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (presets): Speculoos keeps offline messages in Robust (V2), never the helpers (V1)
 - fix (regions): a region is online when its simulator answers too, in the list, its filter, its counts and its page
 - fix (simulators): a simulator of another machine runs when it answers at /simstatus/ (asked at once, kept a minute), never because the grid says its regions are online
 - fix (simulators): a simulator of another machine named by its regions (two, then +n), never by its address
