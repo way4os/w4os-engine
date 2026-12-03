@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: 0d155b93
+  version: c8bda0a3
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -1829,6 +1829,14 @@ paths:
               - online
               - offline
         -
+          name: 'filter[recent]'
+          in: query
+          schema:
+            type: string
+            enum:
+              - 'yes'
+              - 'no'
+        -
           name: 'filter[role]'
           in: query
           schema:
@@ -2097,6 +2105,16 @@ paths:
                 value: offline
                 label: offline
           -
+            name: recent
+            label: filter_recent
+            values:
+              -
+                value: 'yes'
+                label: view_recent
+              -
+                value: 'no'
+                label: view_not_recent
+          -
             name: role
             label: role
             values:
@@ -2279,7 +2297,7 @@ paths:
             level: 200
         views:
           - type
-          - active
+          - recent
           - online
         create:
           label: action_new_avatar

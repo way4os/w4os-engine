@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "OpenSim engine",
-        "version": "0d155b93",
+        "version": "c8bda0a3",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -2509,6 +2509,17 @@
                         }
                     },
                     {
+                        "name": "filter[recent]",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "yes",
+                                "no"
+                            ]
+                        }
+                    },
+                    {
                         "name": "filter[role]",
                         "in": "query",
                         "schema": {
@@ -2864,6 +2875,20 @@
                             ]
                         },
                         {
+                            "name": "recent",
+                            "label": "filter_recent",
+                            "values": [
+                                {
+                                    "value": "yes",
+                                    "label": "view_recent"
+                                },
+                                {
+                                    "value": "no",
+                                    "label": "view_not_recent"
+                                }
+                            ]
+                        },
+                        {
                             "name": "role",
                             "label": "role",
                             "values": [
@@ -3114,7 +3139,7 @@
                     ],
                     "views": [
                         "type",
-                        "active",
+                        "recent",
                         "online"
                     ],
                     "create": {
