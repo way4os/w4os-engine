@@ -55,9 +55,19 @@ final class Admin
      */
     public const NOTICES_OF_EVERY_PAGE = ['operation' => 'listNotices', 'method' => 'GET', 'path' => '/grids/{grid}/notices'];
 
-    /** The pages, in the order of the menu. */
+    /**
+     * The icons every page of the admin shares, by their names in Tabler Icons: the level of a row of the health (Health), and
+     * the links and buttons of an item (view, edit, create the button above a list, more the menu of its other actions, unlock
+     * the padlock of a locked setting, check the health checked again).
+     */
+    public const ICONS = [
+        'health' => ['ok' => 'circle-check', 'error' => 'circle-x', 'warning' => 'alert-triangle', 'slow' => 'clock', 'unset' => 'circle-dashed', 'none' => 'point'],
+        'actions' => ['view' => 'eye', 'edit' => 'pencil', 'create' => 'plus', 'more' => 'dots-vertical', 'unlock' => 'lock', 'check' => 'refresh'],
+    ];
+
+    /** The pages, in the order of the menu, each its icon by its name in Tabler Icons (a heading has none). */
     private const PAGES = [
-        ['name' => 'dashboard', 'label' => 'dashboard_title', 'parts' => [[
+        ['name' => 'dashboard', 'icon' => 'layout-dashboard', 'label' => 'dashboard_title', 'parts' => [[
             'kind' => 'dashboard',
             // What needs the manager, above the cards: how many issues the last health report found (its errors and its warnings
             // together), in one sentence with a link to its page, which has each of them (admin_health_issues_one, _other)
@@ -77,43 +87,43 @@ final class Admin
         // The grid, the first page of settings: what it is called
         // The grid, the first page of settings: what it is and every address it announces (Grid Info, each chosen there); the
         // connection of the site to it and its Robust, a page of their own beside it
-        ['name' => 'grid', 'label' => 'settings_menu_grid', 'own' => 'group_grid_info', 'parts' => [['kind' => 'settings', 'group' => 'gridinfo']], 'children' => [
+        ['name' => 'grid', 'icon' => 'world-cog', 'label' => 'settings_menu_grid', 'own' => 'group_grid_info', 'parts' => [['kind' => 'settings', 'group' => 'gridinfo']], 'children' => [
             // The connection to the grid: the site's, its Robust, the services of Robust the simulators call at an address of their own
-            ['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust', 'services']]]],
+            ['name' => 'connection', 'icon' => 'plug-connected', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection'], ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust', 'services']]]],
             // The addresses the login service gives the viewers, each service its own
-            ['name' => 'login-service', 'label' => 'group_login_service', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['login']]]],
+            ['name' => 'login-service', 'icon' => 'login', 'label' => 'group_login_service', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['login']]]],
         ]],
-        ['name' => 'simulators', 'label' => 'simulators_title', 'parts' => [['kind' => 'list', 'type' => 'simulators']]],
-        ['name' => 'regions', 'label' => 'regions_title', 'parts' => [['kind' => 'list', 'type' => 'regions']], 'children' => [
-            ['name' => 'map', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'map']]],
+        ['name' => 'simulators', 'icon' => 'server', 'label' => 'simulators_title', 'parts' => [['kind' => 'list', 'type' => 'simulators']]],
+        ['name' => 'regions', 'icon' => 'map', 'label' => 'regions_title', 'parts' => [['kind' => 'list', 'type' => 'regions']], 'children' => [
+            ['name' => 'map', 'icon' => 'map-2', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'map']]],
         ]],
         // The avatars, and their own settings
-        ['name' => 'avatars', 'label' => 'manage_title', 'parts' => [['kind' => 'list', 'type' => 'avatars']], 'children' => [
-            ['name' => 'models', 'label' => 'settings_models', 'parts' => [['kind' => 'settings', 'group' => 'models']]],
-            ['name' => 'posts', 'label' => 'flux_menu', 'parts' => [['kind' => 'list', 'type' => 'posts']]],
-            ['name' => 'settings', 'label' => 'admin_settings', 'parts' => [['kind' => 'settings', 'group' => 'avatars']]],
+        ['name' => 'avatars', 'icon' => 'users', 'label' => 'manage_title', 'parts' => [['kind' => 'list', 'type' => 'avatars']], 'children' => [
+            ['name' => 'models', 'icon' => 'shirt', 'label' => 'settings_models', 'parts' => [['kind' => 'settings', 'group' => 'models']]],
+            ['name' => 'posts', 'icon' => 'message-circle', 'label' => 'flux_menu', 'parts' => [['kind' => 'list', 'type' => 'posts']]],
+            ['name' => 'settings', 'icon' => 'user-cog', 'label' => 'admin_settings', 'parts' => [['kind' => 'settings', 'group' => 'avatars']]],
         ]],
         // The services of the helpers: their address first, then each of them
         ['name' => 'services', 'label' => 'group_services', 'children' => [
-            ['name' => 'helpers', 'label' => 'site_helpers', 'parts' => [['kind' => 'site', 'section' => 'helpers']]],
-            ['name' => 'search', 'label' => 'settings_menu_search', 'parts' => [['kind' => 'settings', 'group' => 'search']]],
-            ['name' => 'guide', 'label' => 'settings_menu_guide', 'parts' => [['kind' => 'settings', 'group' => 'guide']]],
-            ['name' => 'splash', 'label' => 'settings_splash', 'parts' => [['kind' => 'settings', 'group' => 'splash']]],
-            ['name' => 'economy', 'label' => 'settings_menu_economy', 'parts' => [['kind' => 'settings', 'group' => 'economy']]],
-            ['name' => 'offline', 'label' => 'settings_menu_offline', 'parts' => [['kind' => 'settings', 'group' => 'offline']]],
-            ['name' => 'assets', 'label' => 'settings_menu_assets', 'parts' => [['kind' => 'settings', 'group' => 'assets']]],
+            ['name' => 'helpers', 'icon' => 'apps', 'label' => 'site_helpers', 'parts' => [['kind' => 'site', 'section' => 'helpers']]],
+            ['name' => 'search', 'icon' => 'search', 'label' => 'settings_menu_search', 'parts' => [['kind' => 'settings', 'group' => 'search']]],
+            ['name' => 'guide', 'icon' => 'map-pin', 'label' => 'settings_menu_guide', 'parts' => [['kind' => 'settings', 'group' => 'guide']]],
+            ['name' => 'splash', 'icon' => 'app-window', 'label' => 'settings_splash', 'parts' => [['kind' => 'settings', 'group' => 'splash']]],
+            ['name' => 'economy', 'icon' => 'coin', 'label' => 'settings_menu_economy', 'parts' => [['kind' => 'settings', 'group' => 'economy']]],
+            ['name' => 'offline', 'icon' => 'mail', 'label' => 'settings_menu_offline', 'parts' => [['kind' => 'settings', 'group' => 'offline']]],
+            ['name' => 'assets', 'icon' => 'photo', 'label' => 'settings_menu_assets', 'parts' => [['kind' => 'settings', 'group' => 'assets']]],
         ]],
         // What belongs to the site itself: its settings (its pages of the avatars, its emails); a client adds its own pages under it
         // (its appearance, its pages)
         // Its settings named as its own page (no section of their own: they are the site's, not the avatars'); the bridge's own (a
         // WordPress plugin's accounts) a page beside them, which a client names after its platform
-        ['name' => 'site', 'label' => 'admin_site', 'own' => 'admin_settings', 'parts' => [['kind' => 'site', 'section' => 'avatars', 'label' => 'admin_settings']], 'children' => [
-            ['name' => 'platform', 'label' => 'admin_platform', 'parts' => [['kind' => 'bridge']]],
+        ['name' => 'site', 'icon' => 'world-www', 'label' => 'admin_site', 'own' => 'admin_settings', 'parts' => [['kind' => 'site', 'section' => 'avatars', 'label' => 'admin_settings']], 'children' => [
+            ['name' => 'platform', 'icon' => 'settings', 'label' => 'admin_platform', 'parts' => [['kind' => 'bridge']]],
             // How the links to the places of the grid are written on the site: a setting of the site, kept with the ones of the grid
-            ['name' => 'links', 'label' => 'group_links', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]]],
-            ['name' => 'shortcodes', 'label' => 'admin_shortcodes', 'parts' => [['kind' => 'site', 'section' => 'shortcodes'], ['kind' => 'shortcodes']]],
+            ['name' => 'links', 'icon' => 'link', 'label' => 'group_links', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['links']]]],
+            ['name' => 'shortcodes', 'icon' => 'code', 'label' => 'admin_shortcodes', 'parts' => [['kind' => 'site', 'section' => 'shortcodes'], ['kind' => 'shortcodes']]],
         ]],
-        ['name' => 'health', 'label' => 'admin_health', 'parts' => [['kind' => 'health']]],
+        ['name' => 'health', 'icon' => 'heartbeat', 'label' => 'admin_health', 'parts' => [['kind' => 'health']]],
     ];
 
     /**
@@ -173,10 +183,10 @@ final class Admin
     /**
      * The admin as the contract has it.
      *
-     * @return array{pages: list<array<string,mixed>>, site: array<string,mixed>}
+     * @return array{pages: list<array<string,mixed>>, site: array<string,mixed>, icons: array<string,array<string,string>>}
      */
     public static function document(): array
     {
-        return ['pages' => self::PAGES, 'headings' => 'titles', 'site' => self::SITE, 'notices' => self::NOTICES_OF_EVERY_PAGE];
+        return ['pages' => self::PAGES, 'headings' => 'titles', 'site' => self::SITE, 'notices' => self::NOTICES_OF_EVERY_PAGE, 'icons' => self::ICONS];
     }
 }

@@ -70,6 +70,27 @@ describe('The admin of a site', function () {
             ->and(json_encode($admin))->not->toContain('"pages":[{"name":"search"');
     });
 
+    test('names the icon of each page in Tabler Icons, the ones of the menu of every site', function () {
+        $icons = array_column(admin_tree(Admin::document()['pages']), 'icon', 'name');
+
+        expect($icons)->toBe([
+            'dashboard' => 'layout-dashboard', 'grid' => 'world-cog', 'connection' => 'plug-connected', 'login-service' => 'login',
+            'simulators' => 'server', 'regions' => 'map', 'map' => 'map-2',
+            'avatars' => 'users', 'models' => 'shirt', 'posts' => 'message-circle', 'settings' => 'user-cog',
+            'helpers' => 'apps', 'search' => 'search', 'guide' => 'map-pin', 'splash' => 'app-window',
+            'economy' => 'coin', 'offline' => 'mail', 'assets' => 'photo',
+            'site' => 'world-www', 'platform' => 'settings', 'links' => 'link', 'shortcodes' => 'code',
+            'health' => 'heartbeat',
+        ]);
+    });
+
+    test('names the icons every page of the admin shares: the levels of the health, the links and buttons of an item', function () {
+        expect(Admin::document()['icons'])->toBe([
+            'health' => ['ok' => 'circle-check', 'error' => 'circle-x', 'warning' => 'alert-triangle', 'slow' => 'clock', 'unset' => 'circle-dashed', 'none' => 'point'],
+            'actions' => ['view' => 'eye', 'edit' => 'pencil', 'create' => 'plus', 'more' => 'dots-vertical', 'unlock' => 'lock', 'check' => 'refresh'],
+        ]);
+    });
+
     test('says what each page shows: a section of the form of the grid goes where it belongs, with the settings of the site that go with it', function () {
         $pages = array_column(Admin::document()['pages'], null, 'name');
         $under = static fn(string $page): array => array_column($pages[$page]['children'], 'parts', 'name');
