@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (map): the map shortcode and block take the whole height left in the window (fill), on by default
 - fix (status): a grid is online when it answers at its login address, never from its processes or its files alone
 - fix (backups): large temporary files of backups, restores and OARs beside the backups (StageRoot), never in the system temp
 - fix (settings): a grid joined by a preset written in its simulators, never the preset; read as they run

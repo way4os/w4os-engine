@@ -2618,6 +2618,10 @@ msgid ""
 msgstr ""
 "Gyda’r botwm sy’n ychwanegu’r grid at y viewer, a’r URI mewngofnodi i’w gopïo"
 
+msgctxt "shortcode_option_fill"
+msgid "The whole height left in the window"
+msgstr "Yr holl uchder sydd ar ôl yn y ffenestr"
+
 msgctxt "shortcode_grid_name_help"
 msgid "The name of the grid"
 msgstr "Enw’r grid"

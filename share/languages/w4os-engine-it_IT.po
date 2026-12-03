@@ -2616,6 +2616,10 @@ msgstr ""
 "Con il pulsante che aggiunge la griglia al viewer, e l’URI di accesso da "
 "copiare"
 
+msgctxt "shortcode_option_fill"
+msgid "The whole height left in the window"
+msgstr "Tutta l'altezza rimasta nella finestra"
+
 msgctxt "shortcode_grid_name_help"
 msgid "The name of the grid"
 msgstr "Il nome della griglia"

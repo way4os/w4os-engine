@@ -763,6 +763,7 @@ final class Catalog
         'block_map' => 'Grid map',
         'shortcode_base_url' => 'Site address',
         'shortcode_option_add_grid' => 'With the button that adds the grid to a viewer, and the login URI to copy',
+        'shortcode_option_fill' => 'The whole height left in the window',
         'shortcode_grid_name_help' => 'The name of the grid',
         'shortcode_base_url_help' => 'The address of the site',
         'block_grid_info_help' => 'General information (grid name and login uri)',

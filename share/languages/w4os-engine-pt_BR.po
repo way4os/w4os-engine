@@ -2594,6 +2594,10 @@ msgid ""
 msgstr ""
 "Com o botão que adiciona o grid ao viewer, e a URI de login para copiar"
 
+msgctxt "shortcode_option_fill"
+msgid "The whole height left in the window"
+msgstr "Toda a altura restante da janela"
+
 msgctxt "shortcode_grid_name_help"
 msgid "The name of the grid"
 msgstr "O nome do grid"

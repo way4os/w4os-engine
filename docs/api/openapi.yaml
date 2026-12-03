@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: 4b1f72d1
+  version: f46bd966
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -13506,6 +13506,11 @@ x-shortcodes:
           - h5
           - h6
         default: h3
+      -
+        name: fill
+        default: true
+        type: boolean
+        label: shortcode_option_fill
   -
     name: login-uri
     value: loginUri

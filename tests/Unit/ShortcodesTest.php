@@ -85,6 +85,12 @@ describe('The shortcodes of a site', function () {
             ->toBe(['count' => '9', 'big' => '1']);
     });
 
+    test('give the map the whole height left in the window unless the page says otherwise: the map is usually the page', function () {
+        $fill = array_values(array_filter(Shortcodes::named('grid-map')['parameters'] ?? [], static fn(array $p): bool => $p['name'] === 'fill'))[0] ?? [];
+
+        expect($fill)->toMatchArray(['type' => 'boolean', 'default' => true, 'label' => 'shortcode_option_fill']);
+    });
+
     test('say what each is and how its page shows it: a text of the catalog each, the arguments of a short preview for the blocks that have one', function () {
         $shortcodes = Shortcodes::document();
         $texts = [];

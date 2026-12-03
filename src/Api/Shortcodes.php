@@ -30,6 +30,7 @@ final class Shortcodes
         'include-hypergrid' => ['type' => 'boolean', 'label' => 'shortcode_option_include_hypergrid', 'argument' => 'include_hypergrid'],
         'include-landsales' => ['type' => 'boolean', 'label' => 'shortcode_option_include_landsales', 'argument' => 'include_landsales'],
         'add-grid' => ['type' => 'boolean', 'label' => 'shortcode_option_add_grid', 'argument' => 'add_grid'],
+        'fill' => ['type' => 'boolean', 'label' => 'shortcode_option_fill'],
         'content' => ['type' => 'string', 'label' => 'shortcode_option_content'],
         'footer' => ['type' => 'string', 'label' => 'shortcode_option_footer'],
         'destination' => ['type' => 'string', 'label' => 'shortcode_option_destination'],
@@ -50,7 +51,7 @@ final class Shortcodes
         ['name' => 'new-avatars', 'block' => 'new_users', 'title' => 'block_new_avatars', 'description' => 'block_new_avatars_help', 'parameters' => ['title', 'level'], 'preview' => ['level' => 'h3']],
         ['name' => 'directory-info', 'block' => 'directory_info', 'title' => 'block_directory_info', 'description' => 'block_directory_info_help', 'parameters' => ['title', 'level'], 'preview' => ['level' => 'h3']],
         ['name' => 'motd', 'block' => 'motd', 'title' => 'block_motd', 'description' => 'block_motd_help', 'parameters' => ['level'], 'preview' => ['level' => 'h3']],
-        ['name' => 'grid-map', 'block' => 'map', 'title' => 'block_map', 'description' => 'block_map_help', 'parameters' => ['title', 'level']],
+        ['name' => 'grid-map', 'block' => 'map', 'title' => 'block_map', 'description' => 'block_map_help', 'parameters' => ['title', 'level', 'fill'], 'defaults' => ['fill' => true]],
         // What the grid or the site says of itself, as a text
         ['name' => 'login-uri', 'value' => 'loginUri', 'title' => 'setting_login', 'description' => 'shortcode_uri_help', 'parameters' => ['add-grid']],
         ['name' => 'grid-name', 'value' => 'gridName', 'title' => 'setting_grid_name', 'description' => 'shortcode_grid_name_help', 'parameters' => []],

@@ -2620,6 +2620,10 @@ msgid ""
 msgstr ""
 "Avec le bouton qui ajoute la grille au viewer, et l’URI de connexion à copier"
 
+msgctxt "shortcode_option_fill"
+msgid "The whole height left in the window"
+msgstr "Toute la hauteur restante de la fenêtre"
+
 msgctxt "shortcode_grid_name_help"
 msgid "The name of the grid"
 msgstr "Le nom de la grille"

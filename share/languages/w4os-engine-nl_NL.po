@@ -2606,6 +2606,10 @@ msgstr ""
 "Met de knop die het grid aan de viewer toevoegt, en de login-URI om te "
 "kopiëren"
 
+msgctxt "shortcode_option_fill"
+msgid "The whole height left in the window"
+msgstr "De hele resterende hoogte van het venster"
+
 msgctxt "shortcode_grid_name_help"
 msgid "The name of the grid"
 msgstr "De naam van het grid"
