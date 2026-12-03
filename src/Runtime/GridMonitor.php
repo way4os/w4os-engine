@@ -9,9 +9,11 @@ use W4OS\Engine\Models\Simulator;
 use W4OS\Engine\Config\ConfigReader;
 use W4OS\Engine\Config\GridConfig;
 use W4OS\Engine\Controllers\OpenSimController;
+use W4OS\Engine\Data\Cache;
 use W4OS\Engine\Data\Stats;
 use W4OS\Engine\Models\Grid;
 use W4OS\Engine\Models\Region;
+use W4OS\Engine\Network\GridInfoReader;
 use W4OS\Engine\OpenSim;
 
 /**
@@ -24,23 +26,34 @@ use W4OS\Engine\OpenSim;
  */
 final class GridMonitor
 {
-    /** Its services answer, whatever its simulators and regions do (they have their own counts). */
+    /** It answers at its login address, whatever its simulators and regions do (they have their own counts). */
     public const OK = 'ok';
 
     /** The grid is partly broken: a Robust of several does not run, or the database of its grid service does not answer. */
     public const DEGRADED = 'degraded';
 
-    /** Its Robust is not running (the simulator of a standalone, which is its grid). */
+    /** It does not answer at its login address. */
     public const DOWN = 'down';
 
-    /** The machine cannot tell: the grid has no Robust here and no database to ask. */
+    /** It cannot be asked: it has no login address. */
     public const UNKNOWN = 'unknown';
+
+    /** Seconds the answer of a grid at its login address is taken as it is: a page shown often asks it once a minute. */
+    public const ANSWER_TTL = 60;
+
+    /** Seconds the other requests keep the last answer while one asks the grid (longer than a request that does not answer). */
+    private const ASKING_TTL = 15;
+
+    /** Seconds the last answer is kept, to give while the grid is asked again. */
+    private const KEPT_TTL = 86400;
 
     /**
      * @param ?GridConfig $config the config of the grid, to ask its databases (default: its folder)
+     * @param ?\Closure(string):?string $http the body of an address, null when it does not answer, to ask the login address of the
+     *        grid (default: GridInfoReader's)
      * @return array{grid:string,name:string,level:string,login:?string,instances:list<array<string,mixed>>,simulators:list<array<string,mixed>>,regions:array{total:int,online:int},users:?array<string,int|float>,up:int,down:int,summary:string}
      */
-    public static function of(Grid $grid, ?GridConfig $config = null, ?Status $status = null): array
+    public static function of(Grid $grid, ?GridConfig $config = null, ?Status $status = null, ?\Closure $http = null): array
     {
         $status ??= OpenSim::status($grid->environment());
         // The config of the grid, its folder's or the one an application gives (a grid a site describes)
@@ -136,14 +149,15 @@ final class GridMonitor
         $down = count($instances) - $up;
         // The level of the grid is the one of its own services: a simulator stopped, regions offline happen and leave it working
         $robustUp = count(array_filter($robust, static fn(array $i): bool => $i['running']));
-        $standalone = $grid->isStandalone();
+        // The status of the grid is its answer at its login address (get_grid_info), asked now: never its files, its processes or its
+        // console. A grid with no login address cannot be asked
+        $login = $grid->loginUrl();
+        $answers = $login === null ? null : self::answers($grid, $login, $http);
         $level = match (true) {
-            $robust !== [] && $robustUp === 0 => self::DOWN,
-            // The simulator of a standalone is its grid
-            $standalone && $up === 0 && $instances !== [] => self::DOWN,
-            $robust === [] && !$standalone && $regions['total'] === 0 && $instances === [] => self::UNKNOWN,
-            // A Robust of several down, or the database of its grid service not answering
-            $robustUp < count($robust) || ($robust !== [] && self::databaseDown($config)) => self::DEGRADED,
+            $answers === null => self::UNKNOWN,
+            $answers === false => self::DOWN,
+            // It answers, with a Robust of several down or the database of its grid service not answering
+            ($robustUp > 0 && $robustUp < count($robust)) || ($robust !== [] && self::databaseDown($config)) => self::DEGRADED,
             default => self::OK,
         };
         $users = $config === null ? null : Stats::of($config);
@@ -176,6 +190,33 @@ final class GridMonitor
                 $totals['rss'],
             ),
         ];
+    }
+
+    /**
+     * Whether the grid answers at its login address (get_grid_info). The answer is kept a minute; once it is older, one request asks
+     * the grid again while the others keep the last answer, so a page shown a hundred times a second, or a grid that is down, never
+     * makes each page wait nor the grid asked each time. A caller that gives its own client asks now.
+     */
+    private static function answers(Grid $grid, string $login, ?\Closure $http): bool
+    {
+        if ($http !== null) {
+            return GridInfoReader::read($login, $http) !== [];
+        }
+        $environment = $grid->environment();
+        $cache = Cache::for($environment);
+        $key = 'grid-answers.' . md5(strtolower(rtrim($login, '/')));
+        $kept = $cache->get($key);
+        $kept = is_array($kept) && is_bool($kept['answers'] ?? null) && is_int($kept['at'] ?? null) ? $kept : null;
+        $now = (int) $environment->clock->time();
+        if ($kept !== null && ($now - $kept['at'] < self::ANSWER_TTL || $cache->has("$key.asking"))) {
+            return $kept['answers'];
+        }
+        $cache->set("$key.asking", true, self::ASKING_TTL);
+        $answers = GridInfoReader::read($login, $environment->http) !== [];
+        $cache->set($key, ['answers' => $answers, 'at' => $now], self::KEPT_TTL);
+        $cache->forget("$key.asking");
+
+        return $answers;
     }
 
     /** The number of regions a simulator of the grid describes in its files. */

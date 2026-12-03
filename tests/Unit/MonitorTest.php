@@ -13,12 +13,18 @@ use W4OS\Engine\Api\Handler;
 use W4OS\Engine\Data\Connections;
 use W4OS\Engine\Models\Grid;
 use W4OS\Engine\Runtime\GridMonitor;
+use W4OS\Engine\Runtime\Environment;
+use W4OS\Engine\Models\SiteDescription;
+use W4OS\Engine\Config\Layout;
 use W4OS\Engine\Testing\Machine;
 
 /** The test machine with its Robust and its simulator alpha running, beta down. */
-function monitor_machine(bool $robust = true): Machine
+function monitor_machine(bool $robust = true, bool $answers = true): Machine
 {
     $machine = new Machine();
+    // The grid answers at its login address, as a running Robust does
+    $login = (string) Grid::find($machine->environment, 'demo')->loginUrl();
+    $answers && ($machine->http[rtrim($login, '/') . '/get_grid_info'] = '<gridinfo><gridname>Demo</gridname><login>' . $login . '</login></gridinfo>');
     $machine->processes->add('dotnet OpenSim.dll -inifile=' . $machine->etc . '/opensim.d/alpha.ini');
     $robust &&
         $machine->processes->add(
@@ -80,9 +86,9 @@ describe('The monitor of a grid', function () {
     );
 
     test(
-        'is down when the Robust does not run, ok when everything runs, and shows a simulator that runs elsewhere',
+        'is down when the grid does not answer at its login address, ok when it answers, and shows a simulator that runs elsewhere',
         function () {
-            $down = monitor_machine(robust: false);
+            $down = monitor_machine(robust: false, answers: false);
             $db = monitor_database();
             Connections::using(static fn() => $db);
             $off = GridMonitor::of(Grid::find($down->environment, 'demo'), region_config());
@@ -117,6 +123,55 @@ describe('The monitor of a grid', function () {
                 ]);
         },
     );
+
+    test('is what the login address of the grid answers, for a site that bundles the engine too', function () {
+        $machine = monitor_machine();
+        $db = monitor_database();
+        Connections::using(static fn() => $db);
+        $site = test_tmp() . '/monitor-site-' . bin2hex(random_bytes(4));
+        mkdir($site);
+        $environment = Environment::system(new Layout(['EtcRoot' => "$site/etc", 'CacheRoot' => "$site/cache", 'StateRoot' => "$site/state"]));
+        $grid = SiteDescription::grid($environment, SiteDescription::of(Grid::find($machine->environment, 'demo')));
+        $answer = '<gridinfo><gridname>Demo</gridname><login>' . $grid->loginUrl() . '</login></gridinfo>';
+
+        $silent = GridMonitor::of($grid, region_config(), null, static fn(string $url): ?string => null);
+        $answering = GridMonitor::of($grid, region_config(), null, static fn(string $url): ?string => $answer);
+
+        // Its regions are still in the table of the grid: they say nothing of its services
+        expect($silent['regions']['total'])->toBeGreaterThan(0)
+            ->and($silent['level'])->toBe(GridMonitor::DOWN)
+            ->and($answering['level'])->toBe(GridMonitor::OK);
+    });
+
+    test('keeps the answer of the grid a minute, then asks it again', function () {
+        $machine = monitor_machine();
+        $db = monitor_database();
+        Connections::using(static fn() => $db);
+        $grid = Grid::find($machine->environment, 'demo');
+
+        $first = GridMonitor::of($grid, region_config())['level'];
+        $machine->http = [];
+        $kept = GridMonitor::of($grid, region_config())['level'];
+        $machine->clock->sleep(GridMonitor::ANSWER_TTL + 1);
+        $asked = GridMonitor::of($grid, region_config())['level'];
+
+        expect([$first, $kept, $asked])->toBe([GridMonitor::OK, GridMonitor::OK, GridMonitor::DOWN]);
+    });
+
+    test('gives the last answer while another request asks the grid again', function () {
+        $machine = monitor_machine();
+        $db = monitor_database();
+        Connections::using(static fn() => $db);
+        $grid = Grid::find($machine->environment, 'demo');
+        $login = rtrim((string) $grid->loginUrl(), '/');
+        GridMonitor::of($grid, region_config());
+        $machine->http = [];
+        $machine->clock->sleep(GridMonitor::ANSWER_TTL + 1);
+        // Another request is asking the grid at this moment
+        W4OS\Engine\Data\Cache::for($machine->environment)->set('grid-answers.' . md5(strtolower($login)) . '.asking', true, 15);
+
+        expect(GridMonitor::of($grid, region_config())['level'])->toBe(GridMonitor::OK);
+    });
 
     test('is degraded when the Robust runs and the database of its grid service does not answer', function () {
         $machine = monitor_machine();

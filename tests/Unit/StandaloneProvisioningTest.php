@@ -653,9 +653,13 @@ describe('The life of a standalone', function () {
     test('has its simulator and its regions in the monitor, up while the simulator runs', function () {
         $machine = standalone_running();
         $grid = Grid::find($machine->environment, 'solo');
+        // Its simulator answers at its login address while it runs
+        $machine->http[rtrim((string) $grid->loginUrl(), '/') . '/get_grid_info'] = '<gridinfo><gridname>Solo</gridname></gridinfo>';
 
         $up = GridMonitor::of($grid);
         OpenSim::stop('solo', true, $machine->environment);
+        $machine->http = [];
+        $machine->clock->sleep(GridMonitor::ANSWER_TTL + 1);
         $down = GridMonitor::of($grid);
 
         expect($up['simulators'][0])
@@ -666,7 +670,7 @@ describe('The life of a standalone', function () {
             ->toBe(GridMonitor::OK)
             ->and($down['regions'])
             ->toBe(['total' => 1, 'online' => 0])
-            // Its simulator is the grid: stopped, the grid is down
+            // Its simulator is the grid: stopped, it no longer answers, the grid is down
             ->and($down['level'])
             ->toBe(GridMonitor::DOWN);
     });
