@@ -13,7 +13,7 @@ use W4OS\Engine\Models\Avatar;
 use W4OS\Engine\Models\Region;
 
 describe('The views of a list', function () {
-    test('are the ones of w4os-wp for the avatars, in its order and its words: the type, active, online', function () {
+    test('are the ones of the avatars, in their order and their words: the type, active in 30 days, online', function () {
         $listing = Avatar::listing(true);
         $filters = array_column($listing->filters, null, 'name');
         $label = static fn(array $texts, string $filter): array => array_map(static fn(array $value): string => $texts[$value['label']], $filters[$filter]['values']);
@@ -21,14 +21,14 @@ describe('The views of a list', function () {
         $fr = Catalog::messages('fr_FR');
 
         expect($listing->document()['views'])
-            ->toBe(['type', 'active', 'online'])
-            ->and([$en['all'], ...$label($en, 'type'), ...$label($en, 'active'), ...$label($en, 'online')])
-            ->toBe(['All', 'Resident', 'Default Model', 'Service Account', 'Active', 'Inactive', 'Online', 'Offline'])
+            ->toBe(['type', 'recent', 'online'])
+            ->and([$en['all'], ...$label($en, 'type'), ...$label($en, 'recent'), ...$label($en, 'online')])
+            ->toBe(['All', 'Resident', 'Default Model', 'Service Account', 'Active (30 days)', 'Inactive (30 days)', 'Online', 'Offline'])
             ->and([$fr['all'], ...$label($fr, 'type'), ...$label($fr, 'online')])
             ->toBe(['Tout', 'Résident', 'Modèle par défaut', 'Compte de service', 'En ligne', 'Hors ligne'])
-            // A list without the visits has no presence, nor its view
+            // A list without the visits has no presence nor logins, nor their views
             ->and(Avatar::listing(false)->document()['views'])
-            ->toBe(['type', 'active'])
+            ->toBe(['type'])
             ->and(array_diff($listing->keys(), array_keys($en)))
             ->toBe([]);
     });
@@ -39,10 +39,10 @@ describe('The views of a list', function () {
             ->and(Contract::document()['paths']['/grids/{grid}/regions']['get']['x-list']['views'] ?? null)
             ->toBe(['status', 'size'])
             ->and(Contract::document()['paths']['/grids/{grid}/avatars']['get']['x-list']['views'] ?? null)
-            ->toBe(['type', 'active', 'online']);
+            ->toBe(['type', 'recent', 'online']);
     });
 
-    test('count the user avatars only for active and online, as w4os-wp shows them', function () {
+    test('count the user avatars only for active, recent and online, as w4os-wp shows them', function () {
         avatars_in(avatar_database());
         $counts = Avatar::all(avatar_grid())->counts();
         $users = Avatar::all(avatar_grid(), ['filters' => ['type' => 'user']])->total();
@@ -50,6 +50,8 @@ describe('The views of a list', function () {
         expect(($counts['active']['yes'] ?? 0) + ($counts['active']['no'] ?? 0))
             ->toBe($users)
             ->and(($counts['online']['online'] ?? 0) + ($counts['online']['offline'] ?? 0))
+            ->toBe($users)
+            ->and(($counts['recent']['yes'] ?? 0) + ($counts['recent']['no'] ?? 0))
             ->toBe($users)
             ->and(array_sum($counts['type']))
             ->toBe(Avatar::all(avatar_grid())->total());

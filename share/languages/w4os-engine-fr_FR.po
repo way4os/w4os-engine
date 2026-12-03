@@ -2545,6 +2545,18 @@ msgctxt "view_inactive"
 msgid "Inactive"
 msgstr "Inactif"
 
+msgctxt "filter_recent"
+msgid "Active (30 days)"
+msgstr "Actif (30 jours)"
+
+msgctxt "view_recent"
+msgid "Active (30 days)"
+msgstr "Actif (30 jours)"
+
+msgctxt "view_not_recent"
+msgid "Inactive (30 days)"
+msgstr "Inactif (30 jours)"
+
 msgctxt "degraded"
 msgid "Degraded"
 msgstr "Dégradé"

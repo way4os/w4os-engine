@@ -50,6 +50,9 @@ function avatar_database(): OSPDO
         'CREATE TABLE classifieds (classifieduuid CHAR(36), creatoruuid CHAR(36), creationdate INT, expirationdate INT, name VARCHAR(255), description TEXT, simname VARCHAR(255), parcelname VARCHAR(255))',
     );
     $pdo->exec('CREATE TABLE regions (uuid CHAR(36), regionName VARCHAR(128), locX INT, locY INT, sizeX INT, sizeY INT, owner_uuid CHAR(36))');
+    // Who is in the world: Ada, in a region
+    $pdo->exec('CREATE TABLE Presence (UserID VARCHAR(255), RegionID CHAR(36))');
+    $pdo->exec("INSERT INTO Presence VALUES ('11111111-1111-1111-1111-111111111111', 'bbbbbbbb-0000-4000-8000-000000000001')");
     $pdo->exec("INSERT INTO UserAccounts (PrincipalID, FirstName, LastName, Email, Created, UserLevel, UserFlags, active) VALUES
         ('11111111-1111-1111-1111-111111111111', 'Ada', 'Love', 'ada@example.org', 1700000000, 0, 0, 1),
         ('22222222-2222-2222-2222-222222222222', 'Bob', 'Root', 'bob@example.org', 1600000000, 250, 3, 1),
@@ -430,7 +433,7 @@ describe('avatars', function () {
             ->and($list->columns()[0]['label'])
             ->toBe('Avatar Name')
             ->and(array_keys($list->filters()))
-            ->toBe(['status', 'online', 'role', 'type', 'published', 'email', 'model', 'technical', 'god', 'active']);
+            ->toBe(['status', 'online', 'recent', 'role', 'type', 'published', 'email', 'model', 'technical', 'god', 'active']);
     });
 
     test('are found by their UUID or their name', function () {
@@ -511,7 +514,7 @@ describe('What a list of avatars offers', function () {
         expect(Avatar::capabilities(avatar_grid()))
             ->toBe([
                 'sortable' => ['name', 'email', 'level', 'type', 'created', 'lastSeen', 'active', 'online'],
-                'filters' => ['status', 'online', 'role', 'type', 'published', 'email', 'model', 'technical', 'god', 'active'],
+                'filters' => ['status', 'online', 'recent', 'role', 'type', 'published', 'email', 'model', 'technical', 'god', 'active'],
             ])
             ->and(
                 Avatar::capabilities(
@@ -1099,6 +1102,8 @@ describe('avatars of a grid whose services have their own databases', function (
         $visits->exec(
             "INSERT INTO GridUser VALUES ('11111111-1111-1111-1111-111111111111', 'home', 'last', 'true', '100', '200')",
         );
+        $visits->exec('CREATE TABLE Presence (UserID VARCHAR(255), RegionID CHAR(36))');
+        $visits->exec("INSERT INTO Presence VALUES ('11111111-1111-1111-1111-111111111111', 'last')");
         $profiles = new OSPDO(['driver' => 'sqlite', 'name' => ':memory:']);
         $profiles->exec(
             'CREATE TABLE userprofile (useruuid CHAR(36), profileImage CHAR(36), profileAboutText TEXT, profileURL VARCHAR(255), profilePartner CHAR(36), profileWantToText TEXT, profileSkillsText TEXT, profileLanguages TEXT, profileFirstImage CHAR(36), profileFirstText TEXT, profileWantToMask INT DEFAULT 0, profileSkillsMask INT DEFAULT 0)',
@@ -1109,7 +1114,7 @@ describe('avatars of a grid whose services have their own databases', function (
         Connections::using(
             static fn(Database|string $what) => match ($what) {
                 'UserAccountService' => $accounts,
-                'GridUserService' => $visits,
+                'GridUserService', 'PresenceService' => $visits,
                 Database::Profiles => $profiles,
                 default => null,
             },

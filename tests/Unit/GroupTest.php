@@ -26,6 +26,8 @@ function group_grid(): GridConfig
         ('22222222-2222-2222-2222-222222222222', 'Bob', 'Root', 1600000000),
         ('33333333-3333-3333-3333-333333333333', 'Cy', 'Hidden', 1650000000)");
     $pdo->exec("INSERT INTO GridUser (UserID, Online, Login) VALUES ('11111111-1111-1111-1111-111111111111', 'true', '1700000100'), ('22222222-2222-2222-2222-222222222222', 'false', '1700000200')");
+    $pdo->exec('CREATE TABLE Presence (UserID VARCHAR(255), RegionID CHAR(36))');
+    $pdo->exec("INSERT INTO Presence VALUES ('11111111-1111-1111-1111-111111111111', 'r1')");
     $pdo->exec('CREATE TABLE os_groups_groups (GroupID CHAR(36), Location VARCHAR(255), Name VARCHAR(255), Charter TEXT, InsigniaID CHAR(36), FounderID CHAR(36), MembershipFee INT, OpenEnrollment VARCHAR(255), ShowInList INT, AllowPublish INT, MaturePublish INT, OwnerRoleID CHAR(36))');
     $pdo->exec('CREATE TABLE os_groups_membership (GroupID CHAR(36), PrincipalID VARCHAR(255), SelectedRoleID CHAR(36), Contribution INT, ListInProfile INT, AcceptNotices INT, AccessToken CHAR(36))');
     $pdo->exec('CREATE TABLE os_groups_roles (GroupID CHAR(36), RoleID CHAR(36), Name VARCHAR(255), Description VARCHAR(255), Title VARCHAR(255), Powers BIGINT)');

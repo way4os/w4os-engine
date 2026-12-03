@@ -17,6 +17,51 @@ final class Stats
     /** How many identifiers are asked at once to the database of the accounts. */
     private const GROUP = 500;
 
+    /** Days since the last login of an avatar that is active. */
+    public const ACTIVE_DAYS = 30;
+
+    /** The condition on a row of Presence of someone in the world: a session in a region (the null region is a login not finished). */
+    public const IN_WORLD = "RegionID <> '00000000-0000-0000-0000-000000000000'";
+
+    /**
+     * Who is in the world, in SQL: a table of one column, UserID, to join. Presence says it, never the flag Online of GridUser (a
+     * simulator that crashed leaves it true). The one definition of the engine, for a database that has Presence.
+     */
+    public static function inWorldTable(): string
+    {
+        return '(SELECT DISTINCT UserID FROM Presence WHERE ' . self::IN_WORLD . ')';
+    }
+
+    /**
+     * Which of some avatars are in the world, from the database of the presence service (inWorldSql() for one that is elsewhere).
+     *
+     * @param list<string> $ids
+     * @return array<string,true> by identifier
+     */
+    public static function inWorld(?OSPDO $presence, array $ids): array
+    {
+        if ($presence === null || empty($presence->connected) || $ids === [] || !$presence->table_exists('Presence')) {
+            return [];
+        }
+        $found = [];
+        foreach (array_chunk(array_values(array_unique($ids)), self::GROUP) as $group) {
+            [$marks, $named] = self::marks($group);
+            $statement = $presence->prepareAndExecute('SELECT UserID FROM Presence WHERE UserID IN (' . $marks . ') AND ' . self::IN_WORLD, $named);
+            foreach ($statement ? $statement->fetchAll(\PDO::FETCH_COLUMN) : [] as $id) {
+                $found[(string) $id] = true;
+            }
+        }
+
+        return $found;
+    }
+
+    /** Whether the last login of a column makes the avatar active, in SQL: a login in the last ACTIVE_DAYS days. */
+    public static function activeSql(string $login, int $now): string
+    {
+        // An integer in the statement: a bound value would be text, which a number is not compared with in every database
+        return "$login + 0 > " . (int) ($now - self::ACTIVE_DAYS * 86400);
+    }
+
     /**
      * The numbers of a grid.
      *
@@ -62,7 +107,7 @@ final class Stats
         if (!$presence->table_exists('Presence')) {
             return [];
         }
-        $statement = $presence->prepareAndExecute('SELECT UserID, RegionID FROM Presence WHERE RegionID != :zero', ['zero' => NULL_KEY]);
+        $statement = $presence->prepareAndExecute('SELECT UserID, RegionID FROM Presence WHERE ' . self::IN_WORLD);
         $rows = $statement ? $statement->fetchAll(\PDO::FETCH_NUM) : [];
         // Which of them are accounts of the grid, by groups of identifiers
         // Each account found, and whether it is kept (an account left out is counted nowhere)
@@ -106,9 +151,6 @@ final class Stats
                 return null;
             }
         }
-        // An integer in the statement: a bound value would be text, which a number is not compared with in every database
-        $month = (int) ($now - 30 * 86400);
-        $zero = NULL_KEY;
         $one = static function (OSPDO $db, string $sql, array $params = []): int|float|string {
             $statement = $db->prepareAndExecute($sql, $params);
             // A sum of no line is null, no line is false: none
@@ -144,8 +186,8 @@ final class Stats
         $here = self::presence($dbFor, $kept, $params) ?? [];
         $active = $accountsAmong(
             $users,
-            "SELECT COUNT(*) FROM GridUser g, UserAccounts u WHERE u.PrincipalID = g.UserID AND g.Login + 0 > $month",
-            "SELECT UserID FROM GridUser WHERE Login + 0 > $month",
+            'SELECT COUNT(*) FROM GridUser g, UserAccounts u WHERE u.PrincipalID = g.UserID AND ' . self::activeSql('g.Login', $now),
+            'SELECT UserID FROM GridUser WHERE ' . self::activeSql('Login', $now),
         );
 
         return [
@@ -155,8 +197,8 @@ final class Stats
             'members_in_world' => array_sum(array_column($here, 'members')),
             // Everybody who came this month; with something left out, the members kept and the visitors of other grids when they are
             'active_users' => $exclude === []
-                ? (int) $one($users, "SELECT COUNT(*) FROM GridUser WHERE Login + 0 > $month")
-                : $active + ($visitors ? (int) $one($users, "SELECT COUNT(*) FROM GridUser WHERE Login + 0 > $month AND UserID LIKE '%;%'") : 0),
+                ? (int) $one($users, 'SELECT COUNT(*) FROM GridUser WHERE ' . self::activeSql('Login', $now))
+                : $active + ($visitors ? (int) $one($users, 'SELECT COUNT(*) FROM GridUser WHERE ' . self::activeSql('Login', $now) . " AND UserID LIKE '%;%'") : 0),
             'total_users' => (int) array_sum(array_column($here, 'members')) + ($visitors ? (int) array_sum(array_column($here, 'visitors')) : 0),
             'regions' => (int) $one($grid, 'SELECT COUNT(*) FROM regions'),
             // Square kilometers, exact (a region of 256 m is 0.065536)

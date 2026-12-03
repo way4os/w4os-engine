@@ -6,6 +6,8 @@
 - change (lists): the icons of the indicators by their names in Tabler Icons, the set every site draws them with (player-play, world-cancel...)
 - new (map): Services › Map, the region the web map opens on (default region when empty)
 - new (admin): each page of the admin its icon, and the icons every page shares (health levels, view, edit, create, more, unlock, check), in Tabler Icons
+- fix (avatars): online is what Presence says, as the grid counts it, never a flag GridUser kept since a crash
+- change (avatars): the view Active of the list is a login in the last 30 days, as the active members of the grid
 
 ### 3.0.0-beta.16
 

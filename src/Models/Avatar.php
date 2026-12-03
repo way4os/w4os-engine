@@ -14,6 +14,7 @@ use W4OS\Engine\Data\Database;
 use W4OS\Engine\Data\Listing;
 use W4OS\Engine\I18n\Catalog;
 use W4OS\Engine\Data\OSPDO;
+use W4OS\Engine\Data\Stats;
 use W4OS\Engine\Exceptions\ChannelUnavailable;
 use W4OS\Engine\Exceptions\InvalidValue;
 use W4OS\Engine\Provisioning\AccountWriter;
@@ -73,7 +74,7 @@ final class Avatar extends Model
     public const TYPES = ['user', 'model', 'service'];
 
     /** The filters whose counts are the user avatars' only (`meta.counts`), as the views of w4os-wp show them. */
-    private const USER_COUNTS = ['active', 'online'];
+    private const USER_COUNTS = ['active', 'recent', 'online'];
 
     /**
      * What an avatar wants to do, the check boxes of its profile in the viewer (profileWantToMask), as OpenSimulator and w4os have
@@ -142,7 +143,10 @@ final class Avatar extends Model
 
     /** What is read of an account, a visit and a profile. */
     private const ACCOUNT_COLUMNS = 'u.PrincipalID, u.FirstName, u.LastName, u.Email, u.Created, u.UserLevel, u.UserFlags, u.UserTitle, u.active';
-    private const VISIT_COLUMNS = 'g.HomeRegionID, g.LastRegionID, g.Online, g.Login, g.Logout';
+    private const VISIT_COLUMNS = 'g.HomeRegionID, g.LastRegionID, g.Login, g.Logout, ' . self::IN_WORLD . ' AS inWorld';
+
+    /** Whether the avatar of a row is in the world: the table of Stats::inWorldTable() joined as `w`. */
+    private const IN_WORLD = 'CASE WHEN w.UserID IS NULL THEN 0 ELSE 1 END';
     private const PROFILE_COLUMNS = 'p.profileImage, p.profileAboutText, p.profileURL, p.profilePartner, p.profileWantToMask, p.profileWantToText, p.profileSkillsMask, p.profileSkillsText, p.profileLanguages, p.profileFirstImage, p.profileFirstText';
 
     /** The account the services of the grid have, which is not a person: Robust makes it for itself. */
@@ -217,7 +221,7 @@ final class Avatar extends Model
         'level' => [self::LEVEL],
         'active' => ['u.active'],
         'lastSeen' => [self::LAST_SEEN],
-        'online' => ["CASE WHEN g.Online = 'true' THEN 1 ELSE 0 END"],
+        'online' => [self::IN_WORLD],
         // What it is: the condition of the models is the grid's (order())
         'type' => [],
     ];
@@ -534,10 +538,10 @@ final class Avatar extends Model
         return $level >= self::GOD_FULL;
     }
 
-    /** Whether the grid says the avatar is in the world now. */
+    /** Whether the avatar is in the world now, as Presence says it (Stats::inWorldTable()). */
     public function isOnline(): bool
     {
-        return ($this->row['Online'] ?? 'false') === 'true';
+        return (int) ($this->row['inWorld'] ?? 0) === 1;
     }
 
     public function isEnabled(): bool
@@ -1699,7 +1703,7 @@ final class Avatar extends Model
         $model = AvatarModel::condition($config, 'u.');
         [$where, $params, $applied] = self::conditions($options, $joined, $model);
 
-        $from = self::from($joined, $profiled);
+        $from = self::from($joined, $profiled, self::present($config, $joined));
         // The condition of the models has its parameters, given to a query that has it only: the filter of a type, the order by type
         $params += $model[1];
         $count = "SELECT COUNT(*) FROM $from$where";
@@ -1767,7 +1771,7 @@ final class Avatar extends Model
         $joined = self::joined($config);
         $profiled = self::profiled($config, $joined);
         $rows = $accounts->get_results(
-            'SELECT ' . self::select($joined, $profiled) . ' FROM ' . self::from($joined, $profiled) . $where,
+            'SELECT ' . self::select($joined, $profiled) . ' FROM ' . self::from($joined, $profiled, self::present($config, $joined)) . $where,
             $params,
             \PDO::FETCH_ASSOC,
         );
@@ -1832,8 +1836,10 @@ final class Avatar extends Model
         $roles = array_combine(array_keys(self::ROLES), array_map(Catalog::roleKey(...), array_keys(self::ROLES)));
         $filters = [
             Listing::filter('status', 'status', $statuses),
-            // In the world now or not: what the visits say, apart from the status of the account
+            // In the world now or not: what Presence says, apart from the status of the account
             ...($joined ? [Listing::filter('online', 'presence', ['online' => 'online', 'offline' => 'offline'])] : []),
+            // A login in the last 30 days, as the active members of the grid
+            ...($joined ? [Listing::filter('recent', 'filter_recent', ['yes' => 'view_recent', 'no' => 'view_not_recent'])] : []),
             Listing::filter('role', 'role', $roles),
             Listing::filter('type', 'column_type', array_combine(self::TYPES, array_map(static fn(string $type): string => "avatar_type_$type", self::TYPES))),
 
@@ -1882,8 +1888,8 @@ final class Avatar extends Model
             );
         }
 
-        // The views of w4os-wp, in its order: the type, active or not, in the world or not (with the visits)
-        $views = ['type', 'active', ...($joined ? ['online'] : [])];
+        // The views of the list: the type, a login in the last 30 days, in the world now (with the visits)
+        $views = ['type', ...($joined ? ['recent', 'online'] : [])];
 
         // The button above the list that opens the form of a new one (creationForm())
         $create = ['label' => 'action_new_avatar', 'method' => 'POST', 'path' => '/grids/{grid}/avatars', 'operation' => 'createAvatar'];
@@ -2102,10 +2108,20 @@ final class Avatar extends Model
         return $joined && (Connections::pdo($config, 'UserAccountService')?->table_exists('userprofile') ?? false);
     }
 
-    private static function from(bool $joined, bool $profiled = true): string
+    /** Whether who is in the world is in the database of the accounts too: the presence service there, and its table. */
+    private static function present(GridConfig $config, bool $joined): bool
+    {
+        return $joined &&
+            Connections::key($config, 'PresenceService') === Connections::key($config, 'UserAccountService') &&
+            (Connections::pdo($config, 'UserAccountService')?->table_exists('Presence') ?? false);
+    }
+
+    private static function from(bool $joined, bool $profiled = true, bool $present = false): string
     {
         return 'UserAccounts u' .
             ($joined ? ' LEFT JOIN GridUser g ON g.UserID = u.PrincipalID' : '') .
+            // Who is in the world (w), nobody when the grid has no Presence to ask
+            ($joined ? ' LEFT JOIN ' . ($present ? Stats::inWorldTable() . ' w ON w.UserID = u.PrincipalID' : '(SELECT NULL AS UserID) w ON 1 = 0') : '') .
             ($joined && $profiled ? ' LEFT JOIN userprofile p ON p.useruuid = u.PrincipalID' : '');
     }
 
@@ -2236,7 +2252,11 @@ final class Avatar extends Model
                 ],
             ] +
                 ($joined
-                    ? ['online' => ['online' => "g.Online = 'true'", 'offline' => "(g.Online IS NULL OR g.Online <> 'true')"]]
+                    ? [
+                        'online' => ['online' => 'w.UserID IS NOT NULL', 'offline' => 'w.UserID IS NULL'],
+                        // A login in the last days, as the active members of the grid (Stats::activeSql())
+                        'recent' => ['yes' => Stats::activeSql('g.Login', time()), 'no' => '(g.Login IS NULL OR NOT (' . Stats::activeSql('g.Login', time()) . '))'],
+                    ]
                     : []);
     }
 
@@ -2312,7 +2332,7 @@ final class Avatar extends Model
         if ($pdo = Connections::pdo($config, 'GridUserService')) {
             foreach (
                 $pdo->get_results(
-                    "SELECT UserID, HomeRegionID, LastRegionID, Online, Login, Logout FROM GridUser WHERE UserID IN ($marks)",
+                    "SELECT UserID, HomeRegionID, LastRegionID, Login, Logout FROM GridUser WHERE UserID IN ($marks)",
                     $ids,
                     \PDO::FETCH_ASSOC,
                 )
@@ -2333,8 +2353,10 @@ final class Avatar extends Model
                 $profiles[$row['useruuid']] = $row;
             }
         }
+        $inWorld = Stats::inWorld(Connections::pdo($config, 'PresenceService'), $ids);
         foreach ($rows as &$row) {
             $row +=
+                ['inWorld' => isset($inWorld[$row['PrincipalID']]) ? 1 : 0] +
                 array_diff_key($visits[$row['PrincipalID']] ?? [], ['UserID' => 1]) +
                 array_diff_key($profiles[$row['PrincipalID']] ?? [], ['useruuid' => 1]);
         }

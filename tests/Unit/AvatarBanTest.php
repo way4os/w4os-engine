@@ -50,7 +50,7 @@ function who_database(): OSPDO
     $pdo->exec('CREATE TABLE tokens (UUID CHAR(36))');
     $pdo->exec('CREATE TABLE auth (UUID CHAR(36))');
     $pdo->exec('CREATE TABLE Avatars (PrincipalID CHAR(36))');
-    $pdo->exec('CREATE TABLE Presence (UserID VARCHAR(255))');
+    $pdo->exec('CREATE TABLE Presence (UserID VARCHAR(255), RegionID CHAR(36))');
     $pdo->exec('CREATE TABLE im_offline (PrincipalID CHAR(36))');
     $pdo->exec('CREATE TABLE inventoryfolders (folderID CHAR(36), agentID CHAR(36))');
     $pdo->exec('CREATE TABLE inventoryitems (inventoryID CHAR(36), avatarID CHAR(36))');
@@ -203,7 +203,7 @@ describe('what someone left', function () {
         $databases['assets']->exec("INSERT INTO assets VALUES ('a1', '" . WHO_ADA . "')");
         $databases['profiles']->exec("INSERT INTO userprofile (useruuid) VALUES ('" . WHO_ADA . "')");
         $databases['offline']->exec("INSERT INTO im_offline VALUES ('" . WHO_ADA . "')");
-        $databases['robust']->exec("INSERT INTO Presence VALUES ('" . WHO_ADA . "')");
+        $databases['robust']->exec("INSERT INTO Presence (UserID) VALUES ('" . WHO_ADA . "')");
         // What is in the wrong database is not theirs to find
         $databases['robust']->exec("INSERT INTO assets VALUES ('a2', '" . WHO_ADA . "')");
         who_connections($databases);

@@ -742,6 +742,9 @@ final class Catalog
         'all' => 'All',
         'view_active' => 'Active',
         'view_inactive' => 'Inactive',
+        'filter_recent' => 'Active (30 days)',
+        'view_recent' => 'Active (30 days)',
+        'view_not_recent' => 'Inactive (30 days)',
         // A grid partly broken (GridMonitor::DEGRADED)
         'degraded' => 'Degraded',
         // The parcels of a region, in the words of w4os-wp (its region page)

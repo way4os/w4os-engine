@@ -2531,6 +2531,18 @@ msgctxt "view_inactive"
 msgid "Inactive"
 msgstr "Inactief"
 
+msgctxt "filter_recent"
+msgid "Active (30 days)"
+msgstr "Actief (30 dagen)"
+
+msgctxt "view_recent"
+msgid "Active (30 days)"
+msgstr "Actief (30 dagen)"
+
+msgctxt "view_not_recent"
+msgid "Inactive (30 days)"
+msgstr "Inactief (30 dagen)"
+
 msgctxt "degraded"
 msgid "Degraded"
 msgstr "Verstoord"
