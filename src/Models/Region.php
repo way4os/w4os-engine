@@ -1409,7 +1409,7 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
      * The simulators the grid has regions of that no simulator of this machine runs (a region of another machine registered with its
      * Robust): their address (host:port) and whether one of their regions is online. The links to other grids left out.
      *
-     * @return list<array{id:string,online:bool,regions:int,area:int,uuids:list<string>}> in the order of their addresses, with their regions
+     * @return list<array{id:string,uri:string,online:bool,regions:int,area:int,uuids:list<string>,names:list<string>}> in the order of their addresses, with their regions
      * @throws ChannelUnavailable when the database of the grid service cannot be reached
      */
     public static function elsewhere(GridConfig $config): array
@@ -1420,6 +1420,7 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
         $sizes = [];
         $uuids = [];
         $names = [];
+        $uris = [];
         foreach ($pdo->get_results('SELECT uuid, regionName, serverURI, flags, sizeX, sizeY FROM regions WHERE (flags & ' . self::HYPERLINK . ') = 0', [], \PDO::FETCH_ASSOC) as $row) {
             $id = self::server((string) ($row['serverURI'] ?? ''));
             if ($id === null) {
@@ -1428,6 +1429,7 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
             $online[$id] = ($online[$id] ?? false) || ((int) ($row['flags'] ?? 0) & self::REGION_ONLINE) !== 0;
             $uuids[$id][] = strtolower((string) $row['uuid']);
             $names[$id][] = (string) ($row['regionName'] ?? '');
+            $uris[$id] ??= (string) $row['serverURI'];
             // A size the table does not say is the one of a region, 256 meters
             $sizes[$id][] = ((int) ($row['sizeX'] ?? 0) ?: self::SIZE) * ((int) ($row['sizeY'] ?? 0) ?: self::SIZE);
         }
@@ -1438,6 +1440,7 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
             'area' => (int) array_sum($sizes[$server['id']] ?? []),
             'uuids' => $uuids[$server['id']] ?? [],
             'names' => $names[$server['id']] ?? [],
+            'uri' => $uris[$server['id']] ?? "http://{$server['id']}/",
         ], array_values($servers));
         usort($found, static fn(array $a, array $b): int => strnatcasecmp($a['id'], $b['id']));
 

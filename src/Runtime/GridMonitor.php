@@ -129,18 +129,24 @@ final class GridMonitor
             }
             unset($simulator);
         }
+        // A simulator elsewhere runs when it answers: its regions stay online in the table when it stopped without saying it
+        $elsewhere = array_values(array_filter(array_keys($byServer), static fn($uri): bool => $uri !== '' && !isset($claimed[$uri])));
+        $answering = Simulator::answering($grid->environment(), array_map('strval', $elsewhere));
         foreach ($byServer as $uri => $counts) {
             if ($uri === '' || isset($claimed[$uri])) {
                 continue;
             }
-            // A simulator elsewhere: it is up when its regions say they are
+            if (!($answering[$uri] ?? false)) {
+                $regions['online'] -= $counts['online'];
+                $counts['online'] = 0;
+            }
             $simulators[] = [
                 // Its name is in its own files: the one of its regions, else its address
                 'name' => Simulator::nameOfRegions($counts['names'] ?? []) ?: (string) parse_url($uri, PHP_URL_HOST) . ':' . parse_url($uri, PHP_URL_PORT),
                 'slug' => null,
                 'uri' => $uri,
                 'local' => false,
-                'running' => $counts['online'] > 0,
+                'running' => $answering[$uri] ?? false,
                 'regions' => $counts['regions'],
                 'online' => $counts['online'],
             ];

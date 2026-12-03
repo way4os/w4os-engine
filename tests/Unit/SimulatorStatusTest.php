@@ -161,8 +161,9 @@ describe('The state of a simulator', function () {
 });
 
 describe('A simulator of another machine', function () {
-    test('is listed when it runs regions of a grid of this one: named by its regions, running while a region is online, no way to it', function () {
+    test('is listed when it runs regions of a grid of this one: named by its regions, running while it answers, no way to it', function () {
         $machine = new Machine();
+        $machine->http['http://suzi.osgrid.example:9000/simstatus/'] = 'OK';
         Connections::using(static fn() => status_regions());
         try {
             $all = Simulator::all($machine->environment)->items();
@@ -185,6 +186,20 @@ describe('A simulator of another machine', function () {
             ->toBe(['console' => 'none'])
             ->and($refused ?? null)
             ->toBeInstanceOf(ChannelUnavailable::class);
+    });
+});
+
+describe('A simulator of another machine that does not answer', function () {
+    test('is stopped, though the grid still says its regions are online', function () {
+        $machine = new Machine();
+        Connections::using(static fn() => status_regions());
+        try {
+            $suzi = Simulator::find($machine->environment, 'suzi.osgrid.example:9000');
+        } finally {
+            Connections::using(null);
+        }
+
+        expect([$suzi?->state(), $suzi?->isRunning()])->toBe([Simulator::STOPPED, false]);
     });
 });
 

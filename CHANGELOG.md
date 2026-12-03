@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (simulators): a simulator of another machine runs when it answers at /simstatus/ (asked at once, kept a minute), never because the grid says its regions are online
 - fix (simulators): a simulator of another machine named by its regions (two, then +n), never by its address
 - fix (settings): the reasons a setting is set by hand say only why, the page says once what to do; the file of Robust of a grid without files is Robust.HG.ini when it is hypergrid
 - fix (map): the map shortcode and block take the whole height left in the window (fill), on by default

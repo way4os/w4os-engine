@@ -154,7 +154,7 @@ final class Simulator extends InstalledModel
     /**
      * Whether it runs and answers (RUNNING, STOPPED, UNRESPONSIVE, CRASHED), from what costs nothing in a list (its process, its
      * screen session, the ports bound on the machine), its /simstatus/ asked when it is alone (probe()). A simulator of another
-     * machine runs while one of its regions is online.
+     * machine runs while it answers (answering()).
      */
     public function state(): string
     {
@@ -174,6 +174,41 @@ final class Simulator extends InstalledModel
         };
 
         return $answers ? self::RUNNING : self::UNRESPONSIVE;
+    }
+
+    /**
+     * Whether the simulators at these addresses (the serverURI of their regions) answer OK at /simstatus/, asked at once, each answer
+     * kept a minute: a simulator that stopped without saying it leaves its regions online in the table of the grid.
+     *
+     * @param list<string> $uris
+     * @return array<string,bool>
+     */
+    public static function answering(Environment $environment, array $uris): array
+    {
+        $cache = \W4OS\Engine\Data\Cache::for($environment);
+        $now = (int) $environment->clock->time();
+        $key = static fn(string $uri): string => 'simulator-answers.' . md5(strtolower(rtrim($uri, '/')));
+        $answers = [];
+        $ask = [];
+        foreach ($uris as $uri) {
+            $kept = $cache->get($key($uri));
+            if (is_array($kept) && is_bool($kept['answers'] ?? null) && $now - (int) ($kept['at'] ?? 0) < \W4OS\Engine\Runtime\GridMonitor::ANSWER_TTL) {
+                $answers[$uri] = $kept['answers'];
+            } elseif (preg_match('#^https?://#i', $uri)) {
+                $ask[$uri] = rtrim($uri, '/') . '/simstatus/';
+            } else {
+                $answers[$uri] = false;
+            }
+        }
+        $bodies = $environment->http !== null
+            ? array_map(static fn(string $url): ?string => ($environment->http)($url), array_values($ask))
+            : array_values(\W4OS\Engine\Network\Http::many(array_values($ask)));
+        foreach (array_keys($ask) as $i => $uri) {
+            $answers[$uri] = trim((string) ($bodies[$i] ?? '')) === 'OK';
+            $cache->set($key($uri), ['answers' => $answers[$uri], 'at' => $now], 86400);
+        }
+
+        return $answers;
     }
 
     /** The body of a local address, null when it does not answer within two seconds. */
@@ -490,10 +525,14 @@ final class Simulator extends InstalledModel
             return [];
         }
 
-        return array_values(array_map(
-            static fn(array $server): self => self::elsewhere($environment, $grid, $server['id'], $server['online'], $server['regions'], $server['area'], $server['uuids'], $server['names'] ?? []),
-            array_filter($servers, static fn(array $server): bool => !in_array(strtolower($server['id']), $local, true)),
-        ));
+        $servers = array_values(array_filter($servers, static fn(array $server): bool => !in_array(strtolower($server['id']), $local, true)));
+        // It runs when it answers: its regions stay online in the table when it stopped without saying it
+        $answering = self::answering($environment, array_map(static fn(array $server): string => (string) ($server['uri'] ?? $server['id']), $servers));
+
+        return array_map(
+            static fn(array $server): self => self::elsewhere($environment, $grid, $server['id'], $answering[(string) ($server['uri'] ?? $server['id'])] ?? false, $server['regions'], $server['area'], $server['uuids'], $server['names'] ?? []),
+            $servers,
+        );
     }
 
     /** What the list of the simulators shows (Listing). */
@@ -887,7 +926,7 @@ final class Simulator extends InstalledModel
         return $this->here('restart')->restart($now);
     }
 
-    /** A simulator of another machine is running while one of its regions is online. */
+    /** A simulator of another machine is running while it answers (answering()). */
     public function isRunning(): bool
     {
         return match (true) {

@@ -77,6 +77,40 @@ final class Http
     }
 
     /**
+     * The bodies of several addresses, asked at once: each null when it does not answer within the timeout, whatever its status.
+     *
+     * @param list<string> $urls
+     * @return array<string,?string>
+     */
+    public static function many(array $urls, int $timeout = 2): array
+    {
+        $multi = curl_multi_init();
+        $handles = [];
+        foreach (array_unique($urls) as $url) {
+            $handle = curl_init($url);
+            if ($handle === false) {
+                continue;
+            }
+            curl_setopt_array($handle, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => $timeout, CURLOPT_TIMEOUT => $timeout]);
+            curl_multi_add_handle($multi, $handle);
+            $handles[$url] = $handle;
+        }
+        do {
+            $status = curl_multi_exec($multi, $running);
+            $running > 0 && curl_multi_select($multi, 0.5);
+        } while ($running > 0 && $status === CURLM_OK);
+        $bodies = array_fill_keys($urls, null);
+        foreach ($handles as $url => $handle) {
+            $body = curl_multi_getcontent($handle);
+            $bodies[$url] = curl_errno($handle) === 0 && is_string($body) ? $body : null;
+            curl_multi_remove_handle($multi, $handle);
+        }
+        curl_multi_close($multi);
+
+        return $bodies;
+    }
+
+    /**
      * A text at an address: a text/* answer, or one that says no type (a plain file some servers send without one, the guide of
      * 2do.directory), of `$max` bytes at most (a longer one is cut off and refused); any other type is refused.
      */

@@ -101,6 +101,8 @@ describe('The monitor of a grid', function () {
                 "INSERT INTO regions (uuid, regionHandle, regionName, locX, locY, serverIP, serverPort, serverURI, flags) VALUES ('aaaaaaaa-0000-0000-0000-000000000009', 9, 'Remote', 1, 1, '10.9.9.9', 9100, 'http://remote.example.org:9100/', 4)",
             );
             Connections::using(static fn() => $db);
+            // The simulator elsewhere answers, as a running one does
+            $up->http['http://remote.example.org:9100/simstatus/'] = 'OK';
             $ok = GridMonitor::of(Grid::find($up->environment, 'demo'), region_config());
 
             expect($off['level'])
@@ -124,6 +126,24 @@ describe('The monitor of a grid', function () {
                 ]);
         },
     );
+
+    test('shows a simulator elsewhere stopped when it does not answer, its regions offline, though the grid says they are online', function () {
+        $machine = monitor_machine();
+        $machine->processes->add('dotnet OpenSim.dll -inifile=' . $machine->etc . '/opensim.d/beta.ini');
+        $db = monitor_database();
+        $db->exec("UPDATE regions SET flags = 4 WHERE uuid = 'aaaaaaaa-0000-0000-0000-000000000003'");
+        $db->exec(
+            "INSERT INTO regions (uuid, regionHandle, regionName, locX, locY, serverIP, serverPort, serverURI, flags) VALUES ('aaaaaaaa-0000-0000-0000-000000000009', 9, 'Remote', 1, 1, '10.9.9.9', 9100, 'http://remote.example.org:9100/', 4)",
+        );
+        Connections::using(static fn() => $db);
+        $silent = GridMonitor::of(Grid::find($machine->environment, 'demo'), region_config());
+        $remote = array_values(array_filter($silent['simulators'], static fn(array $s): bool => !$s['local']))[0];
+
+        expect($silent['regions'])
+            ->toBe(['total' => 4, 'online' => 3])
+            ->and([$remote['running'], $remote['regions'], $remote['online']])
+            ->toBe([false, 1, 0]);
+    });
 
     test('is what the login address of the grid answers, for a site that bundles the engine too', function () {
         $machine = monitor_machine();
@@ -350,6 +370,8 @@ describe('The addresses of a grid, each what it is', function () {
 describe('The monitor of a grid a site describes', function () {
     test('counts its regions and its people in the databases of the config it was given, as the grid of its folder', function () {
         $machine = monitor_machine();
+        // Its simulator answers: the site has none of its own and asks it
+        $machine->http['http://10.0.0.1:9000/simstatus/'] = 'OK';
         $db = monitor_database();
         Connections::using(static fn() => $db);
         $described = Grid::described($machine->environment, ['nick' => 'demo', 'name' => 'Demo', 'remote' => true], region_config());
