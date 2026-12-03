@@ -899,7 +899,7 @@ final class GridSettings
 
         return Notice::of('login-uri-alias', [
             'old' => $old,
-            'file' => Settings::file('robust', $this->config()),
+            'file' => $this->robustFile(),
             'line' => implode("\n", $lines),
             'restart' => 'opensim restart ' . $this->grid->nick() . ' --full',
         ]);
@@ -1041,7 +1041,7 @@ final class GridSettings
             $value === 'Podex' && $entry['name'] === 'economyModule' && ($value = 'DTLNSLMoneyModule');
             $line = [
                 'reason' => $where['reason'],
-                'file' => $where['file'] !== null ? basename($where['file']) : Settings::file($entry['instance'], $config),
+                'file' => $where['file'] !== null ? basename($where['file']) : ($entry['instance'] === 'robust' ? $this->robustFile() : Settings::file($entry['instance'], $config)),
                 'text' => self::ini([$entry['section'] => self::lines($entry, $value)]),
             ];
             // The address of a service: its path as well as the whole address
@@ -1442,7 +1442,7 @@ final class GridSettings
     private function snippets(string $page): array
     {
         $config = $this->config();
-        $robust = Settings::file('robust', $config);
+        $robust = $this->robustFile();
         $url = $this->address($page) ?? '';
         $values = $this->values($page);
         $blocks = [];
@@ -1505,7 +1505,7 @@ final class GridSettings
         foreach ($values['registers'] as $url) {
             $register[self::registerKey($url)] = '"' . $url . '"';
         }
-        ($values['webSearchUrl'] ?? '') !== '' && $add(Settings::file('robust', $this->config()), ['LoginService' => ['SearchURL' => (string) $values['webSearchUrl']], 'GridInfoService' => ['search' => (string) $values['webSearchUrl']]]);
+        ($values['webSearchUrl'] ?? '') !== '' && $add($this->robustFile(), ['LoginService' => ['SearchURL' => (string) $values['webSearchUrl']], 'GridInfoService' => ['search' => (string) $values['webSearchUrl']]]);
         $add('OpenSim.ini', [
             'Search' => ['Module' => 'OpenSimSearch', 'SearchURL' => "\"$url\""],
             'DataSnapshot' => ['index_sims' => 'true', 'gridname' => '"' . $this->grid->name() . '"'] + $register,
@@ -1558,6 +1558,14 @@ final class GridSettings
         }
 
         return implode("\n", $text);
+    }
+
+    /** The file of Robust of the grid: the one its config has, else the usual one of a hypergrid grid or of a closed one. */
+    private function robustFile(): string
+    {
+        $file = $this->config()->file('Robust');
+
+        return $file !== null && $file !== '' ? basename($file) : ($this->grid->isHypergrid() ? 'Robust.HG.ini' : 'Robust.ini');
     }
 
     /** The address of the service of a page: the one the grid sets, else where its helpers answer it on its site; null for none. */

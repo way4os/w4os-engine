@@ -113,6 +113,10 @@ describe('The engine a site bundles', function () {
             // What the grid reads in the config of Robust is fixed, with the notice of a grid that has no files here
             ->and(array_unique(array_column(array_column($fixed, 'reason'), 'code')))->toBe(['setting-no-files'])
             ->and(array_keys($fixed))->toContain('registerPage', 'gridName', 'loginUri')
+            // In the file of Robust of a hypergrid grid, its lines for what has no value too, to fill
+            ->and(array_unique(array_column(array_intersect_key($fixed, array_flip(['gridName', 'loginUri', 'registerPage'])), 'file')))->toBe(['Robust.HG.ini'])
+            ->and($fixed['gridName']['text'])->toContain('gridname = Demo World')
+            ->and(trim($fixed['destinationGuide']['text'] ?? ''))->toBe("[LoginService]\n    DestinationGuide =")
             // A change of one is refused with the same reason, never done silently nor refused as a wrong request
             ->and($write[0])->toBe(503)
             ->and($refused['reason']['code'] ?? null)->toBe('setting-no-files')

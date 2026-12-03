@@ -1391,7 +1391,7 @@ final class Catalog
         'notice_setting_file_unwritable' => 'This server cannot write {file}.',
         'notice_setting_file_unwritable_unkept' => 'This server cannot write {file}, and the application keeps no settings for the grid.',
         'notice_setting_no_files' => 'The grid has no files on this machine.',
-        'settings_set_by_hand' => 'Set them by hand in the files of the grid: their lines are at the end of the page, by file.',
+        'settings_set_by_hand' => 'Enable API access in {link} to make direct modifications, or apply these settings in config files.',
         'notice_setting_no_files_unkept' => 'The grid has no files on this machine, and the application keeps no settings for it.',
         'notice_options_no_files' => 'The grid has no files on this machine: its options are repaired where its config is kept.',
         'notice_database_unsaid' => 'The config of the grid does not say where this database is.',

@@ -5398,8 +5398,8 @@ msgstr ""
 
 msgctxt "settings_set_by_hand"
 msgid ""
-"Set them by hand in the files of the grid: their lines are at the end of the "
-"page, by file."
+"Enable API access in {link} to make direct modifications, or apply these "
+"settings in config files."
 msgstr ""
 
 msgctxt "notice_setting_no_files_unkept"
