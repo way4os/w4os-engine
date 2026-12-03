@@ -18,7 +18,7 @@ homepage: https://github.com/way4os/w4os-engine
 license: AGPL-3.0-or-later
 
 depends:
-  - opensim-rest-php
+  - opensim-rest-php (>= 1.1.5)
   - php-cli (>= 2:8.2)
   - php-curl
   - php-intl
