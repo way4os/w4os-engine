@@ -92,6 +92,7 @@ final class GridMonitor
             $region->isOnline() && $regions['online']++;
             $byServer[$uri]['regions'] = ($byServer[$uri]['regions'] ?? 0) + 1;
             $byServer[$uri]['online'] = ($byServer[$uri]['online'] ?? 0) + ($region->isOnline() ? 1 : 0);
+            $byServer[$uri]['names'][] = $region->name();
         }
         $simulators = [];
         $claimed = [];
@@ -134,7 +135,8 @@ final class GridMonitor
             }
             // A simulator elsewhere: it is up when its regions say they are
             $simulators[] = [
-                'name' => (string) parse_url($uri, PHP_URL_HOST) . ':' . parse_url($uri, PHP_URL_PORT),
+                // Its name is in its own files: the one of its regions, else its address
+                'name' => Simulator::nameOfRegions($counts['names'] ?? []) ?: (string) parse_url($uri, PHP_URL_HOST) . ':' . parse_url($uri, PHP_URL_PORT),
                 'slug' => null,
                 'uri' => $uri,
                 'local' => false,

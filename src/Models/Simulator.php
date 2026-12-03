@@ -88,10 +88,10 @@ final class Simulator extends InstalledModel
      * A simulator of another machine that runs regions of a grid of this one (registered with its Robust): known by its address
      * only, the engine has no way to it.
      */
-    public static function elsewhere(Environment $environment, Grid $grid, string $uri, bool $online, int $regions = 0, int $area = 0, array $uuids = []): self
+    public static function elsewhere(Environment $environment, Grid $grid, string $uri, bool $online, int $regions = 0, int $area = 0, array $uuids = [], array $names = []): self
     {
         $simulator = new self($environment, '', $uri);
-        $simulator->elsewhere = ['uri' => $uri, 'grid' => $grid, 'online' => $online, 'regions' => $regions, 'area' => $area, 'uuids' => $uuids];
+        $simulator->elsewhere = ['uri' => $uri, 'grid' => $grid, 'online' => $online, 'regions' => $regions, 'area' => $area, 'uuids' => $uuids, 'names' => $names];
 
         return $simulator;
     }
@@ -491,7 +491,7 @@ final class Simulator extends InstalledModel
         }
 
         return array_values(array_map(
-            static fn(array $server): self => self::elsewhere($environment, $grid, $server['id'], $server['online'], $server['regions'], $server['area'], $server['uuids']),
+            static fn(array $server): self => self::elsewhere($environment, $grid, $server['id'], $server['online'], $server['regions'], $server['area'], $server['uuids'], $server['names'] ?? []),
             array_filter($servers, static fn(array $server): bool => !in_array(strtolower($server['id']), $local, true)),
         ));
     }
@@ -791,14 +791,32 @@ final class Simulator extends InstalledModel
         return $codec->mask($codec->decode($own));
     }
 
-    /** The name to show: the one given to it, without its grid ("Test North" for friendly_fowl.test_north). */
+    /**
+     * The name to show: the one given to it, without its grid ("Test North" for friendly_fowl.test_north); of a simulator of
+     * another machine, whose name is in its own files only, the one of its regions (nameOfRegions()), else its address.
+     */
     public function displayName(): string
     {
         if ($this->elsewhere !== null) {
-            return $this->elsewhere['uri'];
+            return self::nameOfRegions($this->elsewhere['names'] ?? []) ?: $this->elsewhere['uri'];
         }
 
         return self::displayNameOf($this->slug(), $this->grid()?->nick());
+    }
+
+    /**
+     * The name of a simulator by its regions, in their order: its region, its first two and how many more ("Grand Place,
+     * Marché +2"); empty for none.
+     *
+     * @param list<string> $names
+     */
+    public static function nameOfRegions(array $names): string
+    {
+        $names = array_values(array_filter(array_map('trim', $names), static fn(string $name): bool => $name !== ''));
+        usort($names, 'strnatcasecmp');
+        $more = count($names) - 2;
+
+        return implode(', ', array_slice($names, 0, 2)) . ($more > 0 ? " +$more" : '');
     }
 
     /** The name to show of the instance of a simulator (grid.simulator): its own part, its words in capitals. */

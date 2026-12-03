@@ -161,7 +161,7 @@ describe('The state of a simulator', function () {
 });
 
 describe('A simulator of another machine', function () {
-    test('is listed when it runs regions of a grid of this one: by its address, running while a region is online, no way to it', function () {
+    test('is listed when it runs regions of a grid of this one: named by its regions, running while a region is online, no way to it', function () {
         $machine = new Machine();
         Connections::using(static fn() => status_regions());
         try {
@@ -178,13 +178,22 @@ describe('A simulator of another machine', function () {
         }
 
         expect(array_map(static fn(Simulator $simulator): string => $simulator->displayName(), $all))
-            ->toBe(['Alpha', 'Beta', 'suzi.osgrid.example:9000'])
-            ->and(array_intersect_key($detail, array_flip(['uri', 'slug', 'grid', 'enabled', 'running', 'local', 'httpPort'])))
-            ->toBe(['uri' => 'suzi.osgrid.example:9000', 'slug' => null, 'grid' => 'demo', 'enabled' => null, 'running' => true, 'local' => false, 'httpPort' => 9000])
+            ->toBe(['Alpha', 'Beta', 'Suzi Home'])
+            ->and(array_intersect_key($detail, array_flip(['uri', 'name', 'slug', 'grid', 'enabled', 'running', 'local', 'httpPort'])))
+            ->toBe(['uri' => 'suzi.osgrid.example:9000', 'name' => 'Suzi Home', 'slug' => null, 'grid' => 'demo', 'enabled' => null, 'running' => true, 'local' => false, 'httpPort' => 9000])
             ->and(array_unique($detail['connections']))
             ->toBe(['console' => 'none'])
             ->and($refused ?? null)
             ->toBeInstanceOf(ChannelUnavailable::class);
+    });
+});
+
+describe('The name of a simulator of another machine', function () {
+    test('is the one of its region, of its first two and how many more, in their order; its address when it has none', function () {
+        expect(Simulator::nameOfRegions(['Reaction']))->toBe('Reaction')
+            ->and(Simulator::nameOfRegions(['Marché', 'Grand Place']))->toBe('Grand Place, Marché')
+            ->and(Simulator::nameOfRegions(['Region 10', 'Region 2', 'Region 3', 'Region 1']))->toBe('Region 1, Region 2 +2')
+            ->and(Simulator::nameOfRegions([]))->toBe('');
     });
 });
 

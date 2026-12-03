@@ -86,7 +86,7 @@ describe('The monitor of a grid', function () {
     );
 
     test(
-        'is down when the grid does not answer at its login address, ok when it answers, and shows a simulator that runs elsewhere',
+        'is down when the grid does not answer at its login address, ok when it answers, and shows a simulator that runs elsewhere by its region',
         function () {
             $down = monitor_machine(robust: false, answers: false);
             $db = monitor_database();
@@ -112,7 +112,8 @@ describe('The monitor of a grid', function () {
                 ->and(array_values(array_filter($ok['simulators'], static fn(array $s): bool => !$s['local'])))
                 ->toBe([
                     [
-                        'name' => 'remote.example.org:9100',
+                        // Named by its region: its own name is in its files, on its machine
+                        'name' => 'Remote',
                         'slug' => null,
                         'uri' => 'http://remote.example.org:9100/',
                         'local' => false,

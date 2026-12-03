@@ -1419,13 +1419,15 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
         $online = [];
         $sizes = [];
         $uuids = [];
-        foreach ($pdo->get_results('SELECT uuid, serverURI, flags, sizeX, sizeY FROM regions WHERE (flags & ' . self::HYPERLINK . ') = 0', [], \PDO::FETCH_ASSOC) as $row) {
+        $names = [];
+        foreach ($pdo->get_results('SELECT uuid, regionName, serverURI, flags, sizeX, sizeY FROM regions WHERE (flags & ' . self::HYPERLINK . ') = 0', [], \PDO::FETCH_ASSOC) as $row) {
             $id = self::server((string) ($row['serverURI'] ?? ''));
             if ($id === null) {
                 continue;
             }
             $online[$id] = ($online[$id] ?? false) || ((int) ($row['flags'] ?? 0) & self::REGION_ONLINE) !== 0;
             $uuids[$id][] = strtolower((string) $row['uuid']);
+            $names[$id][] = (string) ($row['regionName'] ?? '');
             // A size the table does not say is the one of a region, 256 meters
             $sizes[$id][] = ((int) ($row['sizeX'] ?? 0) ?: self::SIZE) * ((int) ($row['sizeY'] ?? 0) ?: self::SIZE);
         }
@@ -1435,6 +1437,7 @@ final class Region extends Model implements Reachable, \W4OS\Engine\Assets\Pictu
             'regions' => count($sizes[$server['id']] ?? []),
             'area' => (int) array_sum($sizes[$server['id']] ?? []),
             'uuids' => $uuids[$server['id']] ?? [],
+            'names' => $names[$server['id']] ?? [],
         ], array_values($servers));
         usort($found, static fn(array $a, array $b): int => strnatcasecmp($a['id'], $b['id']));
 

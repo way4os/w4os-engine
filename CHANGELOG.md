@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (simulators): a simulator of another machine named by its regions (two, then +n), never by its address
 - fix (settings): the reasons a setting is set by hand say only why, the page says once what to do; the file of Robust of a grid without files is Robust.HG.ini when it is hypergrid
 - fix (map): the map shortcode and block take the whole height left in the window (fill), on by default
 - fix (status): a grid is online when it answers at its login address, never from its processes or its files alone
