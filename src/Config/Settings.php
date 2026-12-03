@@ -27,7 +27,8 @@ use W4OS\Engine\I18n\Catalog;
  * `readers` who reads it: `grid` (Robust, the simulators, the money server: its files only), `helpers` (the helpers and the site: the
  * settings the application keeps do, when its files cannot be written; the money key, the helpers tie the quotes with it);
  * `example` a value shown as one in an empty field, never taken (the default is shown as it is); `placeholder` the key of a text
- * shown in an empty field that is neither; `condition` (clean names => the values it is shown for), `widget` as in the standard
+ * shown in an empty field that is neither; `choices` where its choices are the grid's own, given with its page (`meta.choices`:
+ * `regions`, the regions of the grid, by UUID); `condition` (clean names => the values it is shown for), `widget` as in the standard
  * field format; `health` how
  * the health of the grid asks it (`address` a page, `login-search` the web search of the login, `xmlrpc` the search of the
  * simulators, `register` the data services, `offline` the offline messages, `secret` set or not).
@@ -215,6 +216,10 @@ final class Settings
                 'GloebitConversionThreshold' => ['name' => 'gloebitThreshold', 'type' => 'float', 'label' => 'setting_gloebit_threshold', 'default' => 1.2],
                 'PodexMessage' => ['name' => 'podexMessage', 'type' => 'text', 'label' => 'setting_podex_message', 'default' => \W4OS\Engine\Economy\CurrencySettings::PODEX_MESSAGE, 'admin' => 'economy', 'condition' => ['economyModule' => ['Podex']]],
                 'PodexUrl' => ['name' => 'podexUrl', 'type' => 'text', 'label' => 'setting_podex_url', 'example' => 'secondlife://Podex Exchange/128/128/21', 'required' => true, 'admin' => 'economy', 'condition' => ['economyModule' => ['Podex']]],
+            ],
+            // The web map of the grid (WebMap): the region it opens on, among the regions of the grid (`choices`)
+            'WebMap' => [
+                'Center' => ['name' => 'mapCenter', 'type' => 'select', 'label' => 'setting_map_center', 'choices' => 'regions', 'placeholder' => 'map_center_default', 'admin' => 'webmap'],
             ],
             // What the numbers of the grid leave out (Stats::of())
             'Stats' => [

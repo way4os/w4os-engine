@@ -158,6 +158,53 @@ describe('The regions of the map', function () {
     });
 });
 
+describe('The region the map opens on', function () {
+    test('is a page of the services, its center chosen among the regions of the grid by name, never a link to another grid', function () {
+        [, $grid] = map_grid();
+        $form = W4OS\Engine\Models\GridSettings::form('webmap');
+        $meta = (new W4OS\Engine\Models\GridSettings($grid))->meta('webmap');
+
+        expect(W4OS\Engine\Models\GridSettings::groups())->toContain('webmap')
+            ->and(array_column($form['fields'], 'name'))->toBe(['mapCenter'])
+            ->and($form['fields'][0])->toMatchArray(['type' => 'select', 'choices' => 'regions', 'placeholder' => 'map_center_default'])
+            ->and($meta['choices']['mapCenter'])->toBe([
+                ['value' => '11111111-0000-0000-0000-000000000003', 'label' => 'Big Island'],
+                ['value' => '11111111-0000-0000-0000-000000000002', 'label' => 'Plaza'],
+                ['value' => '11111111-0000-0000-0000-000000000001', 'label' => 'Welcome'],
+            ]);
+    });
+
+    test('is the one chosen, else the default region again once the choice is emptied', function () {
+        [, $grid] = map_grid();
+        $settings = new W4OS\Engine\Models\GridSettings($grid);
+        $settings->write('webmap', ['mapCenter' => '11111111-0000-0000-0000-000000000003']);
+        $chosen = Grid::find($grid->environment(), 'demo');
+        $values = (new W4OS\Engine\Models\GridSettings($chosen))->read('webmap');
+        $center = $chosen->mapRegions()['center'];
+        (new W4OS\Engine\Models\GridSettings($chosen))->write('webmap', ['mapCenter' => '']);
+
+        expect($values['mapCenter'])->toBe('11111111-0000-0000-0000-000000000003')
+            // The middle of Big Island, 512 m
+            ->and($center)->toBe(['x' => 1003.0, 'y' => 1001.0])
+            ->and(Grid::find($grid->environment(), 'demo')->mapRegions()['center'])->toBe(['x' => 1000.5, 'y' => 1000.5]);
+    });
+
+    test('is refused when it is not a region of the grid, a link to another grid neither', function (string $uuid) {
+        [, $grid] = map_grid();
+
+        expect(fn() => (new W4OS\Engine\Models\GridSettings($grid))->write('webmap', ['mapCenter' => $uuid]))
+            ->toThrow(W4OS\Engine\Exceptions\InvalidValue::class, 'is not a region of the grid');
+    })->with(['unknown' => '99999999-0000-0000-0000-000000000009', 'hyperlink' => '11111111-0000-0000-0000-000000000004']);
+
+    test('is under Services › Map in the admin', function () {
+        $services = array_column(W4OS\Engine\Api\Admin::document()['pages'], null, 'name')['services'];
+        $map = array_column($services['children'], null, 'name')['webmap'] ?? null;
+
+        expect($map['parts'] ?? null)->toBe([['kind' => 'settings', 'group' => 'webmap']])
+            ->and($map['label'] ?? null)->toBe('settings_menu_map');
+    });
+});
+
 describe('The map in the API', function () {
     test('gives a tile as a JPEG the browsers keep, open to everyone', function () {
         [, $grid, $folder] = map_grid(tilesFolder: true);

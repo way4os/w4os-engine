@@ -108,6 +108,7 @@ final class Admin
             ['name' => 'helpers', 'icon' => 'apps', 'label' => 'site_helpers', 'parts' => [['kind' => 'site', 'section' => 'helpers']]],
             ['name' => 'search', 'icon' => 'search', 'label' => 'settings_menu_search', 'parts' => [['kind' => 'settings', 'group' => 'search']]],
             ['name' => 'guide', 'icon' => 'map-pin', 'label' => 'settings_menu_guide', 'parts' => [['kind' => 'settings', 'group' => 'guide']]],
+            ['name' => 'webmap', 'icon' => 'map-search', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'webmap']]],
             ['name' => 'splash', 'icon' => 'app-window', 'label' => 'settings_splash', 'parts' => [['kind' => 'settings', 'group' => 'splash']]],
             ['name' => 'economy', 'icon' => 'coin', 'label' => 'settings_menu_economy', 'parts' => [['kind' => 'settings', 'group' => 'economy']]],
             ['name' => 'offline', 'icon' => 'mail', 'label' => 'settings_menu_offline', 'parts' => [['kind' => 'settings', 'group' => 'offline']]],

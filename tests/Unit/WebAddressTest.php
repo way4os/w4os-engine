@@ -177,7 +177,7 @@ describe('The splash page', function () {
     test('is a page of the services in the admin, beside the search and the guide', function () {
         $services = array_column(W4OS\Engine\Api\Admin::document()['pages'], null, 'name')['services']['children'];
 
-        expect(array_column($services, 'name'))->toBe(['helpers', 'search', 'guide', 'splash', 'economy', 'offline', 'assets'])
+        expect(array_column($services, 'name'))->toBe(['helpers', 'search', 'guide', 'webmap', 'splash', 'economy', 'offline', 'assets'])
             ->and(array_column($services, null, 'name')['splash'])->toBe(['name' => 'splash', 'label' => 'settings_splash', 'parts' => [['kind' => 'settings', 'group' => 'splash']]])
             ->and(GridSettings::groups())->toContain('splash');
     });

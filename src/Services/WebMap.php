@@ -88,8 +88,8 @@ final class WebMap
      * bottom left), `sizeX` and `sizeY` (in meters), `online`, `tpLinks` (by client, as the results of the search give them:
      * `viewer` and `browser`, each by Destination format), and what the world map of the viewers says of it: `type` (its RegionType
      * as the grid wrote it), `estate` (its name) and `owner` (the name of the owner of its estate, else of the region), each null
-     * where it is not known here; the `bounds` of the grid in regions (the max excluded), the `center` (the middle of the default
-     * region, else of the grid), null for both without a region. Null when the grid has no map.
+     * where it is not known here; the `bounds` of the grid in regions (the max excluded), the `center` (the middle of the region
+     * the map opens on, `Center` of `[WebMap]`, else of the default region, else of the grid), null for both without a region. Null when the grid has no map.
      *
      * @return ?array{regions:list<array<string,mixed>>,bounds:?array{minX:int,minY:int,maxX:int,maxY:int},center:?array{x:float,y:float}}
      */
@@ -103,6 +103,8 @@ final class WebMap
         $list = [];
         $bounds = null;
         $default = null;
+        $chosen = null;
+        $center = strtolower(trim((string) $this->grid->config()?->find('WebMap', 'Center'), " \t\""));
         foreach ($regions as $region) {
             [$x, $y, $width, $height] = $this->rectangle($region);
             $list[] = [
@@ -125,8 +127,9 @@ final class WebMap
                 'maxY' => max($bounds['maxY'] ?? $y + $height, $y + $height),
             ];
             $default ??= $region->isDefault() ? ['x' => $x + $width / 2, 'y' => $y + $height / 2] : null;
+            $chosen ??= $center !== '' && strtolower((string) $region->uuid()) === $center ? ['x' => $x + $width / 2, 'y' => $y + $height / 2] : null;
         }
-        $center = $default ?? ($bounds === null ? null : ['x' => ($bounds['minX'] + $bounds['maxX']) / 2, 'y' => ($bounds['minY'] + $bounds['maxY']) / 2]);
+        $center = $chosen ?? $default ?? ($bounds === null ? null : ['x' => ($bounds['minX'] + $bounds['maxX']) / 2, 'y' => ($bounds['minY'] + $bounds['maxY']) / 2]);
 
         return [
             'regions' => $list,

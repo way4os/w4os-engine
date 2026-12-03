@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'OpenSim engine'
-  version: 2e36dc9f
+  version: 0d155b93
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
@@ -9536,6 +9536,98 @@ paths:
         self: false
         needs:
           - settings
+  '/grids/{grid}/settings/webmap':
+    get:
+      operationId: getWebmapSettings
+      tags:
+        - Settings
+      summary: 'The settings of the grid: webmap'
+      description: 'The web map of the site (`[WebMap]` of the helpers): the region it opens on (`mapCenter`, its UUID; empty, the default region of the grid, else the middle of the grid), chosen among the regions of the grid that `meta.choices` gives.'
+      parameters:
+        -
+          name: grid
+          in: path
+          required: true
+          description: 'The nick of the grid'
+          schema:
+            type: string
+      x-form:
+        title: settings_web_map
+        menu: settings_menu_map
+        fields:
+          -
+            name: mapCenter
+            type: select
+            label: setting_map_center
+            choices: regions
+            placeholder: map_center_default
+            description: setting_map_center_help
+        submit: action_save_changes
+        saved: settings_saved
+        intro: web_map_intro
+      responses:
+        200:
+          description: 'The settings, as the grid says them, else their defaults'
+        404:
+          description: 'The grid is not known here'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-access:
+        level: 100
+        self: false
+    patch:
+      operationId: updateWebmapSettings
+      tags:
+        - Settings
+      summary: 'Change the settings of the grid: webmap'
+      description: 'The settings given, checked against their field (`invalid-request`): each is written in the file of the grid that says it already (Robust, OpenSim.ini, Helpers.ini, MoneyServer.ini), else in the file of its instance (the registry of the settings, `W4OS\Engine\Config\Settings`). A value null is no change; a field `readOnly` is set by the options of the grid, refused here unless it is the value it has; a secret is given back as `********` when it is set, and `********` sent back keeps it. The answer is the settings now.'
+      parameters:
+        -
+          name: grid
+          in: path
+          required: true
+          description: 'The nick of the grid'
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/vnd.api+json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: object
+                  properties:
+                    type:
+                      const: settings
+                    id:
+                      const: webmap
+                    attributes:
+                      type: object
+                      properties: { mapCenter: { type: string } }
+      responses:
+        200:
+          description: 'The settings now'
+        400:
+          description: 'A value its field does not take, or a setting the group does not have (`invalid-request`)'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        404:
+          description: 'The grid is not known here'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-access:
+        level: 200
+        self: false
+        needs:
+          - settings
   '/grids/{grid}/site-description':
     get:
       operationId: getSiteDescription
@@ -14260,6 +14352,14 @@ x-admin:
             -
               kind: settings
               group: guide
+        -
+          name: webmap
+          icon: map-search
+          label: settings_menu_map
+          parts:
+            -
+              kind: settings
+              group: webmap
         -
           name: splash
           icon: app-window

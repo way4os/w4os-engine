@@ -58,7 +58,7 @@ describe('The admin of a site', function () {
         $admin = Contract::document()['x-admin'];
         $pages = $admin['pages'];
 
-        expect(admin_names($pages))->toBe('dashboard grid[connection login-service] simulators regions[map] avatars[models posts settings] services[helpers search guide splash economy offline assets] site[platform links shortcodes] health')
+        expect(admin_names($pages))->toBe('dashboard grid[connection login-service] simulators regions[map] avatars[models posts settings] services[helpers search guide webmap splash economy offline assets] site[platform links shortcodes] health')
             ->and($admin)->toBe(Admin::document())
             // A page shows parts, has pages under it, or both; a heading has pages only. Nothing says how a client draws them
             ->and(array_filter($pages, static fn(array $page): bool => !isset($page['parts']) && !isset($page['children'])))->toBe([])
@@ -77,7 +77,7 @@ describe('The admin of a site', function () {
             'dashboard' => 'layout-dashboard', 'grid' => 'world-cog', 'connection' => 'plug-connected', 'login-service' => 'login',
             'simulators' => 'server', 'regions' => 'map', 'map' => 'map-2',
             'avatars' => 'users', 'models' => 'shirt', 'posts' => 'message-circle', 'settings' => 'user-cog',
-            'helpers' => 'apps', 'search' => 'search', 'guide' => 'map-pin', 'splash' => 'app-window',
+            'helpers' => 'apps', 'search' => 'search', 'guide' => 'map-pin', 'webmap' => 'map-search', 'splash' => 'app-window',
             'economy' => 'coin', 'offline' => 'mail', 'assets' => 'photo',
             'site' => 'world-www', 'platform' => 'settings', 'links' => 'link', 'shortcodes' => 'code',
             'health' => 'heartbeat',

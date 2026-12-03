@@ -66,6 +66,8 @@ final class GridSettings
         'gridinfo' => ['title' => 'group_grid_info', 'menu' => 'group_grid_info', 'intro' => 'grid_info_intro'],
         // How the simulators draw the map, in the menu of the regions of a site (`parent`)
         'map' => ['title' => 'settings_map', 'menu' => 'settings_menu_map', 'parent' => 'regions'],
+        // The web map of the site, among the services
+        'webmap' => ['title' => 'settings_web_map', 'menu' => 'settings_menu_map', 'intro' => 'web_map_intro'],
     ];
 
     /**
@@ -200,7 +202,7 @@ final class GridSettings
     ];
 
     /** What a field says of its setting, beside its name and its type. */
-    private const SHOWN = ['label', 'options', 'widget', 'default', 'example', 'placeholder', 'condition', 'multiple', 'description', 'readOnly', 'required', 'fallback'];
+    private const SHOWN = ['label', 'options', 'choices', 'widget', 'default', 'example', 'placeholder', 'condition', 'multiple', 'description', 'readOnly', 'required', 'fallback'];
 
     /** The roles of the files of the grid, in the order it reads a setting from them (GridConfig::find()). */
     private const FILES = ['Robust', 'OpenSim', 'Helpers', 'MoneyServer'];
@@ -222,6 +224,7 @@ final class GridSettings
             'gridinfo' => 'What the grid is (its login URI, its name, its nickname, its welcome message) and every address it announces to the viewers at get_grid_info (their grid manager), in the order of its `[GridInfoService]`, each chosen here as a page of the site, the page of the helpers or the address of another server: its splash page, its web site (`aboutPage`, the site by default, written with the first change of this page), its registration, its help, its password recovery, its status page and feed, its profiles, its web search. Beside an address whose service has more settings on a page of its own, that page (`settings`: its part, its title); the page of the service shows the address read only, with a link back (`place`). The economy and the destination guide are what their pages provide: read only here, with where they are chosen (`place`).',
             'splash' => 'The splash page of the grid, the one a viewer shows with its login form: its address (`welcome` of `[GridInfoService]`), given as a page of the site, the page of the helpers or the address of another server; and the blocks the page of the helpers shows (`SplashBlocks` of `[Helpers]`: logo, grid-status, grid-info, popular-places, motd; all of them by default).',
             'map' => 'How the simulators draw the tiles of the map (`[Map]` of the OpenSim.ini of the grid): the simple map (MapImageModule, the default), or the regions in 3D (Warp3DImageModule) with the textures of their terrain, their objects, the textures of the objects and the meshes; how often a running region draws its tile again (`maptileRefresh`, seconds, 0: at its start). The 3D map is only taken where the simulators can write its tiles (their core reads MapTilesDirectory, written with it, or they run from a folder of their own); `meta.notices` says why it cannot (`map-package`: the package of the core, `map-core`: a newer OpenSimulator, `map-folder`: the folder of the tiles), and choosing it there is refused.',
+            'webmap' => 'The web map of the site (`[WebMap]` of the helpers): the region it opens on (`mapCenter`, its UUID; empty, the default region of the grid, else the middle of the grid), chosen among the regions of the grid that `meta.choices` gives.',
             default => '',
         };
     }
@@ -654,6 +657,13 @@ final class GridSettings
     /** @return array<string,mixed> see write() */
     private function written(string $page, array $values): array
     {
+        // A choice among the grid's own (a region): one of them, its UUID in small letters; not checked when they cannot be read
+        foreach ($this->choices($page) as $name => $list) {
+            if (is_string($values[$name] ?? null) && ($values[$name] = strtolower(trim($values[$name]))) !== '') {
+                in_array($values[$name], array_column($list, 'value'), true)
+                    || throw InvalidValue::because('invalid-request', "'{$values[$name]}' is not a region of the grid ($name)");
+            }
+        }
         // A setting locked once it has a value: changed only by a request that unlocks it
         $unlock = array_map('strval', (array) ($values['unlock'] ?? []));
         unset($values['unlock']);
@@ -1374,6 +1384,33 @@ final class GridSettings
     }
 
     /**
+     * The choices of the fields of a page that are the grid's own (`choices` of their setting), by field, each `value` and `label`
+     * in the order a list shows them (`choices`): `regions`, the regions of the grid by name, the links to other grids left out.
+     * None for a field whose choices cannot be read (the database of the grid out of reach).
+     *
+     * @return array<string,list<array{value:string,label:string}>>
+     */
+    public function choices(string $page): array
+    {
+        $choices = [];
+        foreach (self::entries($page) as $entry) {
+            if (($entry['choices'] ?? null) !== 'regions' || ($config = $this->grid->config()) === null) {
+                continue;
+            }
+            try {
+                $regions = array_filter(Region::all($config)->items(), static fn(Region $region): bool => !$region->isHyperlink() && $region->uuid() !== null);
+            } catch (\Throwable) {
+                continue;
+            }
+            $list = array_map(static fn(Region $region): array => ['value' => strtolower((string) $region->uuid()), 'label' => $region->name()], array_values($regions));
+            usort($list, static fn(array $one, array $two): int => strnatcasecmp($one['label'], $two['label']));
+            $choices[$entry['name']] = $list;
+        }
+
+        return $choices;
+    }
+
+    /**
      * What a field of a page left empty is, by its name, for a site to show it there (`placeholders`): the login URI of the grid
      * for an address of the login (emptyWrites).
      *
@@ -1405,9 +1442,10 @@ final class GridSettings
 
             $locked = $this->locked($page);
             $placeholders = $this->placeholders($page);
+            $choices = $this->choices($page);
 
             return ($fixed === [] ? [] : ['fixed' => $fixed]) + ($locked === [] ? [] : ['locked' => $locked]) + ($notices === [] ? [] : ['notices' => $notices])
-                + ($placeholders === [] ? [] : ['placeholders' => $placeholders]);
+                + ($placeholders === [] ? [] : ['placeholders' => $placeholders]) + ($choices === [] ? [] : ['choices' => $choices]);
         }
         $provide = self::PROVIDE[$page];
         $url = $this->address($page);

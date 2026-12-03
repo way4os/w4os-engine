@@ -626,6 +626,26 @@ msgctxt "setting_map_tiles_directory"
 msgid "Tiles folder"
 msgstr ""
 
+msgctxt "settings_web_map"
+msgid "Web Map Settings"
+msgstr ""
+
+msgctxt "web_map_intro"
+msgid "The map of the grid on the site."
+msgstr ""
+
+msgctxt "setting_map_center"
+msgid "Center"
+msgstr ""
+
+msgctxt "setting_map_center_help"
+msgid "The region the map opens on."
+msgstr ""
+
+msgctxt "map_center_default"
+msgid "The default region of the grid"
+msgstr ""
+
 msgctxt "settings_saved"
 msgid "Settings saved."
 msgstr ""
