@@ -178,7 +178,7 @@ describe('The splash page', function () {
         $services = array_column(W4OS\Engine\Api\Admin::document()['pages'], null, 'name')['services']['children'];
 
         expect(array_column($services, 'name'))->toBe(['helpers', 'search', 'guide', 'webmap', 'splash', 'economy', 'offline', 'assets'])
-            ->and(array_column($services, null, 'name')['splash'])->toBe(['name' => 'splash', 'label' => 'settings_splash', 'parts' => [['kind' => 'settings', 'group' => 'splash']]])
+            ->and(array_column($services, null, 'name')['splash'])->toBe(['name' => 'splash', 'icon' => 'app-window', 'label' => 'settings_splash', 'parts' => [['kind' => 'settings', 'group' => 'splash']]])
             ->and(GridSettings::groups())->toContain('splash');
     });
 
