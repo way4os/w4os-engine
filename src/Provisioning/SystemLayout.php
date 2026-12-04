@@ -237,12 +237,6 @@ final class SystemLayout
         foreach ([dirname($conf), $etc, "$etc/grids", "$etc/presets", "$etc/opensim.d", "$etc/robust.d", $layout->varRoot(), $layout->dataRoot(), $layout->logsRoot(), $layout->cacheRoot(), $layout->tasksRoot()] as $dir) {
             $folders[$dir] = [self::SYSTEM, true];
         }
-        // The folders of each grid the instances write in (caches, data, logs), made by whoever came first
-        foreach ([$layout->dataRoot(), $layout->logsRoot(), $layout->cacheRoot()] as $root) {
-            foreach ($root === '' ? [] : (glob(rtrim($root, '/') . '/*', GLOB_ONLYDIR) ?: []) as $dir) {
-                $folders[$dir] ??= [self::SYSTEM, false];
-            }
-        }
         // Without the packages of the cores, their root is the account's: it unpacks the releases there
         $cores = $layout->coreRoot();
         $cores === '' || $cores === self::PACKAGED_CORES || $folders[$cores] = [self::SYSTEM, true];

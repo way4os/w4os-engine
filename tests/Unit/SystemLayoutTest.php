@@ -104,25 +104,6 @@ describe('The system layout', function () {
         exec('rm -rf ' . escapeshellarg($base));
     });
 
-    test('gives the folders of each grid in the caches, data and logs to the account, what they hold with them', function () {
-        $base = test_tmp() . '/syslayout-grids-' . bin2hex(random_bytes(4));
-        foreach (['var/cache/opensim/speculoos/tiles', 'var/lib/opensim/data/speculoos', 'var/log/opensim/speculoos'] as $dir) {
-            mkdir("$base/$dir", 0o755, true);
-        }
-        $commands = [];
-        (new SystemLayout(new NullUi(), function (string $c) use (&$commands): int {
-            $commands[] = $c;
-
-            return 0;
-        }, fn() => true, true, conf: "$base/etc/w4os/w4os.conf"))->prepare(system_layout_roots($base));
-        $said = implode("\n", $commands);
-        exec('rm -rf ' . escapeshellarg($base));
-
-        expect($said)->toContain("chown 'opensim':'opensim' '$base/var/cache/opensim/speculoos'", "find '$base/var/cache/opensim/speculoos' -mindepth 1")
-            ->and($said)->toContain("chown 'opensim':'opensim' '$base/var/lib/opensim/data/speculoos'", "chown 'opensim':'opensim' '$base/var/log/opensim/speculoos'")
-            ->and($said)->not->toContain("'$base/var/cache/opensim/speculoos/tiles'");
-    });
-
     test('keeps a w4os.conf that is there, and does not make an account that exists', function () {
         $base = test_tmp() . '/syslayout-keep-' . getmypid();
         mkdir("$base/etc/w4os", 0o755, true);
