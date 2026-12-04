@@ -53,7 +53,7 @@ describe('A setting of the simulators of a grid joined by a preset', function ()
             ->and(array_column($response->document['meta']['reminders'] ?? [], 'code'))->toContain('restart-simulators');
     })->skip(fn() => function_exists('posix_geteuid') && posix_geteuid() === 0, 'root writes everywhere');
 
-    test('is written even when a setting it brings belongs to Robust, which is the grid\'s: Gloebit and its currency symbol', function () {
+    test('of Gloebit is written in the Gloebit.ini of the grid on this machine, which each simulator includes, never in the preset', function () {
         [$machine, $preset, $bin] = preset_grid_machine();
         chmod($bin, 0o755);
         // Robust runs on another machine: only the simulators are here
@@ -63,13 +63,19 @@ describe('A setting of the simulators of a grid joined by a preset', function ()
         $router = new Router(new Api($machine->environment));
         $before = (string) file_get_contents("$preset/OpenSim.ini");
 
-        $response = $router->patch('/grids/demo/settings/economy', ['data' => ['type' => 'settings', 'id' => 'economy', 'attributes' => ['economyModule' => 'Gloebit', 'gloebitEnvironment' => 'production']]]);
-        $simulators = glob(GridConfig::simulatorsDirectory($machine->grid) . '/*.ini');
-        $economies = array_map(static fn(string $file): string => (string) file_get_contents($file), $simulators);
+        $response = $router->patch('/grids/demo/settings/economy', ['data' => ['type' => 'settings', 'id' => 'economy', 'attributes' => ['economyModule' => 'Gloebit', 'gloebitEnvironment' => 'production', 'gloebitKey' => 'demo-key']]]);
+        $gloebit = ConfigReader::file($machine->grid . '/Gloebit.ini');
+        $simulators = array_map(static fn(string $file): array => ConfigReader::file($file), glob(GridConfig::simulatorsDirectory($machine->grid) . '/*.ini'));
 
         expect($response->status)->toBe(200)
+            // Read back as the simulators run with it, through the file they include
+            ->and($response->document['data']['attributes'] ?? [])->toMatchArray(['economyModule' => 'Gloebit', 'gloebitEnvironment' => 'production'])
+            ->and(array_map(static fn(string $v): string => trim($v, '"'), $gloebit['Gloebit'] ?? []))->toMatchArray(['Enabled' => 'true', 'GLBEnvironment' => 'production', 'GLBKey' => 'demo-key'])
+            ->and(trim($gloebit['Economy']['economymodule'] ?? '', '"'))->toBe('Gloebit')
+            // The currency of Gloebit is the one of the module in each region: Robust, on its machine, is left as it is
             ->and($simulators)->toHaveCount(2)
-            ->and($economies)->each->toContain('Gloebit', 'production')
+            ->and(array_map(static fn(array $ini): string => trim($ini['Gloebit']['Include-Gloebit'] ?? '', '"'), $simulators))->each->toBe('${Const|EtcDirectory}/Gloebit.ini')
+            ->and(array_map(static fn(array $ini): bool => isset($ini['Gloebit']['GLBKey']) || isset($ini['Economy']), $simulators))->each->toBeFalse()
             ->and((string) file_get_contents("$preset/OpenSim.ini"))->toBe($before);
     })->skip(fn() => function_exists('posix_geteuid') && posix_geteuid() === 0, 'root writes everywhere');
 

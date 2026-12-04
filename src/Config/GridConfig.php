@@ -97,7 +97,11 @@ class GridConfig
         if ($preset === null && is_file("$dir/OpenSim.ini")) {
             $add('OpenSim', "$dir/OpenSim.ini");
         }
-        // The simulators: each reads its own file, and the files it includes
+        // The simulators: each reads its own file, and the files it includes; joined by a preset, with the constants of the master
+        // they start with (EtcDirectory: the Gloebit.ini of the grid they include)
+        if ($preset !== null && is_file($master = \W4OS\Engine\Provisioning\SimulatorMaster::path($dir))) {
+            $constants += array_map(static fn(string $v): string => trim($v, '"'), ConfigReader::file($master)['Const'] ?? []);
+        }
         $simulators = glob(self::simulatorsDirectory($dir) . '/*.ini') ?: [];
         sort($simulators);
         foreach ($simulators as $path) {

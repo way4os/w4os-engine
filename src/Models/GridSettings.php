@@ -791,7 +791,7 @@ final class GridSettings
             if ($value === null || (($entry['secret'] ?? false) && $value === Settings::MASK)) {
                 continue;
             }
-            $where = $this->destination($entry);
+            $where = $this->destination($entry, $page === 'economy' && ($values['economyModule'] ?? $now['economyModule'] ?? '') === 'Gloebit');
             if (isset($where['reason'])) {
                 // Where it cannot be written: the same value is no change, one the save brings itself is the business of where it is
                 // kept (the currency of Gloebit, in Robust on another machine), another one asked is refused with its reason
@@ -841,6 +841,7 @@ final class GridSettings
                 }
                 continue;
             }
+            isset($where['includedBy']) && $this->includeGloebit((string) $where['file'], $where['includedBy']);
             foreach ($where['files'] ?? [$where['file']] as $file) {
                 $ini = is_file($file) ? IniEditor::load($file) : new IniEditor('');
                 if ($default && isset($entry['emptyWrites'])) {
@@ -861,6 +862,33 @@ final class GridSettings
         }
 
         return $this->read($page);
+    }
+
+    /** The file of Gloebit of a grid, which its simulators include: all the settings of the module in one place. */
+    private const GLOEBIT_FILE = 'Gloebit.ini';
+
+    /**
+     * The Gloebit.ini of the grid made with its module on when it is not there, and included by each simulator that does not
+     * include it yet (a simulator may leave it out afterwards).
+     *
+     * @param list<string> $simulators
+     */
+    private function includeGloebit(string $file, array $simulators): void
+    {
+        if (!is_file($file)) {
+            $ini = new IniEditor(";; Gloebit.ini: the economy of the grid through Gloebit, every setting of the module in this one file (the simulators include it)\n");
+            $ini->set('Gloebit', 'Enabled', 'true');
+            $ini->save($file);
+        }
+        $include = '"${Const|EtcDirectory}/' . self::GLOEBIT_FILE . '"';
+        foreach ($simulators as $simulator) {
+            $ini = IniEditor::load($simulator);
+            if ($ini->get('Gloebit', 'Include-Gloebit') === null) {
+                $ini->set('Gloebit', 'Include-Gloebit', $include);
+                $ini->save($simulator);
+                $this->restartFor($simulator, 'Include-Gloebit');
+            }
+        }
     }
 
     /** @var array<string,list<string>> what the changes written leave to restart (`robust`, `simulators`), each the keys changed */
@@ -948,7 +976,7 @@ final class GridSettings
      * @param array<string,mixed> $entry
      * @return array{file?:?string,files?:list<string>,store?:bool,reason?:array{code:string,params:array<string,string|int>,detail:string}}
      */
-    private function destination(array $entry): array
+    private function destination(array $entry, bool $gloebit = false): array
     {
         $store = $this->grid->environment()->settings;
         $kept = $store !== null && $store->writable() && ($entry['readers'] ?? 'grid') === 'helpers';
@@ -961,6 +989,15 @@ final class GridSettings
             $files = $this->simulatorFiles();
             if ($files === []) {
                 return ['file' => null, 'reason' => Notice::of('setting-no-files')];
+            }
+            // Gloebit, and the economy it makes, in one file of the grid on this machine that each simulator includes
+            if (strcasecmp($entry['section'], 'Gloebit') === 0 || ($gloebit && strcasecmp($entry['section'], 'Economy') === 0)) {
+                $file = rtrim($this->grid->directory(), '/') . '/' . self::GLOEBIT_FILE;
+                if (!self::canWrite($file)) {
+                    return ['file' => $file, 'reason' => Notice::of('setting-file-unwritable', ['file' => basename($file)])];
+                }
+
+                return ['file' => $file, 'includedBy' => $files];
             }
             foreach ($files as $file) {
                 if (!self::canWrite($file)) {
