@@ -82,9 +82,7 @@ final class SimulatorProvisioner
             ]
             as $dir
         ) {
-            if ($dir !== '' && !is_dir($dir)) {
-                @mkdir($dir, 0o755, true);
-            }
+            $dir !== '' && \W4OS\Engine\Support\Folders::make($dir, $environment->layout->systemUser());
         }
 
         if ($plan->preset !== '') {
@@ -484,7 +482,7 @@ final class SimulatorProvisioner
      */
     private function applyRegion(SimulatorPlan $plan, Environment $environment, Grid $grid): void
     {
-        is_dir($plan->regionsDir()) || @mkdir($plan->regionsDir(), 0o755, true);
+        \W4OS\Engine\Support\Folders::make($plan->regionsDir(), $environment->layout->systemUser());
         $region = (new SimulatorConfig())->writeRegion($plan, new Presets([], $environment->layout->etcRoot()));
         $this->ui->note(
             $region !== null

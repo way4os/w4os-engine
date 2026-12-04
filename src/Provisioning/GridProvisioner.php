@@ -28,7 +28,7 @@ final class GridProvisioner
     /** The writing itself: run as the system user of the install, root, or the user of an install without one. */
     public function apply(GridPlan $plan, Environment $environment): void
     {
-        $this->makeDirs($plan);
+        $this->makeDirs($plan, $environment->layout->systemUser());
         $this->copyCoreData($plan);
         // A standalone has no Robust: its simulator serves the grid
         $plan->standalone || $this->writeRobust($plan);
@@ -283,7 +283,7 @@ apache:
         IniEditor::load($example)->save($plan->robustIni());
         $this->ui->note(sprintf(_('Wrote %s'), $plan->robustIni()));
     }
-    private function makeDirs(GridPlan $plan): void
+    private function makeDirs(GridPlan $plan, string $user): void
     {
         $dirs = [
             $plan->dataDirectory,
@@ -303,9 +303,7 @@ apache:
             $plan->logsDirectory,
         ];
         foreach ($dirs as $dir) {
-            if ($dir !== '' && !is_dir($dir)) {
-                @mkdir($dir, 0o755, true);
-            }
+            $dir !== '' && \W4OS\Engine\Support\Folders::make($dir, $user);
         }
     }
 }
