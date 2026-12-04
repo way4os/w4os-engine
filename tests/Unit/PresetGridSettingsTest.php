@@ -53,6 +53,26 @@ describe('A setting of the simulators of a grid joined by a preset', function ()
             ->and(array_column($response->document['meta']['reminders'] ?? [], 'code'))->toContain('restart-simulators');
     })->skip(fn() => function_exists('posix_geteuid') && posix_geteuid() === 0, 'root writes everywhere');
 
+    test('is written even when a setting it brings belongs to Robust, which is the grid\'s: Gloebit and its currency symbol', function () {
+        [$machine, $preset, $bin] = preset_grid_machine();
+        chmod($bin, 0o755);
+        // Robust runs on another machine: only the simulators are here
+        unlink($machine->etc . '/robust.d/demo.ini');
+        unlink($machine->grid . '/Robust.HG.ini');
+        $machine->write($machine->grid . '/demo.conf', "[Grid]\nRemote = true\nGridName = Demo\nBaseHostname = demo.example\nPublicPort = 8002\nPrivatePort = 8003\nPreset = demo-preset\nCoreDirectory = {$machine->core}\n");
+        $router = new Router(new Api($machine->environment));
+        $before = (string) file_get_contents("$preset/OpenSim.ini");
+
+        $response = $router->patch('/grids/demo/settings/economy', ['data' => ['type' => 'settings', 'id' => 'economy', 'attributes' => ['economyModule' => 'Gloebit', 'gloebitEnvironment' => 'production']]]);
+        $simulators = glob(GridConfig::simulatorsDirectory($machine->grid) . '/*.ini');
+        $economies = array_map(static fn(string $file): string => (string) file_get_contents($file), $simulators);
+
+        expect($response->status)->toBe(200)
+            ->and($simulators)->toHaveCount(2)
+            ->and($economies)->each->toContain('Gloebit', 'production')
+            ->and((string) file_get_contents("$preset/OpenSim.ini"))->toBe($before);
+    })->skip(fn() => function_exists('posix_geteuid') && posix_geteuid() === 0, 'root writes everywhere');
+
     test('is read as the simulators run with it: their own value, else the one of the preset, never a stray OpenSim.ini of the grid', function () {
         [$machine, , $bin] = preset_grid_machine();
         chmod($bin, 0o755);

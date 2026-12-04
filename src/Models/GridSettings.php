@@ -793,9 +793,12 @@ final class GridSettings
             }
             $where = $this->destination($entry);
             if (isset($where['reason'])) {
-                // Where it cannot be written: the same value is no change, another one is refused with its reason
-                $value == ($now[$name] ?? null) || throw \W4OS\Engine\Exceptions\ChannelUnavailable::because("change $name of {$this->grid->nick()}", $where['reason']['code'], $where['reason']['params']);
-                continue;
+                // Where it cannot be written: the same value is no change, one the save brings itself is the business of where it is
+                // kept (the currency of Gloebit, in Robust on another machine), another one asked is refused with its reason
+                if ($value == ($now[$name] ?? null) || !array_key_exists($name, $asked)) {
+                    continue;
+                }
+                throw \W4OS\Engine\Exceptions\ChannelUnavailable::because("change $name of {$this->grid->nick()}", $where['reason']['code'], $where['reason']['params']);
             }
             $writes[] = [$entry, $value, $where];
         }
