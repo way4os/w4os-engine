@@ -3,7 +3,7 @@
 /**
  * w4os-api: the API of the engine on the command line (run by the script w4os-api), the same addresses and answers as the web (see the contract, docs/api/).
  *
- *   w4os-api [GET|POST|PATCH|DELETE] PATH [key=value...] [--data=JSON|@FILE|-] [--grid=NICK]
+ *   w4os-api [GET|POST|PUT|PATCH|DELETE] PATH [key=value...] [--data=JSON|@FILE|-] [--grid=NICK]
  *
  *   w4os-api GET /forms/grid
  *   w4os-api --grid=demo GET /monitor format=text

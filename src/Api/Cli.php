@@ -17,14 +17,14 @@ namespace W4OS\Engine\Api;
  *     opensim api POST /grids/demo/password-resets/complete token=... password=new-secret
  *     opensim api POST /grids/demo/search/query --data=@call.xml
  *
- * The words after the path are the arguments of the address (`key=value`, `filter[x]=y`), or the attributes of the resource for a POST
+ * The words after the path are the arguments of the address (`key=value`, `filter[x]=y`), or the attributes of the resource for a POST, a PUT
  * and a PATCH. `--data=` gives the body as it is: JSON, `@file`, or `-` for the standard input. The answer is the JSON document
  * (pretty) or the body as it is (text, XML, a picture); the status is 0 for a success, 1 for a problem, 2 for a command that is not
  * understood.
  */
 final class Cli
 {
-    public const USAGE = "usage: opensim api [GET|POST|PATCH|DELETE] PATH [key=value...] [--data=JSON|@FILE|-]\n";
+    public const USAGE = "usage: opensim api [GET|POST|PUT|PATCH|DELETE] PATH [key=value...] [--data=JSON|@FILE|-]\n";
 
     public function __construct(private readonly Router $router) {}
 
@@ -36,7 +36,7 @@ final class Cli
     public function run(array $args, ?\Closure $stdin = null): array
     {
         $method = 'GET';
-        if (isset($args[0]) && in_array(strtoupper($args[0]), ['GET', 'POST', 'PATCH', 'DELETE'], true)) {
+        if (isset($args[0]) && in_array(strtoupper($args[0]), ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], true)) {
             $method = strtoupper((string) array_shift($args));
         }
         $address = (string) array_shift($args);
@@ -72,7 +72,7 @@ final class Cli
         $given = [];
         parse_str(implode('&', array_map(static fn(string $word): string => self::encode($word), $words)), $given);
 
-        if (in_array($method, ['POST', 'PATCH'], true)) {
+        if (in_array($method, ['POST', 'PUT', 'PATCH'], true)) {
             if ($body === null && $given !== []) {
                 $body = json_encode(
                     ['data' => ['type' => self::type($path), 'attributes' => array_map(self::value(...), $given)]],
